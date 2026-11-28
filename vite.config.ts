@@ -145,26 +145,26 @@ const BUILD_TARGETS: string[] = JSON.parse(
   readFileSync(fileURLToPath(new URL('./hub/build-targets.json', import.meta.url)), 'utf-8'),
 ).targets
 
+// The app's import names ('@/…' for src/, '@i360/…' for the hub files it shares): written once,
+// in tsconfig.app.json's "paths", which the type checker and ESLint read too; turned here into
+// Vite's (and so Vitest's) aliases. A "/*" name stands for a folder.
+const TS_PATHS: Record<string, string[]> = JSON.parse(
+  readFileSync(fileURLToPath(new URL('./tsconfig.app.json', import.meta.url)), 'utf-8'),
+).compilerOptions.paths
+const ALIASES: Record<string, string> = Object.fromEntries(
+  Object.entries(TS_PATHS).map(([name, targets]) => {
+    if (targets.length !== 1) throw new Error(`tsconfig.app.json: "${name}" needs exactly one path`)
+    return [name.replace(/\/\*$/, ''), fileURLToPath(new URL(targets[0].replace(/\/\*$/, ''), import.meta.url))]
+  }),
+)
+if (ALIASES['@i360/theme-loader'] !== THEME_LOADER) throw new Error('tsconfig.app.json: "@i360/theme-loader" must name hub/theme/site/theme-loader.js')
+
 export default defineConfig(({ command }) => ({
   // A build prints only warnings and errors: the list of every output file (one per Lucide icon,
   // §6) is too long to read. The dev server keeps its usual messages.
   logLevel: command === 'build' ? 'warn' : 'info',
   plugins: [react(), sharedTheme(), contentSecurityPolicy()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@i360/theme-loader': THEME_LOADER,
-      '@i360/net': fileURLToPath(new URL('./hub/src/net.js', import.meta.url)),
-      '@i360/storage': fileURLToPath(new URL('./hub/src/storage.js', import.meta.url)),
-      '@i360/sites': fileURLToPath(new URL('./hub/src/sites.js', import.meta.url)),
-      '@i360/dates': fileURLToPath(new URL('./hub/src/dates.js', import.meta.url)),
-      '@i360/exegesis': fileURLToPath(new URL('./hub/src/exegesis.js', import.meta.url)),
-      '@i360/platform': fileURLToPath(new URL('./hub/src/platform.js', import.meta.url)),
-      '@i360/icons': fileURLToPath(new URL('./hub/src/icons.js', import.meta.url)),
-      '@i360/components': fileURLToPath(new URL('./hub/src/components.js', import.meta.url)),
-      '@i360/locales': fileURLToPath(new URL('./hub/src/locales.js', import.meta.url)),
-    },
-  },
+  resolve: { alias: ALIASES },
   build: { target: BUILD_TARGETS },
   define: {
     // Web/PWA-only need (2026-08-29): OtaKit's own web fallback hardcodes

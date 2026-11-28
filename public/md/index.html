@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-m9zwksxL22J/zvH9PhWpdMgE25Qd6Vx1+ozMlj37OdI='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-pMer+oe1/mgeVItRhrAZp03JSOKiW8qhwnXXu3UdGME='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -1661,11 +1661,6 @@ ${body}`;
       else window.location.replace("/index.html");
     });
   }
-  function inRow(node) {
-    if (node.hidden) return false;
-    const cs = getComputedStyle(node);
-    return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
-  }
   function drawSettingsButtons(themeBtn, numeralsBtn, lang2) {
     const theme = getChoice(), numerals = getNumerals();
     themeBtn.innerHTML = icon_theme[theme];
@@ -1673,13 +1668,42 @@ ${body}`;
     numeralsBtn.textContent = NUMERALS_SAMPLE[numerals];
     setLabel(numeralsBtn, numeralsLabel(numerals, lang2));
   }
-  function wireSettingsButtons(themeBtn, numeralsBtn) {
+  function wireSettingsButtons(themeBtn, numeralsBtn, { lang: lang2 = () => void 0 } = {}) {
+    const draw = () => drawSettingsButtons(themeBtn, numeralsBtn, lang2());
     themeBtn.addEventListener("click", () => {
       cycle();
     });
     numeralsBtn.addEventListener("click", () => {
       cycleNumerals();
     });
+    onChange(draw);
+    onNumeralsChange(draw);
+    draw();
+  }
+  function wireMenu(button, menu, { focus = () => null, onToggle = () => {
+  } } = {}) {
+    const isOpen = () => !menu.hidden;
+    const set = (open2, focusButton) => {
+      if (isOpen() === open2) return;
+      menu.hidden = !open2;
+      button.setAttribute("aria-expanded", open2 ? "true" : "false");
+      onToggle(open2);
+      if (open2) {
+        const first = [...menu.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]")].find((c) => c.offsetParent);
+        const target = focus() || first;
+        if (target) target.focus();
+      } else if (focusButton) button.focus();
+    };
+    button.addEventListener("click", () => set(!isOpen(), true));
+    document.addEventListener("click", (e) => {
+      if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) set(false, false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen()) return;
+      e.stopPropagation();
+      set(false, true);
+    }, true);
+    return { close: (focusButton = false) => set(false, focusButton) };
   }
   function setLabel(control, text) {
     control.title = text;
@@ -1696,6 +1720,11 @@ ${body}`;
     if (percent == null) row.removeAttribute("aria-valuenow");
     else row.setAttribute("aria-valuenow", String(percent));
     row.setAttribute("aria-label", label);
+  }
+  function inRow(node) {
+    if (node.hidden) return false;
+    const cs = getComputedStyle(node);
+    return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
   }
   function fittingToolbar({ bar, fold = [] }) {
     const DENSE = ["toolbar-dense", "toolbar-densest"];
@@ -2082,7 +2111,6 @@ ${body}`;
     currentIdx: 0,
     numerals: "western",
     // the shared i360 choice: 'western' 0123 | 'arabic' ٠١٢٣ | 'persian' ۰۱۲۳ — display only
-    theme: "system",
     libSource: null,
     // the catalog entry when the book is our copy from the lib site
     libBooks: 0,
@@ -4077,10 +4105,9 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     if (!document.body.classList.contains("reading")) fit();
   }
   var queueFitToolbar = oncePerFrame(() => fitToolbar());
+  var more = null;
   function closeMore() {
-    moreMenu.hidden = true;
-    btnMore.setAttribute("aria-expanded", "false");
-    setPressed(btnMore, false);
+    if (more) more.close();
   }
   function wirePanel() {
     btnPanel.addEventListener("click", () => {
@@ -4102,15 +4129,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) exitReading();
     });
-    btnMore.addEventListener("click", () => {
-      const open2 = moreMenu.hidden;
-      moreMenu.hidden = !open2;
-      btnMore.setAttribute("aria-expanded", open2 ? "true" : "false");
-      setPressed(btnMore, open2);
-    });
-    document.addEventListener("click", (e) => {
-      if (!moreMenu.hidden && !moreMenu.contains(e.target) && !btnMore.contains(e.target)) closeMore();
-    });
+    more = wireMenu(btnMore, moreMenu, { onToggle: (open2) => setPressed(btnMore, open2) });
     moreMenu.addEventListener("click", (e) => {
       if (e.target.closest("#btn-search-toggle, #btn-open-file")) closeMore();
     });
@@ -4149,10 +4168,6 @@ Please report this to https://github.com/markedjs/marked.`, e) {
         return;
       }
       if (e.key === "Escape") {
-        if (!moreMenu.hidden) {
-          closeMore();
-          return;
-        }
         if (searchPopup.classList.contains("active")) {
           closeSearch();
           return;
@@ -4598,7 +4613,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       updateCounter(true);
       if (sidePanel.classList.contains("open")) renderPanel();
     });
-    wireSettingsButtons(btnTheme, btnNumerals);
+    wireSettingsButtons(btnTheme, btnNumerals, { lang });
     onNumeralsChange(({ numerals }) => {
       if (numerals === state.numerals) return;
       state.numerals = numerals;
@@ -4613,11 +4628,6 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
         search.query = "";
         performSearch(q2);
       }
-    });
-    onChange(({ choice }) => {
-      if (choice === state.theme) return;
-      state.theme = choice;
-      applyLocalization();
     });
     btnTextSmaller.addEventListener("click", () => stepTextScale(-1));
     btnTextLarger.addEventListener("click", () => stepTextScale(1));
@@ -4809,6 +4819,21 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     btnBookmark.addEventListener("click", toggleBookmark);
   }
 
+  // src/platform.js
+  function openNewTab(url) {
+    try {
+      const win = window.open(url, "_blank");
+      if (!win) return false;
+      try {
+        win.opener = null;
+      } catch {
+      }
+      return !win.closed;
+    } catch {
+      return false;
+    }
+  }
+
   // src/reader/library.js
   function updateScanButton() {
     updateCopyLink();
@@ -4849,7 +4874,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   function wireLibrary() {
     btnScan.addEventListener("click", () => {
       const url = scanLink(state.libSource, Math.max(0, state.currentIdx), state.libBooks);
-      if (url) window.open(url, "_blank", "noopener");
+      if (url) openNewTab(url);
     });
   }
 
@@ -5358,7 +5383,6 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     void checkConnection();
     setupClose(btnClose);
     state.numerals = getNumerals();
-    state.theme = getChoice();
     init();
     const scale = Number(storeGet("textScale", 1));
     search.exact = storeGet("searchExact", false) === true;

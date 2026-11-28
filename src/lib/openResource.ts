@@ -1,7 +1,7 @@
 import { Browser } from '@capacitor/browser'
 import { Capacitor } from '@capacitor/core'
 import { resolveOpenMethod, matchesWebList } from '@/hooks/usePlatform'
-import { tryOpenNewTab } from '@/lib/openTab'
+import { openNewTab } from '@i360/platform'
 import { APP_HOST, SITE_FORWARDERS, TOOL_FORWARDERS } from '@i360/sites'
 
 interface OpenContext {
@@ -47,11 +47,11 @@ export async function openResource(url: string, ctx: OpenContext, kind: 'default
   const inApp = kind === 'bot'
     ? ctx.useWeb && !matchesWebList(url, ctx.uriSchemes, ctx.inWebList)
     : ctx.useWeb && resolveOpenMethod(url, ctx.uriSchemes, ctx.inWebList) === 'in_app'
-  if (!inApp) return tryOpenNewTab(url)
+  if (!inApp) return openNewTab(url)
   try {
     await Browser.open({ url })
     return true
   } catch {
-    return tryOpenNewTab(url)
+    return openNewTab(url)
   }
 }

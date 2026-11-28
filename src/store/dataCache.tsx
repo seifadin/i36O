@@ -99,16 +99,21 @@ interface ChangeFlags {
   revisionChanged: boolean
 }
 
+// The last real failure, kept through retries until a success: user-facing text plus the
+// technical cause, so a bug report says WHAT failed; network: whether the connection was to blame
+// (for the OTA safety net, useOtaHealth.ts).
+interface LoadFailure { message: string; detail: string; network: boolean }
+
+// While loading keeps failing, the next try after this long (§14).
+const RETRY_INTERVAL_MS = 10000
+
 interface DataCacheContextType {
   resource: Resource | null
   sciences: Science[]
-  quran: QuranEntry[]
   changeFlags: ChangeFlags
   loading: boolean
   error: string | null
-  // Last real failure, kept through retries until a success — user-facing
-  // text plus the technical cause, so a bug report says WHAT failed.
-  lastFailure: { message: string; detail: string; network: boolean } | null
+  lastFailure: LoadFailure | null
   isRetrying: boolean
   findExegesisUrl: (chapter: number, verse: number) => string | null
 }
@@ -127,7 +132,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isRetrying, setIsRetrying] = useState(false)
-  const [lastFailure, setLastFailure] = useState<{ message: string; detail: string; network: boolean } | null>(null)
+  const [lastFailure, setLastFailure] = useState<LoadFailure | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -138,7 +143,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
     // Session-level retry on top of fetchWithRetry (§14): a transient failure once
     // broke loading for the whole session (on Android, reopening is usually a
     // resume, not a fresh mount). Retry every 10 s until success — no need to
-    // reopen the app. The isFetching guard prevents overlap, so the interval can
+    // reopen the app (RETRY_INTERVAL_MS). The isFetching guard prevents overlap, so the interval can
     // stay short.
     async function init() {
       if (isFetching) return
@@ -224,7 +229,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
           if (!retryTimer) {
             retryTimer = setInterval(() => {
               if (!cancelled) void init()
-            }, 10000)
+            }, RETRY_INTERVAL_MS)
           }
         }
       } finally {
@@ -249,8 +254,8 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
   )
 
   const value = useMemo(
-    () => ({ resource, sciences, quran, changeFlags, loading, error, lastFailure, isRetrying, findExegesisUrl }),
-    [resource, sciences, quran, changeFlags, loading, error, lastFailure, isRetrying, findExegesisUrl]
+    () => ({ resource, sciences, changeFlags, loading, error, lastFailure, isRetrying, findExegesisUrl }),
+    [resource, sciences, changeFlags, loading, error, lastFailure, isRetrying, findExegesisUrl]
   )
 
   return (

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-GCQm+MI18TzXsKJROset9FuGOIi3iey1X24TIcZUJ1Y='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-nMJD5W8IGortVYF6CbX8MUzKvlXvIeIpnNYHBLdU5Bo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -2298,13 +2298,42 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     numeralsBtn.textContent = NUMERALS_SAMPLE[numerals];
     setLabel(numeralsBtn, numeralsLabel(numerals, lang));
   }
-  function wireSettingsButtons(themeBtn, numeralsBtn) {
+  function wireSettingsButtons(themeBtn, numeralsBtn, { lang = () => void 0 } = {}) {
+    const draw = () => drawSettingsButtons(themeBtn, numeralsBtn, lang());
     themeBtn.addEventListener("click", () => {
       cycle();
     });
     numeralsBtn.addEventListener("click", () => {
       cycleNumerals();
     });
+    onChange(draw);
+    onNumeralsChange(draw);
+    draw();
+  }
+  function wireMenu(button, menu, { focus = () => null, onToggle = () => {
+  } } = {}) {
+    const isOpen = () => !menu.hidden;
+    const set = (open, focusButton) => {
+      if (isOpen() === open) return;
+      menu.hidden = !open;
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      onToggle(open);
+      if (open) {
+        const first = [...menu.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]")].find((c) => c.offsetParent);
+        const target = focus() || first;
+        if (target) target.focus();
+      } else if (focusButton) button.focus();
+    };
+    button.addEventListener("click", () => set(!isOpen(), true));
+    document.addEventListener("click", (e) => {
+      if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) set(false, false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen()) return;
+      e.stopPropagation();
+      set(false, true);
+    }, true);
+    return { close: (focusButton = false) => set(false, focusButton) };
   }
   function setLabel(control, text) {
     control.title = text;
@@ -3231,26 +3260,11 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   var LANG_SHORT = { ar: "ع", ur: "ار", id: "ID", tr: "TR", en: "EN" };
   var LangMenu = {
     init() {
-      this.btn = $("btn-lang");
-      this.list = $("lang-list");
-      this.btn.addEventListener("click", () => this.list.hidden ? this.open() : this.close(true));
-      document.addEventListener("click", (e) => {
-        if (!this.list.hidden && !e.target.closest(".lang-wrap")) this.close(false);
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !this.list.hidden) this.close(true);
-      });
-    },
-    open() {
-      this.list.hidden = false;
-      this.btn.setAttribute("aria-expanded", "true");
-      (this.list.querySelector('[aria-pressed="true"]') || this.list.querySelector("button")).focus();
+      const list = $("lang-list");
+      this.menu = wireMenu($("btn-lang"), list, { focus: () => list.querySelector('[aria-pressed="true"]') });
     },
     close(focusButton) {
-      if (this.list.hidden) return;
-      this.list.hidden = true;
-      this.btn.setAttribute("aria-expanded", "false");
-      if (focusButton) this.btn.focus();
+      this.menu.close(focusButton);
     }
   };
   var Cols = {
@@ -3437,14 +3451,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       document.querySelectorAll("[data-school]").forEach((b) => b.addEventListener("click", () => App.setSchool(+b.dataset.school)));
       Picker.init();
       setupClose($("btn-close"));
-      wireSettingsButtons($("btn-theme"), $("btn-numerals"));
-      onChange(() => this.settingsButtons());
-      onNumeralsChange(() => {
-        this.settingsButtons();
-        Conv.render();
-      });
+      wireSettingsButtons($("btn-theme"), $("btn-numerals"), { lang: () => App.lang });
+      onNumeralsChange(() => Conv.render());
       watchNumerals(document.body, NUMERALS_SKIP);
-      this.settingsButtons();
       init();
       Cols.init();
       Conv.init();

@@ -33,7 +33,9 @@ src/locales.js        every page's interface text and the app's (APP; alias @i36
 src/page-chrome.css   every toolbar (the app's too: it imports this file), the pages' base, the keyboard
                       focus ring, every Lucide icon's style — inlined into each page by the build
 src/page-chrome.js    shared by the pages: $, el(), setLabel(), in-app check, the ✕ back to the app, the theme
-                      and numerals buttons, and fittingToolbar() (a bar that folds and widens its buttons by measurement)
+                      and numerals buttons (wireSettingsButtons(): drawn and redrawn on every change), a button's
+                      pop-up menu (wireMenu()), setProgress(), setStatus(), and fittingToolbar() (a bar that folds
+                      and widens its buttons by measurement)
 src/storage.js        createStore(prefix): get / set / remove settings on the device, as JSON, never throwing —
                       also the app's store (@i360/storage); MD_READER_KEY, the key the app writes for the Reader
 src/net.js            fetchWithTimeout(), fetchJson() (time limit, bounded retries), wait() — also used by
@@ -48,7 +50,8 @@ src/sites.js          every i360 address (app site, forwarders, old book paths, 
                       the app's (@i360/sites); test/sites.test.js checks firebase.json against it
 src/exegesis.js       the exegesis lookup: exegesisRows(), findExegesisUrl() — the app (@i360/exegesis), the
                       quran page and the indexer
-src/platform.js       detectOS(), isDesktop() — the app (@i360/platform) and the quran page
+src/platform.js       detectOS(), isDesktop(), openNewTab() (a blocked pop-up told apart) — the app
+                      (@i360/platform), the quran page and the Reader
 src/icons.js          ICON_SEMANTICS: each meaning's Lucide icon, decided once — the pages draw them inline
                       (data-icon + data-lucide, checked and redrawn by scripts/icons.js; page scripts import them
                       by meaning from 'i360:icons', drawn by the build), the app maps them in src/lib/icons.ts

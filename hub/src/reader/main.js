@@ -32,7 +32,6 @@ async function initApp() {
   setupClose(btnClose);   // in the app, ✕ returns to its home (src/page-chrome.js)
 
   state.numerals = i360Theme.getNumerals();
-  state.theme = i360Theme.getChoice();
   i360Theme.init();   // fresh theme.css in the background; the saved copy is already shown
   const scale = Number(storeGet('textScale', 1));
   search.exact = storeGet('searchExact', false) === true;

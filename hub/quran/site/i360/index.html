@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-YmyRfLaPYZTi0cNQXBYwkXJgsusfHcjFFMr9kfMrjxs='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-OXreuE7w/xRXMdNpw6YwYezKQlp7P4pDocDIRnR4CQc='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -845,13 +845,17 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     numeralsBtn.textContent = NUMERALS_SAMPLE[numerals];
     setLabel(numeralsBtn, numeralsLabel(numerals, lang));
   }
-  function wireSettingsButtons(themeBtn, numeralsBtn) {
+  function wireSettingsButtons(themeBtn, numeralsBtn, { lang = () => void 0 } = {}) {
+    const draw = () => drawSettingsButtons(themeBtn, numeralsBtn, lang());
     themeBtn.addEventListener("click", () => {
       cycle();
     });
     numeralsBtn.addEventListener("click", () => {
       cycleNumerals();
     });
+    onChange(draw);
+    onNumeralsChange(draw);
+    draw();
   }
   function setLabel(control, text) {
     control.title = text;
@@ -873,6 +877,19 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   }
   function isDesktop(userAgent) {
     return detectOS(userAgent) === "web";
+  }
+  function openNewTab(url) {
+    try {
+      const win = window.open(url, "_blank");
+      if (!win) return false;
+      try {
+        win.opener = null;
+      } catch {
+      }
+      return !win.closed;
+    } catch {
+      return false;
+    }
   }
 
   // src/sites.js
@@ -961,12 +978,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   }
   function openExegesis(url) {
     if (isDesktop()) {
-      const w = window.open(url, "_blank");
-      if (!w) {
-        flash("openFailed", T.openFailed);
-        return;
-      }
-      w.opener = null;
+      if (!openNewTab(url)) flash("openFailed", T.openFailed);
     } else {
       window.location.assign(url);
     }
@@ -993,12 +1005,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     }
   }
   frame.addEventListener("load", centreTanzil);
-  var redraw = () => drawSettingsButtons(btnTheme, btnNumerals);
   wireSettingsButtons(btnTheme, btnNumerals);
-  onChange(redraw);
-  onNumeralsChange(redraw);
   async function start() {
-    redraw();
     init();
     showIcon("exegesis");
     setLabel(btnExegesis, T.exegesisTitle);

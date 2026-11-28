@@ -5,17 +5,16 @@
 // Besides old vs new, any sideways scrolling in the new version is listed on its own.
 //   node sweep.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--out <folder>]
 import { options, versionFor } from './lib/versions.js';
-import { network, hubHosts, serveFile, SCIENCE_ROW } from './lib/browser.js';
-import { books, library } from './lib/fixtures.js';
-import { baserow, dayServices, DAY_CLOCK } from './lib/fakes.js';
+import { network } from './lib/browser.js';
+import { books } from './lib/fixtures.js';
+import { screens } from './lib/screens.js';
+import { DAY_CLOCK } from './lib/fakes.js';
 import { oldVsNew } from './lib/report.js';
-import { join } from 'node:path';
 
 const opts = options();
 const WANT = (typeof opts.pages === 'string' ? opts.pages : 'reader,cse,day,app').split(',');
 const WIDTHS = [];
 for (let w = 260; w <= 1800; w += w < 600 ? 10 : 20) WIDTHS.push(w);
-const BOOK = books().ar, LIB = await library();
 
 const measure = () => {
   const out = { overflow: document.documentElement.scrollWidth > window.innerWidth };
@@ -35,14 +34,14 @@ const measure = () => {
   return out;
 };
 
+const SCREENS = await screens({ readerBook: books().ar });
+const sweepScreen = (name, inApp = false) => (b, v) => { const s = SCREENS[name](v); return sweepOne(b, s.hosts, s.url, s.prepare, inApp, !!s.clock); };
 const CASES = {
-  reader: async (b, v) => sweepOne(b, hubHosts(v), 'https://i36o.web.app/md/', async (p) => { await p.setInputFiles('#file-input', BOOK); await p.waitForTimeout(2000); }),
-  'reader in app': async (b, v) => sweepOne(b, hubHosts(v), 'https://i36o.web.app/md/', async (p) => { await p.setInputFiles('#file-input', BOOK); await p.waitForTimeout(2000); }, true),
-  cse: async (b, v) => sweepOne(b, { ...hubHosts(v), 'lib.i36o.workers.dev': (r, u) => serveFile(r, join(LIB, decodeURIComponent(u.pathname))) },
-    `https://i36o.web.app/cse/?q=${encodeURIComponent('العلم')}`, async (p) => { await p.waitForTimeout(1500); }),
-  day: async (b, v) => sweepOne(b, { ...hubHosts(v), ...dayServices }, 'https://i36o.web.app/day/', null, false, true),
-  app: async (b, v) => sweepOne(b, { 'i36o.web.app': v.dist, 'theme.i36o.workers.dev': v.theme, 'api.baserow.io': baserow }, 'https://i36o.web.app/',
-    async (p) => { await p.locator(SCIENCE_ROW).first().click(); await p.waitForTimeout(300); })
+  reader: sweepScreen('reader'),
+  'reader in app': sweepScreen('reader', true),
+  cse: sweepScreen('cse'),
+  day: sweepScreen('day'),
+  app: sweepScreen('app')
 };
 
 async function sweepOne(browser, hosts, url, prepare, inApp = false, clock = false) {

@@ -4,7 +4,7 @@ import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
 import { isArabic, translateToArabic } from '@/api/translator'
 import { computeUseHuawei } from '@/hooks/usePlatform'
-import { tryOpenNewTab } from '@/lib/openTab'
+import { openNewTab } from '@i360/platform'
 import { openResource } from '@/lib/openResource'
 import { i360Theme } from '@/lib/theme'
 import { Announcer, FieldBox, GhostButton, SearchField } from '@/components/shared'
@@ -192,7 +192,7 @@ export default function SearchBar() {
   // externally, never routes through the useWeb-aware WebView logic.
   function handleKeyboard() {
     if (!keyboardUrl) return
-    if (!tryOpenNewTab(keyboardUrl)) triggerKeyboardFailed()
+    if (!openNewTab(keyboardUrl)) triggerKeyboardFailed()
   }
 
   // Accessible name for the search-options button — mirrors the icon choice

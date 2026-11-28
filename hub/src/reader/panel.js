@@ -1,7 +1,7 @@
 // The Reader: the side panel (contents, bookmarks), reading mode, the toolbar's layout by
 // measurement, and keyboard shortcuts.
 import { oncePerFrame } from '../frame.js';
-import { el, fittingToolbar, fromMarkup, setLabel, setPressed } from '../page-chrome.js';
+import { el, fittingToolbar, fromMarkup, setLabel, setPressed, wireMenu } from '../page-chrome.js';
 import { emptyState, ghostButton, resultRow } from '../components.js';
 import { READER_FOLD } from './fold.js';
 import { PANEL_COVERS, ZOOM_STEP } from './constants.js';
@@ -142,10 +142,11 @@ function fitToolbar() {
 
 const queueFitToolbar = oncePerFrame(() => fitToolbar());
 
+// The toolbar's ⋮ menu (wireMenu in page-chrome.js; hooked up in wirePanel); closed as the panel,
+// search or «فتح ملف» opens.
+let more = null;
 function closeMore() {
-  moreMenu.hidden = true;
-  btnMore.setAttribute('aria-expanded', 'false');
-  setPressed(btnMore, false);
+  if (more) more.close();
 }
 
 /* ================================================================
@@ -168,16 +169,7 @@ function wirePanel() {
     if (!document.fullscreenElement) exitReading();
   });
 
-  btnMore.addEventListener('click', () => {
-    const open = moreMenu.hidden;
-    moreMenu.hidden = !open;
-    btnMore.setAttribute('aria-expanded', open ? 'true' : 'false');
-    setPressed(btnMore, open);
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!moreMenu.hidden && !moreMenu.contains(e.target) && !btnMore.contains(e.target)) closeMore();
-  });
+  more = wireMenu(btnMore, moreMenu, { onToggle: (open) => setPressed(btnMore, open) });
   // Search and «فتح ملف», when they sit in the menu, close it as they open.
   moreMenu.addEventListener('click', (e) => {
     if (e.target.closest('#btn-search-toggle, #btn-open-file')) closeMore();
@@ -203,8 +195,7 @@ function wirePanel() {
       return;
     }
 
-    if (e.key === 'Escape') {
-      if (!moreMenu.hidden) { closeMore(); return; }
+    if (e.key === 'Escape') {   // an open ⋮ menu has closed already (wireMenu)
       if (searchPopup.classList.contains('active')) { closeSearch(); return; }
       if (sidePanel.classList.contains('open')) { closePanel(); return; }
       exitReading();

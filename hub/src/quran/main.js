@@ -8,10 +8,10 @@
 // (/i360/health), tanzil's official embed from tanzil.net is shown instead — a different site,
 // which a page can't read — and «تفسير» is off, with the data-unavailable icon.
 import * as i360Theme from '../../theme/site/theme-loader.js';
-import { $, drawSettingsButtons, setLabel, wireSettingsButtons } from '../page-chrome.js';
+import { $, setLabel, wireSettingsButtons } from '../page-chrome.js';
 import { fetchJson } from '../net.js';
 import { findExegesisUrl } from '../exegesis.js';
-import { isDesktop } from '../platform.js';
+import { isDesktop, openNewTab } from '../platform.js';
 import { TANZIL_ORIGIN } from '../sites.js';
 import { QURAN } from '../locales.js';
 import { readVerse } from './verse.js';
@@ -64,9 +64,7 @@ function openExegesis(url) {
   // A desktop opens it in a new tab (the app's rule everywhere); on a phone the app shows this
   // page in the browser overlay, which has no tabs: the exegesis opens in its place (back returns).
   if (isDesktop()) {
-    const w = window.open(url, '_blank');
-    if (!w) { flash('openFailed', T.openFailed); return; }
-    w.opener = null;
+    if (!openNewTab(url)) flash('openFailed', T.openFailed);
   } else {
     window.location.assign(url);
   }
@@ -97,14 +95,10 @@ function centreTanzil() {
 frame.addEventListener('load', centreTanzil);
 
 /* ---------------- Theme and numerals ---------------- */
-const redraw = () => drawSettingsButtons(btnTheme, btnNumerals);
-wireSettingsButtons(btnTheme, btnNumerals);
-i360Theme.onChange(redraw);
-i360Theme.onNumeralsChange(redraw);
+wireSettingsButtons(btnTheme, btnNumerals);   // drawn now, and again on every change
 
 /* ---------------- Start ---------------- */
 async function start() {
-  redraw();
   i360Theme.init();   // fresh theme.css in the background; the saved copy is already shown
   showIcon('exegesis');
   setLabel(btnExegesis, T.exegesisTitle);

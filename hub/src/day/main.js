@@ -8,7 +8,7 @@ import * as i360Theme from '../../theme/site/theme-loader.js';
 import * as HijriCalc from '../../hijri/calc.js';
 import * as HijriClient from '../../hijri/client.js';
 import DAY_CITIES from '../day-cities.json';
-import { $, drawSettingsButtons, el, fromMarkup, setLabel, setPressed, setStatus, setupClose, wireSettingsButtons } from '../page-chrome.js';
+import { $, drawSettingsButtons, el, fromMarkup, setLabel, setPressed, setStatus, setupClose, wireMenu, wireSettingsButtons } from '../page-chrome.js';
 import { box as componentBox, listItem } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { createStore } from '../storage.js';
@@ -371,25 +371,15 @@ const Picker = {
 };
 
 /* ---------- Language menu ---------- */
-// The bar's language button: the current language's short name; it opens the list of the five.
-// Closes on a choice, on Escape (focus back on the button) or on a tap outside.
+// The bar's language button: the current language's short name; it opens the list of the five
+// (wireMenu in page-chrome.js), focus on the language in use.
 const LANG_SHORT = { ar: 'ع', ur: 'ار', id: 'ID', tr: 'TR', en: 'EN' };
 const LangMenu = {
   init() {
-    this.btn = $('btn-lang'); this.list = $('lang-list');
-    this.btn.addEventListener('click', () => (this.list.hidden ? this.open() : this.close(true)));
-    document.addEventListener('click', e => { if (!this.list.hidden && !e.target.closest('.lang-wrap')) this.close(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !this.list.hidden) this.close(true); });
+    const list = $('lang-list');
+    this.menu = wireMenu($('btn-lang'), list, { focus: () => list.querySelector('[aria-pressed="true"]') });
   },
-  open() {
-    this.list.hidden = false; this.btn.setAttribute('aria-expanded', 'true');
-    (this.list.querySelector('[aria-pressed="true"]') || this.list.querySelector('button')).focus();
-  },
-  close(focusButton) {
-    if (this.list.hidden) return;
-    this.list.hidden = true; this.btn.setAttribute('aria-expanded', 'false');
-    if (focusButton) this.btn.focus();
-  }
+  close(focusButton) { this.menu.close(focusButton); }
 };
 
 /* ---------- Two columns, where they fit (see the .cards styles) ---------- */
@@ -538,11 +528,9 @@ const UI = {
     document.querySelectorAll('[data-school]').forEach(b => b.addEventListener('click', () => App.setSchool(+b.dataset.school)));
     Picker.init();
     setupClose($('btn-close'));   // in the installed app, ✕ returns home (src/page-chrome.js)
-    wireSettingsButtons($('btn-theme'), $('btn-numerals'));
-    i360Theme.onChange(() => this.settingsButtons());
-    i360Theme.onNumeralsChange(() => { this.settingsButtons(); Conv.render(); });
+    wireSettingsButtons($('btn-theme'), $('btn-numerals'), { lang: () => App.lang });   // in the page's language
+    i360Theme.onNumeralsChange(() => Conv.render());
     i360Theme.watchNumerals(document.body, NUMERALS_SKIP);   // converts the page now and on every change, after the button
-    this.settingsButtons();
     i360Theme.init();   // fresh theme.css in the background; the saved copy is already shown
     Cols.init();
     Conv.init();

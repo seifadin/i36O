@@ -1,8 +1,9 @@
 // What the frame of every hub page shares (Daily Reflection, the Reader, the CSE;
 // claude/i360-hub.md §10 "Toolbars"): `$` and `el`, whether it runs inside the installed i360إ
-// app, the ✕ that returns to the app's home, the theme and numerals buttons, and the toolbar
-// that fits by measurement (fittingToolbar, below; its style: src/page-chrome.css). Bundled into
-// each page by scripts/build.js.
+// app, the ✕ that returns to the app's home, the theme and numerals buttons, a button's pop-up
+// menu, labels, progress and status lines, and the toolbar that fits by measurement
+// (fittingToolbar, below; its style: src/page-chrome.css). Bundled into each page by
+// scripts/build.js.
 import * as i360Theme from '../theme/site/theme-loader.js';
 import { CLASS } from './components.js';
 import * as ICON from 'i360:icons';
@@ -42,31 +43,9 @@ export function setupClose(button, stepsBack = () => 1) {
   });
 }
 
-/* ---------- A toolbar that fits by measurement (claude/i360-hub.md §10 "Toolbars") ----------
-   A bar lists what it folds away when room runs out, in order: `fold`, one entry per level. Level n
-   = the first n entries folded. fit() tries level 0, 1, 2… with every button at its narrowest
-   (--toolbar-button-min, src/page-chrome.css) and keeps the first level whose row fits; then every
-   button narrower than the bar is high widens, evenly, into the room left. Measured, never tied to
-   screen widths, so it follows the language, labels, numerals and text size. An entry may:
-     items: ['id', …]  move these (a group, a button…) to the slot `to` while folded, in this order,
-                       and back to where the page has them while not
-     to: 'name'        that slot: <template data-slot="name"> inside the bar (or its ⋮ menu)
-     flag: 'name'      set this class on the bar while folded (for the page's own CSS: hide a title…)
-     dense: 1 | 2      the bar's last levels: toolbar-dense, then toolbar-densest (src/page-chrome.css)
-   A bar without `fold` only widens its buttons. */
-
-// An element that takes part in the row: shown, and not floating over it (a menu, a popup).
-function inRow(node) {
-  if (node.hidden) return false;
-  const cs = getComputedStyle(node);
-  return cs.display !== 'none' && cs.position !== 'absolute' && cs.position !== 'fixed';
-}
-
-// Returns fit(); call it whenever the bar's width or contents change (at most once a frame).
 // The theme and numerals buttons of every page (the app's are in its OSRow.tsx): drawn with the
 // shared choices' icon or sample, tooltip and aria-label in the page's language (`lang`; Arabic
-// when left out); a tap cycles the shared choice. Each page redraws them on the loader's change
-// events, beside its own work for that change.
+// when left out).
 export function drawSettingsButtons(themeBtn, numeralsBtn, lang) {
   const theme = i360Theme.getChoice(), numerals = i360Theme.getNumerals();
   themeBtn.innerHTML = ICON.theme[theme];
@@ -75,9 +54,47 @@ export function drawSettingsButtons(themeBtn, numeralsBtn, lang) {
   setLabel(numeralsBtn, i360Theme.numeralsLabel(numerals, lang));
 }
 
-export function wireSettingsButtons(themeBtn, numeralsBtn) {
+// Hooks them up: drawn now and again whenever either shared choice changes (here, or in another
+// i360 page or tab); a tap cycles the choice. `lang` gives the page's language at each drawing; a
+// page whose language changes draws them again itself (drawSettingsButtons). A page's own work for
+// a change subscribes after this, so it runs once the buttons are drawn.
+export function wireSettingsButtons(themeBtn, numeralsBtn, { lang = () => undefined } = {}) {
+  const draw = () => drawSettingsButtons(themeBtn, numeralsBtn, lang());
   themeBtn.addEventListener('click', () => { i360Theme.cycle(); });
   numeralsBtn.addEventListener('click', () => { i360Theme.cycleNumerals(); });
+  i360Theme.onChange(draw);
+  i360Theme.onNumeralsChange(draw);
+  draw();
+}
+
+// A button's pop-up menu (button({ menu }) in components.js: the bar's ⋮, Daily Reflection's
+// languages). The button opens and closes it; a tap outside both closes it, and so does Escape,
+// before anything else Escape does on the page (one press, one thing). Opening moves keyboard
+// focus into it — to `focus()`'s answer, else its first visible control; closing by Escape or by
+// the button puts focus back on the button. `onToggle(open)`: the page's own work as it opens or
+// closes. Returns close(focusButton) for the page's other reasons to close it (a choice made).
+export function wireMenu(button, menu, { focus = () => null, onToggle = () => {} } = {}) {
+  const isOpen = () => !menu.hidden;
+  const set = (open, focusButton) => {
+    if (isOpen() === open) return;
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    onToggle(open);
+    if (open) {
+      const first = [...menu.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]')].find((c) => c.offsetParent);
+      const target = focus() || first;
+      if (target) target.focus();
+    } else if (focusButton) button.focus();
+  };
+  button.addEventListener('click', () => set(!isOpen(), true));
+  document.addEventListener('click', (e) => { if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) set(false, false); });
+  // Capture: ahead of every other Escape on the page, which then doesn't see this one.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isOpen()) return;
+    e.stopPropagation();
+    set(false, true);
+  }, true);
+  return { close: (focusButton = false) => set(false, focusButton) };
 }
 
 // A control's tooltip and its name for screen readers, the same text.
@@ -116,6 +133,27 @@ export function setStatus(line, { text = '', retry = null, error = false } = {})
   if (!line.hasAttribute('data-status-keep')) line.hidden = !text && !retry;
 }
 
+/* ---------- A toolbar that fits by measurement (claude/i360-hub.md §10 "Toolbars") ----------
+   A bar lists what it folds away when room runs out, in order: `fold`, one entry per level. Level n
+   = the first n entries folded. fit() tries level 0, 1, 2… with every button at its narrowest
+   (--toolbar-button-min, src/page-chrome.css) and keeps the first level whose row fits; then every
+   button narrower than the bar is high widens, evenly, into the room left. Measured, never tied to
+   screen widths, so it follows the language, labels, numerals and text size. An entry may:
+     items: ['id', …]  move these (a group, a button…) to the slot `to` while folded, in this order,
+                       and back to where the page has them while not
+     to: 'name'        that slot: <template data-slot="name"> inside the bar (or its ⋮ menu)
+     flag: 'name'      set this class on the bar while folded (for the page's own CSS: hide a title…)
+     dense: 1 | 2      the bar's last levels: toolbar-dense, then toolbar-densest (src/page-chrome.css)
+   A bar without `fold` only widens its buttons. */
+
+// An element that takes part in the row: shown, and not floating over it (a menu, a popup).
+function inRow(node) {
+  if (node.hidden) return false;
+  const cs = getComputedStyle(node);
+  return cs.display !== 'none' && cs.position !== 'absolute' && cs.position !== 'fixed';
+}
+
+// Returns fit(); call it whenever the bar's width or contents change (at most once a frame).
 export function fittingToolbar({ bar, fold = [] }) {
   const DENSE = ['toolbar-dense', 'toolbar-densest'];
   // Each entry's changes, made once here: (folded) => void.

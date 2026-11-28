@@ -9,12 +9,14 @@ i360إ is an Arabic-only Islamic knowledge discovery app that organizes Islamic 
 ## [Unreleased] — live on the web and over the air (still version 0.14.0)
 
 ### Fixed
+- On the Quran page, when the browser blocks the new tab outright, the «تفسير» button now says it couldn't open the exegesis instead of doing nothing (2026-11-28)
 - On older phones and browsers (iPhones on iOS 15, Chrome before version 111), the divider lines between the science rows show again, as do the Markdown Reader's striped table rows and its reading-mode button's background (2026-11-28)
 - The release dates in «معلومات التطبيق» are held year first, like every numeric date in the encyclopedia, so the numerals setting or the device can no longer reorder them (2026-11-17)
 - With the ٠١٢٣ numerals, the Daily Reflection date converter's numeric date no longer shows reversed (2026-11-17)
 - On phones, the "last update was rolled back" notice no longer reappears at every start (it shows once per failure), and a slow connection no longer makes the app undo an update that works (2026-11-16)
 
 ### Changed
+- The Markdown Reader's ⋮ menu works from the keyboard like the Daily Reflection's language list: opening it moves to its first button, and Escape closes it and returns to ⋮ (2026-11-28)
 - Search results and contents rows look alike everywhere: in the book search, a result's page number is now small and muted like its count (it was green and bold), and the Markdown Reader's search results show their text with the same line spacing as the book itself. The Markdown Reader's pages are drawn as the encyclopedia's cards, with a thin border line (2026-11-28)
 - The book search's results open by science like the encyclopedia's own list: flat rows with dividers, each science and group with its icon and chevron and its count right after its name, instead of boxes inside boxes (the icons appear once the search index is next published). The Daily Reflection's «المراجع» opens with the same chevron, pointing the way each language reads. In the encyclopedia, a science row reached by keyboard now shows the focus ring (2026-11-28)
 - Buttons come in two kinds everywhere: rounded pill buttons (now also the Markdown Reader's «فتح ملف» and the Quran page's «تفسير», in the encyclopedia's button colours) and plain icon buttons. The encyclopedia's search-bar, assistant, keyboard and attachment buttons now light up under the pointer and are easier to tap, like the bars' buttons, and its search box shows the search key on the phone's keyboard without spelling marks or corrections, like every other search box (2026-11-28)

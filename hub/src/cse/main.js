@@ -6,7 +6,7 @@ import * as CseIndex from '../cse-index.js';
 import * as CseView from '../cse-view.js';
 import { fetchWithTimeout } from '../net.js';
 import { LIB } from '../sites.js';
-import { $, IN_APP, drawSettingsButtons, el, fromMarkup, setPressed, setStatus, setupClose, wireSettingsButtons } from '../page-chrome.js';
+import { $, IN_APP, el, fromMarkup, setPressed, setStatus, setupClose, wireSettingsButtons } from '../page-chrome.js';
 import { CLASS, box as componentBox, button, disclosure, resultRow } from '../components.js';
 import * as ICON from 'i360:icons';
 import { CSE as LOCALES } from '../locales.js';
@@ -25,7 +25,6 @@ const barEl = $('bar-btns');
 const T = LOCALES.ar;
 
 const state = {
-  theme: 'system',
   numerals: 'western',
   exact: false,
   word: false,
@@ -41,26 +40,14 @@ const state = {
 const fmt = (s) => i360Theme.toNumerals(s, state.numerals);
 const fmtNum = (n) => fmt(Number(n).toLocaleString('en-US'));
 
-// Re-draws every number on the page in the chosen numerals.
+// Re-draws every number on the page in the chosen numerals (the buttons redraw themselves:
+// wireSettingsButtons, below).
 function applyNumerals() {
-  drawSettingsButtons(btnTheme, btnNumerals);
   // The page and the header's name; not what the visitor typed.
   for (const root of [document.querySelector(`.${CLASS.title}`), document.querySelector('main')]) {
     i360Theme.convertNumerals(root, { skip: 'form', numerals: state.numerals });
   }
 }
-
-/* ---------------- Theme ---------------- */
-// Theme: the shared i360 choice, kept by the built-in theme loader
-// (i360Theme), followed live when it changes in another app or tab.
-function applyTheme() {   // the button shows the choice
-  drawSettingsButtons(btnTheme, btnNumerals);
-}
-i360Theme.onChange(({ choice }) => {
-  if (choice === state.theme) return;
-  state.theme = choice;
-  applyTheme();
-});
 
 // A small outlined button (retry, more).
 function smallButton(cls, text, onClick) {
@@ -431,10 +418,8 @@ function init() {
   // In the app, ✕ returns to its home (src/page-chrome.js): back past this page's own
   // searches, to the page it was opened from.
   setupClose($('btn-close'), () => stepsIn() + 1);
-  state.theme = i360Theme.getChoice();
   i360Theme.init();   // fresh theme.css in the background; the saved copy is already shown
   state.numerals = i360Theme.getNumerals();
-  applyTheme();
   applyNumerals();
   const a = CseView.readAddress(window.location.search, window.location.hostname, window.location.protocol);
   if (a.data) state.dataBase = a.data;

@@ -211,9 +211,11 @@ function wireView() {
     updateCounter(true);
     if (sidePanel.classList.contains('open')) renderPanel();
   });
-  // Numerals: the shared i360 choice (0123 · ٠١٢٣ · ۰۱۲۳), also followed when
-  // another i360 app or tab changes it.
-  wireSettingsButtons(btnTheme, btnNumerals);
+  // Theme and numerals: the shared i360 choices (the theme loader), saved once for every app on
+  // this site and followed live when another i360 app or tab changes them; the buttons redraw
+  // themselves (wireSettingsButtons), in the book's language. A numerals change redraws every
+  // number the Reader shows.
+  wireSettingsButtons(btnTheme, btnNumerals, { lang });
   i360Theme.onNumeralsChange(({ numerals }) => {
     if (numerals === state.numerals) return;
     state.numerals = numerals;
@@ -224,16 +226,6 @@ function wireView() {
     updateCounter(true);
     if (sidePanel.classList.contains('open')) renderPanel();
     if (search.query) { const q = searchInput.value; search.query = ''; performSearch(q); }
-  });
-
-  // Theme: the shared i360 choice, kept by the built-in theme loader
-  // (i360Theme): saved once for every app on this site, followed live when it
-  // changes in another app or tab, and "system" follows the device. Only the
-  // button's icon and tooltip are the Reader's to update.
-  i360Theme.onChange(({ choice }) => {
-    if (choice === state.theme) return;
-    state.theme = choice;
-    applyLocalization();
   });
 
   btnTextSmaller.addEventListener('click', () => stepTextScale(-1));

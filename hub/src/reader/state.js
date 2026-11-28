@@ -25,7 +25,6 @@ const state = {
   notices: [],
   currentIdx: 0,
   numerals: 'western',    // the shared i360 choice: 'western' 0123 | 'arabic' ٠١٢٣ | 'persian' ۰۱۲۳ — display only
-  theme: 'system',
   libSource: null,        // the catalog entry when the book is our copy from the lib site
   libBooks: 0,            // how many books its archive.org item holds (for the scan link)
   bookLink: null,         // the book's own address, for the public link (null for a file from the device)

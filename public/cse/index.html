@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-D+84Zv3ukvrCQdTkwXOwZ0lbgGoSk4zt+L7KwHXITtg='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-f/Vw9wDAqyk2W0r4FsDzBcskD6Kayaqo1CfQlN0/8SU='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>البحث في &#x2066;i360إ&#x2069;</title>
   <meta name="description" content="ابحث في نصوص الكتب والمقالات المرتبطة بالموسوعة الإسلامية i360إ، مرتبةً حسب العلوم الشرعية.">
@@ -1551,13 +1551,17 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     numeralsBtn.textContent = NUMERALS_SAMPLE[numerals];
     setLabel(numeralsBtn, numeralsLabel(numerals, lang));
   }
-  function wireSettingsButtons(themeBtn, numeralsBtn) {
+  function wireSettingsButtons(themeBtn, numeralsBtn, { lang = () => void 0 } = {}) {
+    const draw = () => drawSettingsButtons(themeBtn, numeralsBtn, lang());
     themeBtn.addEventListener("click", () => {
       cycle();
     });
     numeralsBtn.addEventListener("click", () => {
       cycleNumerals();
     });
+    onChange(draw);
+    onNumeralsChange(draw);
+    draw();
   }
   function setLabel(control, text) {
     control.title = text;
@@ -1624,7 +1628,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   var barEl = $("bar-btns");
   var T = CSE.ar;
   var state = {
-    theme: "system",
     numerals: "western",
     exact: false,
     word: false,
@@ -1638,19 +1641,10 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   var fmt = (s) => toNumerals(s, state.numerals);
   var fmtNum = (n) => fmt(Number(n).toLocaleString("en-US"));
   function applyNumerals2() {
-    drawSettingsButtons(btnTheme, btnNumerals);
     for (const root2 of [document.querySelector(`.${CLASS.title}`), document.querySelector("main")]) {
       convertNumerals(root2, { skip: "form", numerals: state.numerals });
     }
   }
-  function applyTheme() {
-    drawSettingsButtons(btnTheme, btnNumerals);
-  }
-  onChange(({ choice }) => {
-    if (choice === state.theme) return;
-    state.theme = choice;
-    applyTheme();
-  });
   function smallButton(cls, text, onClick) {
     const b = fromMarkup(button({ class: cls, text, small: true }));
     b.addEventListener("click", onClick);
@@ -1991,10 +1985,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   });
   function init2() {
     setupClose($("btn-close"), () => stepsIn() + 1);
-    state.theme = getChoice();
     init();
     state.numerals = getNumerals();
-    applyTheme();
     applyNumerals2();
     const a = readAddress(window.location.search, window.location.hostname, window.location.protocol);
     if (a.data) state.dataBase = a.data;

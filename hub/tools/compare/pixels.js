@@ -4,36 +4,26 @@
 // third image marks the changed pixels in red (in --out, or the temporary folder).
 //   node pixels.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--full] [--out <folder>]
 //   --full   whole pages instead of the first screen
-import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { options, outDir, versionFor } from './lib/versions.js';
-import { launch, network, hubHosts, serveFile, SCIENCE_ROW } from './lib/browser.js';
-import { library, DISPLAY_TEST } from './lib/fixtures.js';
-import { baserow, dayServices, DAY_CLOCK } from './lib/fakes.js';
+import { launch, network } from './lib/browser.js';
+import { screens } from './lib/screens.js';
+import { DAY_CLOCK } from './lib/fakes.js';
 import { compare } from './lib/report.js';
 
 const opts = options();
 const OUT = outDir(opts, 'pixels');
 const WANT = (typeof opts.pages === 'string' ? opts.pages : 'reader,cse,day,app').split(',');
 const THEMES = ['light', 'sepia', 'dark'], WIDTHS = [390, 1280];
-const LIB = await library();
 
-const SCREENS = {
-  reader: (v) => ({ hosts: hubHosts(v), url: 'https://i36o.web.app/md/', prepare: async (p) => { await p.setInputFiles('#file-input', DISPLAY_TEST); await p.waitForTimeout(2000); } }),
-  cse: (v) => ({ hosts: { ...hubHosts(v), 'lib.i36o.workers.dev': (r, u) => serveFile(r, join(LIB, decodeURIComponent(u.pathname))) }, url: `https://i36o.web.app/cse/?q=${encodeURIComponent('العلم')}`, prepare: async (p) => { await p.waitForTimeout(1500); } }),
-  day: (v) => ({ hosts: { ...hubHosts(v), ...dayServices }, url: 'https://i36o.web.app/day/', clock: true }),
-  app: (v) => ({ hosts: { 'i36o.web.app': v.dist, 'theme.i36o.workers.dev': v.theme, 'api.baserow.io': baserow }, url: 'https://i36o.web.app/', prepare: async (p) => { await p.locator(SCIENCE_ROW).first().click(); await p.waitForTimeout(300); } })
-};
+const SCREENS = await screens();
 
 async function shot(browser, screen, theme, w, file) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, ...(screen.clock ? { timezoneId: DAY_CLOCK.timezoneId, locale: DAY_CLOCK.locale } : {}) });
   await network(ctx, screen.hosts);
-  // The theme as this version saves it: JSON since the theme loader keeps its choices with
-  // storage.js (beside it on the theme site), plain text before. The link itself is looked for:
-  // in a version unpacked from git its target (hub/src/) isn't there.
-  const hasStore = (() => { try { return lstatSync(join(screen.hosts['theme.i36o.workers.dev'], 'storage.js')).isSymbolicLink(); } catch { return false; } })();
-  const saved = hasStore ? JSON.stringify(theme) : theme;
-  await ctx.addInitScript((t) => { try { localStorage.setItem('i360.theme', t); localStorage.setItem('i360Privacy', '1'); } catch { /* storage blocked */ } }, saved);
+  // The theme as the theme loader saves it (JSON, storage.js).
+  await ctx.addInitScript((t) => { try { localStorage.setItem('i360.theme', t); localStorage.setItem('i360Privacy', '1'); } catch { /* storage blocked */ } }, JSON.stringify(theme));
   const p = await ctx.newPage();
   if (screen.clock) await p.clock.install({ time: DAY_CLOCK.time });
   await p.goto(screen.url); await p.waitForTimeout(1200);

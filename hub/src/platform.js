@@ -1,7 +1,8 @@
-// Which kind of device a page runs on, from the browser's user agent. One copy, used by the i360إ
-// app (usePlatform.ts, imported as '@i360/platform': where links open, which store) and the quran
-// page (where an exegesis opens: a new tab on a desktop, the same view on a phone — the overlay
-// the app opens it in has no tabs).
+// Which kind of device a page runs on, from the browser's user agent, and opening a new tab. One
+// copy, used by the i360إ app (imported as '@i360/platform': usePlatform.ts — where links open,
+// which store; openResource.ts and the search bar — new tabs), the quran page (where an exegesis
+// opens: a new tab on a desktop, the same view on a phone — the overlay the app opens it in has no
+// tabs) and the Reader (the scan's page).
 
 /** @typedef {'android' | 'ios' | 'web'} OSType */
 
@@ -22,4 +23,25 @@ export function detectOS(userAgent = globalThis.navigator ? globalThis.navigator
  */
 export function isDesktop(userAgent) {
   return detectOS(userAgent) === 'web';
+}
+
+// A new tab, with a blocked pop-up told apart. Some browsers answer a blocked window.open() with a
+// window that is already closed rather than with null, so .closed is checked too; a fully
+// sandboxed frame (a preview with no allow-popups) makes window.open() throw instead, caught here
+// so the tap still gets its feedback. The new page can't reach back into this one: window.opener
+// is cleared ('noopener' would do that too, but makes window.open() return null, which is how a
+// blocked pop-up is told apart). Callers with no feedback to give just ignore the answer.
+/**
+ * @param {string} url
+ * @returns {boolean} whether the tab opened
+ */
+export function openNewTab(url) {
+  try {
+    const win = window.open(url, '_blank');
+    if (!win) return false;
+    try { win.opener = null; } catch { /* already another site's: nothing to clear */ }
+    return !win.closed;
+  } catch {
+    return false;
+  }
 }
