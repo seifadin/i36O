@@ -14,9 +14,8 @@
 
 set -e
 
-# One-key y/N answers: "y", "Y", or "غ" (the same key on an Arabic keyboard), read with
-# LC_ALL=C.UTF-8 so "غ" is one character in any locale (§15r).
-is_yes() { [[ $1 == [Yy] || $1 == 'غ' ]]; }
+# The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
+source "$(git rev-parse --show-toplevel)/scripts/prompt.sh"
 
 # stdin: one line per pushed ref, "<local ref> <local sha> <remote ref> <remote sha>"; the
 # whole pushed range is diffed, so every changed file of every commit counts.
@@ -315,9 +314,7 @@ if [ "$DEPLOY_NEEDED" = true ]; then
   else
     RELEASE_TARGETS="web (i36o.web.app)"
   fi
-  LC_ALL=C.UTF-8 read -p "  Release this build to users — $RELEASE_TARGETS? (y/N) " -n 1 -r < /dev/tty
-  echo
-  if is_yes "$REPLY"; then
+  if confirm "Release this build to users — $RELEASE_TARGETS?"; then
     RELEASE_TO_USERS=true
     echo "→ Releasing to the web (i36o.web.app)..."
     if firebase deploy --only hosting; then
@@ -383,9 +380,7 @@ if [ "$IS_NATIVE" = false ]; then
     # the same bundle: a store submission.
     if ! I360_DEFER_TAG_PUSH_UNTIL_PID=$PPID bash scripts/release-to-otakit.sh; then
       echo "⚠ Phones NOT released by OTA (the push continues)."
-      LC_ALL=C.UTF-8 read -p "  Submit to stores instead (Google Play + Huawei AppGallery)? (y/N) " -n 1 -r < /dev/tty
-      echo
-      if is_yes "$REPLY"; then
+      if confirm "Submit to stores instead (Google Play + Huawei AppGallery)?"; then
         submit_to_stores
       else
         echo "  Skipped. Mobile users won't receive this update until OTA or a"
@@ -420,10 +415,8 @@ else
 
   # Prompts read /dev/tty: stdin was the pushed refs, already read (a plain `read` would hit
   # EOF and fail under set -e).
-  LC_ALL=C.UTF-8 read -p "  Submit to Google Play + Huawei AppGallery? (y/N) " -n 1 -r < /dev/tty
-  echo
   STORE_SUBMISSION_DECLINED=false
-  if is_yes "$REPLY"; then
+  if confirm "Submit to Google Play + Huawei AppGallery?"; then
     submit_to_stores
     if [ "$HAS_VALID_STATE" = true ]; then
       update_baserow_version
@@ -455,9 +448,7 @@ else
       echo "    real devices yet, releasing this bundle via OTA now could"
       echo "    break the app for anyone still on the older native binary."
     fi
-    LC_ALL=C.UTF-8 read -p "  Release current bundle to OtaKit? (y/N) " -n 1 -r < /dev/tty
-    echo
-    if is_yes "$REPLY"; then
+    if confirm "Release current bundle to OtaKit?"; then
       echo "→ Releasing current bundle to OtaKit (runtimeVersion-tagged)..."
       # || true: a failed OTA must not end the push under set -e.
       I360_DEFER_TAG_PUSH_UNTIL_PID=$PPID bash scripts/release-to-otakit.sh || true

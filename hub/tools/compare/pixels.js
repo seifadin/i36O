@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { options, outDir, versionFor } from './lib/versions.js';
-import { launch, network } from './lib/browser.js';
+import { launch, network, privacySeen } from './lib/browser.js';
 import { screens } from './lib/screens.js';
 import { DAY_CLOCK } from './lib/fakes.js';
 import { compare } from './lib/report.js';
@@ -23,7 +23,8 @@ async function shot(browser, screen, theme, w, file) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, ...(screen.clock ? { timezoneId: DAY_CLOCK.timezoneId, locale: DAY_CLOCK.locale } : {}) });
   await network(ctx, screen.hosts);
   // The theme as the theme loader saves it (JSON, storage.js).
-  await ctx.addInitScript((t) => { try { localStorage.setItem('i360.theme', t); localStorage.setItem('i360Privacy', '1'); } catch { /* storage blocked */ } }, JSON.stringify(theme));
+  await privacySeen(ctx);
+  await ctx.addInitScript((t) => { try { localStorage.setItem('i360.theme', t); } catch { /* storage blocked */ } }, JSON.stringify(theme));
   const p = await ctx.newPage();
   if (screen.clock) await p.clock.install({ time: DAY_CLOCK.time });
   await p.goto(screen.url); await p.waitForTimeout(1200);

@@ -5,7 +5,7 @@
 import { Capacitor } from '@capacitor/core'
 import { OtaKit } from '@otakit/capacitor-updater'
 import { deviceStore } from './deviceStorage'
-import { FEEDBACK_MAILTO_KEY, CACHE_KEY_SCIENCES } from '@/store/dataCache'
+import { APP_KEYS } from '@i360/storage'
 import { Science, feedbackMailto } from '@/api/dataSource'
 import { timestamp } from '@i360/dates'
 import { detectOS } from '@/hooks/usePlatform'
@@ -24,9 +24,9 @@ import { detectOS } from '@/hooks/usePlatform'
 // unavoidable, narrow edge case each caller handles at its own render
 // level (see ErrorBoundary's and App.tsx's own comments).
 export function resolveFeedbackMailto(): string | null {
-  const saved = deviceStore.get<unknown>(FEEDBACK_MAILTO_KEY, null)
+  const saved = deviceStore.get<unknown>(APP_KEYS.feedbackMailto, null)
   if (typeof saved === 'string' && saved) return saved
-  const sciences = deviceStore.get<unknown>(CACHE_KEY_SCIENCES, null)
+  const sciences = deviceStore.get<unknown>(APP_KEYS.cacheSciences, null)
   return Array.isArray(sciences) ? feedbackMailto(sciences as Science[]) : null
 }
 

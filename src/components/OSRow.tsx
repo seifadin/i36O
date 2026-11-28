@@ -8,6 +8,7 @@ import { i360Theme } from '@/lib/theme'
 import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
 import { detectOS, isDesktop, resolveEffectiveOS } from '@/hooks/usePlatform'
+import { useBriefly } from '@/hooks/useBriefly'
 import { AndroidIcon, AppleIcon, GoogleIcon, HuaweiIcon } from './BrandIcons'
 import Dialog from './Dialog'
 import { APP } from '@i360/locales'
@@ -15,12 +16,6 @@ import { APP } from '@i360/locales'
 const T = APP.ar
 
 const TOOLTIP_MS = 1500 // how long a toggle's tooltip stays up
-
-// Fallback only — VersionMenu prefers the live Baserow `Version` field (i360dbc).
-// Deliberately placeholder-looking ("إصدار -"), so the moment before data loads
-// doesn't look like a real version number.
-const AppVersionFallback = T.versionUnknown
-const AppDeveloper = T.developer
 
 // Layout order: OS_WebToggle (leftmost) → MobileServicesToggle → [NumeralsButton,
 // ThemeButton, VersionMenu] (rightmost group)
@@ -79,12 +74,11 @@ function ToggleItem({
   // Mobile has no real :hover — tapping already toggles the switch, so the
   // same tap also briefly reveals the tooltip as confirmation of what was
   // just switched to. Desktop keeps the existing pure-CSS hover, unaffected.
-  const [showTooltip, setShowTooltip] = useState(false)
+  const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
 
   function handleToggle() {
     onToggle()
-    setShowTooltip(true)
-    setTimeout(() => setShowTooltip(false), TOOLTIP_MS)
+    flashTooltip(true)
   }
 
   // Knob stop for tri mode: track w-9 (36px), knob w-4 (16px), 2px inset →
@@ -174,8 +168,9 @@ export default function OSRow() {
   // separator "٫" (§15t). The digits themselves are converted app-wide (lib/theme.ts).
   const versionDots = (text: string) => text.replace(/(\d)\.(?=\d)/g, numerals === 'western' ? '$1.' : '$1٫')
   // Its release dates (written day first by the hook) shown year first and held in that order,
-  // like every numeric date in i360 (hub/src/dates.js).
-  const appVersion = versionDots(dayFirstToNumeric(resource?.Version || AppVersionFallback))
+  // like every numeric date in i360 (hub/src/dates.js). Until i360dbc's Version arrives, a
+  // deliberately placeholder-looking «إصدار -», so it doesn't pass for a real version number.
+  const appVersion = versionDots(dayFirstToNumeric(resource?.Version || T.versionUnknown))
 
   // The OTA build line stays a code (its commit and time stay as they are), but
   // the app version inside it is shown like the line above: on phones it reads
@@ -286,7 +281,7 @@ export default function OSRow() {
           <>
             {appVersion}
             {'\n'}
-            {AppDeveloper}
+            {T.developer}
             {otaVersion && (
               <>
                 {'\n'}

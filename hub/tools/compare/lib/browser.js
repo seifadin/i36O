@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { APP_KEYS } from '../../../src/storage.js';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -49,6 +50,10 @@ export async function network(ctx, hosts) {
 
 // The hosts every hub page needs: the pages themselves and the theme site.
 export const hubHosts = (v) => ({ 'i36o.web.app': v.public, 'theme.i36o.workers.dev': v.theme });
+
+// The app's one-time privacy notice marked as closed (its saved name: APP_KEYS in hub/src/storage.js),
+// so it doesn't cover the screen being compared.
+export const privacySeen = (ctx) => ctx.addInitScript((key) => { try { localStorage.setItem(key, '1'); } catch { /* storage blocked */ } }, APP_KEYS.privacy);
 
 // One browser for a whole run; contexts are opened per case.
 export const launch = () => chromium.launch();

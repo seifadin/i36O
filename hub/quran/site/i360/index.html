@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-OXreuE7w/xRXMdNpw6YwYezKQlp7P4pDocDIRnR4CQc='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-Uzzu08l3pjs++cqiXw+4Jdcns58TKhIijPzg9fLnLi8='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -346,6 +346,11 @@ body {
 .tb-title { font-weight: 700; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height, 2); color: var(--toolbar-title); padding: 0 var(--i360-space-xs, 0.25rem); min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toolbar > .tb-title { flex: 1; text-align: end; }
+.i360-btn-ghost, .i360-chip, .i360-btn, .i360-list-item, .i360-fab, .i360-disclosure > summary {
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
 .i360-btn-ghost {
   position: relative;
   box-sizing: border-box;
@@ -361,9 +366,7 @@ body {
   justify-content: center;
   gap: var(--i360-space-sm, 0.5rem);
   flex-shrink: 0;
-  cursor: pointer;
   font-size: var(--toolbar-text);
-  font-family: inherit;
   transition: background-color var(--i360-speed-quick, 0.15s), color var(--i360-speed-quick, 0.15s);
 }
 .toolbar .i360-btn-ghost { min-width: var(--toolbar-button-w); }
@@ -451,12 +454,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-full, 999px);
   background: transparent;
   color: var(--i360-accent, #0010CF);
-  font-family: inherit;
   font-size: var(--i360-text-size, 1rem);
   font-weight: 700;
   line-height: var(--i360-line-height-ui, 1.6);
-  text-decoration: none;
-  cursor: pointer;
 }
 .i360-btn:hover:not(:disabled) { background: var(--i360-hover, #EEF2FF); }
 .i360-btn-primary, .i360-btn-primary[type], .i360-btn-primary:hover:not(:disabled) { background: var(--i360-accent, #0010CF); border-color: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
@@ -607,6 +607,23 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       }
     };
   }
+  var APP_KEYS = Object.freeze({
+    privacy: "i360Privacy",
+    // the privacy notice was closed (App.tsx)
+    otaFailureSeen: "i360OtaFailureSeen",
+    // the update failure already shown (otaFailureNotice.ts)
+    feedbackMailto: "i360FeedbackMailto",
+    // the report address, for the crash screen (dataCache.tsx)
+    cacheSciences: "i360CacheSciences",
+    // the sciences, kept between starts (dataCache.tsx)
+    cacheQuran: "i360CacheQuran",
+    // the exegesis index, kept between starts (dataCache.tsx)
+    edition: "i360Edition",
+    // the last i360dbc Edition, Version and Revision seen
+    version: "i360Version",
+    // (dataCache.tsx: a change shows its notice)
+    revision: "i360Revision"
+  });
 
   // theme/site/theme-loader.js
   var THEMES = ["system", "light", "sepia", "dark"];

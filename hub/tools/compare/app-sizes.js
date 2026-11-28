@@ -5,7 +5,7 @@
 // (lib/versions.js, fake Baserow tables from lib/fakes.js).
 //   node app-sizes.js [--old <ref>] [--new <ref>] [--widths 320,390,1280] [--out <folder>]
 import { app, options } from './lib/versions.js';
-import { network, errorsOf, SCIENCE_ROW, CLOSED_SCIENCE_ROW } from './lib/browser.js';
+import { network, errorsOf, privacySeen, SCIENCE_ROW, CLOSED_SCIENCE_ROW } from './lib/browser.js';
 import { baserow } from './lib/fakes.js';
 import { oldVsNew } from './lib/report.js';
 
@@ -29,7 +29,7 @@ const measure = (row) => {
 async function one(browser, v, w) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 760 } });
   await network(ctx, { 'i36o.web.app': v.dist, 'theme.i36o.workers.dev': v.theme, 'api.baserow.io': baserow });
-  await ctx.addInitScript(() => { try { localStorage.setItem('i360Privacy', '1'); } catch { /* storage blocked */ } });
+  await privacySeen(ctx);
   const p = await ctx.newPage(), errors = errorsOf(p);
   await p.goto('https://i36o.web.app/'); await p.waitForTimeout(1200);
   const steps = [];

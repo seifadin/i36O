@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-pMer+oe1/mgeVItRhrAZp03JSOKiW8qhwnXXu3UdGME='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-DgoahvlsRYtRplMCqWd5NrxSD3Iab7s51QPGaUSeREA='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -349,6 +349,11 @@
 .tb-title { font-weight: 700; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height, 2); color: var(--toolbar-title); padding: 0 var(--i360-space-xs, 0.25rem); min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toolbar > .tb-title { flex: 1; text-align: end; }
+.i360-btn-ghost, .i360-chip, .i360-btn, .i360-list-item, .i360-fab, .i360-disclosure > summary {
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
 .i360-btn-ghost {
   position: relative;
   box-sizing: border-box;
@@ -364,9 +369,7 @@
   justify-content: center;
   gap: var(--i360-space-sm, 0.5rem);
   flex-shrink: 0;
-  cursor: pointer;
   font-size: var(--toolbar-text);
-  font-family: inherit;
   transition: background-color var(--i360-speed-quick, 0.15s), color var(--i360-speed-quick, 0.15s);
 }
 .toolbar .i360-btn-ghost { min-width: var(--toolbar-button-w); }
@@ -453,10 +456,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-full, 999px);
   background: var(--i360-surface, #FAF7F2);
   color: var(--i360-text, #0010CF);
-  font-family: inherit;
   font-size: var(--i360-text-size-sm, 0.875rem);
   line-height: var(--i360-line-height-ui, 1.6);
-  cursor: pointer;
 }
 .i360-chip[aria-pressed="true"] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
 .i360-chip-box {
@@ -475,12 +476,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-full, 999px);
   background: transparent;
   color: var(--i360-accent, #0010CF);
-  font-family: inherit;
   font-size: var(--i360-text-size, 1rem);
   font-weight: 700;
   line-height: var(--i360-line-height-ui, 1.6);
-  text-decoration: none;
-  cursor: pointer;
 }
 .i360-btn:hover:not(:disabled) { background: var(--i360-hover, #EEF2FF); }
 .i360-btn-primary, .i360-btn-primary[type], .i360-btn-primary:hover:not(:disabled) { background: var(--i360-accent, #0010CF); border-color: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
@@ -497,11 +495,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-lg, 0.5rem);
   color: var(--i360-text, #0010CF);
   padding: var(--i360-space-sm, 0.5rem);
-  font-family: inherit;
   font-size: var(--i360-text-size, 1rem);
   line-height: var(--i360-line-height-ui, 1.6);
-  text-decoration: none;
-  cursor: pointer;
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
@@ -541,7 +536,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   align-items: center;
   justify-content: center;
   padding: 0;
-  cursor: pointer;
   opacity: var(--i360-disabled-opacity, 0.4);
   transition: opacity var(--i360-speed, 0.2s);
 }
@@ -1132,6 +1126,23 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     };
   }
   var MD_READER_KEY = "i360.mdReader";
+  var APP_KEYS = Object.freeze({
+    privacy: "i360Privacy",
+    // the privacy notice was closed (App.tsx)
+    otaFailureSeen: "i360OtaFailureSeen",
+    // the update failure already shown (otaFailureNotice.ts)
+    feedbackMailto: "i360FeedbackMailto",
+    // the report address, for the crash screen (dataCache.tsx)
+    cacheSciences: "i360CacheSciences",
+    // the sciences, kept between starts (dataCache.tsx)
+    cacheQuran: "i360CacheQuran",
+    // the exegesis index, kept between starts (dataCache.tsx)
+    edition: "i360Edition",
+    // the last i360dbc Edition, Version and Revision seen
+    version: "i360Version",
+    // (dataCache.tsx: a change shows its notice)
+    revision: "i360Revision"
+  });
 
   // theme/site/theme-loader.js
   var THEMES = ["system", "light", "sepia", "dark"];
@@ -1509,6 +1520,16 @@ ${body}`;
       }
     }));
     return { source, books: itemBooks(catalog, source), text: texts.filter(Boolean).join("\n\n") };
+  }
+
+  // src/hash.js
+  function hashText(s) {
+    let h2 = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h2 ^= s.charCodeAt(i);
+      h2 = Math.imul(h2, 16777619);
+    }
+    return (h2 >>> 0).toString(36);
   }
 
   // src/components.js
@@ -2219,14 +2240,6 @@ ${body}`;
   var { get: storeGet, set: storeSet } = createStore("i360reader.");
   function fmtNum(s) {
     return toNumerals(String(s), state.numerals);
-  }
-  function hashText(s) {
-    let h2 = 2166136261;
-    for (let i = 0; i < s.length; i++) {
-      h2 ^= s.charCodeAt(i);
-      h2 = Math.imul(h2, 16777619);
-    }
-    return (h2 >>> 0).toString(36);
   }
   function detectDirection(text) {
     const sample = text.length > 2e5 ? text.slice(0, 2e5) : text;
@@ -5173,30 +5186,18 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     }
     return order;
   }
-  function sheetEndingBelow(y2) {
+  function firstSheetWhere(test) {
     const sheets = state.sheets;
-    let lo = 0, hi = sheets.length - 1, ans = 0;
-    while (lo <= hi) {
+    let lo = 0, hi = sheets.length;
+    while (lo < hi) {
       const mid = lo + hi >> 1;
-      if (sheets[mid].getBoundingClientRect().bottom > y2) {
-        ans = mid;
-        hi = mid - 1;
-      } else lo = mid + 1;
+      if (test(sheets[mid].getBoundingClientRect())) hi = mid;
+      else lo = mid + 1;
     }
-    return ans;
+    return lo;
   }
-  function sheetStartingAbove(y2) {
-    const sheets = state.sheets;
-    let lo = 0, hi = sheets.length - 1, ans = 0;
-    while (lo <= hi) {
-      const mid = lo + hi >> 1;
-      if (sheets[mid].getBoundingClientRect().top < y2) {
-        ans = mid;
-        lo = mid + 1;
-      } else hi = mid - 1;
-    }
-    return ans;
-  }
+  var sheetEndingBelow = (y2) => Math.max(0, Math.min(firstSheetWhere((r) => r.bottom > y2), state.sheets.length - 1));
+  var sheetStartingAbove = (y2) => Math.max(0, firstSheetWhere((r) => r.top >= y2) - 1);
   function sheetAtTop() {
     return sheetEndingBelow(viewerContainer.getBoundingClientRect().top);
   }

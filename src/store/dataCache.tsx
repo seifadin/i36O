@@ -8,7 +8,7 @@ import {
   Resource,
   QuranEntry,
 } from '@/api/dataSource'
-import { MD_READER_KEY } from '@i360/storage'
+import { APP_KEYS, MD_READER_KEY } from '@i360/storage'
 import { exegesisRows, findExegesisUrl as findExegesisUrlFn } from '@i360/exegesis'
 import { deviceStore } from '@/lib/deviceStorage'
 import { hasChanged, commitBaseline } from '@/lib/changeBaseline'
@@ -28,19 +28,16 @@ function saveCached<T>(cacheKey: string, data: T[]): void {
   deviceStore.set(cacheKey, data)
 }
 
-export const CACHE_KEY_SCIENCES = 'i360CacheSciences'
-const CACHE_KEY_QURAN = 'i360CacheQuran'
 
 // Small persisted copy of the feedback mailto: link. ErrorBoundary sits above
 // DataCacheProvider (main.tsx), so it reads localStorage directly; this key
 // works even if the full Sciences cache didn't survive or this session's fetch
 // hasn't finished. Sourced from i360dbs (i360dbc is never cached). Written on
-// every successful Sciences load.
-export const FEEDBACK_MAILTO_KEY = 'i360FeedbackMailto'
+// every successful Sciences load (APP_KEYS.feedbackMailto).
 
 function cacheFeedbackMailto(sciences: Science[]): void {
   const mailto = feedbackMailto(sciences)
-  if (mailto) deviceStore.set(FEEDBACK_MAILTO_KEY, mailto)
+  if (mailto) deviceStore.set(APP_KEYS.feedbackMailto, mailto)
   // Deliberately no else/removal branch: if the Feedback row is temporarily
   // absent from a given fetch (a transient Baserow hiccup, a momentary
   // filter mismatch), keep whatever was last successfully cached rather
@@ -98,6 +95,15 @@ interface ChangeFlags {
   versionChanged: boolean
   revisionChanged: boolean
 }
+
+// The i360dbc values whose change the app announces: each one's flag, its field and the name its
+// last value is saved under. The new value is compared at load and saved only once everything it
+// gates has loaded (changeBaseline.ts).
+const BASELINES = [
+  { flag: 'editionChanged', field: 'Edition', key: APP_KEYS.edition },
+  { flag: 'versionChanged', field: 'Version', key: APP_KEYS.version },
+  { flag: 'revisionChanged', field: 'Revision', key: APP_KEYS.revision },
+] as const satisfies readonly { flag: keyof ChangeFlags; field: keyof Resource; key: string }[]
 
 // The last real failure, kept through retries until a success: user-facing text plus the
 // technical cause, so a bug report says WHAT failed; network: whether the connection was to blame
@@ -166,15 +172,14 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
         setResource(globalResource)
         cacheMdReader(globalResource)
 
-        const editionChanged = hasChanged('i360Edition', globalResource?.Edition)
-        const versionChanged = hasChanged('i360Version', globalResource?.Version)
-        const revisionChanged = hasChanged('i360Revision', globalResource?.Revision)
+        const flags: ChangeFlags = { editionChanged: false, versionChanged: false, revisionChanged: false }
+        for (const b of BASELINES) flags[b.flag] = hasChanged(b.key, globalResource?.[b.field])
         stage = 'sciences/quran'
 
         // Sciences + Quran resolved concurrently — each independently cached-or-fetched
         const [freshSciences, freshQuran] = await Promise.all([
-          resolveCached(CACHE_KEY_SCIENCES, editionChanged, fetchSciences),
-          resolveCached(CACHE_KEY_QURAN, revisionChanged, fetchQuran),
+          resolveCached(APP_KEYS.cacheSciences, flags.editionChanged, fetchSciences),
+          resolveCached(APP_KEYS.cacheQuran, flags.revisionChanged, fetchQuran),
         ])
         if (cancelled) return
         setSciences(freshSciences)
@@ -183,10 +188,8 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
         // Everything the flags gate has loaded: only now record the new
         // baselines and surface the flags (no "new edition" notice for content
         // that never arrived).
-        commitBaseline('i360Edition', globalResource?.Edition)
-        commitBaseline('i360Version', globalResource?.Version)
-        commitBaseline('i360Revision', globalResource?.Revision)
-        setChangeFlags({ editionChanged, versionChanged, revisionChanged })
+        for (const b of BASELINES) commitBaseline(b.key, globalResource?.[b.field])
+        setChangeFlags(flags)
         setLastFailure(null)
 
         // Staged icon preloading by tier (§14e): preloading every icon at once (~50

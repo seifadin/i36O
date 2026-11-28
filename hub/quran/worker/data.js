@@ -11,9 +11,9 @@
 // Both were checked byte for byte against tanzil's own server (2026-11-23). Root search
 // ("Root <root>") needs word-root data tanzil doesn't offer for download: no results.
 
-const VERSES = 6236;
+import { MANIFEST_PATH, QURAN_TYPES, VERSES } from '../../src/quran-format.js';
+
 const SEARCH_TYPE = 'simple';
-const QURAN_TYPES = Object.freeze(['simple', 'simple-plain', 'simple-min', 'simple-clean', 'uthmani', 'uthmani-min']);
 // Texts kept in memory: the search text, plus the most recently used others (Cloudflare gives a
 // Worker 128 MB; a text takes about 1–3 MB).
 const KEEP = 10;
@@ -30,7 +30,7 @@ export function createStore({ libFetch, now = () => Date.now(), keep = KEEP, man
 
   async function getManifest() {
     if (manifest && now() - manifestAt < manifestTtl) return manifest;
-    const res = await libFetch('quran/manifest.json');
+    const res = await libFetch(MANIFEST_PATH);
     if (!res.ok) throw new Error(`lib manifest: HTTP ${res.status}`);
     const m = await res.json();
     if (!m || !m.tanzil || !m.tanzil.texts || !m.tanzil.texts[SEARCH_TYPE]) throw new Error('lib manifest: no Quran texts');

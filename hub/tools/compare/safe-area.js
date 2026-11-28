@@ -5,7 +5,7 @@
 // The new version's findings are listed on their own as well.
 //   node safe-area.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--out <folder>]
 import { options, versionFor } from './lib/versions.js';
-import { network } from './lib/browser.js';
+import { network, privacySeen } from './lib/browser.js';
 import { screens } from './lib/screens.js';
 import { DAY_CLOCK } from './lib/fakes.js';
 import { oldVsNew } from './lib/report.js';
@@ -58,7 +58,7 @@ async function run(browser, v) {
     for (const [layout, [w, h, insets]] of Object.entries(LAYOUTS)) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, ...(pg.clock ? { timezoneId: DAY_CLOCK.timezoneId, locale: DAY_CLOCK.locale } : {}) });
       await network(ctx, pg.hosts);
-      await ctx.addInitScript(() => { try { localStorage.setItem('i360Privacy', '1'); } catch { /* storage blocked */ } });
+      await privacySeen(ctx);
       const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 0, left: 0, right: 0, ...insets } });
       if (pg.clock) await p.clock.install({ time: DAY_CLOCK.time });

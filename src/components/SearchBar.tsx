@@ -4,6 +4,7 @@ import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
 import { isArabic, translateToArabic } from '@/api/translator'
 import { computeUseHuawei } from '@/hooks/usePlatform'
+import { useBriefly } from '@/hooks/useBriefly'
 import { openNewTab } from '@i360/platform'
 import { openResource } from '@/lib/openResource'
 import { i360Theme } from '@/lib/theme'
@@ -29,24 +30,13 @@ const EXEGESIS_PATTERN = /^\d+\.\d+$/
 type FlashIcon = 'invalid' | 'notfound' | 'openfailed' | null
 type SearchPhase = 'translating' | 'opening' | null
 
-// Small reusable brief-flash helper for Bot/Keyboard — they have no other
-// icon states, just "normal" vs. "briefly show a failure icon."
-function useBriefFlash(durationMs = 500): [boolean, () => void] {
-  const [active, setActive] = useState(false)
-  function trigger() {
-    setActive(true)
-    setTimeout(() => setActive(false), durationMs)
-  }
-  return [active, trigger]
-}
-
 const FLASH_MS = 500 // how long a status icon flashes
 
 export default function SearchBar() {
   const { state } = useAppState()
   const { resource, findExegesisUrl } = useDataCache()
 
-  const [EntityQueryTerm, setEntityQueryTerm] = useState('')
+  const [query, setQuery] = useState('')
   // One submit at a time: blocks double-taps while a search/exegesis open is
   // in flight (translation can take seconds). A ref, not state — two quick
   // taps can both land before a state update. Repeating a finished search is
@@ -59,7 +49,7 @@ export default function SearchBar() {
 
   // Brief post-submit flash (~500ms) — overrides the live icon momentarily
   // to signal invalid input or no exegesis match, then reverts automatically.
-  const [flash, setFlash] = useState<FlashIcon>(null)
+  const [flash, flashIconFor] = useBriefly<FlashIcon>(null, FLASH_MS)
 
   // Two distinct in-flight phases for the custom-search path:
   // 'translating' (ICON.translating) — only for non-Arabic text, during the MS
@@ -68,7 +58,7 @@ export default function SearchBar() {
   // exegesis path, which is a synchronous local lookup with no "in flight" state.
   const [searchPhase, setSearchPhase] = useState<SearchPhase>(null)
 
-  const trimmed = EntityQueryTerm.trim()
+  const trimmed = query.trim()
   // chapter.verse may be typed in any of the three digit sets (Arabic
   // keyboards often give ٠١٢٣ by default), and with the Arabic decimal
   // separator ٫ — read as Western digits and a dot (2026-10-21, §15t).
@@ -80,13 +70,9 @@ export default function SearchBar() {
     setOverrideArmed(prev => !prev)
   }
 
-  function flashIconFor(kind: 'invalid' | 'notfound' | 'openfailed') {
-    setFlash(kind)
-    setTimeout(() => setFlash(null), FLASH_MS)
-  }
-
-  const [botFailed, triggerBotFailed] = useBriefFlash()
-  const [keyboardFailed, triggerKeyboardFailed] = useBriefFlash()
+  // Bot and keyboard have no other icon states: their usual icon, or briefly the failure icon.
+  const [botFailed, flashBotFailed] = useBriefly(false, FLASH_MS)
+  const [keyboardFailed, flashKeyboardFailed] = useBriefly(false, FLASH_MS)
 
   // Keyboard + Bot URLs — derived from the cached i360dbc record (no fetch here)
   const useHuawei = computeUseHuawei(state.useWeb, state.isChina, state.useHMS)
@@ -184,7 +170,7 @@ export default function SearchBar() {
   async function handleBot() {
     if (!botUrl) return
     const opened = await openResource(botUrl, openCtx, 'bot')
-    if (!opened) triggerBotFailed()
+    if (!opened) flashBotFailed(true)
   }
 
   // Keyboard links are native-app deep links (install/open a keyboard app,
@@ -192,7 +178,7 @@ export default function SearchBar() {
   // externally, never routes through the useWeb-aware WebView logic.
   function handleKeyboard() {
     if (!keyboardUrl) return
-    if (!openNewTab(keyboardUrl)) triggerKeyboardFailed()
+    if (!openNewTab(keyboardUrl)) flashKeyboardFailed(true)
   }
 
   // Accessible name for the search-options button — mirrors the icon choice
@@ -264,8 +250,8 @@ export default function SearchBar() {
         <SearchField
           id="i360-search"
           name="search"
-          value={EntityQueryTerm}
-          onChange={e => setEntityQueryTerm(e.target.value)}
+          value={query}
+          onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSubmit()}
           placeholder={T.searchPlaceholder}
           aria-label={T.search}

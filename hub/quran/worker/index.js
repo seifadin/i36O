@@ -30,10 +30,22 @@ function storeFor(env) {
   return store;
 }
 
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
-  status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+// Our own answers: JSON, kept by a browser for cacheSeconds (none by default), as the Hijri
+// Worker's. tanzil's two answers keep tanzil's own form (data.js writes them as tanzil's server
+// does): their text and type only.
+const json = (body, status = 200, cacheSeconds = 0) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': cacheSeconds ? `public, max-age=${cacheSeconds}` : 'no-store'
+  }
 });
+const tanzilAnswer = (body, type) => new Response(body, { headers: { 'Content-Type': type } });
+// When the data can't be read: a 503 with the reason, never kept.
 const failed = (err) => new Response(`i360 quran Worker: ${err.message}`, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+const orFailed = async (answer) => { try { return await answer(); } catch (err) { return failed(err); } };
+// The exegesis index may be kept a few minutes: it changes only when the indexer publishes.
+const EXEGESIS_CACHE_SECONDS = 300;
 
 async function passThrough(request, url) {
   const upstream = await fetch(new Request(TANZIL_ORIGIN + url.pathname + url.search, request));
@@ -51,21 +63,13 @@ export default {
       try { return json(await s.health()); } catch (err) { return json({ ok: false, error: err.message }, 503); }
     }
     if (url.pathname === '/i360/exegesis') {
-      try {
-        return new Response(JSON.stringify(await s.exegesis()), {
-          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
-        });
-      } catch (err) { return failed(err); }
+      return orFailed(async () => json(await s.exegesis(), 200, EXEGESIS_CACHE_SECONDS));
     }
     if (request.method === 'POST' && url.pathname === '/php/get-aya.php') {
-      try {
-        return new Response(await s.getAya(await request.formData()), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
-      } catch (err) { return failed(err); }
+      return orFailed(async () => tanzilAnswer(await s.getAya(await request.formData()), 'application/json; charset=utf-8'));
     }
     if (request.method === 'POST' && url.pathname === '/php/search.php') {
-      try {
-        return new Response(await s.search(await request.formData()), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-      } catch (err) { return failed(err); }
+      return orFailed(async () => tanzilAnswer(await s.search(await request.formData()), 'text/plain; charset=utf-8'));
     }
     return passThrough(request, url);
   }

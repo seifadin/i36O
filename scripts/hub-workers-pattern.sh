@@ -6,4 +6,4 @@
 # here (§15az).
 THEME_WORKER_PATTERN='^hub/theme/|^hub/src/(net|digits|storage)\.js$'
 HIJRI_WORKER_PATTERN='^hub/hijri/|^hub/src/(net|digits)\.js$'
-QURAN_WORKER_PATTERN='^hub/quran/|^hub/src/sites\.js$'
+QURAN_WORKER_PATTERN='^hub/quran/|^hub/src/(sites|quran-format)\.js$'

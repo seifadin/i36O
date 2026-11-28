@@ -5,6 +5,7 @@ import { usePlatform } from '@/hooks/usePlatform'
 import { useOtaHealth } from '@/hooks/useOtaHealth'
 import { deviceStore } from '@/lib/deviceStorage'
 import { APP } from '@i360/locales'
+import { APP_KEYS } from '@i360/storage'
 import Dialog from '@/components/Dialog'
 import ReportNotice from '@/components/ReportNotice'
 
@@ -14,9 +15,8 @@ const Home = lazy(() => import('@/pages/Home'))
 
 // One-time privacy notice. The check is read-only: the key is written only
 // when the user actually dismisses the dialog (§14g).
-const PRIVACY_NOTICE_KEY = 'i360Privacy'
 function checkPrivacyNotice(): boolean {
-  return deviceStore.get<string | null>(PRIVACY_NOTICE_KEY, null) === null
+  return deviceStore.get<string | null>(APP_KEYS.privacy, null) === null
 }
 
 // Edition/Version/Revision notices, shown one at a time.
@@ -43,7 +43,7 @@ function AppShell() {
   // needsPrivacyNotice is cleared too, or the effect above would reopen the
   // dialog on every retry cycle (§14m).
   const handlePrivacyClose = useCallback(() => {
-    deviceStore.set(PRIVACY_NOTICE_KEY, '1')
+    deviceStore.set(APP_KEYS.privacy, '1')
     setNeedsPrivacyNotice(false)
     setPrivacyOpen(false)
   }, [])

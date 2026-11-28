@@ -32,3 +32,17 @@ export function createStore(prefix = '') {
 /** The Reader's public address from Baserow (i360dbc's MdReader): written by the app, read by the
  * Reader for "copy link" (i360-md-reader.md §4). */
 export const MD_READER_KEY = 'i360.mdReader';
+
+/** The names the i360إ app saves its own values under (its store has no prefix,
+ * src/lib/deviceStorage.ts), written once for the app and the comparison tools. Never rename one:
+ * what devices saved under the old name would be lost. */
+export const APP_KEYS = Object.freeze({
+  privacy: 'i360Privacy',                // the privacy notice was closed (App.tsx)
+  otaFailureSeen: 'i360OtaFailureSeen',  // the update failure already shown (otaFailureNotice.ts)
+  feedbackMailto: 'i360FeedbackMailto',  // the report address, for the crash screen (dataCache.tsx)
+  cacheSciences: 'i360CacheSciences',    // the sciences, kept between starts (dataCache.tsx)
+  cacheQuran: 'i360CacheQuran',          // the exegesis index, kept between starts (dataCache.tsx)
+  edition: 'i360Edition',                // the last i360dbc Edition, Version and Revision seen
+  version: 'i360Version',                // (dataCache.tsx: a change shows its notice)
+  revision: 'i360Revision'
+});

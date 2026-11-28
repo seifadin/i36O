@@ -40,6 +40,7 @@ import { writeBuild } from './index-writer.js';
 import * as QuranData from './quran-data.js';
 import * as ScienceIcons from './science-icons.js';
 import * as BookFormat from '../src/book-format.js';
+import { hashText } from '../src/hash.js';
 import * as SearchCore from '../src/search-core.js';
 import * as CseIndex from '../src/cse-index.js';
 import { LIB as LIB_URL, LIB_HOST } from '../src/sites.js';
@@ -138,7 +139,7 @@ const plannedSignature = (entries, books, icons) => signature({
 function libraryBooks(libraryDir) {
   if (!existsSync(libraryDir)) return [];
   return readdirSync(libraryDir).filter((f) => /\.(md|markdown)$/i.test(f)).sort()
-    .map((name) => { const raw = readFileSync(join(libraryDir, name), 'utf8'); return { name, hash: `${raw.length}:${hash(raw)}` }; });
+    .map((name) => { const raw = readFileSync(join(libraryDir, name), 'utf8'); return { name, hash: `${raw.length}:${hashText(raw)}` }; });
 }
 
 // The lib site's own files, published with every build.
@@ -177,7 +178,7 @@ async function fetchText(fetchFn, src, { libraryDir, archivePages }) {
   const local = localBookPath(libraryDir, src);
   if (local) {
     const raw = readFileSync(local, 'utf8');
-    return { pages: extract.bookPages(raw), fingerprint: `local:${raw.length}:${hash(raw)}` };
+    return { pages: extract.bookPages(raw), fingerprint: `local:${raw.length}:${hashText(raw)}` };
   }
   if (src.kind === 'archive-file') return archivePages((url, o) => inventory.fetchWithRetry(fetchFn, url, o), src);
   if (src.kind === 'wikimedia') return extract.wikimediaPages((url, o) => inventory.fetchWithRetry(fetchFn, url, o), src);
@@ -186,15 +187,9 @@ async function fetchText(fetchFn, src, { libraryDir, archivePages }) {
     const res = await inventory.fetchWithRetry(fetchFn, src.fetchUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = await res.text();
-    return { pages: extract.bookPages(raw), fingerprint: res.headers.get('etag') ? `etag:${res.headers.get('etag')}` : `len:${raw.length}:${hash(raw)}` };
+    return { pages: extract.bookPages(raw), fingerprint: res.headers.get('etag') ? `etag:${res.headers.get('etag')}` : `len:${raw.length}:${hashText(raw)}` };
   }
   return extract.webPages((url, o) => inventory.fetchWithRetry(fetchFn, url, o), src);
-}
-
-function hash(s) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return (h >>> 0).toString(36);
 }
 
 async function run({

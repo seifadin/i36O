@@ -110,6 +110,17 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toolbar > .tb-title { flex: 1; text-align: end; }
 
+/* ---------- Every clickable control's basics, written once (a control reset) ----------
+   The page's typeface, no link underline (a button or a row may be a link), the pointer. Each
+   component's own rule adds its look, size and line height. A plain class rule on purpose: Tailwind's
+   reset (the app, Daily Reflection) outweighs a :where() one. The search field keeps its own
+   font-family: a text box gets the text cursor, not the pointer. */
+.i360-btn-ghost, .i360-chip, .i360-btn, .i360-list-item, .i360-fab, .i360-disclosure > summary {
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 /* ---------- Its buttons ---------- */
 /* Ghost buttons (ghostButton()): no pill and no outline, a fill only when hovered or on — every bar's
    buttons, and any bare button beside a field or in a row. Pill buttons: .i360-btn, below. */
@@ -128,9 +139,7 @@
   justify-content: center;
   gap: var(--i360-space-sm, 0.5rem);
   flex-shrink: 0;
-  cursor: pointer;
   font-size: var(--toolbar-text);
-  font-family: inherit;
   transition: background-color var(--i360-speed-quick, 0.15s), color var(--i360-speed-quick, 0.15s);
 }
 .toolbar .i360-btn-ghost { min-width: var(--toolbar-button-w); }
@@ -261,10 +270,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-full, 999px);
   background: var(--i360-surface, #FAF7F2);
   color: var(--i360-text, #0010CF);
-  font-family: inherit;
   font-size: var(--i360-text-size-sm, 0.875rem);
   line-height: var(--i360-line-height-ui, 1.6);
-  cursor: pointer;
 }
 .i360-chip[aria-pressed="true"] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
 .i360-chip-box {
@@ -286,12 +293,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-full, 999px);
   background: transparent;
   color: var(--i360-accent, #0010CF);
-  font-family: inherit;
   font-size: var(--i360-text-size, 1rem);
   font-weight: 700;
   line-height: var(--i360-line-height-ui, 1.6);
-  text-decoration: none;
-  cursor: pointer;
 }
 .i360-btn:hover:not(:disabled) { background: var(--i360-hover, #EEF2FF); }
 .i360-btn-primary, .i360-btn-primary[type], .i360-btn-primary:hover:not(:disabled) { background: var(--i360-accent, #0010CF); border-color: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
@@ -313,11 +317,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-lg, 0.5rem);
   color: var(--i360-text, #0010CF);
   padding: var(--i360-space-sm, 0.5rem);
-  font-family: inherit;
   font-size: var(--i360-text-size, 1rem);
   line-height: var(--i360-line-height-ui, 1.6);
-  text-decoration: none;
-  cursor: pointer;
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
@@ -365,7 +366,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   align-items: center;
   justify-content: center;
   padding: 0;
-  cursor: pointer;
   opacity: var(--i360-disabled-opacity, 0.4);
   transition: opacity var(--i360-speed, 0.2s);
 }
@@ -452,7 +452,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   display: flex;
   align-items: center;
   gap: var(--i360-space-sm, 0.5rem);
-  cursor: pointer;
   user-select: none;
   color: var(--i360-text, #0010CF);
   font-weight: 400;

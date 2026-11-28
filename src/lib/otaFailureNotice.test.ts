@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import type { BundleInfo } from '@otakit/capacitor-updater'
-import { isNewFailure, markFailureSeen, OTA_FAILURE_SEEN_KEY } from '@/lib/otaFailureNotice'
+import { isNewFailure, markFailureSeen } from '@/lib/otaFailureNotice'
+import { APP_KEYS } from '@i360/storage'
 
 // localStorage, in memory (the tests run in plain Node).
 const store = new Map<string, string>()
@@ -26,7 +27,7 @@ describe('the rollback notice: once per failure (OtaKit keeps the last one for g
     expect(isNewFailure(f)).toBe(true)
     markFailureSeen(f)
     expect(isNewFailure(f)).toBe(false)
-    expect(JSON.parse(store.get(OTA_FAILURE_SEEN_KEY) ?? 'null')).toBe('bundle-1')   // stored as JSON
+    expect(JSON.parse(store.get(APP_KEYS.otaFailureSeen) ?? 'null')).toBe('bundle-1')   // stored as JSON
   })
 
   test('a later failure shows again', () => {

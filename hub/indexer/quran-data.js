@@ -29,11 +29,10 @@ import * as inventory from './inventory.js';
 import { mapLimit } from './map-limit.js';
 import { TANZIL_ORIGIN } from '../src/sites.js';
 import { exegesisRows } from '../src/exegesis.js';
+import { MANIFEST_PATH, QURAN_TYPES, VERSES } from '../src/quran-format.js';
 
 // Bump when the published files' shape changes: everything is redone.
 const FORMAT = 1;
-const VERSES = 6236;
-const QURAN_TYPES = Object.freeze(['simple', 'simple-plain', 'simple-min', 'simple-clean', 'uthmani', 'uthmani-min']);
 // Tanzil's download options that reproduce its Navigator's own text exactly.
 const QURAN_OPTIONS = 'marks=true&sajdah=true&tatweel=true&rub=true&stanween=true&outType=txt-2&agree=true';
 const TABLE_RESOURCES = '193270';   // i360dbc
@@ -121,7 +120,7 @@ async function plan({ fetchFn = fetch, key, loadPrevious, check = 'full', now = 
   tables = {}, log = console.log }) {
   const tableResources = tables.resources || TABLE_RESOURCES;
   const tableQuran = tables.quran || TABLE_QURAN;
-  const prev = await loadPrevious('quran/manifest.json').then((m) => (m && m.format === FORMAT ? m : null)).catch(() => null);
+  const prev = await loadPrevious(MANIFEST_PATH).then((m) => (m && m.format === FORMAT ? m : null)).catch(() => null);
   const prevTanzil = prev && prev.tanzil;   // null when tanzil couldn't be read last time either
   const prevTexts = prevTanzil ? prevTanzil.texts : {};
   const files = new Map();
@@ -208,8 +207,9 @@ async function write(planned, distDir) {
     mkdirSync(join(out, '..'), { recursive: true });
     writeFileSync(out, typeof content === 'string' ? content : JSON.stringify(content));
   });
-  mkdirSync(join(distDir, 'quran'), { recursive: true });
-  writeFileSync(join(distDir, 'quran', 'manifest.json'), JSON.stringify(planned.manifest));
+  const manifestFile = join(distDir, MANIFEST_PATH);
+  mkdirSync(join(manifestFile, '..'), { recursive: true });
+  writeFileSync(manifestFile, JSON.stringify(planned.manifest));
   return paths.length + 1;
 }
 

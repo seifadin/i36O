@@ -12,12 +12,11 @@
 
 set -e
 
-# One-key y/N answers: "y", "Y", or "غ" (the same key on an Arabic keyboard), read with
-# LC_ALL=C.UTF-8 so "غ" is one character in any locale (§15r).
-is_yes() { [[ $1 == [Yy] || $1 == 'غ' ]]; }
-
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
+
+# The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
+source "$REPO_ROOT/scripts/prompt.sh"
 
 source "$REPO_ROOT/scripts/native-pattern.sh"
 source "$REPO_ROOT/scripts/fix-ci-scripts-exec-bit.sh"
@@ -146,9 +145,7 @@ while true; do
   else
     LINE_COUNT=$(printf '%s\n' "$WHATS_NEW" | wc -l)
   fi
-  LC_ALL=C.UTF-8 read -p "  Captured $LINE_COUNT line(s). Use this? (y/N) " -n 1 -r CONFIRM < /dev/tty
-  echo
-  if is_yes "$CONFIRM"; then
+  if confirm "Captured $LINE_COUNT line(s). Use this?"; then
     break
   fi
   echo "  Let's try again."

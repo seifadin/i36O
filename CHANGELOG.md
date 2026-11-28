@@ -9,6 +9,7 @@ i360إ is an Arabic-only Islamic knowledge discovery app that organizes Islamic 
 ## [Unreleased] — live on the web and over the air (still version 0.14.0)
 
 ### Fixed
+- In the encyclopedia, a quick second tap on a bottom-bar switch keeps its tooltip up for the full time, and a search-bar failure icon shown twice in a row stays its full moment, instead of vanishing early (2026-11-28)
 - On the Quran page, when the browser blocks the new tab outright, the «تفسير» button now says it couldn't open the exegesis instead of doing nothing (2026-11-28)
 - On older phones and browsers (iPhones on iOS 15, Chrome before version 111), the divider lines between the science rows show again, as do the Markdown Reader's striped table rows and its reading-mode button's background (2026-11-28)
 - The release dates in «معلومات التطبيق» are held year first, like every numeric date in the encyclopedia, so the numerals setting or the device can no longer reorder them (2026-11-17)

@@ -393,26 +393,22 @@ function buildOrder(n, c) {
   return order;
 }
 
-// The sheet at the top of the view (binary search: sheets are in page order).
-// The first page whose bottom is below y, and the last page whose top is above y.
-function sheetEndingBelow(y) {
+// Which page sits at a height y of the view, by binary search: the first page for which test(its
+// box) is true. Pages are in order, so the test is false for every page before that one and true
+// from it on; state.sheets.length when it's true for none.
+function firstSheetWhere(test) {
   const sheets = state.sheets;
-  let lo = 0, hi = sheets.length - 1, ans = 0;
-  while (lo <= hi) {
+  let lo = 0, hi = sheets.length;
+  while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (sheets[mid].getBoundingClientRect().bottom > y) { ans = mid; hi = mid - 1; } else lo = mid + 1;
+    if (test(sheets[mid].getBoundingClientRect())) hi = mid; else lo = mid + 1;
   }
-  return ans;
+  return lo;
 }
-function sheetStartingAbove(y) {
-  const sheets = state.sheets;
-  let lo = 0, hi = sheets.length - 1, ans = 0;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    if (sheets[mid].getBoundingClientRect().top < y) { ans = mid; lo = mid + 1; } else hi = mid - 1;
-  }
-  return ans;
-}
+// The first page whose bottom is below y; the last page if none (the view past the book's end).
+const sheetEndingBelow = (y) => Math.max(0, Math.min(firstSheetWhere((r) => r.bottom > y), state.sheets.length - 1));
+// The last page whose top is above y; the first page if none.
+const sheetStartingAbove = (y) => Math.max(0, firstSheetWhere((r) => r.top >= y) - 1);
 function sheetAtTop() { return sheetEndingBelow(viewerContainer.getBoundingClientRect().top); }
 function sheetAtBottom() { return sheetStartingAbove(viewerContainer.getBoundingClientRect().bottom); }
 

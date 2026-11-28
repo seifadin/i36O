@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchJson, fetchWithTimeout } from '../src/net.js';
-import { createStore } from '../src/storage.js';
+import { APP_KEYS, MD_READER_KEY, createStore } from '../src/storage.js';
 
 const realFetch = globalThis.fetch;
 const answers = (...list) => {
@@ -74,4 +74,15 @@ test('createStore: JSON under the prefix; missing, empty or broken values give t
   assert.equal(s.get('a', 7), 7);
   assert.doesNotThrow(() => s.set('a', 1));
   delete globalThis.localStorage;
+});
+
+// The names devices already hold values under: renaming one would lose them.
+test('the saved names: the app\'s and the Reader link\'s, as devices hold them', () => {
+  assert.deepEqual({ ...APP_KEYS }, {
+    privacy: 'i360Privacy', otaFailureSeen: 'i360OtaFailureSeen', feedbackMailto: 'i360FeedbackMailto',
+    cacheSciences: 'i360CacheSciences', cacheQuran: 'i360CacheQuran',
+    edition: 'i360Edition', version: 'i360Version', revision: 'i360Revision'
+  });
+  assert.ok(Object.isFrozen(APP_KEYS));
+  assert.equal(MD_READER_KEY, 'i360.mdReader');
 });

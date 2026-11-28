@@ -5,7 +5,7 @@
 // Besides old vs new, any sideways scrolling in the new version is listed on its own.
 //   node sweep.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--out <folder>]
 import { options, versionFor } from './lib/versions.js';
-import { network } from './lib/browser.js';
+import { network, privacySeen } from './lib/browser.js';
 import { books } from './lib/fixtures.js';
 import { screens } from './lib/screens.js';
 import { DAY_CLOCK } from './lib/fakes.js';
@@ -47,7 +47,8 @@ const CASES = {
 async function sweepOne(browser, hosts, url, prepare, inApp = false, clock = false) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 800 }, ...(clock ? { timezoneId: DAY_CLOCK.timezoneId, locale: DAY_CLOCK.locale } : {}) });
   await network(ctx, hosts);
-  await ctx.addInitScript((native) => { try { localStorage.setItem('i360Privacy', '1'); } catch { /* storage blocked */ } if (native) window.Capacitor = { isNativePlatform: () => true }; }, inApp);
+  await privacySeen(ctx);
+  if (inApp) await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });
   const p = await ctx.newPage();
   if (clock) await p.clock.install({ time: DAY_CLOCK.time });
   await p.goto(url); await p.waitForTimeout(1000);
