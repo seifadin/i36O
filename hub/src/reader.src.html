@@ -84,35 +84,10 @@
     .toolbar-menu .status-icon { height: 2rem; padding: 0 var(--i360-space-sm); }
     .toolbar-menu .status-text { display: inline; }
 
-    /* Progress: its own row under the toolbar (the book starts below it), the label and the
-       bar on one line — downloading a book from lib, then building its pages. Two-digit
-       percentages in fixed-width digits, so the label never changes width. */
-    .progress {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: var(--i360-space-sm);
-      padding-top: var(--i360-space-xs);          /* its sides: .safe-sides */
-      padding-bottom: var(--i360-space-xs);
-      background: var(--i360-toolbar);
-      border-bottom: var(--i360-line-width) solid var(--i360-border);
-      font-size: var(--i360-text-size-sm);
-      line-height: var(--i360-line-height-ui);
-      color: var(--i360-text);
-    }
+    /* Progress: its own row under the toolbar (the book starts below it) — downloading a book from
+       lib, then building its pages. Its look: .i360-progress; its sides: .safe-sides. */
+    .progress { flex-shrink: 0; }
     body.reading .progress { display: none; }
-    .progress-text { white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-    .progress-track { display: block; flex: 1; min-width: 3rem; height: var(--i360-bar-width); background: var(--i360-rule); border-radius: var(--i360-radius-sm); overflow: hidden; }
-    .progress-fill { display: block; height: 100%; width: 0; background: var(--i360-accent); transition: width var(--i360-speed) linear; }
-    /* The moving stripe slides by transform, which the browser draws on its own track: it keeps
-       moving even while the page is busy (a margin animation froze with it, and looked stuck). */
-    .progress.indeterminate .progress-fill { width: 30%; will-change: transform; animation: progress-slide 1.2s ease-in-out infinite; }
-    /* Direction as the page shows it: the body's, set from the book (the html tag stays rtl). */
-    html[dir="rtl"] body:not([dir="ltr"]) .progress.indeterminate .progress-fill,
-    body[dir="rtl"] .progress.indeterminate .progress-fill { animation-name: progress-slide-rtl; }
-    @keyframes progress-slide { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
-    @keyframes progress-slide-rtl { from { transform: translateX(100%); } to { transform: translateX(-334%); } }
-    @media (prefers-reduced-motion: reduce) { .progress.indeterminate .progress-fill { animation: none; width: 100%; opacity: 0.4; } }
 
     /* The ⋮ menu's first row (search, «فتح ملف», the connection icon) shows once they fold into it. */
     .toolbar:not(.folded) #group-fold { display: none; }
@@ -428,27 +403,10 @@
     .panel-empty { padding: var(--i360-space-md); }   /* its look: .i360-empty */
 
     /* ---------- Reading mode ---------- */
-    .floating-btn {
-      position: fixed;
-      top: calc(var(--i360-space-sm) + env(safe-area-inset-top));
-      inset-inline-end: var(--i360-space-sm);
-      z-index: var(--i360-layer-dialog);
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: var(--i360-radius-full);
-      border: var(--i360-line-width) solid var(--i360-border);
-      background: color-mix(in srgb, var(--i360-toolbar) 85%, transparent);
-      color: var(--i360-icon);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: var(--i360-disabled-opacity);
-      transition: opacity var(--i360-speed);
-    }
-    .floating-btn:hover, .floating-btn:focus-visible { opacity: 1; }
+    /* The way out of reading mode: a floating button (.i360-fab), shown only while reading. */
+    .exit-reading { display: none; }
     body.reading .toolbar, body.reading .search-popup, body.reading .side-panel { display: none !important; }
-    body.reading .floating-btn { display: flex; }
+    body.reading .exit-reading { display: flex; }
 
     /* ---------- Toast ---------- */
     .toast {   /* its look: .i360-toast */
@@ -467,7 +425,7 @@
 
     @media print {
       body { height: auto; overflow: visible; background: #fff; }
-      .toolbar, .search-popup, .missing-pages-banner, .side-panel, .floating-btn, .toast, .empty-state { display: none !important; }
+      .toolbar, .search-popup, .missing-pages-banner, .side-panel, .exit-reading, .toast, .empty-state { display: none !important; }
       .viewer-container { overflow: visible; padding: 0; }
       .pages-wrapper { zoom: 1 !important; width: auto; }
       .page-sheet, .page-sheet.near { box-shadow: none; break-after: page; content-visibility: visible; min-height: 0; background: #fff; color: #000; }
@@ -548,10 +506,7 @@
 
   <!-- Progress while a book downloads and while its pages are built: a row of its own
        under the toolbar, so it never covers the book. -->
-  <div class="progress safe-sides" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden>
-    <span class="progress-text" id="progress-text"></span>
-    <span class="progress-track"><span class="progress-fill" id="progress-fill"></span></span>
-  </div>
+  <!--@@PROGRESS_ROW id="progress" class="progress safe-sides"@@-->
 
   <!-- Search -->
   <!--@@POPUP id="search-popup" class="search-popup" role="search"@@-->
@@ -580,9 +535,7 @@
     <div class="panel-body" id="panel-body"></div>
   </aside>
 
-  <button class="floating-btn" id="btn-exit-reading" type="button">
-    <svg class="icon" data-icon="exitReadingMode" data-lucide="minimize" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path></svg>
-  </button>
+  <!--@@FLOATING_BUTTON id="btn-exit-reading" icon="exitReadingMode" class="exit-reading"@@-->
 
   <!--@@TOAST id="toast" class="toast"@@--><!--@@/TOAST@@-->
 

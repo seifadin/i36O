@@ -19,7 +19,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const markup = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '');
 
 // Every shared component's own class: only its builder writes it.
-const COMPONENT_CLASS = /(?<![\w-])(toolbar-menu|tb-(?:title|start|main|end|group)|divider|sr-only|i360-(?:chip|field|btn|list-item|card|inset|popup|banner|toast|status|empty|rows|disclosure(?:-[a-z0-9]+)?|result(?:-[a-z0-9]+)?))(?![\w-])/;
+const COMPONENT_CLASS = /(?<![\w-])(toolbar-menu|tb-(?:title|start|main|end|group)|divider|sr-only|i360-(?:chip|field|btn|list-item|card|inset|popup|banner|toast|status|empty|rows|disclosure(?:-[a-z0-9]+)?|result(?:-[a-z0-9]+)?|progress(?:-[a-z0-9]+)?|fab(?:-[a-z0-9-]+)?))(?![\w-])/;
 // The bar itself, in a page's HTML (in a script, "toolbar" is also the Reader's id for it).
 const BAR_CLASS = /(?<![\w-])toolbar(?![\w-])/;
 
@@ -239,4 +239,16 @@ test('components: a result row — where it is and what it says, stacked (search
   assert.throws(() => C.resultRow({ layout: 'inline', text: 'x', level: 5 }), /inline result row/);
   assert.equal(C.box('card', { tag: 'article', class: 'page-sheet' }), '<article class="i360-card page-sheet"></article>');
   assert.equal(C.CLASS.card, 'i360-card');
+});
+
+test('components: a progress row (its words and bar, filled by setProgress) and a floating button (an icon pinned to a corner)', () => {
+  assert.equal(C.progressRow({ id: 'progress', class: 'progress safe-sides' }),
+    '<div class="i360-progress progress safe-sides" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="i360-progress-text" data-progress-text></span>'
+    + '<span class="i360-progress-track"><span class="i360-progress-fill" data-progress-fill></span></span></div>');
+  assert.equal(C.floatingButton({ id: 'btn-exit-reading', icon: SVG('x'), class: 'exit-reading' }),
+    `<button class="i360-fab i360-fab-top-end exit-reading" type="button" id="btn-exit-reading">${SVG('x')}</button>`);
+  assert.equal(C.floatingButton({ icon: SVG('x'), corner: 'bottom-start', label: 'أعلى' }),
+    `<button class="i360-fab i360-fab-bottom-start" type="button" title="أعلى" aria-label="أعلى">${SVG('x')}</button>`);
+  assert.throws(() => C.floatingButton({ label: 'x' }), /needs its icon/);
+  assert.throws(() => C.floatingButton({ icon: SVG('x'), corner: 'middle' }), /corner is top-end/);
 });

@@ -90,8 +90,6 @@ const statusIcon = $('status-icon');
 const btnOpenFile = $('btn-open-file');
 const tbTitle = $('tb-title');
 const progressEl = $('progress');
-const progressText = $('progress-text');
-const progressFill = $('progress-fill');
 const btnClose = $('btn-close');
 const fileInput = $('file-input');
 const missingPagesBanner = $('missing-pages-banner');
@@ -173,4 +171,4 @@ function wireState() {
   setInterval(() => { if (!document.hidden) void checkConnection(); }, CONNECTION_CHECK_MS);
 }
 
-export { btnBookmark, btnClose, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, checkConnection, detectDirection, emptyState, fileInput, fmtNum, hasVisibleContent, hashText, lang, lblOf, missingPagesBanner, missingPagesText, moreMenu, nextFrame, optDiacritics, optWord, pageNumInput, pagePos, pagesWrapper, panelBody, parseBook, progressEl, progressFill, progressText, search, searchCount, searchInput, searchPopup, searchResults, sidePanel, splitFootnotes, state, storeGet, storeSet, stripComments, t, tabBookmarks, tabContents, tbEnd, tbTitle, toWestern, toastEl, toolbar, totalPagesLabel, updateConnection, viewerContainer, volSelect, wireState };
+export { btnBookmark, btnClose, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, checkConnection, detectDirection, emptyState, fileInput, fmtNum, hasVisibleContent, hashText, lang, lblOf, missingPagesBanner, missingPagesText, moreMenu, nextFrame, optDiacritics, optWord, pageNumInput, pagePos, pagesWrapper, panelBody, parseBook, progressEl, search, searchCount, searchInput, searchPopup, searchResults, sidePanel, splitFootnotes, state, storeGet, storeSet, stripComments, t, tabBookmarks, tabContents, tbEnd, tbTitle, toWestern, toastEl, toolbar, totalPagesLabel, updateConnection, viewerContainer, volSelect, wireState };

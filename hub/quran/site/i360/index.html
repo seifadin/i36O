@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-PoYKCdDk5KGaLXyIPQKBnnn79LUchdljwvLPRnNvKC8='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-mbBDzrJoeVTds5y9eA5oGckx1ibpBzdMDNkLE/BTkVU='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -602,6 +602,64 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
 
+/* A progress row (progressRow(), setProgress() in page-chrome.js): a strip in the bars' colours with
+   its words and a bar on one line; numbers in fixed-width digits, so the words never change width.
+   The moving stripe (no total yet) slides by transform, which the browser draws on its own track: it
+   keeps moving while the page is busy (a margin animation froze with it). It slides the way the text
+   around it reads; still, a full faint bar, for those who ask for less motion. */
+.i360-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--i360-space-sm, 0.5rem);
+  padding-block: var(--i360-space-xs, 0.25rem);
+  background: var(--i360-toolbar, #FAF7F2);
+  border-bottom: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
+  font-size: var(--i360-text-size-sm, 0.875rem);
+  line-height: var(--i360-line-height-ui, 1.6);
+  color: var(--i360-text, #0010CF);
+}
+.i360-progress[hidden] { display: none; }
+.i360-progress-text { white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.i360-progress-track { display: block; flex: 1; min-width: 3rem; height: var(--i360-bar-width, 4px); background: var(--i360-rule, #CBD5E1); border-radius: var(--i360-radius-sm, 0.25rem); overflow: hidden; }
+.i360-progress-fill { display: block; height: 100%; width: 0; background: var(--i360-accent, #0010CF); transition: width var(--i360-speed, 0.2s) linear; }
+.i360-progress-indeterminate .i360-progress-fill { width: 30%; will-change: transform; animation: i360-progress-slide 1.2s ease-in-out infinite; }
+[dir="rtl"] .i360-progress-indeterminate .i360-progress-fill { animation-name: i360-progress-slide-rtl; }
+[dir="rtl"] [dir="ltr"] .i360-progress-indeterminate .i360-progress-fill { animation-name: i360-progress-slide; }
+@keyframes i360-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+@keyframes i360-progress-slide-rtl { from { transform: translateX(100%); } to { transform: translateX(-334%); } }
+@media (prefers-reduced-motion: reduce) { .i360-progress-indeterminate .i360-progress-fill { animation: none; width: 100%; opacity: 0.4; } }
+
+/* A floating button (floatingButton()): round, an icon alone, as tall as the bars, over the page in
+   a corner clear of the screen's edges and system bars; faint until pointed at or reached by
+   keyboard. Each page decides when it shows. */
+.i360-fab {
+  position: fixed;
+  z-index: var(--i360-layer-dialog, 50);
+  width: var(--i360-toolbar-h, 2.5rem);
+  height: var(--i360-toolbar-h, 2.5rem);
+  border-radius: var(--i360-radius-full, 999px);
+  border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
+  background: color-mix(in srgb, var(--i360-toolbar, #FAF7F2) 85%, transparent);
+  color: var(--i360-icon, #0010CF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  opacity: var(--i360-disabled-opacity, 0.4);
+  transition: opacity var(--i360-speed, 0.2s);
+}
+.i360-fab:hover, .i360-fab:focus-visible { opacity: 1; }
+.i360-fab svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
+.i360-fab-top-end, .i360-fab-top-start { top: calc(var(--i360-space-sm, 0.5rem) + env(safe-area-inset-top)); }
+.i360-fab-bottom-end, .i360-fab-bottom-start { bottom: calc(var(--i360-space-sm, 0.5rem) + env(safe-area-inset-bottom)); }
+/* The end and start sides' insets: right and left in left-to-right text, the other way round in right-to-left. */
+.i360-fab { --fab-end: env(safe-area-inset-right); --fab-start: env(safe-area-inset-left); }
+[dir="rtl"] .i360-fab { --fab-end: env(safe-area-inset-left); --fab-start: env(safe-area-inset-right); }
+[dir="rtl"] [dir="ltr"] .i360-fab { --fab-end: env(safe-area-inset-right); --fab-start: env(safe-area-inset-left); }
+.i360-fab-top-end, .i360-fab-bottom-end { inset-inline-end: calc(var(--i360-space-sm, 0.5rem) + var(--fab-end)); }
+.i360-fab-top-start, .i360-fab-bottom-start { inset-inline-start: calc(var(--i360-space-sm, 0.5rem) + var(--fab-start)); }
+
 /* A result row (resultRow(), on .i360-list-item): where something is, small and muted as every page
    number and count, and what it says. Stacked (search results): where above, the snippet in reading
    text; inline (contents, bookmarks): the text, then where at the line's end; a heading's level: 1
@@ -1011,6 +1069,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     search: ' type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"',
     number: ' type="text" inputmode="numeric" autocomplete="off"'
   });
+  var FAB_CORNERS = Object.freeze(["top-end", "top-start", "bottom-end", "bottom-start"]);
   var RESULT_LAYOUTS = Object.freeze(["stacked", "inline"]);
   var BOXES = Object.freeze({
     card: { cls: "i360-card", tags: ["section", "article", "div"] },
@@ -1041,6 +1100,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   var CLASS = Object.freeze({
     banner: BOXES.banner.cls,
     card: BOXES.card.cls,
+    progressMoving: "i360-progress-indeterminate",
     chipLabel: CLASS_CHIP_LABEL,
     title: TITLE,
     ghostButton: GHOST_BUTTON,

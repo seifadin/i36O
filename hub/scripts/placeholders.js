@@ -24,6 +24,8 @@
 //   <!--@@STATUS_LINE part="quran" class="mt-md"@@-->            (or id="status" keep: shown while empty)
 //   <!--@@ANNOUNCER id="announce"@@-->
 //   <!--@@EMPTY_STATE id="empty-state" class="empty-state"@@-->
+//   <!--@@PROGRESS_ROW id="progress" class="safe-sides"@@-->
+//   <!--@@FLOATING_BUTTON id="btn-exit-reading" icon="exitReadingMode" class="exit-reading"@@-->  (corner: top-end by default)
 //
 // A misspelled component, a missing field or an unknown meaning stops the build. A placeholder
 // with no attributes that isn't a component (<!--@@CSP@@-->) is build.js's own and is left for it;
@@ -75,6 +77,8 @@ const COMPONENTS = Object.freeze({
   STATUS_LINE: (a) => C.statusLine(a),
   ANNOUNCER: (a) => C.announcer(a),
   EMPTY_STATE: (a) => C.emptyState(a),
+  PROGRESS_ROW: (a) => C.progressRow(a),
+  FLOATING_BUTTON: (a, draw) => C.floatingButton({ ...a, icon: a.icon ? draw(a.icon) : undefined }),
 });
 
 // The page's HTML with every component written out.

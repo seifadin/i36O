@@ -20,17 +20,18 @@ const ALLOWED = {
     '0.9rem': 'the option tick box',
     '0.7rem': 'the tick inside it',
     '0px': 'no status-bar inset for the bottom bar',
-    '1px': 'the screen-reader-only box (.sr-only)'
+    '1px': 'the screen-reader-only box (.sr-only)',
+    '3rem': 'a progress bar\'s narrowest'
   },
   'theme/site/botpress.css': {},
   'src/reader.src.html': {
     '15rem': 'the narrowest page', '14rem': 'the title\'s widest', '1.75rem': 'page box and volume menu height',
     '3.4rem': 'page box width', '5.5rem': 'volume menu widest', '2rem': 'menu rows and small button heights',
-    '3rem': 'progress track narrowest', '2.8rem': 'page box when folded', '2.4rem': 'page box when dense',
+    '3rem': 'page padding (clamp)', '2.8rem': 'page box when folded', '2.4rem': 'page box when dense',
     '3.6rem': 'volume menu when dense', '22rem': 'empty-state text and search results height',
     '1.5rem': 'page padding (clamp)', '3.5rem': 'page padding (clamp)', '1.25rem': 'page padding (clamp)',
     '1rem': 'page padding (clamp)', '0.9rem': 'bookmark ribbon width', '1.6rem': 'bookmark ribbon height', '8rem': 'figure label narrowest',
-    '26rem': 'search pop-up width', '20rem': 'side panel width', '2.5rem': 'floating button size'
+    '26rem': 'search pop-up width', '20rem': 'side panel width'
   },
   'src/cse.src.html': { '2.75rem': 'search box and button height', '1.5rem': 'status line height (one line)' },
   'src/quran.src.html': { '48rem': 'tanzil\'s banner at most its own width (768 px)' },

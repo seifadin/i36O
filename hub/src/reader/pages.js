@@ -1,6 +1,6 @@
 // The Reader: from book text to pages — Markdown rendering (src/book-format.js), the integrity
 // check, footnotes, text maps, building the pages in slices, and rendering a book.
-import { el, setLabel } from '../page-chrome.js';
+import { el, setLabel, setProgress as fillProgress } from '../page-chrome.js';
 import { CLASS } from '../components.js';
 import { wait } from '../net.js';
 import * as BookFormat from '../book-format.js';
@@ -8,7 +8,7 @@ import * as marked from 'marked';
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import { oncePerFrame } from '../frame.js';
 import { BLOCK_SEL, QURAN_CLOSE, QURAN_OPEN } from './constants.js';
-import { btnSearchToggle, detectDirection, emptyState, fmtNum, hasVisibleContent, missingPagesBanner, missingPagesText, nextFrame, pagesWrapper, parseBook, progressEl, progressFill, progressText, search, searchInput, searchPopup, sidePanel, splitFootnotes, state, storeGet, stripComments, t, viewerContainer } from './state.js';
+import { btnSearchToggle, detectDirection, emptyState, fmtNum, hasVisibleContent, missingPagesBanner, missingPagesText, nextFrame, pagesWrapper, parseBook, progressEl, search, searchInput, searchPopup, sidePanel, splitFootnotes, state, storeGet, stripComments, t, viewerContainer } from './state.js';
 import { applyBookmarkRibbons, hashNamesPage, hashTargetIdx, isLinkable, queueSave, restorePosition, saveNow } from './position.js';
 import { updateScanButton } from './library.js';
 import { applyLocalization } from './view.js';
@@ -510,13 +510,9 @@ function setProgress(phase, done, total) {
   const key = `${phase}|${pct}|${state.numerals}|${state.dir}`;
   if (!progressEl.hidden && key === progressShown) return;   // only when the shown value changes
   progressShown = key;
-  progressEl.hidden = false;
-  progressEl.classList.toggle('indeterminate', pct == null);
   const sign = state.numerals === 'western' ? '%' : '٪';
-  progressText.textContent = fmtNum(pct == null ? t()[phase] : `${t()[phase]} ${String(pct).padStart(2, '0')}${sign}`);
-  progressFill.style.width = pct == null ? '' : `${pct}%`;
-  if (pct == null) progressEl.removeAttribute('aria-valuenow'); else progressEl.setAttribute('aria-valuenow', String(pct));
-  progressEl.setAttribute('aria-label', t()[phase]);
+  fillProgress(progressEl, { percent: pct, label: t()[phase],
+    text: fmtNum(pct == null ? t()[phase] : `${t()[phase]} ${String(pct).padStart(2, '0')}${sign}`) });
 }
 
 function hideProgress() { progressEl.hidden = true; }

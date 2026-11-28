@@ -123,6 +123,27 @@ function listItem(a = {}) {
     : `<button class="${classes('i360-list-item', a.class)}" type="button"${attributes(a)}${flags(a)}>${inner}</button>`;
 }
 
+// A progress row: its words and a bar, on one line, under a toolbar (the Reader's book downloading,
+// then building). Hidden until setProgress() (page-chrome.js) fills it: a percent fills the bar, none
+// shows a moving stripe; screen readers hear it as a progress bar. `id` (or `class`) for its script.
+function progressRow(a = {}) {
+  return `<div class="${classes('i360-progress', a.class)}"${attributes({ id: a.id, role: 'progressbar' })} aria-valuemin="0" aria-valuemax="100" hidden>`
+    + '<span class="i360-progress-text" data-progress-text></span><span class="i360-progress-track"><span class="i360-progress-fill" data-progress-fill></span></span></div>';
+}
+
+const FAB_CORNERS = Object.freeze(['top-end', 'top-start', 'bottom-end', 'bottom-start']);
+
+// A floating button: round, an icon alone, pinned to a corner of the screen (`corner`, top-end by
+// default) clear of its edges and of the system bars; faint until pointed at or reached by
+// keyboard, so it stays out of the text's way. `label` names it (or its script, by language). When
+// it shows is its page's (the Reader's leaves reading mode, so shows only there).
+function floatingButton(a = {}) {
+  if (!a.icon) throw new Error('a floating button needs its icon');
+  const corner = a.corner || 'top-end';
+  if (!FAB_CORNERS.includes(corner)) throw new Error(`a floating button's corner is ${FAB_CORNERS.join(', ')}, not "${a.corner}"`);
+  return `<button class="${classes(`i360-fab i360-fab-${corner}`, a.class)}" type="button"${attributes(a)}${flags(a)}>${a.icon}</button>`;
+}
+
 const RESULT = 'i360-result';
 const RESULT_LAYOUTS = Object.freeze(['stacked', 'inline']);
 
@@ -319,10 +340,10 @@ function cardFooter(a = {}) {
 // line becomes a banner on an error), to find components (a toolbar's buttons), or to give one to an
 // element made in bulk (the Reader's page sheets, thousands in a big book, are cards) — never
 // written out by hand.
-const CLASS = Object.freeze({ banner: BOXES.banner.cls, card: BOXES.card.cls, chipLabel: CLASS_CHIP_LABEL, title: TITLE, ghostButton: GHOST_BUTTON,
+const CLASS = Object.freeze({ banner: BOXES.banner.cls, card: BOXES.card.cls, progressMoving: 'i360-progress-indeterminate', chipLabel: CLASS_CHIP_LABEL, title: TITLE, ghostButton: GHOST_BUTTON,
   toolbarEnd: BOXES.toolbarEnd.cls, toolbarMenu: BOXES.toolbarMenu.cls });
 
 // BOXES and CARD_TONES are exported for the components' inventory and catalogue
 // (scripts/list-components.js, tools/catalogue/), which list every container and card colour.
-export { ghostButton, settingsButtons, toolbarTitle, divider, chip, field, button, listItem, box, disclosure, resultRow, dataIcon,
+export { ghostButton, settingsButtons, toolbarTitle, divider, chip, field, button, listItem, box, disclosure, resultRow, progressRow, floatingButton, dataIcon,
   cardHeader, cardFooter, statusLine, announcer, emptyState, CLASS, BOXES, CARD_TONES };

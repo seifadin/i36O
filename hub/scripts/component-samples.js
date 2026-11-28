@@ -76,6 +76,16 @@ const SAMPLES = Object.freeze({
     { name: 'محدّد', args: { text: 'English', 'aria-selected': 'true' } },
     { name: 'رابط', args: { text: 'صفحة الكتاب', href: '#' } },
   ],
+  progressRow: [
+    { name: 'بنسبة', args: { id: 'cat-progress' },
+      display: (html) => html.replace(' hidden>', ' aria-valuenow="42">').replace('data-progress-text></span>', 'data-progress-text>تجهيز الكتاب 42٪</span>').replace('data-progress-fill></span>', 'data-progress-fill style="width: 42%"></span>') },
+    { name: 'بلا نسبة', args: { id: 'cat-progress-moving' },
+      display: (html) => html.replace(' hidden>', '>').replace('class="i360-progress"', 'class="i360-progress i360-progress-indeterminate"').replace('data-progress-text></span>', 'data-progress-text>تنزيل الكتاب</span>') },
+  ],
+  floatingButton: [
+    { name: 'في ركن', args: { icon: icon('exitReadingMode'), label: 'إنهاء وضع القراءة' },
+      display: (html) => inCard(`<div class="relative" style="height: 4rem">${html.replace('class="i360-fab i360-fab-top-end"', 'class="i360-fab i360-fab-top-end" style="position: absolute"')}</div>`) },
+  ],
   resultRow: [
     { name: 'نتيجة بحث', args: { href: '#', where: 'ص 12', more: 'مواضع: 3', snippet: { before: '…قال الشيخ: ', hit: 'العلم', after: ' نور يقذفه الله في القلب…' } } },
     { name: 'نتيجة بحث، زر', args: { where: 'ص 4', snippet: { before: 'باب ', hit: 'العلم', after: ' وفضله' } } },

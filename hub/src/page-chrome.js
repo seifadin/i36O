@@ -91,6 +91,18 @@ export function setPressed(control, on) {
   control.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
+// A progress row (progressRow() in components.js): `percent` (0–100) fills its bar, none shows the
+// moving stripe (the total isn't known yet); `text` its words, `label` its name for screen readers.
+// Shows the row; hide it with row.hidden = true.
+export function setProgress(row, { percent = null, text = '', label = text } = {}) {
+  row.hidden = false;
+  row.classList.toggle(CLASS.progressMoving, percent == null);
+  row.querySelector('[data-progress-text]').textContent = text;
+  row.querySelector('[data-progress-fill]').style.width = percent == null ? '' : `${percent}%`;
+  if (percent == null) row.removeAttribute('aria-valuenow'); else row.setAttribute('aria-valuenow', String(percent));
+  row.setAttribute('aria-label', label);
+}
+
 // A status line (statusLine() in components.js): its words — text or nodes; none hides the line
 // unless it keeps its place — a retry button when `retry` gives its label and what a tap does, and
 // the notice's look on a failure (`error`). Every page's status goes through here.
