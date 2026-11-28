@@ -45,6 +45,9 @@
   --i360-quran-bg: rgba(46, 139, 87, 0.14);   /* the Quran's soft background (its colour at 14%) */
   --i360-note: #2A35C4;          /* footnotes */
   --i360-code: #F1ECE2;
+  --i360-code-stripe: rgba(241, 236, 226, 0.45);   /* every other table row in a book (the code colour at 45%) */
+  --i360-divider: rgba(203, 213, 225, 0.5);   /* the lines between list rows (the line colour at 50%) */
+  --i360-fab-bg: rgba(250, 247, 242, 0.85);   /* a floating button over the page (the bars' colour at 85%) */
   --i360-quote: #F4F0E8;
   --i360-input: #FAF7F2;
   --i360-focus: #0010CF;
@@ -135,6 +138,9 @@
   --i360-quran-bg: rgba(47, 90, 30, 0.14);
   --i360-note: #4a3c27;
   --i360-code: #efe5cf;
+  --i360-code-stripe: rgba(239, 229, 207, 0.45);
+  --i360-divider: rgba(214, 199, 166, 0.5);
+  --i360-fab-bg: rgba(246, 239, 223, 0.85);
   --i360-quote: #f1e7d1;
   --i360-input: #fffaf0;
   --i360-focus: #a16207;
@@ -180,6 +186,9 @@
   --i360-quran-bg: rgba(134, 239, 172, 0.14);
   --i360-note: #cbd5e1;
   --i360-code: #0f172a;
+  --i360-code-stripe: rgba(15, 23, 42, 0.45);
+  --i360-divider: rgba(51, 65, 85, 0.5);
+  --i360-fab-bg: rgba(17, 24, 39, 0.85);
   --i360-quote: #111827;
   --i360-input: #0f172a;
   --i360-focus: #38bdf8;

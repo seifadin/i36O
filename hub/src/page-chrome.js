@@ -45,7 +45,7 @@ export function setupClose(button, stepsBack = () => 1) {
 /* ---------- A toolbar that fits by measurement (claude/i360-hub.md §10 "Toolbars") ----------
    A bar lists what it folds away when room runs out, in order: `fold`, one entry per level. Level n
    = the first n entries folded. fit() tries level 0, 1, 2… with every button at its narrowest
-   (--toolbar-btn-min, src/page-chrome.css) and keeps the first level whose row fits; then every
+   (--toolbar-button-min, src/page-chrome.css) and keeps the first level whose row fits; then every
    button narrower than the bar is high widens, evenly, into the room left. Measured, never tied to
    screen widths, so it follows the language, labels, numerals and text size. An entry may:
      items: ['id', …]  move these (a group, a button…) to the slot `to` while folded, in this order,
@@ -96,7 +96,7 @@ export function setPressed(control, on) {
 // Shows the row; hide it with row.hidden = true.
 export function setProgress(row, { percent = null, text = '', label = text } = {}) {
   row.hidden = false;
-  row.classList.toggle(CLASS.progressMoving, percent == null);
+  row.classList.toggle(CLASS.progressIndeterminate, percent == null);
   row.querySelector('[data-progress-text]').textContent = text;
   row.querySelector('[data-progress-fill]').style.width = percent == null ? '' : `${percent}%`;
   if (percent == null) row.removeAttribute('aria-valuenow'); else row.setAttribute('aria-valuenow', String(percent));
@@ -163,7 +163,7 @@ export function fittingToolbar({ bar, fold = [] }) {
     return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need;
   };
 
-  const setWidth = (value) => bar.style.setProperty('--toolbar-btn-w', value);
+  const setWidth = (value) => bar.style.setProperty('--toolbar-button-w', value);
 
   // Every button narrower than the bar is high widens to one width, as far as the room allows:
   // the buttons' widths at their narrowest, filled up evenly from the narrowest one.
@@ -184,7 +184,7 @@ export function fittingToolbar({ bar, fold = [] }) {
   };
 
   return function fit() {
-    setWidth('var(--toolbar-btn-min)');
+    setWidth('var(--toolbar-button-min)');
     let room = 0;
     for (let level = 0; level <= levels.length; level++) {
       setLevel(level);

@@ -61,6 +61,9 @@ Every result also includes the page's uncaught errors, so a new error is a diffe
 - `versions.js` — the two versions from git, the app's build, command-line options.
 - `browser.js` — Playwright; pages served at their real addresses (`https://i36o.web.app/…`, the
   theme site) from local folders; every other request is cut off, so nothing reaches a real service.
+  Also the app's science rows to tap (`SCIENCE_ROW`, `CLOSED_SCIENCE_ROW`: the shared disclosure's
+  `<summary>`). The scripts read the pages' current markup only: versions from before the
+  unification (2026-11-28) can't be compared with them any more.
 - `fakes.js` — Baserow's tables (the app), and the verse, hadith and city search (Daily Reflection),
   the fixed clock.
 - `fixtures.js` — the test books (also as the lib site's books, for links) and the CSE test library, made on the fly from a fixed seed (the

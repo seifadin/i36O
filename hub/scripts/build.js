@@ -32,6 +32,7 @@
 // Editing the built pages by hand breaks those hashes: edit src/ and rebuild.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { writeComponents } from './placeholders.js';
+import { pruneUnused, stripComments } from './css.js';
 import { iconModule } from './icons.js';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -59,8 +60,9 @@ const theme = {
 };
 
 // The toolbar buttons every page shares, inlined into each page's <style>.
-const pageChrome = read('src/page-chrome.css').trim();
+const pageChrome = stripComments(read('src/page-chrome.css'));
 if (/<\/style/i.test(pageChrome)) throw new Error('src/page-chrome.css contains </style');
+if (!/\/\*! Icons: Lucide/.test(pageChrome)) throw new Error('src/page-chrome.css: the Lucide credit (/*! … */) is missing');
 
 // One page's script: src/<page>/main.js and what it imports, as one plain script.
 // The theme loader (an ES module, also served as one) finds theme.css and the fonts
@@ -110,11 +112,16 @@ function fill(html, placeholder, value) {
 function buildPage({ src, out, main, connectSrc, fills = [], imgSrc = "'none'", frameSrc = "'none'" }) {
   let html = writeComponents(read(src));
   for (const [placeholder, value] of fills) html = fill(html, placeholder, value);
-  html = fill(html, '/*@@PAGE_CHROME@@*/', pageChrome);
+  html = fill(html, '/*@@MAIN@@*/', main);
+  // The shared stylesheet without the components this page doesn't use (scripts/css.js), read off
+  // the page as it stands now: its markup, its own styles and its bundled script.
+  const usage = html.replace(/<style>[\s\S]*?<\/style>/g, (style) => style.replace(/\/\*(?!@@)[\s\S]*?\*\//g, ''));   // a comment naming a class doesn't use it
+  html = fill(html, '/*@@PAGE_CHROME@@*/', pruneUnused(pageChrome, usage));
   html = fill(html, '/*@@THEME_FALLBACK@@*/', theme.fallback);
   html = fill(html, '/*@@THEME_ORIGIN@@*/', THEME_ORIGIN);
   html = fill(html, '/*@@THEME_EARLY@@*/', theme.early);
-  html = fill(html, '/*@@MAIN@@*/', main);
+  // Every <style> without its comments, as the scripts are (the licence credits /*! … */ stay).
+  html = html.replace(/(<style>)([\s\S]*?)(<\/style>)/g, (_, open, css, close) => `${open}\n${stripComments(css)}\n${close}`);
   if (/fonts\.googleapis|fonts\.gstatic/.test(html)) throw new Error(`${src}: Google Fonts left in the page: fonts come from the theme site`);
   if (connectSrc !== '*') connectSrc = connectSrc === "'none'" ? THEME_ORIGIN : `${THEME_ORIGIN} ${connectSrc}`;
   checkInlineScripts(html, src);   // a script that doesn't parse stops the build (scripts/check-inline-scripts.js)

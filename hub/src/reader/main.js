@@ -8,7 +8,7 @@ import { fetchWithTimeout } from '../net.js';
 import { setPressed, setupClose } from '../page-chrome.js';
 import { TEXT_SCALES } from './constants.js';
 import { btnClose, btnOpenFile, btnSearchList, checkConnection, fileInput, hashText, optDiacritics, optWord, parseBook, search, state, storeGet, wireState } from './state.js';
-import { renderDocument, setProgress, wirePages } from './pages.js';
+import { renderDocument, showLoadProgress, wirePages } from './pages.js';
 import { wirePosition } from './position.js';
 import { renderEmpty, wireLibrary } from './library.js';
 import { applyLocalization, setTextScale, setZoom, updatePageWidth, wireView } from './view.js';
@@ -58,7 +58,7 @@ async function initApp() {
     const own = LibCopy.ownBook(fileUrl, window.location.href);
     if (own) {
       try {
-        setProgress('downloading', 0, 0);
+        showLoadProgress('downloading', 0, 0);
         // The limit covers waiting for the answer only, so a big book is never cut off mid-download.
         const response = await fetchWithTimeout(own);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -80,7 +80,7 @@ async function initApp() {
     // book at the end (the same shared parseBook; the same pages — test/lib-copy.test.js).
     const parts = [];
     try {
-      copy = await LibCopy.open(link, fetchWithTimeout, (done, total) => setProgress('downloading', done, total), (c, text) => { parts[c] = parseBook(text); });
+      copy = await LibCopy.open(link, fetchWithTimeout, (done, total) => showLoadProgress('downloading', done, total), (c, text) => { parts[c] = parseBook(text); });
     } catch {
       renderEmpty([{ type: 'unverified' }]);   // the lib site couldn't be asked
       void checkConnection();

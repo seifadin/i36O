@@ -340,7 +340,7 @@ function cardFooter(a = {}) {
 // line becomes a banner on an error), to find components (a toolbar's buttons), or to give one to an
 // element made in bulk (the Reader's page sheets, thousands in a big book, are cards) — never
 // written out by hand.
-const CLASS = Object.freeze({ banner: BOXES.banner.cls, card: BOXES.card.cls, progressMoving: 'i360-progress-indeterminate', chipLabel: CLASS_CHIP_LABEL, title: TITLE, ghostButton: GHOST_BUTTON,
+const CLASS = Object.freeze({ banner: BOXES.banner.cls, card: BOXES.card.cls, progressIndeterminate: 'i360-progress-indeterminate', chipLabel: CLASS_CHIP_LABEL, title: TITLE, ghostButton: GHOST_BUTTON,
   toolbarEnd: BOXES.toolbarEnd.cls, toolbarMenu: BOXES.toolbarMenu.cls });
 
 // BOXES and CARD_TONES are exported for the components' inventory and catalogue

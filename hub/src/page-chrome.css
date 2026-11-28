@@ -57,13 +57,13 @@
   --toolbar-menu-bg: var(--i360-surface, #FAF7F2);
   --toolbar-focus: var(--i360-focus, #0010CF);
 
-  --toolbar-btn-h: 2rem;    /* a button in the bar */
+  --toolbar-button-h: 2rem;    /* a button in the bar */
   --toolbar-text: var(--i360-text-size, 1rem);   /* the text on every button: numerals, a language, a label */
-  --toolbar-btn-min: var(--toolbar-btn-h);   /* its narrowest width */
+  --toolbar-button-min: var(--toolbar-button-h);   /* its narrowest width */
   /* A button's width in a bar: as wide as the bar is high, unless fittingToolbar() sets less on the
-     bar (between --toolbar-btn-min and this, by the room the bar has). A button showing text is
+     bar (between --toolbar-button-min and this, by the room the bar has). A button showing text is
      never narrower than its text. */
-  --toolbar-btn-w: var(--toolbar-h);
+  --toolbar-button-w: var(--toolbar-h);
 }
 
 /* ---------- The bar ---------- */
@@ -116,8 +116,8 @@
 .i360-btn-ghost {
   position: relative;       /* for the tap area below */
   box-sizing: border-box;
-  height: var(--toolbar-btn-h);
-  min-width: var(--toolbar-btn-min);
+  height: var(--toolbar-button-h);
+  min-width: var(--toolbar-button-min);
   padding: 0 var(--i360-space-sm, 0.5rem);
   border: none;
   border-radius: var(--i360-radius-lg, 0.5rem);
@@ -133,8 +133,8 @@
   font-family: inherit;
   transition: background-color var(--i360-speed-quick, 0.15s), color var(--i360-speed-quick, 0.15s);
 }
-.toolbar .i360-btn-ghost { min-width: var(--toolbar-btn-w); }
-.toolbar-menu .i360-btn-ghost { min-width: var(--toolbar-btn-min); }
+.toolbar .i360-btn-ghost { min-width: var(--toolbar-button-w); }
+.toolbar-menu .i360-btn-ghost { min-width: var(--toolbar-button-min); }
 .i360-btn-ghost:hover:not(:disabled), .i360-btn-ghost[aria-expanded="true"] { background-color: var(--toolbar-hover); color: var(--toolbar-icon-hover); }
 .i360-btn-ghost[aria-pressed="true"] { background-color: var(--toolbar-active); color: var(--toolbar-icon-hover); }
 /* Keyboard focus: one ring, shown only when a control is reached by keyboard — a thin gap in the
@@ -151,8 +151,9 @@
 }
 .i360-btn-ghost:disabled { opacity: var(--i360-disabled-opacity, 0.4); cursor: default; }
 
-/* Icons: Lucide (lucide.dev, ISC licence), drawn inline and tagged data-lucide on every page;
-   checked by scripts/icons.js. Their drawing style, for every icon on every page (each page sets
+/*! Icons: Lucide (lucide.dev), ISC licence */
+/* The icons are drawn inline and tagged data-lucide on every page; checked by scripts/icons.js (the
+   credit above is kept in every built page: the build leaves out every other comment). Their drawing style, for every icon on every page (each page sets
    only their sizes); a toolbar button's icon size. The app's icons come from lucide-react, which
    draws them in the same style itself. */
 svg[data-lucide] {
@@ -179,7 +180,7 @@ svg[data-lucide] {
 
 /* A pill button in a bar (the Reader's «فتح ملف», the quran page's «تفسير»): as tall as the bar's
    other buttons. */
-.toolbar .i360-btn { height: var(--toolbar-btn-h); padding: 0 var(--i360-space-sm, 0.5rem); }
+.toolbar .i360-btn { height: var(--toolbar-button-h); padding: 0 var(--i360-space-sm, 0.5rem); }
 
 /* The tap area, not drawn: each button in the bar reaches from the bar's top edge to its bottom, so
    it stays the bar's full height whatever the two heights above are. Sideways it is the button's
@@ -187,7 +188,7 @@ svg[data-lucide] {
 .toolbar .i360-btn-ghost::after {
   content: '';
   position: absolute;
-  inset: calc((var(--toolbar-btn-h) - var(--toolbar-h)) / 2) 0;
+  inset: calc((var(--toolbar-button-h) - var(--toolbar-h)) / 2) 0;
 }
 .toolbar-menu .i360-btn-ghost::after { content: none; }
 
@@ -214,11 +215,11 @@ svg[data-lucide] {
 
 /* ---------- A bar's last levels, when nothing more can fold (fittingToolbar()) ---------- */
 /* Closer together, then the narrowest buttons and the least padding, with no divider. */
-.toolbar-dense { --toolbar-btn-min: 1.85rem; gap: 0; }
+.toolbar-dense { --toolbar-button-min: 1.85rem; gap: 0; }
 .toolbar-dense :is(.tb-start, .tb-end, .tb-main) { gap: 0; }
 .toolbar-dense .tb-start > .divider { margin: 0; }
 .toolbar-dense .i360-btn-ghost { padding: 0 var(--i360-space-xs, 0.25rem); }
-.toolbar-densest { --toolbar-btn-min: 1.6rem; --toolbar-pad: var(--i360-space-xs, 0.25rem); }
+.toolbar-densest { --toolbar-button-min: 1.6rem; --toolbar-pad: var(--i360-space-xs, 0.25rem); }
 .toolbar-densest .i360-btn-ghost { padding: 0; }
 .toolbar-densest .tb-start > .divider { display: none; }
 
@@ -358,7 +359,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   height: var(--i360-toolbar-h, 2.5rem);
   border-radius: var(--i360-radius-full, 999px);
   border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
-  background: color-mix(in srgb, var(--i360-toolbar, #FAF7F2) 85%, transparent);
+  background: var(--i360-fab-bg, rgba(250, 247, 242, 0.85));
   color: var(--i360-icon, #0010CF);
   display: flex;
   align-items: center;
@@ -468,13 +469,19 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-disclosure-icon { color: var(--i360-link, #2E8B57); }
 .i360-disclosure:not([open]) > summary .i360-disclosure-chevron > :last-child,
 .i360-disclosure[open] > summary .i360-disclosure-chevron > :first-child { display: none; }
-/* Closed, the chevron points the way the text reads (chevron-left in Arabic and Urdu). */
-[dir="ltr"] .i360-disclosure-chevron > :first-child { transform: scaleX(-1); }
+/* Closed, the chevron points the way the text reads: chevron-left in right-to-left text, turned in
+   left-to-right — written as every rule that follows the text's direction here (the progress
+   stripe, the floating button): left-to-right first, [dir="rtl"] over it, [dir="rtl"] [dir="ltr"]
+   back again for left-to-right text inside right-to-left (the Reader's English books). */
+.i360-disclosure-chevron > :first-child { transform: scaleX(-1); }
+[dir="rtl"] .i360-disclosure-chevron > :first-child { transform: none; }
+[dir="rtl"] [dir="ltr"] .i360-disclosure-chevron > :first-child { transform: scaleX(-1); }
 .i360-disclosure-count { font-size: var(--i360-text-size-sm, 0.875rem); color: var(--i360-muted, #5A62C9); font-variant-numeric: tabular-nums; }
 
-/* A list of rows (box('rows')): a line between each, the theme's line colour at half strength (the
-   science accordions, at each level). */
-.i360-rows > * + * { border-top: var(--i360-line-width, 1px) solid color-mix(in srgb, var(--i360-rule, #CBD5E1) 50%, transparent); }
+/* A list of rows (box('rows')): a line between each, in the theme's divider colour (its line colour at
+   half strength; a plain colour, so browsers without color-mix() draw it too) — the science
+   accordions, at each level. */
+.i360-rows > * + * { border-top: var(--i360-line-width, 1px) solid var(--i360-divider, rgba(203, 213, 225, 0.5)); }
 
 /* A notice (an error, missing pages). */
 .i360-banner {

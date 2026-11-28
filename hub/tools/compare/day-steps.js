@@ -20,8 +20,8 @@ const state = () => {
   return {
     lang: document.documentElement.lang, dir: document.documentElement.dir, theme: document.documentElement.dataset.theme,
     title: document.querySelector('.tb-title').textContent.trim(), date: text('current-date'), hijri: text('hijri-date'), hijriSrc: text('hijri-source'),
-    verse: (text('quran-arabic') || '').slice(0, 20), tr: (text('quran-translation') || '').slice(0, 30), ref: text('quran-citation') ?? text('quran-ref'),
-    hadith: text('hadith-title'), grade: text('hadith-citation') ?? text('hadith-grade'),
+    verse: (text('quran-arabic') || '').slice(0, 20), tr: (text('quran-translation') || '').slice(0, 30), ref: text('quran-citation'),
+    hadith: text('hadith-title'), grade: text('hadith-citation'),
     prayers: [...grid.children].map((b) => b.textContent.trim().replace(/\s+/g, ' ')), prayerRows: new Set([...grid.children].map((b) => b.offsetTop)).size,
     next: next ? next.textContent.trim().replace(/\s+/g, ' ') : null,
     method: text('meta-method'), loc: text('meta-window.location'), tz: text('meta-timezone'),
@@ -33,9 +33,9 @@ const state = () => {
     settings: ['btn-theme', 'btn-numerals'].map((id) => { const b = document.getElementById(id); return [b.querySelector('svg')?.dataset.lucide || b.textContent.trim(), b.title, b.getAttribute('aria-label')]; }),
     madhab: [0, 1].map((i) => document.getElementById('school-' + i).getAttribute('aria-pressed') === 'true'),
     conv: {
-      dir: text('conv-dir') ?? (document.getElementById('conv-dir')?.textContent.trim() || null),   // a data-target before the shared button text d: document.getElementById('conv-d').value, m: document.getElementById('conv-m').value, y: document.getElementById('conv-y').value,
+      dir: document.getElementById('conv-dir')?.textContent.trim() || null, d: document.getElementById('conv-d').value, m: document.getElementById('conv-m').value, y: document.getElementById('conv-y').value,
       days: document.getElementById('conv-d').options.length - 1, alpha: text('conv-alpha'), iso: text('conv-iso'),
-      error: document.querySelector('[data-target="conv-error"]').hidden ? null : text('conv-error'), label: text('conv-source') ?? text('conv-label')
+      error: document.querySelector('[data-target="conv-error"]').hidden ? null : text('conv-error'), label: text('conv-source')
     },
     overflow: document.documentElement.scrollWidth > window.innerWidth
   };

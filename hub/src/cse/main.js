@@ -6,7 +6,7 @@ import * as CseIndex from '../cse-index.js';
 import * as CseView from '../cse-view.js';
 import { fetchWithTimeout } from '../net.js';
 import { LIB } from '../sites.js';
-import { $, IN_APP, drawSettingsButtons, el, fromMarkup, setPressed, setStatus as setLineStatus, setupClose, wireSettingsButtons } from '../page-chrome.js';
+import { $, IN_APP, drawSettingsButtons, el, fromMarkup, setPressed, setStatus, setupClose, wireSettingsButtons } from '../page-chrome.js';
 import { CLASS, box as componentBox, button, disclosure, resultRow } from '../components.js';
 import * as ICON from 'i360:icons';
 import { CSE as LOCALES } from '../locales.js';
@@ -71,8 +71,8 @@ function smallButton(cls, text, onClick) {
 
 /* ---------------- Status line ---------------- */
 // Its look and behaviour: the shared status line (statusLine(), setStatus() in page-chrome.js).
-function setStatus(text, { error = false, retry = null } = {}) {
-  setLineStatus(statusEl, { text: text ? fmt(text) : '', error, retry: retry && { label: T.retry, onClick: retry } });
+function showStatus(text, { error = false, retry = null } = {}) {
+  setStatus(statusEl, { text: text ? fmt(text) : '', error, retry: retry && { label: T.retry, onClick: retry } });
 }
 
 /* ---------------- Data ---------------- */
@@ -142,14 +142,14 @@ async function search(raw, { push = false } = {}) {
   syncAddress(q, push);
   setRobots(q);
   document.title = q ? `${q} — البحث في ${BRAND}` : `البحث في ${BRAND}`;
-  if (!q) { setStatus(''); aboutEl.hidden = false; return; }
+  if (!q) { showStatus(''); aboutEl.hidden = false; return; }
   aboutEl.hidden = true;
-  if (SearchCore.normalizeQuery(q, false).length < CseIndex.MIN_QUERY) { setStatus(T.tooShort(CseIndex.MIN_QUERY)); return; }
+  if (SearchCore.normalizeQuery(q, false).length < CseIndex.MIN_QUERY) { showStatus(T.tooShort(CseIndex.MIN_QUERY)); return; }
 
   try {
-    if (!state.catalog) { setStatus(T.loadingIndex); await loadCatalog(); }
+    if (!state.catalog) { showStatus(T.loadingIndex); await loadCatalog(); }
     if (run !== state.run) return;
-    setStatus(T.searching);
+    showStatus(T.searching);
     await runSearch(run, q);
   } catch (err) {
     if (run !== state.run) return;
@@ -160,7 +160,7 @@ async function search(raw, { push = false } = {}) {
       } catch { /* reported below */ }
     }
     resultsEl.textContent = '';
-    setStatus(state.catalog ? T.searchError : T.loadError, { error: true, retry: () => search(input.value) });
+    showStatus(state.catalog ? T.searchError : T.loadError, { error: true, retry: () => search(input.value) });
   }
 }
 
@@ -170,7 +170,7 @@ async function runSearch(run, q) {
   const gps = await searcher.candidates(q);
   if (run !== state.run) return;
   resultsEl.textContent = '';
-  if (gps.length === 0) { setStatus(T.noResults); return; }
+  if (gps.length === 0) { showStatus(T.noResults); return; }
 
   const hits = new Map();   // gp → Promise<hit | null>, shared by groups that list the same source
   const ctx = { run, q, searcher, opts, hits, majors: [], groups: [] };
@@ -269,10 +269,10 @@ function updateSummary(ctx) {
   if (exact) {
     let n = 0;
     for (const gp of pages) if (ctx.confirmed && ctx.confirmed.has(gp)) n++;
-    setStatus(n ? T.summary(fmtNum(n), fmtNum(ctx.groups.filter((g) => g.shown).length), true) : T.noResults);
+    showStatus(n ? T.summary(fmtNum(n), fmtNum(ctx.groups.filter((g) => g.shown).length), true) : T.noResults);
     if (!n) barEl.hidden = true;
   } else {
-    setStatus(T.summary(fmtNum(pages.size), fmtNum(ctx.groups.length), false));
+    showStatus(T.summary(fmtNum(pages.size), fmtNum(ctx.groups.length), false));
   }
 }
 

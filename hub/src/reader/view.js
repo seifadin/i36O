@@ -6,7 +6,7 @@ import { CLASS } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { TEXT_SCALES, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './constants.js';
 import * as ICON from 'i360:icons';
-import { btnClose, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, emptyState, fmtNum, lang, lblOf, missingPagesBanner, moreMenu, optDiacritics, optWord, pageNumInput, pagesWrapper, search, searchInput, searchPopup, sidePanel, state, storeSet, t, tabBookmarks, tabContents, tbTitle, updateConnection, viewerContainer, volSelect } from './state.js';
+import { btnClose, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, emptyStateEl, fmtNum, lang, lblOf, missingPagesBanner, moreMenu, optDiacritics, optWord, pageNumInput, pagesWrapper, search, searchInput, searchPopup, sidePanel, state, storeSet, t, tabBookmarks, tabContents, tbTitle, updateConnection, viewerContainer, volSelect } from './state.js';
 import { applyBlockDirs, applyNumerals, pageLabelText, queueNear, renderNotices } from './pages.js';
 import { updateBookmarkButton } from './position.js';
 import { buildVolumeSelect, findCurrentIdx, pinElement, scrollToSheet, updateCounter } from './nav.js';
@@ -69,8 +69,8 @@ function applyLocalization() {
   setLabel(btnClose, tr.close);
   updateConnection();
 
-  emptyState.textContent = fmtNum(tr.emptyHint);
-  emptyState.classList.toggle('visible', state.sheets.length === 0);
+  emptyStateEl.textContent = fmtNum(tr.emptyHint);
+  emptyStateEl.classList.toggle('visible', state.sheets.length === 0);
 
   renderNotices();
   updateSearchCountDisplay();

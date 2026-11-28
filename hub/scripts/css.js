@@ -1,0 +1,63 @@
+// The pages' CSS as the build writes it (scripts/build.js):
+// - stripComments(css): comments left out, as the bundled scripts' are (they stay in src/); a
+//   comment opened /*! is kept — the licence credits (Lucide's).
+// - pruneUnused(css, page): the shared stylesheet (src/page-chrome.css) without the rules of the
+//   shared components a page doesn't use. A rule naming a component's classes (.i360-chip, its
+//   .i360-chip-box…) is kept when the page names that component anywhere — its markup, its own
+//   styles, its bundled script (a builder it calls carries its class); a rule naming no component
+//   (the toolbar, the safe areas, the base) is always kept, and so is one naming any component the
+//   page uses. Keyframes go with the rules that run them. The app imports the whole file.
+
+// Every shared component's own class (src/components.js): a class is the component whose name is its
+// longest start (i360-btn-ghost-menu → i360-btn-ghost, i360-btn-sm → i360-btn).
+const COMPONENTS = Object.freeze(['i360-btn-ghost', 'i360-btn', 'i360-field', 'i360-chip', 'i360-list-item', 'i360-progress',
+  'i360-fab', 'i360-result', 'i360-popup', 'i360-toast', 'i360-status', 'i360-empty', 'i360-disclosure', 'i360-rows',
+  'i360-banner', 'i360-card', 'i360-inset']);
+
+const componentOf = (cls) => COMPONENTS.filter((c) => cls === c || cls.startsWith(`${c}-`)).sort((a, b) => b.length - a.length)[0] || null;
+
+function stripComments(css) {
+  return css.replace(/\/\*(?!!)[\s\S]*?\*\//g, '').replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trim();
+}
+
+// The top-level blocks of a stylesheet: [{ prelude, body }] (body: what is between the braces), and
+// what stands outside any block (a stray `;` or a kept /*! comment) as { text }.
+function blocks(css) {
+  const out = [];
+  let i = 0;
+  while (i < css.length) {
+    if (css.startsWith('/*', i)) { const end = css.indexOf('*/', i + 2); out.push({ text: css.slice(i, end + 2) }); i = end + 2; continue; }
+    const open = css.indexOf('{', i);
+    if (open === -1) { if (css.slice(i).trim()) out.push({ text: css.slice(i) }); break; }
+    let depth = 1, j = open + 1;
+    for (; j < css.length && depth; j++) { if (css[j] === '{') depth++; else if (css[j] === '}') depth--; }
+    out.push({ prelude: css.slice(i, open).trim(), body: css.slice(open + 1, j - 1) });
+    i = j;
+  }
+  return out;
+}
+
+function pruneUnused(css, page) {
+  const used = new Set(COMPONENTS.filter((c) => new RegExp(`(?<![\\w-])${c}(?![\\w-])`).test(page)));
+  const keepRule = (prelude) => {
+    const parts = [...prelude.matchAll(/\.(i360-[a-z0-9-]+)/g)].map((m) => componentOf(m[1]));
+    if (parts.length === 0 || parts.includes(null)) return true;   // no component named, or one that isn't listed
+    return parts.some((c) => used.has(c));
+  };
+  const walk = (text) => blocks(text).map((b) => {
+    if (b.text !== undefined) return b.text;
+    if (/^@(media|supports)\b/.test(b.prelude)) {
+      const inner = walk(b.body).map((p) => (typeof p === 'string' ? p : p.text)).filter((p) => p.trim()).join('\n');
+      return inner ? `${b.prelude} {\n${inner}\n}` : '';
+    }
+    if (/^@keyframes\b/.test(b.prelude)) return { keyframes: b.prelude.split(/\s+/)[1], text: `${b.prelude} {${b.body}}` };
+    if (b.prelude.startsWith('@')) return `${b.prelude} {${b.body}}`;
+    return keepRule(b.prelude) ? `${b.prelude} {${b.body}}` : '';
+  });
+  const parts = walk(css);
+  const rest = parts.filter((p) => typeof p === 'string').join('\n');
+  return parts.map((p) => (typeof p === 'string' ? p : new RegExp(`\\b${p.keyframes}\\b`).test(rest) ? p.text : ''))
+    .filter((p) => p.trim()).join('\n');
+}
+
+export { COMPONENTS, componentOf, stripComments, pruneUnused };

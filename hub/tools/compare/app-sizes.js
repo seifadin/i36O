@@ -21,7 +21,7 @@ const measure = (row) => {
     title: size(title),
     major: size(rows.find((b) => !b.textContent.includes('فرع') && !b.textContent.includes('مصدر'))),
     intermediate: size(rows.find((b) => b.textContent.includes('فرع'))),
-    minor: size([...document.querySelectorAll('main button:not([aria-expanded])')].find((b) => b.textContent.includes('مصدر'))),
+    minor: size([...document.querySelectorAll('main button')].find((b) => b.textContent.includes('مصدر'))),
     overflow: document.documentElement.scrollWidth > window.innerWidth
   };
 };

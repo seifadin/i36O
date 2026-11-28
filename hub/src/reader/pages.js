@@ -1,6 +1,6 @@
 // The Reader: from book text to pages — Markdown rendering (src/book-format.js), the integrity
 // check, footnotes, text maps, building the pages in slices, and rendering a book.
-import { el, setLabel, setProgress as fillProgress } from '../page-chrome.js';
+import { el, setLabel, setProgress } from '../page-chrome.js';
 import { CLASS } from '../components.js';
 import { wait } from '../net.js';
 import * as BookFormat from '../book-format.js';
@@ -8,7 +8,7 @@ import * as marked from 'marked';
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import { oncePerFrame } from '../frame.js';
 import { BLOCK_SEL, QURAN_CLOSE, QURAN_OPEN } from './constants.js';
-import { btnSearchToggle, detectDirection, emptyState, fmtNum, hasVisibleContent, missingPagesBanner, missingPagesText, nextFrame, pagesWrapper, parseBook, progressEl, search, searchInput, searchPopup, sidePanel, splitFootnotes, state, storeGet, stripComments, t, viewerContainer } from './state.js';
+import { btnSearchToggle, detectDirection, emptyStateEl, fmtNum, hasVisibleContent, missingPagesBanner, missingPagesText, nextFrame, pagesWrapper, parseBook, progressEl, search, searchInput, searchPopup, sidePanel, splitFootnotes, state, storeGet, stripComments, t, viewerContainer } from './state.js';
 import { applyBookmarkRibbons, hashNamesPage, hashTargetIdx, isLinkable, queueSave, restorePosition, saveNow } from './position.js';
 import { updateScanButton } from './library.js';
 import { applyLocalization } from './view.js';
@@ -487,14 +487,14 @@ async function buildSheets(run, onReady, center) {
     else if (anchor) keepAnchor(anchor);
     queueNear();
     if (state.built < n) {
-      setProgress('building', state.built, n);
+      showLoadProgress('building', state.built, n);
       await nextFrame();
       await nextFrame();      // one frame left free, so input always finds a quiet moment
     }
   }
   if (run !== buildRun) return;
   if (!ready) onReady();
-  hideProgress();
+  hideLoadProgress();
   setSearchReady(true);
   applyBookmarkRibbons();
   if (sidePanel.classList.contains('open')) renderPanel();
@@ -502,20 +502,20 @@ async function buildSheets(run, onReady, center) {
 }
 
 /* The progress bar: phase 'downloading' or 'building'; done/total give the percentage
-   (none known → a moving bar). hideProgress() when the book is ready or closed. */
+   (none known → a moving bar). hideLoadProgress() when the book is ready or closed. */
 let progressShown = '';
-function setProgress(phase, done, total) {
+function showLoadProgress(phase, done, total) {
   // 00–99: the row is gone at 100.
   const pct = total > 0 ? Math.min(99, Math.floor((done / total) * 100)) : null;
   const key = `${phase}|${pct}|${state.numerals}|${state.dir}`;
   if (!progressEl.hidden && key === progressShown) return;   // only when the shown value changes
   progressShown = key;
   const sign = state.numerals === 'western' ? '%' : '٪';
-  fillProgress(progressEl, { percent: pct, label: t()[phase],
+  setProgress(progressEl, { percent: pct, label: t()[phase],
     text: fmtNum(pct == null ? t()[phase] : `${t()[phase]} ${String(pct).padStart(2, '0')}${sign}`) });
 }
 
-function hideProgress() { progressEl.hidden = true; }
+function hideLoadProgress() { progressEl.hidden = true; }
 
 function setSearchReady(ready) {
   btnSearchToggle.disabled = !ready;
@@ -532,7 +532,7 @@ async function renderDocument(rawText, extraNotices, key, parsedAlready) {
   clearSearch();
   search.indexes = {};
   setSearchReady(false);
-  setProgress('building', 0, 0);
+  showLoadProgress('building', 0, 0);
   // The preparation is split by frames too, so even a huge book never holds the screen.
   await nextFrame();
   if (run !== buildRun) return;
@@ -569,7 +569,7 @@ async function renderDocument(rawText, extraNotices, key, parsedAlready) {
   state.sheets = sheets;
   nearFrom = 0; nearTo = -1;
   updateNear();
-  emptyState.classList.toggle('visible', state.sheets.length === 0);
+  emptyStateEl.classList.toggle('visible', state.sheets.length === 0);
 
   buildVolumeSelect();
   viewerContainer.scrollTop = 0;
@@ -603,4 +603,4 @@ function wirePages() {
   document.addEventListener('keydown', pauseForInput, { capture: true, passive: true });
 }
 
-export { applyBlockDirs, applyNumerals, cancelBuild, hideProgress, isBuilding, pageLabelText, queueNear, renderDocument, renderNotices, setProgress, setSearchReady, updateNear, wirePages };
+export { applyBlockDirs, applyNumerals, cancelBuild, hideLoadProgress, isBuilding, pageLabelText, queueNear, renderDocument, renderNotices, showLoadProgress, setSearchReady, updateNear, wirePages };

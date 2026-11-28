@@ -53,18 +53,21 @@ src/icons.js          ICON_SEMANTICS: each meaning's Lucide icon, decided once �
                       (data-icon + data-lucide, checked and redrawn by scripts/icons.js; page scripts import them
                       by meaning from 'i360:icons', drawn by the build), the app maps them in src/lib/icons.ts
                       (@i360/icons). Lucide's version: `npm run lucide -- <version>` at the root
-src/components.js     the shared components (toolbar and label buttons, fields, chips, boxes, card headers…), each
+src/components.js     the shared components (ghost and pill buttons, fields, chips, boxes, disclosures, result rows…), each
                       written once: page HTML placeholders (scripts/placeholders.js) and page scripts call the same
                       builders; the app's twins in src/components/shared.tsx are parity-tested against them
 COMPONENTS.md         every component — the shared ones (builder, placeholder, class, React twin, where used), the
                       app's own React ones and each page's own classes — rewritten by every `npm run build`
                       (alone: `npm run components`, scripts/list-components.js); a test fails when it is out of date
+scripts/css.js        the pages' CSS as built: comments left out (the Lucide credit kept), and page-chrome.css
+                      without the shared components a page doesn't use (the app imports the whole file)
 scripts/component-samples.js  an example of each shared component, in each state (for the catalogue; a test
                       fails when a component has none)
 library/books/        our own books     → lib.i36o.workers.dev/books/ (published by the CSE index workflow)
 indexer/wrangler.jsonc  the lib Worker (lib.i36o.workers.dev: the CSE build, our books and quran/, files only)
 indexer/quran-data.js tanzil's Quran texts and translations and the exegesis index → lib's quran/ (every CSE build)
-indexer/science-icons.js  once a quarter, the science icons in Baserow checked against the pinned Lucide (report only)
+indexer/science-icons.js  the science icons named in Baserow: drawn into the CSE's catalog with every build, and
+                      once a quarter checked against the pinned Lucide (report only)
 indexer/map-limit.js  mapLimit(): many fetches or writes, a few at a time (every indexer step)
 quran/                the quran Worker (quran.i36o.workers.dev): tanzil's Navigator from our address, its two
                       data scripts answered from lib (worker/data.js), the page (site/i360/) — i360-quran.md

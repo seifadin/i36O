@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-aFGmTk4cQAgO4DCM8adaNdBH6AEn8YZuYB0hfPgnU4k='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-m9zwksxL22J/zvH9PhWpdMgE25Qd6Vx1+ozMlj37OdI='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -31,6 +31,9 @@
   --i360-quran-bg: rgba(46, 139, 87, 0.14);
   --i360-note: #2A35C4;
   --i360-code: #F1ECE2;
+  --i360-code-stripe: rgba(241, 236, 226, 0.45);
+  --i360-divider: rgba(203, 213, 225, 0.5);
+  --i360-fab-bg: rgba(250, 247, 242, 0.85);
   --i360-quote: #F4F0E8;
   --i360-input: #FAF7F2;
   --i360-focus: #0010CF;
@@ -111,6 +114,9 @@
   --i360-quran-bg: rgba(47, 90, 30, 0.14);
   --i360-note: #4a3c27;
   --i360-code: #efe5cf;
+  --i360-code-stripe: rgba(239, 229, 207, 0.45);
+  --i360-divider: rgba(214, 199, 166, 0.5);
+  --i360-fab-bg: rgba(246, 239, 223, 0.85);
   --i360-quote: #f1e7d1;
   --i360-input: #fffaf0;
   --i360-focus: #a16207;
@@ -155,6 +161,9 @@
   --i360-quran-bg: rgba(134, 239, 172, 0.14);
   --i360-note: #cbd5e1;
   --i360-code: #0f172a;
+  --i360-code-stripe: rgba(15, 23, 42, 0.45);
+  --i360-divider: rgba(51, 65, 85, 0.5);
+  --i360-fab-bg: rgba(17, 24, 39, 0.85);
   --i360-quote: #111827;
   --i360-input: #0f172a;
   --i360-focus: #38bdf8;
@@ -262,19 +271,15 @@
   <link rel="preconnect" href="https://theme.i36o.workers.dev" crossorigin>
 
   <style>
-    /* Colours: the shared theme's own variables (--i360-…, hub/theme/site/theme.css), used directly;
-       the theme is <html data-theme="…">. The desk behind the pages: --i360-frame. */
-    :root {
-      --page-w: var(--i360-content-width);   /* set from JS: min(--page-max, available width), in px */
-      --page-max: var(--i360-content-width);   /* widest page: about an A4 sheet at the reader's own font size */
-      --page-min: 15rem;            /* narrowest page */
-      --text-scale: 1;              /* text size, separate from zoom */
-      --container-gap: var(--safe-gap);   /* the shared gap (page-chrome.css), also between pages */
+:root {
+      --page-w: var(--i360-content-width);
+      --page-max: var(--i360-content-width);
+      --page-min: 15rem;
+      --text-scale: 1;
+      --container-gap: var(--safe-gap);
     }
-
-
     body {
-      font-family: var(--i360-font);   /* Amiri, from the shared theme */
+      font-family: var(--i360-font);
       background-color: var(--i360-frame);
       color: var(--i360-text);
       height: 100vh;
@@ -283,41 +288,8 @@
       flex-direction: column;
       overflow: hidden;
     }
-
-    /* ---------- Toolbar ---------- */
-    /* Every i360 toolbar: the hub pages' (the Reader, the i360 CSE, Daily Reflection) and the app's
-   bottom bar (i360-hub.md §10 "Toolbars"). scripts/build.js inlines this file into each page's own
-   <style>, before the page's rules; the app imports it (src/index.css). A page only places its bar
-   in the page (z-index, and its own content such as the Reader's page number); how a bar folds and
-   widens its buttons by measurement is fittingToolbar() in src/page-chrome.js.
-
-   A bar is class="toolbar", plus, where needed (modifiers, combined freely):
-     toolbar-bottom   at the bottom of the screen (no status bar to clear) — the app's
-     toolbar-sticky   stays at the top while the page scrolls — Daily Reflection's
-   and, as a value, --toolbar-row-w: the width its row lines up with (a page column); by default the
-   row spans the bar. Inside it: .tb-start (the settings: ⋮ where there is one · theme · numerals ·
-   language), .tb-main (a middle that grows, its groups centred), .tb-title, .tb-end; .tb-group (a
-   group of buttons), .divider, and .toolbar-menu (the ⋮ menu that opens from the bar). */
-/* The hub pages' base (<body class="i360-page">): every element sized the same way and with no
-   built-in spacing, and `hidden` always wins. :where() adds no weight, so each page's own rules still
-   win, exactly as when every page wrote these itself; Daily Reflection gets the same from Tailwind's
-   base. The app has no such class, so it never gets them. */
-:where(.i360-page), :where(.i360-page) * { box-sizing: border-box; margin: 0; padding: 0; }
+    :where(.i360-page), :where(.i360-page) * { box-sizing: border-box; margin: 0; padding: 0; }
 :where(.i360-page) [hidden] { display: none !important; }
-
-/* ---------- Clear of the screen's edges (every i360 page, the app's included) ---------- */
-/* Content keeps out of the parts of the screen the system uses — the status bar, the home indicator, a
-   camera notch in landscape, the iPhone Duo's status-bar strip down one side — by each side's inset, as
-   the device reports it (env(), 0 where there is none), plus one gap, the same on every page, from the
-   room there is: closer on a phone, wider on a big screen. Padding inside a control is not this gap
-   (it follows the text: the buttons, the pages' own fields).
-     safe-area          a page's content area: all four sides
-     safe-area-top-bar  …with a toolbar above it, which already clears the top (.toolbar)
-     safe-sides         a full-width row whose background reaches the edges: its content clears the
-                        sides; --safe-level (1 by default) multiplies the gap, for indented levels
-     safe-edges         a page made of such rows (the app's home): clears only the top and bottom
-   A page that takes one of these sets none of those paddings itself (its own rules come later and
-   would replace them). */
 :root { --safe-gap: var(--i360-gap, clamp(0.75rem, 2vw, 1.5rem)); }
 .safe-area {
   padding: calc(var(--safe-gap) + env(safe-area-inset-top)) calc(var(--safe-gap) + env(safe-area-inset-right))
@@ -329,10 +301,7 @@
   padding-right: calc(var(--safe-gap) * var(--safe-level, 1) + env(safe-area-inset-right));
 }
 .safe-edges { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-
 :root {
-  /* The theme's values, with the light ones built in for when theme.css hasn't arrived (the pages
-     also carry the theme's own copy; the app only these, as with its colours in tailwind.config.ts). */
   --toolbar-h: var(--i360-toolbar-h, 2.5rem);
   --toolbar-bg: var(--i360-toolbar, #FAF7F2);
   --toolbar-line: var(--i360-border, #CBD5E1);
@@ -340,22 +309,14 @@
   --toolbar-icon-hover: var(--i360-icon-hover, #0010CF);
   --toolbar-hover: var(--i360-hover, #EEF2FF);
   --toolbar-active: var(--i360-active, #EEF2FF);
-  --toolbar-title: var(--toolbar-icon);   /* one colour for a bar's text and icons, in every theme */
+  --toolbar-title: var(--toolbar-icon);
   --toolbar-menu-bg: var(--i360-surface, #FAF7F2);
   --toolbar-focus: var(--i360-focus, #0010CF);
-
-  --toolbar-btn-h: 2rem;    /* a button in the bar */
-  --toolbar-text: var(--i360-text-size, 1rem);   /* the text on every button: numerals, a language, a label */
-  --toolbar-btn-min: var(--toolbar-btn-h);   /* its narrowest width */
-  /* A button's width in a bar: as wide as the bar is high, unless fittingToolbar() sets less on the
-     bar (between --toolbar-btn-min and this, by the room the bar has). A button showing text is
-     never narrower than its text. */
-  --toolbar-btn-w: var(--toolbar-h);
+  --toolbar-button-h: 2rem;
+  --toolbar-text: var(--i360-text-size, 1rem);
+  --toolbar-button-min: var(--toolbar-button-h);
+  --toolbar-button-w: var(--toolbar-h);
 }
-
-/* ---------- The bar ---------- */
-/* One row; at the top of a page, clear of the status bar and, on an iPhone in landscape, of the
-   rounded corners and the notch (viewport-fit=cover). */
 .toolbar {
   --toolbar-inset: env(safe-area-inset-top);
   --toolbar-pad: var(--i360-space-sm, 0.5rem);
@@ -365,7 +326,6 @@
   align-self: stretch;
   min-height: calc(var(--toolbar-h) + var(--toolbar-inset));
   padding-top: var(--toolbar-inset);
-  /* Its row: the page column's width where one is given, never closer to the edges than its padding. */
   padding-left: max(calc(var(--toolbar-pad) + env(safe-area-inset-left)), calc((100% - var(--toolbar-row-w)) / 2 + var(--toolbar-pad)));
   padding-right: max(calc(var(--toolbar-pad) + env(safe-area-inset-right)), calc((100% - var(--toolbar-row-w)) / 2 + var(--toolbar-pad)));
   display: flex;
@@ -378,33 +338,22 @@
 }
 .toolbar-bottom { --toolbar-inset: 0px; }
 .toolbar-sticky { position: sticky; top: 0; }
-
 .tb-start, .tb-end { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); flex-shrink: 0; }
 .tb-main { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--i360-space-xs, 0.25rem); }
 .tb-group { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); }
 .tb-main > .tb-group { padding: 0 var(--i360-space-xs, 0.25rem); }
-/* A thin line between two groups side by side in the middle (drawn at the end of the first, in its
-   own direction: a group may run left to right in a right-to-left bar, as the Reader's page arrows
-   do), and wherever a page puts .divider. Browsers without :has() (before 2022) draw no line. */
 .tb-main > .tb-group:has(+ .tb-group)::after,
 .toolbar .divider { content: ''; width: var(--i360-line-width, 1px); height: var(--i360-icon-size, 1.25rem); background-color: var(--toolbar-line); flex-shrink: 0; }
 .tb-main > .tb-group:has(+ .tb-group)::after { margin-inline-start: var(--i360-space-xs, 0.25rem); }
 .toolbar .divider { margin: 0 var(--i360-space-xs, 0.25rem); }
-/* The title: where it grows (a bar without a middle), it takes the free room and sits at the end. Its
-   line is tall enough for Amiri's marks above and below the letters (the hamza of «أ»): the «…» needs
-   overflow: hidden, which would otherwise cut them off. */
 .tb-title { font-weight: 700; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height, 2); color: var(--toolbar-title); padding: 0 var(--i360-space-xs, 0.25rem); min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toolbar > .tb-title { flex: 1; text-align: end; }
-
-/* ---------- Its buttons ---------- */
-/* Ghost buttons (ghostButton()): no pill and no outline, a fill only when hovered or on — every bar's
-   buttons, and any bare button beside a field or in a row. Pill buttons: .i360-btn, below. */
 .i360-btn-ghost {
-  position: relative;       /* for the tap area below */
+  position: relative;
   box-sizing: border-box;
-  height: var(--toolbar-btn-h);
-  min-width: var(--toolbar-btn-min);
+  height: var(--toolbar-button-h);
+  min-width: var(--toolbar-button-min);
   padding: 0 var(--i360-space-sm, 0.5rem);
   border: none;
   border-radius: var(--i360-radius-lg, 0.5rem);
@@ -420,15 +369,10 @@
   font-family: inherit;
   transition: background-color var(--i360-speed-quick, 0.15s), color var(--i360-speed-quick, 0.15s);
 }
-.toolbar .i360-btn-ghost { min-width: var(--toolbar-btn-w); }
-.toolbar-menu .i360-btn-ghost { min-width: var(--toolbar-btn-min); }
+.toolbar .i360-btn-ghost { min-width: var(--toolbar-button-w); }
+.toolbar-menu .i360-btn-ghost { min-width: var(--toolbar-button-min); }
 .i360-btn-ghost:hover:not(:disabled), .i360-btn-ghost[aria-expanded="true"] { background-color: var(--toolbar-hover); color: var(--toolbar-icon-hover); }
 .i360-btn-ghost[aria-pressed="true"] { background-color: var(--toolbar-active); color: var(--toolbar-icon-hover); }
-/* Keyboard focus: one ring, shown only when a control is reached by keyboard — a thin gap in the
-   page colour, then the focus colour, so it shows on a filled button too (a ring, not an outline:
-   some WebViews draw outlines square on rounded buttons). On every toolbar button, and on every
-   control of the hub pages (<body class="i360-page">) and on the shared components below in the
-   app too (text boxes show the field focus instead). */
 .i360-btn-ghost:focus-visible,
 :is(.i360-btn, .i360-chip, .i360-list-item):focus-visible,
 .i360-disclosure > summary:focus-visible,
@@ -437,11 +381,7 @@
   box-shadow: 0 0 0 var(--i360-line-width-strong, 2px) var(--i360-bg, #FAF7F2), 0 0 0 calc(2 * var(--i360-line-width-strong, 2px)) var(--toolbar-focus);
 }
 .i360-btn-ghost:disabled { opacity: var(--i360-disabled-opacity, 0.4); cursor: default; }
-
-/* Icons: Lucide (lucide.dev, ISC licence), drawn inline and tagged data-lucide on every page;
-   checked by scripts/icons.js. Their drawing style, for every icon on every page (each page sets
-   only their sizes); a toolbar button's icon size. The app's icons come from lucide-react, which
-   draws them in the same style itself. */
+/*! Icons: Lucide (lucide.dev), ISC licence */
 svg[data-lucide] {
   stroke: currentColor;
   stroke-width: 2;
@@ -451,34 +391,18 @@ svg[data-lucide] {
   flex-shrink: 0;
 }
 .i360-btn-ghost svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
-/* An icon's size anywhere else: .icon (a card's, a status, a floating button), .icon-inline (beside
-   text, as tall as it). */
 .icon { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); display: block; }
 .icon-inline { width: var(--i360-icon-size-inline, 1em); height: var(--i360-icon-size-inline, 1em); display: inline-block; vertical-align: -0.125em; }
-
-/* The numerals button shows digits (٣ / 3). */
 .numerals-btn { font-weight: 700; font-variant-numeric: tabular-nums; }
-
-/* A ghost button that opens a list (ghostButton's `menu`): its short text, bold, then a small
-   dropdown icon. */
 .i360-btn-ghost-menu { gap: var(--i360-space-xs, 0.25rem); font-weight: 700; line-height: 1; }
 .i360-btn-ghost-menu > svg { width: var(--i360-text-size-sm, 0.875rem); height: var(--i360-text-size-sm, 0.875rem); }
-
-/* A pill button in a bar (the Reader's «فتح ملف», the quran page's «تفسير»): as tall as the bar's
-   other buttons. */
-.toolbar .i360-btn { height: var(--toolbar-btn-h); padding: 0 var(--i360-space-sm, 0.5rem); }
-
-/* The tap area, not drawn: each button in the bar reaches from the bar's top edge to its bottom, so
-   it stays the bar's full height whatever the two heights above are. Sideways it is the button's
-   own width (the buttons sit close together). Not in the menu, whose rows are close together. */
+.toolbar .i360-btn { height: var(--toolbar-button-h); padding: 0 var(--i360-space-sm, 0.5rem); }
 .toolbar .i360-btn-ghost::after {
   content: '';
   position: absolute;
-  inset: calc((var(--toolbar-btn-h) - var(--toolbar-h)) / 2) 0;
+  inset: calc((var(--toolbar-button-h) - var(--toolbar-h)) / 2) 0;
 }
 .toolbar-menu .i360-btn-ghost::after { content: none; }
-
-/* ---------- The ⋮ menu: under the bar, its groups boxed; what folds out of the bar goes here ---------- */
 .toolbar-menu {
   position: absolute;
   top: 100%;
@@ -498,24 +422,13 @@ svg[data-lucide] {
 }
 .toolbar-menu[hidden] { display: none; }
 .toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
-
-/* ---------- A bar's last levels, when nothing more can fold (fittingToolbar()) ---------- */
-/* Closer together, then the narrowest buttons and the least padding, with no divider. */
-.toolbar-dense { --toolbar-btn-min: 1.85rem; gap: 0; }
+.toolbar-dense { --toolbar-button-min: 1.85rem; gap: 0; }
 .toolbar-dense :is(.tb-start, .tb-end, .tb-main) { gap: 0; }
 .toolbar-dense .tb-start > .divider { margin: 0; }
 .toolbar-dense .i360-btn-ghost { padding: 0 var(--i360-space-xs, 0.25rem); }
-.toolbar-densest { --toolbar-btn-min: 1.6rem; --toolbar-pad: var(--i360-space-xs, 0.25rem); }
+.toolbar-densest { --toolbar-button-min: 1.6rem; --toolbar-pad: var(--i360-space-xs, 0.25rem); }
 .toolbar-densest .i360-btn-ghost { padding: 0; }
 .toolbar-densest .tb-start > .divider { display: none; }
-
-/* ---------- Shared components (i360-hub.md §10 "Components") ----------
-   One look for each piece that more than one page has, in the hub pages and the app alike. A page
-   sets only where a piece sits and how big it is (width, height, outer spacing); never its look. */
-
-/* Text box. A search box is a pill (.i360-field-search), as on Android and iOS; other boxes take the
-   usual corners. Focus: the focus colour and the theme's focus glow — on the box itself, or on a box
-   that holds the input (the app's search bar). */
 .i360-field {
   border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
   border-radius: var(--i360-radius-lg, 0.5rem);
@@ -526,18 +439,11 @@ svg[data-lucide] {
   outline: none;
 }
 .i360-field-search { border-radius: var(--i360-radius-full, 999px); }
-/* A field box (box('fieldBox')): the field's look round a field and its buttons, in one row; the
-   field inside (field() in-box) takes the box's look and the room left. */
 div.i360-field { display: flex; align-items: center; }
 .i360-field-input { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: normal; outline: none; padding: 0; }
-/* A ghost button inside a field box: no taller than the field's line, its fill close round its icon. */
 div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i360-space-xs, 0.25rem); }
 .i360-field::placeholder, .i360-field ::placeholder { color: var(--i360-muted, #5A62C9); }
 .i360-field:focus, .i360-field:focus-within { border-color: var(--i360-focus, #0010CF); box-shadow: var(--i360-focus-ring, 0 0 0 3px rgba(0, 16, 207, 0.25)); }
-
-/* An on/off option (or one of a set): a pill with a tick box, so its state shows by more than colour.
-   [type] alongside: Tailwind's reset (Daily Reflection, the app) clears [type="button"] backgrounds
-   after this file, at the same weight; the attribute keeps ours. */
 .i360-chip, .i360-chip[type] {
   display: inline-flex;
   align-items: center;
@@ -559,9 +465,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1;
 }
 .i360-chip[aria-pressed="true"] .i360-chip-box::after { content: '✓'; }
-
-/* Buttons: pills, as on Android and iOS. Outlined by default; filled (.i360-btn-primary) for the main
-   action; .i360-btn-sm for small ones beside text (retry, more); .i360-btn-icon for an icon alone. */
 .i360-btn {
   display: inline-flex;
   align-items: center;
@@ -582,14 +485,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-btn:hover:not(:disabled) { background: var(--i360-hover, #EEF2FF); }
 .i360-btn-primary, .i360-btn-primary[type], .i360-btn-primary:hover:not(:disabled) { background: var(--i360-accent, #0010CF); border-color: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
 .i360-btn-sm { padding: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem); font-size: var(--i360-text-size-sm, 0.875rem); }
-/* A button's icon, with or without words beside it: the toolbar icons' size. An icon-only button
-   (src/components.js button with an icon and no text) has just a little padding round it. */
 .i360-btn > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-btn-icon { padding: var(--i360-space-xs, 0.25rem); }
 .i360-btn:disabled { opacity: var(--i360-disabled-opacity, 0.4); cursor: default; }
-
-/* A row in a list or menu. Hover (or the keyboard's current row, .active): the hover colour; the chosen
-   one (aria-selected, or Daily Reflection's .active-btn): the accent. */
 .i360-list-item {
   display: block;
   width: 100%;
@@ -607,12 +505,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
-
-/* A progress row (progressRow(), setProgress() in page-chrome.js): a strip in the bars' colours with
-   its words and a bar on one line; numbers in fixed-width digits, so the words never change width.
-   The moving stripe (no total yet) slides by transform, which the browser draws on its own track: it
-   keeps moving while the page is busy (a margin animation froze with it). It slides the way the text
-   around it reads; still, a full faint bar, for those who ask for less motion. */
 .i360-progress {
   display: flex;
   align-items: center;
@@ -633,11 +525,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 [dir="rtl"] [dir="ltr"] .i360-progress-indeterminate .i360-progress-fill { animation-name: i360-progress-slide; }
 @keyframes i360-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
 @keyframes i360-progress-slide-rtl { from { transform: translateX(100%); } to { transform: translateX(-334%); } }
-@media (prefers-reduced-motion: reduce) { .i360-progress-indeterminate .i360-progress-fill { animation: none; width: 100%; opacity: 0.4; } }
-
-/* A floating button (floatingButton()): round, an icon alone, as tall as the bars, over the page in
-   a corner clear of the screen's edges and system bars; faint until pointed at or reached by
-   keyboard. Each page decides when it shows. */
+@media (prefers-reduced-motion: reduce) {
+.i360-progress-indeterminate .i360-progress-fill { animation: none; width: 100%; opacity: 0.4; }
+}
 .i360-fab {
   position: fixed;
   z-index: var(--i360-layer-dialog, 50);
@@ -645,7 +535,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   height: var(--i360-toolbar-h, 2.5rem);
   border-radius: var(--i360-radius-full, 999px);
   border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
-  background: color-mix(in srgb, var(--i360-toolbar, #FAF7F2) 85%, transparent);
+  background: var(--i360-fab-bg, rgba(250, 247, 242, 0.85));
   color: var(--i360-icon, #0010CF);
   display: flex;
   align-items: center;
@@ -659,17 +549,11 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-fab svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-fab-top-end, .i360-fab-top-start { top: calc(var(--i360-space-sm, 0.5rem) + env(safe-area-inset-top)); }
 .i360-fab-bottom-end, .i360-fab-bottom-start { bottom: calc(var(--i360-space-sm, 0.5rem) + env(safe-area-inset-bottom)); }
-/* The end and start sides' insets: right and left in left-to-right text, the other way round in right-to-left. */
 .i360-fab { --fab-end: env(safe-area-inset-right); --fab-start: env(safe-area-inset-left); }
 [dir="rtl"] .i360-fab { --fab-end: env(safe-area-inset-left); --fab-start: env(safe-area-inset-right); }
 [dir="rtl"] [dir="ltr"] .i360-fab { --fab-end: env(safe-area-inset-right); --fab-start: env(safe-area-inset-left); }
 .i360-fab-top-end, .i360-fab-bottom-end { inset-inline-end: calc(var(--i360-space-sm, 0.5rem) + var(--fab-end)); }
 .i360-fab-top-start, .i360-fab-bottom-start { inset-inline-start: calc(var(--i360-space-sm, 0.5rem) + var(--fab-start)); }
-
-/* A result row (resultRow(), on .i360-list-item): where something is, small and muted as every page
-   number and count, and what it says. Stacked (search results): where above, the snippet in reading
-   text; inline (contents, bookmarks): the text, then where at the line's end; a heading's level: 1
-   and 2 bold, 3 and 4 further in. */
 .i360-result-where { font-size: var(--i360-text-size-sm, 0.875rem); line-height: var(--i360-line-height-ui, 1.6); color: var(--i360-muted, #5A62C9); font-weight: 400; font-variant-numeric: tabular-nums; }
 .i360-result-stacked > .i360-result-where { display: flex; gap: var(--i360-space-sm, 0.5rem); }
 .i360-result-stacked > .i360-result-text { display: block; line-height: var(--i360-line-height, 2); }
@@ -679,8 +563,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-result.i360-result-level-1, .i360-result.i360-result-level-2 { font-weight: 700; }
 .i360-result.i360-result-level-3 { padding-inline-start: calc(2 * var(--i360-space-md, 1rem)); }
 .i360-result.i360-result-level-4 { padding-inline-start: calc(3 * var(--i360-space-md, 1rem)); }
-
-/* Floating surfaces: pop-ups, menus, dialogs, tooltips (the toolbar's ⋮ menu above has the same look). */
 .i360-popup {
   background: var(--i360-surface, #FAF7F2);
   border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
@@ -688,8 +570,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
 }
-
-/* A short message that comes and goes. */
 .i360-toast {
   display: flex;
   align-items: center;
@@ -703,67 +583,14 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   z-index: var(--i360-layer-toast, 60);
 }
-
-/* A status line (statusLine(), setStatus() in page-chrome.js): small muted words and a retry button;
-   on a failure it is also .i360-banner (below), which gives it the notice's colours. */
-.i360-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;   /* words and button on one line of text, as in running text */
-  gap: var(--i360-space-sm, 0.5rem);
-  font-size: var(--i360-text-size-sm, 0.875rem);
-  line-height: var(--i360-line-height-ui, 1.6);
-  color: var(--i360-muted, #5A62C9);
-}
-
-/* Where there is nothing to show (emptyState()): muted words, centred; each page places it. */
 .i360-empty {
   color: var(--i360-muted, #5A62C9);
   font-size: var(--i360-text-size, 1rem);
   line-height: var(--i360-line-height-ui, 1.6);
   text-align: center;
 }
-
-/* Words for screen readers only (announcer()): on no screen, still read. */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-
-/* A disclosure (disclosure()): the browser's <details>, its <summary> a row — the chevron, an
-   optional icon, the text, an optional count — that opens and closes what it holds; the science
-   accordions' look, the app's (Seif 2026-11-28). Level 1: a science, level 2: a group inside one, one
-   gap further in; inline: a collapsed list inside a text, in the text's own colour and size. Its
-   chevron changes at once, with no animation. Size and spacing are written with :where(), so a page
-   that places a row (the app's: the screen's edges, its sizes kept under the title's) wins. */
-.i360-disclosure > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: var(--i360-space-sm, 0.5rem);
-  cursor: pointer;
-  user-select: none;
-  color: var(--i360-text, #0010CF);
-  font-weight: 400;
-}
-.i360-disclosure > summary::-webkit-details-marker { display: none; }
-:where(.i360-disclosure-1, .i360-disclosure-2) > summary { line-height: var(--i360-line-height-ui, 1.6); padding-inline: var(--safe-gap); }
-:where(.i360-disclosure-1) > summary { font-size: var(--i360-text-size-lg, 1.25rem); padding-block: var(--i360-space-sm, 0.5rem); }
-:where(.i360-disclosure-2) > summary { font-size: var(--i360-text-size, 1rem); padding-block: var(--i360-space-xs, 0.25rem); padding-inline-start: calc(var(--safe-gap) * 2); }
-.i360-disclosure-1 > summary:hover, .i360-disclosure-2 > summary:hover { background-color: var(--i360-hover, #EEF2FF); }
-.i360-disclosure-inline > summary { display: inline-flex; gap: var(--i360-space-xs, 0.25rem); color: inherit; font-weight: inherit; }
-.i360-disclosure-chevron, .i360-disclosure-icon { display: inline-flex; flex-shrink: 0; }
-.i360-disclosure-chevron svg, .i360-disclosure-icon svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
-.i360-disclosure-inline .i360-disclosure-chevron svg { width: var(--i360-icon-size-inline, 1em); height: var(--i360-icon-size-inline, 1em); }
-.i360-disclosure-icon { color: var(--i360-link, #2E8B57); }
-.i360-disclosure:not([open]) > summary .i360-disclosure-chevron > :last-child,
-.i360-disclosure[open] > summary .i360-disclosure-chevron > :first-child { display: none; }
-/* Closed, the chevron points the way the text reads (chevron-left in Arabic and Urdu). */
-[dir="ltr"] .i360-disclosure-chevron > :first-child { transform: scaleX(-1); }
-.i360-disclosure-count { font-size: var(--i360-text-size-sm, 0.875rem); color: var(--i360-muted, #5A62C9); font-variant-numeric: tabular-nums; }
-
-/* A list of rows (box('rows')): a line between each, the theme's line colour at half strength (the
-   science accordions, at each level). */
-.i360-rows > * + * { border-top: var(--i360-line-width, 1px) solid color-mix(in srgb, var(--i360-rule, #CBD5E1) 50%, transparent); }
-
-/* A notice (an error, missing pages). */
+.i360-rows > * + * { border-top: var(--i360-line-width, 1px) solid var(--i360-divider, rgba(203, 213, 225, 0.5)); }
 .i360-banner {
   background: var(--i360-banner-bg, #fef2f2);
   border: var(--i360-line-width, 1px) solid var(--i360-banner-border, #fecaca);
@@ -773,8 +600,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   font-size: var(--i360-text-size-sm, 0.875rem);
   line-height: var(--i360-line-height-ui, 1.6);
 }
-
-/* A box around a section (.i360-card), and a box inside one (.i360-inset). */
 .i360-card {
   background: var(--i360-bg, #FAF7F2);
   border: var(--i360-line-width, 1px) solid var(--i360-rule, #CBD5E1);
@@ -786,29 +611,17 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border: var(--i360-line-width, 1px) solid var(--i360-rule, #CBD5E1);
   border-radius: var(--i360-radius-lg, 0.5rem);
 }
-
-/* Search matches. */
 .i360-page mark { background: var(--i360-highlight, #fef08a); color: inherit; border-radius: var(--i360-radius-sm, 0.25rem); }
-    /* The bar and everything in it: src/page-chrome.css. Here: its place among the Reader's layers,
-       and its own content — the page arrows and number, the connection icon, «فتح ملف». */
     .toolbar { z-index: var(--i360-layer-bar); }
-    /* The page arrows: no padding of their own (the page number box has it); they keep their places
-       whatever the language: in an RTL book the left one is "next". */
     #group-nav { direction: ltr; }
     .tb-main > #group-nav { padding: 0; }
-    /* The line before copy link, while the page actions are on the bar. */
     .tb-main > .divider { margin: 0; }
     .toolbar.acts-folded .tb-main > .divider { display: none; }
     .tb-end > .tb-title { max-width: 14rem; flex-shrink: 0; }
-
-    /* Icons: Lucide (lucide.dev, ISC licence), drawn inline; checked by scripts/icons.js. Their
-       drawing style and sizes (.icon): src/page-chrome.css. The bookmark's when on: */
     #btn-bookmark[aria-pressed="true"] svg { fill: var(--i360-ribbon); stroke: var(--i360-ribbon); }
     #btn-bookmark[aria-pressed="true"] { background-color: transparent; }
-
     .text-size-btn { font-weight: 700; font-family: var(--i360-font); gap: 0; }
     .text-size-btn small { font-size: 0.75em; font-weight: 700; }
-
     .page-counter {
       display: flex;
       align-items: center;
@@ -818,31 +631,20 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    /* Their look: .i360-field (src/page-chrome.css). */
     .page-input, .vol-select {
       height: 1.75rem;
       font-size: var(--i360-text-size-sm);
     }
     .page-input { width: 3.4rem; text-align: center; }
     .vol-select { padding: 0 var(--i360-space-xs); max-width: 5.5rem; }
-
-    /* Connection: green online (the theme's Quran green, in every theme), red offline (live). Its words show only inside the ⋮ menu. */
     .status-icon { display: flex; align-items: center; gap: var(--i360-space-sm); padding: 0 var(--i360-space-xs); color: var(--i360-quran); font-size: var(--i360-text-size-sm); }
     .status-icon.offline { color: var(--i360-danger); }
     .status-text { display: none; }
     .toolbar-menu .status-icon { height: 2rem; padding: 0 var(--i360-space-sm); }
     .toolbar-menu .status-text { display: inline; }
-
-    /* Progress: its own row under the toolbar (the book starts below it) — downloading a book from
-       lib, then building its pages. Its look: .i360-progress; its sides: .safe-sides. */
     .progress { flex-shrink: 0; }
     body.reading .progress { display: none; }
-
-    /* The ⋮ menu's first row (search, «فتح ملف», the connection icon) shows once they fold into it. */
     .toolbar:not(.folded) #group-fold { display: none; }
-
-    /* What the Reader's own folding levels do to its own content (fitToolbar, src/reader/panel.js;
-       the buttons' spacing and narrowest widths at the last levels: src/page-chrome.css). */
     .toolbar.notitle .tb-title { display: none; }
     .toolbar.folded .page-input { width: 2.8rem; }
     .toolbar.toolbar-dense .page-counter { gap: var(--i360-space-xs); font-size: var(--i360-text-size-sm); }
@@ -850,41 +652,33 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     .toolbar.toolbar-dense .vol-select { max-width: 3.6rem; }
     .toolbar.no-total #lbl-of, .toolbar.no-total #total-pages { display: none; }
     .toolbar.toolbar-densest .page-input { width: 2rem; }
-    /* Position in the file, next to the printed page number (as Acrobat shows page labels) */
     .page-pos { color: var(--i360-muted); font-size: 0.8em; }
     .toolbar.nopos .page-pos { display: none; }
     .toolbar-menu .vol-select { max-width: none; height: 2rem; }
-
-    /* ---------- Notices banner ---------- */
     .missing-pages-banner {
       width: var(--page-w);
       max-width: 100%;
       margin: 0 auto var(--container-gap);
-      display: none;   /* its look: .i360-banner */
+      display: none;
       align-items: flex-start;
       gap: var(--i360-space-md);
     }
     .missing-pages-banner.visible { display: flex; }
     .missing-pages-text { flex: 1; }
     .missing-pages-text div + div { margin-top: var(--i360-space-xs); }
-
-    .empty-state {   /* its look: .i360-empty */
+    .empty-state {
       display: none;
       margin: 18vh auto 0;
       max-width: 22rem;
     }
     .empty-state.visible { display: block; }
-
-    /* ---------- Viewer ---------- */
     .viewer-container {
       flex: 1;
       overflow: auto;
-      /* padding: .safe-area .safe-area-top-bar (page-chrome.css) */
       width: 100%;
       overscroll-behavior: contain;
     }
     .viewer-container:focus { outline: none; }
-
     .pages-wrapper {
       display: flex;
       flex-direction: column;
@@ -892,8 +686,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       width: var(--page-w);
       margin-inline: auto;
     }
-
-    .page-sheet {   /* its look: .i360-card (a page is a card) */
+    .page-sheet {
       color: var(--i360-text);
       width: 100%;
       min-height: calc(var(--page-w) * 1.4142);
@@ -904,14 +697,10 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       flex-direction: column;
       flex-shrink: 0;
       font-size: calc(var(--i360-text-size) * var(--text-scale));
-      /* Far pages are skipped and not watched (hidden); pages near the screen are watched by the
-         browser and drawn as they come into view (auto). Chrome watches every 'auto' page on every
-         frame something changes, which on a 3,000-page book took a third of each frame (updateNear). */
       content-visibility: hidden;
       contain-intrinsic-size: auto var(--page-w) calc(var(--page-w) * 1.4142);
     }
     .page-sheet.near { content-visibility: auto; }
-    /* Bookmark ribbon at the page's top corner */
     .page-sheet.bookmarked::before {
       content: "";
       position: absolute;
@@ -922,13 +711,10 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       background: var(--i360-ribbon);
       clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
     }
-
     .page-content { flex: 1; display: flex; flex-direction: column; }
     .markdown-body { flex: 1; }
-
     .page-sheet[dir="rtl"] { direction: rtl; font-family: var(--i360-font); }
     .page-sheet[dir="ltr"] { direction: ltr; font-family: var(--i360-font); }
-
     .page-sheet h1, .page-sheet h2, .page-sheet h3, .page-sheet h4, .page-sheet h5, .page-sheet h6 {
       margin-top: 1.1em;
       margin-bottom: 0.55em;
@@ -944,7 +730,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     .page-sheet h3 { font-size: 1.25em; }
     .page-sheet h4 { font-size: 1.12em; }
     .page-sheet h5, .page-sheet h6 { font-size: 1em; }
-
     .page-sheet p {
       margin-bottom: 0.9em;
       line-height: var(--i360-line-height);
@@ -954,8 +739,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     }
     .page-sheet ul, .page-sheet ol { margin-bottom: 1em; padding-inline-start: 2em; font-size: 1.1em; }
     .page-sheet li { margin-bottom: 0.4em; line-height: var(--i360-line-height); text-align: justify; text-justify: inter-word; }
-    /* Nested lists (mind maps, trees): same text size at every level, with a
-       guide line joining each branch to its parent */
     .page-sheet .sublist {
       font-size: 1em;
       margin: 0.35em 0 0.2em;
@@ -964,11 +747,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       margin-inline-start: 0.2em;
     }
     .page-sheet .sublist > li { position: relative; margin-bottom: 0.25em; }
-    /* Mind-map boxes are short labels: justifying them would stretch the gaps */
     .page-sheet li:has(> .sublist), .page-sheet .sublist li { text-align: start; }
-    /* Items separated by blank lines hold a <p>: same size and spacing as tight items */
     .page-sheet li > p { font-size: inherit; margin-bottom: 0; }
-
     .page-sheet blockquote {
       text-align: justify;
       text-justify: inter-word;
@@ -978,10 +758,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       margin: 1.2em 0;
     }
     .page-sheet blockquote p:last-child { margin-bottom: 0; }
-
-    /* Tables: a wide table scrolls sideways inside the page instead of
-       squeezing its columns; the first column follows the page direction
-       (rightmost in Arabic). Cells stay aligned to their start, not justified. */
     .page-sheet .table-wrap { overflow-x: auto; margin: 1.2em 0; max-width: 100%; }
     .page-sheet table { width: 100%; border-collapse: collapse; font-size: 1em; }
     .page-sheet th, .page-sheet td {
@@ -993,10 +769,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       min-width: 3.5em;
     }
     .page-sheet th { background-color: var(--i360-code); font-weight: 700; }
-    .page-sheet tbody tr:nth-child(even) td { background-color: color-mix(in srgb, var(--i360-code) 45%, transparent); }
+    .page-sheet tbody tr:nth-child(even) td { background-color: var(--i360-code-stripe); }
     .page-sheet table.no-head thead { display: none; }
-
-    /* "[شكل]" / "[شكل: caption]": a figure in the book that the text can't show */
     .page-sheet p.figure-label {
       display: inline-block;
       text-align: start;
@@ -1008,7 +782,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       padding: 0.2em 0.75em;
       margin-bottom: 0.5em;
     }
-
     .page-sheet code { background-color: var(--i360-code); padding: 0 var(--i360-space-xs); border-radius: var(--i360-radius-sm); font-family: monospace; font-size: 0.9em; }
     .page-sheet pre {
       background-color: var(--i360-code);
@@ -1023,14 +796,11 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     .page-sheet pre code { background-color: transparent; padding: 0; color: inherit; }
     .page-sheet hr { border: 0; height: var(--i360-line-width); background: var(--i360-rule); margin: 1.5em 0; }
     .page-sheet a { color: var(--i360-link); }
-
-    /* Quran quotations: Amiri Quran, from the shared theme. */
     .quran {
       font-family: var(--i360-font-quran);
       font-size: 1.05em;
       color: var(--i360-quran);
     }
-
     .footnotes { margin-top: auto; padding-top: var(--i360-space-md); }
     .footnotes::before {
       content: "";
@@ -1048,7 +818,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     .fn-ref { font-size: 0.78em; vertical-align: super; line-height: 0; }
     .flash { animation: flash 1.6s ease-out; border-radius: var(--i360-radius-sm); }
     @keyframes flash { 0%, 40% { background-color: var(--i360-highlight); } 100% { background-color: transparent; } }
-
     .page-placeholder {
       flex: 1;
       display: flex;
@@ -1062,7 +831,6 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       padding: var(--i360-space-lg) var(--i360-space-md);
       text-align: center;
     }
-
     .page-number-footer {
       text-align: center;
       font-size: var(--i360-text-size-sm);
@@ -1073,23 +841,20 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       font-family: var(--i360-font);
       font-variant-numeric: tabular-nums;
     }
-
-    /* ---------- Search popup ---------- */
     .search-popup {
       position: absolute;
       top: calc(var(--toolbar-h) + var(--i360-space-sm) + env(safe-area-inset-top));
       inset-inline-end: var(--i360-space-md);
       width: min(26rem, calc(100vw - 1.5rem));
-      display: none;   /* its look: .i360-popup */
+      display: none;
       flex-direction: column;
       gap: var(--i360-space-sm);
       z-index: var(--i360-layer-popup);
     }
     .search-popup.active { display: flex; }
     .search-row { display: flex; align-items: center; gap: var(--i360-space-xs); }
-    .search-input { flex: 1; min-width: 0; padding: var(--i360-space-xs) var(--i360-space-md); }   /* its look: .i360-field */
+    .search-input { flex: 1; min-width: 0; padding: var(--i360-space-xs) var(--i360-space-md); }
     .search-count { font-size: var(--i360-text-size-sm); color: var(--i360-muted); min-width: 3.6rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    /* The options: .i360-chip. */
     .search-results {
       list-style: none;
       max-height: min(45vh, 22rem);
@@ -1098,13 +863,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       margin: 0 calc(-1 * var(--i360-space-sm)) calc(-1 * var(--i360-space-sm));
       padding: var(--i360-space-xs) 0;
     }
-    /* Each result: .i360-list-item. */
     .search-results .res-more { padding: var(--i360-space-sm); font-size: var(--i360-text-size-sm); color: var(--i360-muted); }
-
     ::highlight(search) { background-color: var(--i360-highlight); color: inherit; }
     ::highlight(search-active) { background-color: var(--i360-highlight-active); color: inherit; }
-
-    /* ---------- Side panel: contents and bookmarks ---------- */
     .side-panel {
       position: fixed;
       top: calc(var(--toolbar-h) + env(safe-area-inset-top));
@@ -1114,7 +875,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       background: var(--i360-surface);
       border-inline-end: var(--i360-line-width) solid var(--i360-border);
       box-shadow: var(--i360-popup-shadow);
-      z-index: calc(var(--i360-layer-bar) - 1);   /* under the toolbar, as before */
+      z-index: calc(var(--i360-layer-bar) - 1);
       display: flex;
       flex-direction: column;
       transform: translateX(105%);
@@ -1143,22 +904,16 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       cursor: pointer;
     }
     .panel-tab[aria-selected="true"] { background: var(--i360-active); color: var(--i360-heading); }
-    /* Its close and remove buttons: ghost buttons (.i360-btn-ghost). */
     .panel-body { flex: 1; overflow-y: auto; padding: var(--i360-space-xs) 0; }
     .panel-list { list-style: none; }
-    .panel-item { padding: var(--i360-space-sm) var(--i360-space-md); }   /* its look: .i360-result (inline) */
+    .panel-item { padding: var(--i360-space-sm) var(--i360-space-md); }
     .bm-row { display: flex; align-items: center; }
     .bm-row .panel-item { flex: 1; }
-    .panel-empty { padding: var(--i360-space-md); }   /* its look: .i360-empty */
-
-    /* ---------- Reading mode ---------- */
-    /* The way out of reading mode: a floating button (.i360-fab), shown only while reading. */
+    .panel-empty { padding: var(--i360-space-md); }
     .exit-reading { display: none; }
     body.reading .toolbar, body.reading .search-popup, body.reading .side-panel { display: none !important; }
     body.reading .exit-reading { display: flex; }
-
-    /* ---------- Toast ---------- */
-    .toast {   /* its look: .i360-toast */
+    .toast {
       position: fixed;
       bottom: calc(var(--i360-space-md) + env(safe-area-inset-bottom));
       left: 50%;
@@ -1169,9 +924,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       white-space: nowrap;
     }
     .toast.show { opacity: 0.95; }
-
     #file-input { display: none; }
-
     @media print {
       body { height: auto; overflow: visible; background: #fff; }
       .toolbar, .search-popup, .missing-pages-banner, .side-panel, .exit-reading, .toast, .empty-state { display: none !important; }
@@ -1180,7 +933,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       .page-sheet, .page-sheet.near { box-shadow: none; break-after: page; content-visibility: visible; min-height: 0; background: #fff; color: #000; }
       .page-sheet.bookmarked::before { display: none; }
     }
-  </style>
+</style>
 </head>
 <body class="i360-page">
 
@@ -1865,7 +1618,7 @@ ${body}`;
   var CLASS = Object.freeze({
     banner: BOXES.banner.cls,
     card: BOXES.card.cls,
-    progressMoving: "i360-progress-indeterminate",
+    progressIndeterminate: "i360-progress-indeterminate",
     chipLabel: CLASS_CHIP_LABEL,
     title: TITLE,
     ghostButton: GHOST_BUTTON,
@@ -1937,7 +1690,7 @@ ${body}`;
   }
   function setProgress(row, { percent = null, text = "", label = text } = {}) {
     row.hidden = false;
-    row.classList.toggle(CLASS.progressMoving, percent == null);
+    row.classList.toggle(CLASS.progressIndeterminate, percent == null);
     row.querySelector("[data-progress-text]").textContent = text;
     row.querySelector("[data-progress-fill]").style.width = percent == null ? "" : `${percent}%`;
     if (percent == null) row.removeAttribute("aria-valuenow");
@@ -1987,7 +1740,7 @@ ${body}`;
       }
       return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need;
     };
-    const setWidth = (value) => bar.style.setProperty("--toolbar-btn-w", value);
+    const setWidth = (value) => bar.style.setProperty("--toolbar-button-w", value);
     const widen = (room) => {
       const buttons = [...bar.querySelectorAll(`.${CLASS.ghostButton}`)].filter((b) => b.offsetParent && !b.closest(`.${CLASS.toolbarMenu}`));
       if (!buttons.length || room <= 0) return;
@@ -2006,7 +1759,7 @@ ${body}`;
       setWidth(`${Math.floor(width * 10) / 10}px`);
     };
     return function fit2() {
-      setWidth("var(--toolbar-btn-min)");
+      setWidth("var(--toolbar-button-min)");
       let room = 0;
       for (let level = 0; level <= levels.length; level++) {
         setLevel(level);
@@ -2408,7 +2161,7 @@ ${body}`;
   var fileInput = $("file-input");
   var missingPagesBanner = $("missing-pages-banner");
   var missingPagesText = $("missing-pages-text");
-  var emptyState2 = $("empty-state");
+  var emptyStateEl = $("empty-state");
   var lang = () => state.dir === "rtl" ? "ar" : "en";
   var t = () => READER[lang()];
   var CONNECTION_CHECK_MS = 3e4;
@@ -4730,8 +4483,8 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     tbTitle.textContent = tr.barTitle;
     setLabel(btnClose, tr.close);
     updateConnection();
-    emptyState2.textContent = fmtNum(tr.emptyHint);
-    emptyState2.classList.toggle("visible", state.sheets.length === 0);
+    emptyStateEl.textContent = fmtNum(tr.emptyHint);
+    emptyStateEl.classList.toggle("visible", state.sheets.length === 0);
     renderNotices();
     updateSearchCountDisplay();
     updateBookmarkButton();
@@ -5073,7 +4826,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   function renderEmpty(notices) {
     cancelBuild();
     state.built = 0;
-    hideProgress();
+    hideLoadProgress();
     setSearchReady(true);
     saveNow();
     state.bookKey = null;
@@ -5492,21 +5245,21 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       } else if (anchor) keepAnchor(anchor);
       queueNear();
       if (state.built < n) {
-        setProgress2("building", state.built, n);
+        showLoadProgress("building", state.built, n);
         await nextFrame();
         await nextFrame();
       }
     }
     if (run !== buildRun) return;
     if (!ready) onReady();
-    hideProgress();
+    hideLoadProgress();
     setSearchReady(true);
     applyBookmarkRibbons();
     if (sidePanel.classList.contains("open")) renderPanel();
     if (searchPopup.classList.contains("active") && searchInput.value) rerunSearch();
   }
   var progressShown = "";
-  function setProgress2(phase, done, total) {
+  function showLoadProgress(phase, done, total) {
     const pct = total > 0 ? Math.min(99, Math.floor(done / total * 100)) : null;
     const key = `${phase}|${pct}|${state.numerals}|${state.dir}`;
     if (!progressEl.hidden && key === progressShown) return;
@@ -5518,7 +5271,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       text: fmtNum(pct == null ? t()[phase] : `${t()[phase]} ${String(pct).padStart(2, "0")}${sign}`)
     });
   }
-  function hideProgress() {
+  function hideLoadProgress() {
     progressEl.hidden = true;
   }
   function setSearchReady(ready) {
@@ -5531,7 +5284,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     clearSearch();
     search.indexes = {};
     setSearchReady(false);
-    setProgress2("building", 0, 0);
+    showLoadProgress("building", 0, 0);
     await nextFrame();
     if (run !== buildRun) return;
     const parsed = parsedAlready || parseBook2(rawText);
@@ -5566,7 +5319,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     nearFrom = 0;
     nearTo = -1;
     updateNear();
-    emptyState2.classList.toggle("visible", state.sheets.length === 0);
+    emptyStateEl.classList.toggle("visible", state.sheets.length === 0);
     buildVolumeSelect();
     viewerContainer.scrollTop = 0;
     viewerContainer.scrollLeft = 0;
@@ -5629,7 +5382,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       const own = ownBook(fileUrl, window.location.href);
       if (own) {
         try {
-          setProgress2("downloading", 0, 0);
+          showLoadProgress("downloading", 0, 0);
           const response = await fetchWithTimeout(own);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const text = await response.text();
@@ -5654,7 +5407,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       let copy;
       const parts = [];
       try {
-        copy = await open(link, fetchWithTimeout, (done, total) => setProgress2("downloading", done, total), (c, text) => {
+        copy = await open(link, fetchWithTimeout, (done, total) => showLoadProgress("downloading", done, total), (c, text) => {
           parts[c] = parseBook2(text);
         });
       } catch {
