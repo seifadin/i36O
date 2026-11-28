@@ -1,17 +1,19 @@
 // Safe areas (notch, rounded corners, a foldable's hinge side), old vs new: with the insets emulated
 // by Chromium, does any text or control sit inside a left or right inset? Every page (the Reader
-// with the display test open, the CSE with results, Daily Reflection, the app's home screen) on an
+// with the display test open, the CSE with results, Daily Reflection, the app's home screen, the
+// quran page) on an
 // iPhone in portrait and landscape and on the Surface Duo's three layouts with an inset on one side.
 // The new version's findings are listed on their own as well.
-//   node safe-area.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--out <folder>]
+//   node safe-area.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app,quran] [--out <folder>]
 import { options, versionFor } from './lib/versions.js';
 import { network, privacySeen } from './lib/browser.js';
 import { screens } from './lib/screens.js';
 import { DAY_CLOCK } from './lib/fakes.js';
+import { PAGES } from './lib/select.js';
 import { oldVsNew } from './lib/report.js';
 
 const opts = options();
-const WANT = (typeof opts.pages === 'string' ? opts.pages : 'reader,cse,day,app').split(',');
+const WANT = typeof opts.pages === 'string' ? opts.pages.split(',') : PAGES;
 
 // [width, height, insets]: an iPhone's real insets, and 60 px on one side of each Duo layout.
 const LAYOUTS = {
@@ -22,7 +24,7 @@ const LAYOUTS = {
   'Duo inner landscape, left': [890, 626, { left: 60 }], 'Duo inner landscape, right': [890, 626, { right: 60 }]
 };
 
-const PAGES = await screens();
+const SCREENS = await screens();
 
 // Text and controls on screen whose box reaches into the left or right inset. (Top and bottom
 // insets are part of each layout so the pages draw as on a phone; only the sides are checked.)
@@ -53,8 +55,8 @@ const inInsets = ({ left, right }) => {
 
 async function run(browser, v) {
   const res = {};
-  for (const name of Object.keys(PAGES).filter((n) => WANT.includes(n))) {
-    const pg = PAGES[name](v), log = [];
+  for (const name of Object.keys(SCREENS).filter((n) => WANT.includes(n))) {
+    const pg = SCREENS[name](v), log = [];
     for (const [layout, [w, h, insets]] of Object.entries(LAYOUTS)) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, ...(pg.clock ? { timezoneId: DAY_CLOCK.timezoneId, locale: DAY_CLOCK.locale } : {}) });
       await network(ctx, pg.hosts);

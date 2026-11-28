@@ -1,6 +1,7 @@
 // Stand-ins for the outside services, so every run sees the same data and needs no network.
 
-import { serveJson } from './browser.js';
+import { join } from 'node:path';
+import { serveFile, serveJson } from './browser.js';
 
 // --- Baserow (the app): table 1 sciences, 2 resources/config, 3 Quran index (lib/versions.js
 // builds the app with these numbers). Four majors, each with two minors of its own and two
@@ -62,3 +63,30 @@ export const dayServices = {
 
 // The fixed moment Daily Reflection runs at: 2027-01-05 10:00 in Cairo, when the Isra event is "today".
 export const DAY_CLOCK = { time: new Date('2027-01-05T08:00:00Z'), timezoneId: 'Africa/Cairo', locale: 'ar-EG' };
+
+// The quran Worker (quran.i36o.workers.dev) for its i360 page: the page from the version's own
+// files (v.quran), the Worker's two answers, and in the frame a stand-in for tanzil's Navigator
+// (tanzil.net itself is never reached) showing سورة يس 36:12 — its `curr` and its title, the two
+// things the page reads. The exegesis index holds سورة يس only, so another verse has none.
+// down: 'health' — the lib site can't be read (tanzil's official embed instead, «تفسير» off);
+// 'exegesis' — tanzil works but the index can't be read.
+export const QURAN_EXEGESIS = Object.freeze([{ chapter: 36, verseMin: 1, verseMax: 83, url: 'https://example.org/exegesis/yasin', page: 5 }]);
+const BANNER = 'iVBORw0KGgoAAAANSUhEUgAAAwAAAABICAAAAABkCc3OAAAApElEQVR42u3TAQkAAAgEMbV/sI9lDcEtwsF1Cv4aCTAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAuG4BsXoBWOySz6cAAAAASUVORK5CYII=';
+const TANZIL_STAND_IN = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Ya-Sin [36:12] - Tanzil Quran Navigator</title></head>'
+  + '<body style="margin:0;font:20px serif"><p>إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا وَآثَارَهُمْ</p>'
+  + '<script>window.curr = { sura: 36, aya: 12 };</script></body></html>';
+export function quranService(v, { down = null } = {}) {
+  return {
+    'quran.i36o.workers.dev': (route, url) => {
+      if (url.pathname === '/i360/health') return down === 'health' ? serveJson(route, { ok: false, error: 'lib down' }, 503) : serveJson(route, { ok: true, pageVersion: '1.7.3', texts: 7, exegesis: '2025-03-30' });
+      if (url.pathname === '/i360/exegesis') return down === 'exegesis' ? route.fulfill({ status: 503, body: 'down' }) : serveJson(route, QURAN_EXEGESIS);
+      if (url.pathname.startsWith('/i360/')) return serveFile(route, join(v.quran, decodeURIComponent(url.pathname)));
+      // tanzil's banner: a plain grey stand-in of its size (768 × 72), so the page lays it out as the real one.
+      if (url.pathname.startsWith('/img/')) return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from(BANNER, 'base64') });
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: TANZIL_STAND_IN });
+    },
+    // The official embed shown when the Worker can't serve tanzil: another site, so the page can't read it.
+    'tanzil.net': (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!DOCTYPE html><title>Tanzil</title><p>tanzil.net</p>' }),
+    'example.org': (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!DOCTYPE html><title>exegesis</title>' })
+  };
+}

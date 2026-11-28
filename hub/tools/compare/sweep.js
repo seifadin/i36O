@@ -1,18 +1,20 @@
 // Every page, old vs new, resized from 260 to 1800 px (every 10 px below 600, then every 20):
 // does the page or its toolbar run off the side, which toolbar level is in use and what sits in ⋮,
 // and for Daily Reflection the columns and the prayer rows. Pages: the Reader (a book open, in the
-// browser and as inside the app), the CSE (with results), Daily Reflection, the app's home screen.
+// browser and as inside the app), the CSE (with results), Daily Reflection, the app's home screen,
+// the quran page.
 // Besides old vs new, any sideways scrolling in the new version is listed on its own.
-//   node sweep.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--out <folder>]
+//   node sweep.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app,quran] [--out <folder>]
 import { options, versionFor } from './lib/versions.js';
 import { network, privacySeen } from './lib/browser.js';
 import { books } from './lib/fixtures.js';
 import { screens } from './lib/screens.js';
 import { DAY_CLOCK } from './lib/fakes.js';
+import { PAGES } from './lib/select.js';
 import { oldVsNew } from './lib/report.js';
 
 const opts = options();
-const WANT = (typeof opts.pages === 'string' ? opts.pages : 'reader,cse,day,app').split(',');
+const WANT = typeof opts.pages === 'string' ? opts.pages.split(',') : PAGES;
 const WIDTHS = [];
 for (let w = 260; w <= 1800; w += w < 600 ? 10 : 20) WIDTHS.push(w);
 
@@ -41,7 +43,8 @@ const CASES = {
   'reader in app': sweepScreen('reader', true),
   cse: sweepScreen('cse'),
   day: sweepScreen('day'),
-  app: sweepScreen('app')
+  app: sweepScreen('app'),
+  quran: sweepScreen('quran')
 };
 
 async function sweepOne(browser, hosts, url, prepare, inApp = false, clock = false) {

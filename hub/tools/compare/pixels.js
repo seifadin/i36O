@@ -1,8 +1,9 @@
 // Screens, old vs new, pixel by pixel: the Reader with the display test open (every element it
-// draws), the CSE with results, Daily Reflection (clock fixed) and the app's home screen, in light,
+// draws), the CSE with results, Daily Reflection (clock fixed), the app's home screen and the quran
+// page (tanzil a stand-in, lib/fakes.js), in light,
 // sepia and dark, at 390 and 1280 px. Each screen is saved old and new, and where they differ a
 // third image marks the changed pixels in red (in --out, or the temporary folder).
-//   node pixels.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app] [--full] [--out <folder>]
+//   node pixels.js [--old <ref>] [--new <ref>] [--pages reader,cse,day,app,quran] [--full] [--out <folder>]
 //   --full   whole pages instead of the first screen
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,11 +11,12 @@ import { options, outDir, versionFor } from './lib/versions.js';
 import { launch, network, privacySeen } from './lib/browser.js';
 import { screens } from './lib/screens.js';
 import { DAY_CLOCK } from './lib/fakes.js';
+import { PAGES } from './lib/select.js';
 import { compare } from './lib/report.js';
 
 const opts = options();
 const OUT = outDir(opts, 'pixels');
-const WANT = (typeof opts.pages === 'string' ? opts.pages : 'reader,cse,day,app').split(',');
+const WANT = typeof opts.pages === 'string' ? opts.pages.split(',') : PAGES;
 const THEMES = ['light', 'sepia', 'dark'], WIDTHS = [390, 1280];
 
 const SCREENS = await screens();

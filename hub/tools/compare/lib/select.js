@@ -5,8 +5,8 @@
 // (all of them but NOT_APP), and the hub files it imports (run.js finds them by following imports).
 // The theme site is read live by every page and the app, so a change there checks everything.
 
-export const PAGES = ['reader', 'cse', 'day', 'app'];
-export const BUILT = { reader: 'public/md/index.html', cse: 'public/cse/index.html', day: 'public/day/index.html' };
+export const PAGES = ['reader', 'cse', 'day', 'app', 'quran'];
+export const BUILT = { reader: 'public/md/index.html', cse: 'public/cse/index.html', day: 'public/day/index.html', quran: 'hub/quran/site/i360/index.html' };
 
 // Each script and the pages it can check (--pages narrows the last three); longest first, so two
 // at a time finish sooner.
@@ -14,10 +14,12 @@ export const SCRIPTS = {
   'sweep.js': PAGES,
   'pixels.js': PAGES,
   'reader-steps.js': ['reader'],
+  'styles.js': PAGES,
   'safe-area.js': PAGES,
   'app-sizes.js': ['app'],
   'day-steps.js': ['day'],
-  'cse-steps.js': ['cse']
+  'cse-steps.js': ['cse'],
+  'quran-steps.js': ['quran']
 };
 // The scripts that take --pages.
 export const MULTI = new Set(Object.keys(SCRIPTS).filter((s) => SCRIPTS[s].length > 1));

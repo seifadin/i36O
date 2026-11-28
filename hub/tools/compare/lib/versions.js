@@ -40,7 +40,7 @@ const used = (dir) => { const now = new Date(); utimesSync(dir, now, now); retur
 function prune() {
   if (!existsSync(CACHE)) return;
   for (const name of readdirSync(CACHE)) {
-    if (!/^(work-\d+-app|[0-9a-f]{8,}-(pages|src|app))$/.test(name)) continue;   // results, fixtures: kept
+    if (!/^(work-\d+-app|[0-9a-f]{8,}-(hub-pages|pages|src|app))$/.test(name)) continue;   // results, fixtures: kept
     const dir = join(CACHE, name);
     if (Date.now() - statSync(dir).mtimeMs > KEEP[name.startsWith('work-') ? 'work' : 'version']) rmSync(dir, { recursive: true, force: true });
   }
@@ -58,10 +58,11 @@ function unpack(ref, paths, name) {
   return dir;
 }
 
-// The built hub pages (public/md, cse, day) and the theme site of one version.
+// The built hub pages (public/md, cse, day; the quran page in the quran Worker's files) and the
+// theme site of one version.
 export function pages(ref) {
-  const root = ref === WORK ? REPO : unpack(ref, ['public', 'hub/theme/site'], 'pages');
-  return { label: label(ref), public: join(root, 'public'), theme: join(root, 'hub/theme/site') };
+  const root = ref === WORK ? REPO : unpack(ref, ['public', 'hub/theme/site', 'hub/quran/site'], 'hub-pages');
+  return { label: label(ref), public: join(root, 'public'), theme: join(root, 'hub/theme/site'), quran: join(root, 'hub/quran/site') };
 }
 
 // A version for a script checking several pages: the hub pages, and the app's build when 'app'
