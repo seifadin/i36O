@@ -62,17 +62,25 @@ function BarTooltip({ text, show, align = 'center' }: { text: string; show: bool
 }
 
 // The data sign, always on the bar (as the Reader's connection sign): loading, fresh
-// (database-check, green) or the saved copy shown because loading failed (database-x, red).
-// A tap shows its note; on the red sign it opens the failure's details and report instead.
+// (database-check, green), the saved copy shown because loading failed (database-x, red), or
+// — while the 10 s retries try again — retrying (the turning loading icon, muted, as the grid's
+// own «إعادة المحاولة…» line): green fresh, muted and turning working, red not refreshed.
+// A tap shows its note; once loading has failed it opens the failure's details and report instead.
 function DataSign() {
   const { loading, lastFailure, usingSavedCopy } = useDataCache()
   const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const failed = usingSavedCopy || lastFailure !== null
-  const state = failed ? 'saved' : loading ? 'loading' : 'fresh'
-  const text = state === 'saved' ? (usingSavedCopy ? T.dataSaved : T.loadError) : state === 'loading' ? T.loading : T.dataFresh
-  const Icon = state === 'saved' ? ICON.unavailable : state === 'loading' ? ICON.loading : ICON.available
-  const colour = state === 'saved' ? 'text-brand-danger' : state === 'loading' ? 'text-brand-muted animate-spin' : 'text-brand-quran'
+  const state = loading ? (failed ? 'retrying' : 'loading') : failed ? 'saved' : 'fresh'
+  const text = {
+    loading: T.loading,
+    retrying: T.retrying,
+    saved: usingSavedCopy ? T.dataSaved : T.loadError,
+    fresh: T.dataFresh,
+  }[state]
+  const working = state === 'loading' || state === 'retrying'
+  const Icon = working ? ICON.loading : state === 'saved' ? ICON.unavailable : ICON.available
+  const colour = working ? 'text-brand-muted animate-spin' : state === 'saved' ? 'text-brand-danger' : 'text-brand-quran'
   return (
     <span className="group relative flex items-center">
       <GhostButton icon={<Icon className={colour} />} aria-label={text}
