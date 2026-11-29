@@ -75,8 +75,7 @@ fi
 STATE_FILE="$REPO_ROOT/.git/i360-pending-release.json"
 CURRENT_VERSION=$(node -p "require('./package.json').version")
 
-# A saved state is valid only while its version matches package.json (an amend or reset
-# back is a deliberate signal that the earlier decision no longer applies).
+# A saved state is valid only while its version matches package.json.
 if [ -f "$STATE_FILE" ]; then
   if ! STATE_VERSION=$(node -p "try { require('$STATE_FILE').version } catch { '' }" 2>&1); then
     echo "  ⚠ Could not run node to read $STATE_FILE ($STATE_VERSION) —"

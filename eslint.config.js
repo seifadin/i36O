@@ -1,10 +1,8 @@
-// ESLint flat config (2026-10-03), `npm run lint`: every file of the app's own code — src/ and,
-// since 2026-10-30, the config files and scripts/ beside it. hub/ has its own ESLint (run by its
-// npm test); android/, ios/, public/ and dist/ are generated or built. Vite's react-ts template
-// rules, plus two type-aware promise rules: this app relies on fire-and-forget calls (OtaKit,
-// retries) and a startup guard that treats any unhandled rejection as fatal,
-// so an unmarked floating promise is worth a lint error. Async onClick
-// handlers are an accepted React pattern, hence attributes: false.
+// ESLint flat config, `npm run lint`: every file of the app's own code — src/, the config files
+// and scripts/ beside it. hub/ has its own ESLint (run by its npm test); android/, ios/, public/
+// and dist/ are generated or built. Vite's react-ts template rules, plus two type-aware promise
+// rules (an unhandled rejection is fatal at startup); async onClick handlers allowed
+// (attributes: false).
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

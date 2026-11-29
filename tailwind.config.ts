@@ -56,7 +56,7 @@ export default {
       // theme.css can't be reached. They follow the chosen theme (system /
       // light / sepia / dark, ARCHITECTURE.md §4); a change in theme.css reaches the app
       // without a release. Every colour in the app goes through these — no
-      // fixed greys or whites (2026-10-21, ARCHITECTURE.md §3).
+      // fixed greys or whites (ARCHITECTURE.md §3).
       colors: {
         brand: {
           blue: 'var(--i360-text, #0010CF)',

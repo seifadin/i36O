@@ -7,21 +7,13 @@ import { createHash } from 'node:crypto'
 import { fetchWithTimeout } from './hub/src/net.js'
 import { THEME_ORIGIN } from './hub/src/sites.js'
 
-// The app's Content Security Policy (2026-10-21, ARCHITECTURE.md §3) — written into the BUILT
-// index.html only (the dev server's own inline scripts are left alone), as a
-// <meta> tag, so web, Android and iOS all get the same policy from this one place.
-// script-src is the protection that matters: only the app's own script files
-// run, plus any inline <script> in index.html, each allowed by its SHA-256
-// computed here at build time — so adding one never needs a manual edit.
-// connect-src allows any https: on purpose: on web, the reachability check
-// probes arbitrary resource sites, whose addresses come from Baserow (on
-// native it runs through CapacitorHttp, outside the page's policy).
-// The tag goes right after <head>: on Android, Capacitor inserts its bridge
-// script at that exact spot while serving the page, so the bridge stays ahead
-// of the policy (a <meta> policy only governs what follows it).
-// style-src 'unsafe-inline' (2026-10-21, ARCHITECTURE.md §3): the shared theme keeps its saved
-// offline copy of theme.css as an inline <style> (early.js, theme-loader.js) —
-// the hub pages allow the same. Scripts stay locked: that is where the risk is.
+// The app's Content Security Policy (ARCHITECTURE.md §3), written into the BUILT index.html only, as
+// a <meta> tag: one policy for web, Android and iOS. Inline <script>s in index.html are allowed by
+// their SHA-256, computed at build time. connect-src: any https: (on web, the reachability check
+// asks resource sites). style-src 'unsafe-inline': the theme's saved copy of theme.css is an inline
+// <style> (early.js, theme-loader.js), as on the hub pages. ⚠️ The tag goes right after <head>,
+// behind the bridge script Capacitor inserts there on Android (a <meta> policy governs only what
+// follows it).
 const CSP_SOURCES: Record<string, string> = {
   'default-src': "'self'",
   'style-src': `'self' 'unsafe-inline' ${THEME_ORIGIN}`,
@@ -34,18 +26,13 @@ const CSP_SOURCES: Record<string, string> = {
   'form-action': "'self'",
 }
 
-// The shared i360 theme (2026-10-21, ARCHITECTURE.md §3), used from where it lives — hub/theme/,
-// the one copy every i360 page uses (ARCHITECTURE.md §4):
-//   - theme-loader.js is bundled into the app through the '@i360/theme-loader'
-//     alias; it finds theme.css next to itself (import.meta.url), so — exactly as
-//     the hub's own build does — that address is pointed at the theme site.
-//   - early.js (the saved theme and saved theme.css copy, applied before anything
-//     is drawn: no flash) is built into index.html's <head> as an inline script,
-//     after the theme.css link so the saved copy wins; the policy above hashes it.
-//     Its note for browsers too old for the app links to i360dbc's Support (the
-//     support site): read once per build (it changes rarely; the next release carries
-//     a new value) and put in place of the file's default, '/'. Without an answer
-//     (Baserow down, no settings), the build goes on and the note keeps '/'.
+// The shared i360 theme, used from where it lives: hub/theme/ (ARCHITECTURE.md §4).
+//   - theme-loader.js is bundled through the '@i360/theme-loader' alias; it finds theme.css next to
+//     itself (import.meta.url), so that address is pointed at the theme site, as the hub build does.
+//   - early.js (the saved theme and saved theme.css, applied before anything is drawn) is built into
+//     index.html's <head> as an inline script, after the theme.css link so the saved copy wins; the
+//     policy above hashes it. Its old-browser note links to i360dbc's Support, read once per build
+//     in place of the file's default '/'; without an answer the build goes on with '/'.
 const THEME_DIR = fileURLToPath(new URL('./hub/theme/', import.meta.url))
 const THEME_LOADER = `${THEME_DIR}site/theme-loader.js`
 const THEME_SITE_LOADER = `${THEME_ORIGIN}/theme-loader.js`
@@ -131,10 +118,7 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
-// readFileSync + JSON.parse, not a direct JSON import — avoids relying on
-// import-assertion syntax support varying across Node/TS versions, same
-// spirit as this project's own prior avoidance of a fragile JSON-parsing
-// dependency elsewhere (12g's Run Script phase).
+// package.json read as a file, not imported as JSON.
 const pkg = JSON.parse(
   readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf-8'),
 )
@@ -167,11 +151,7 @@ export default defineConfig(({ command }) => ({
   resolve: { alias: ALIASES },
   build: { target: BUILD_TARGETS },
   define: {
-    // Web/PWA-only need (2026-08-29): OtaKit's own web fallback hardcodes
-    // its reported version to the literal '0.0.0' always, since OTA
-    // concepts don't meaningfully apply on web. Exposes the real,
-    // build-time app version instead — see OSRow.tsx for where this is
-    // actually used.
+    // The app's version on the web, where OtaKit always reports '0.0.0' (shown by OSRow.tsx).
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   // npm test (Vitest): the app's own tests only, next to the code they test, in plain Node

@@ -8,12 +8,11 @@
 
 set +e
 
-# Skips when nothing web-relevant changed since the last release — here, not in each caller,
-# so all three are covered (deploy_apple and Xcode Cloud call it after every iOS submission;
-# a scripts/-only release once reached phones, ARCHITECTURE.md §9). The reference is the movable tag
-# last-ota-release, moved and pushed after each release: the one state the Codespace, the Mac
-# VM and Xcode Cloud share. Best-effort: any git failure releases rather than skips (an extra
-# release is harmless, a missed one is not).
+# Skips when nothing web-relevant changed since the last release — here, not in each caller, so
+# all three are covered (deploy_apple and Xcode Cloud call it after every iOS submission;
+# ARCHITECTURE.md §9). The reference is the movable tag last-ota-release, moved and pushed after
+# each release: the one state the Codespace, the Mac VM and Xcode Cloud share. ⚠️ Any git failure
+# releases rather than skips.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 source "$REPO_ROOT/scripts/ota-relevant-pattern.sh"
 LAST_OTA_RELEASE_TAG="last-ota-release"

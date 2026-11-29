@@ -5,8 +5,7 @@
 is_yes() { [[ $1 == [Yy] || $1 == 'غ' ]]; }
 
 # confirm "<question>": asks "  <question> (y/N) " and reads one key from the terminal (/dev/tty:
-# a hook's stdin may hold git's input, already read); true for yes. No terminal stops the hook, as
-# a failed read did under set -e before this was shared.
+# a hook's stdin may hold git's input, already read); true for yes. No terminal stops the hook.
 confirm() {
   local answer
   LC_ALL=C.UTF-8 read -p "  $1 (y/N) " -n 1 -r answer < /dev/tty || exit 1
