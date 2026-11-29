@@ -188,7 +188,7 @@ buildPage({
 // only the classes the page uses) is filled in; its script brings the shared Hijri files, Adhan
 // (prayer times on the device) and the default-city table, of which only the fields the page uses
 // are kept. Its outside services are a fixed list, so it gets the same hash-based policy as the
-// other pages (2026-10-22, ARCHITECTURE.md §5).
+// other pages (ARCHITECTURE.md §5).
 {
   const tailwind = execFileSync(process.execPath, [join(root, 'node_modules/tailwindcss/lib/cli.js'), '-c', join(root, 'src/day.tailwind.js'), '--minify'],
     { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

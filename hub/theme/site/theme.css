@@ -73,7 +73,7 @@
   --i360-converter-bg: #ccfbf1;
   --i360-font: 'Amiri', 'Traditional Arabic', serif;
   --i360-font-quran: 'Amiri Quran', 'Amiri', serif;
-  --i360-toolbar-h: 2.5rem;      /* every toolbar: the pages' and the app's bottom bar (40 px, Seif, 2026-10-30) */
+  --i360-toolbar-h: 2.5rem;      /* every toolbar: the pages' and the app's bottom bar */
 
   /* ---- Sizes: set once, the same in every theme (ARCHITECTURE.md §4) ---- */
   /* Text: four sizes — secondary (the smallest anything tappable goes), body, headings, and the

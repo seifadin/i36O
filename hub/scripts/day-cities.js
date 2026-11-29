@@ -25,8 +25,7 @@ const SEARCH = 'https://geocoding-api.open-meteo.com/v1/search';
 const PAUSE_MS = +(process.env.PAUSE_MS ?? 250);         // ~240 requests a minute (Open-Meteo's free limit is 600)
 const MAX_KM = 150;           // a result this far from the zone's own point is another place
 
-// Zones whose city GeoNames spells differently from the time-zone database (first run,
-// 2026-10-22: 37 zones unmatched). Only searched under this name; the distance check
+// Zones whose city GeoNames spells differently from the time-zone database. Only searched under this name; the distance check
 // still applies, so a wrong guess just leaves the English name.
 const SEARCH_AS = {
   'Africa/El_Aaiun': 'Laayoune', 'Africa/Ndjamena': "N'Djamena",

@@ -16,8 +16,8 @@
 //   first Friday "full" run of January, April, July and October), or nothing published yet →
 //   every text is downloaded and compared; only a text whose content differs gets a new file.
 //   The Quran scripts come from tanzil's download page with all its options ticked (checked: then
-//   identical to what its Navigator serves), translations from /trans/<id> (Seif agreed to
-//   tanzil's Terms of Use, 2026-11-23).
+//   identical to what its Navigator serves), translations from /trans/<id>
+//   (under tanzil's Terms of Use).
 // - Exegesis: i360dbc's Revision is read on every run (the app re-reads i360dbq on the same
 //   signal); the table is read again only when it changed.
 // A source that can't be reached keeps what the live build has (and says so in the log); with

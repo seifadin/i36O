@@ -9,7 +9,7 @@ const css = fs.readFileSync(THEME_CSS, 'utf8');
 
 test('OKLab mixing matches CSS color-mix', () => {
   assert.equal(mixOklab('#FAF7F2', 'black', 5), '#EAE7E2');   // the first frame value (2026-10-17)
-  assert.equal(mixOklab('#FAF7F2', 'black', 2.5), '#F2EFEA');  // the frame now (Seif, 2026-10-17)
+  assert.equal(mixOklab('#FAF7F2', 'black', 2.5), '#F2EFEA');  // the frame
   assert.equal(mixOklab('#ffffff', 'black', 0), '#FFFFFF');
   assert.equal(mixOklab('#123456', '#123456', 50), '#123456');
   assert.equal(mixOklab('#000', 'white', 100), '#FFFFFF');

@@ -58,7 +58,7 @@ test('scan links: the BookReader at a position; the book named only in a multi-b
   assert.equal(LibCopy.itemBooks(multi, catalog.sources[2]), 2, 'an unindexed book of the item counts');
   assert.equal(LibCopy.scanLink(catalog.sources[2], 12, LibCopy.itemBooks(multi, catalog.sources[2])),
     `https://archive.org/details/IslamicKB/${encodeURIComponent('عقيدة-المسلم')}/page/n12/mode/1up`);
-  // Seif's check on the real book: Reader position 46 (#n=46) = /page/n45, with no book name.
+  // Checked on the real book: Reader position 46 (#n=46) = /page/n45, with no book name.
   assert.equal(LibCopy.itemBooks(catalog, catalog.sources[0]), 1);
   assert.equal(LibCopy.scanLink(catalog.sources[0], 45, 1), 'https://archive.org/details/QuranIntermediateExegesis/page/n45/mode/1up');
   assert.equal(LibCopy.scanLink(catalog.sources[1], 0, 0), null, 'not archive.org');
