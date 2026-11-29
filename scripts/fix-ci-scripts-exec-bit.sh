@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Restores the executable bit of Xcode Cloud's ci_scripts — sourced by pre-commit-hook.sh and
-# pre-push-hook.sh, so both run the same fix (§15c). pre-commit is where it counts (the fix
+# pre-push-hook.sh, so both run the same fix (ARCHITECTURE.md §9). pre-commit is where it counts (the fix
 # joins the same commit); pre-push catches a bit lost with no new commit. Checks the file on
 # disk as well as git's index: either can be wrong while the other looks right.
 fix_ci_scripts_exec_bit() {

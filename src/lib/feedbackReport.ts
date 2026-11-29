@@ -30,7 +30,7 @@ export function resolveFeedbackMailto(): string | null {
   return Array.isArray(sciences) ? feedbackMailto(sciences as Science[]) : null
 }
 
-// Diagnostic context prepended to every report (§15d) — nothing personal:
+// Diagnostic context prepended to every report (ARCHITECTURE.md §3) — nothing personal:
 // platform (detectOS(), plus a Huawei/HMS flag via usePlatform()'s regex), the
 // app version (__APP_VERSION__, what shipped) and the OTA build actually running
 // (they can differ), time and timezone. On web, OTA doesn't apply, so the OTA
@@ -74,7 +74,7 @@ function buildDiagnosticContext(): string {
     `Time: ${timestamp()}`,
     // Directly relevant here in a way it wouldn't be for most apps:
     // usePlatform.ts's own isChina heuristic already matches this exact
-    // string (Shanghai/Urumqi) — §16's own "Next Up" documents a real,
+    // string (Shanghai/Urumqi) — and there is a real,
     // still-open China-access limitation (archive.org blocked, search
     // engines untested). A China-based timezone on an incoming report is
     // a fast, strong signal pointing at that known issue, not a fresh
@@ -88,7 +88,7 @@ function buildDiagnosticContext(): string {
 // can be truncated), then, if a feedback address exists, opens a pre-filled
 // mailto: with the first 500 characters.
 //
-// SYNCHRONOUS ON PURPOSE — keep it that way (§15g). Clipboard writes are only
+// SYNCHRONOUS ON PURPOSE — keep it that way (ARCHITECTURE.md §3). Clipboard writes are only
 // allowed during a user gesture, and WebKit (iOS) rejects one made after an
 // await; failing silently there would hit ErrorBoundary's crash screen, where
 // the copy can be the only way out. So the OTA build is read at startup and

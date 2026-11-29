@@ -1,10 +1,10 @@
 # shellcheck shell=bash disable=SC2034
 # (sourced, not executed: the variables below are used by the scripts that source it)
 # Which changed files can affect what users get — sourced by pre-push-hook.sh and
-# release-to-otakit.sh, so the two always agree (§15f, §14m).
+# release-to-otakit.sh, so the two always agree (ARCHITECTURE.md §9).
 #
 # Exclusion lists, not inclusion lists: a file nobody has classified counts as relevant,
-# costing at most one redundant deploy or release, never a missed one (§15f).
+# costing at most one redundant deploy or release, never a missed one (ARCHITECTURE.md §9).
 #
 #   HOSTING_UNAFFECTED_PATTERN — files that can never change what Firebase Hosting serves.
 #   OTA_UNAFFECTED_PATTERN — files that can never change the built bundle (dist/): the
@@ -20,7 +20,7 @@
 # tools, fonts, botpress.css and theme.css (read live from the theme site, never bundled).
 # Everything else in hub/ counts (the theme loader, early.js, page-chrome.css and the shared
 # files the app imports, and any new folder); test/release-checks.test.js fails if one of the
-# app's inputs is ever excluded (§15au).
+# app's inputs is ever excluded (ARCHITECTURE.md §9).
 _HUB_UNAFFECTED='hub/(hijri|indexer|library|quran|scripts|test|tools|forward)/|hub/(package\.json|package-lock\.json|eslint\.config\.js|firebase\.json|\.firebaserc|\.gitignore|[^/]+\.md)$|hub/theme/(fonts\.js|woff2\.js|fallbacks\.js|wrangler\.jsonc)$|hub/theme/site/(fonts/|botpress\.css$|theme\.css$|_headers$)'
 _UNAFFECTED_COMMON="scripts/|android/|ios/|${_HUB_UNAFFECTED}|\\.github/|[^/]+\\.md\$|\\.gitignore\$|\\.env\\.example\$|eslint\\.config\\.js\$"
 HOSTING_UNAFFECTED_PATTERN="^(${_UNAFFECTED_COMMON})"

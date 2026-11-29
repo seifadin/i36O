@@ -1,7 +1,7 @@
 // The pre-push hook publishes a hub Worker again when a file it uses changes
 // (scripts/hub-workers-pattern.sh). A Worker uses its own folder, the hub/src files its site
 // serves through a link, and — the Hijri and quran Workers — the files its code bundles. Each of them must be
-// covered by its pattern, or a change to it would leave the live Worker behind (§15az).
+// covered by its pattern, or a change to it would leave the live Worker behind (ARCHITECTURE.md §9).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

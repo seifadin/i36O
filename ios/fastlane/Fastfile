@@ -20,7 +20,7 @@ platform :ios do
 
   desc "Build and upload to TestFlight"
   lane :deploy_apple do
-    # Channel guard — §12.16c's failure class from the stale-sync
+    # Channel guard — ARCHITECTURE.md §9's failure class from the stale-sync
     # direction: build_release archives whatever the LAST `cap sync ios`
     # left in App/App/, which may still carry "channel": "development"
     # from a local test build. Guarded here in deploy_apple only, NOT in

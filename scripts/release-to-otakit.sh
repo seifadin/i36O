@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The one OTA release path, shared by its three callers: pre-push-hook.sh, ios/fastlane/Fastfile
-# (deploy_apple) and ios/App/ci_scripts/ci_post_xcodebuild.sh (§14, §12 rule 12).
+# (deploy_apple) and ios/App/ci_scripts/ci_post_xcodebuild.sh (ARCHITECTURE.md §9, one decision in one place).
 # Run from the repo root (dist/, package.json, capacitor.config.ts): each caller cd's there.
 # No set -e at the top: its job is to survive a failure and retry once.
 # Exit code: 0 on success or when skipped as not web-relevant (callers treat both as "done"),
@@ -10,7 +10,7 @@ set +e
 
 # Skips when nothing web-relevant changed since the last release — here, not in each caller,
 # so all three are covered (deploy_apple and Xcode Cloud call it after every iOS submission;
-# a scripts/-only release once reached phones, §14m). The reference is the movable tag
+# a scripts/-only release once reached phones, ARCHITECTURE.md §9). The reference is the movable tag
 # last-ota-release, moved and pushed after each release: the one state the Codespace, the Mac
 # VM and Xcode Cloud share. Best-effort: any git failure releases rather than skips (an extra
 # release is harmless, a missed one is not).
@@ -58,7 +58,7 @@ if [ $STATUS -eq 0 ]; then
     echo "    of the tag may now be stale until a future release corrects it."
   elif [ -n "${I360_DEFER_TAG_PUSH_UNTIL_PID:-}" ]; then
     # From pre-push-hook.sh, git's own push is still running: a push from inside it races it
-    # (§15j), so the tag goes once that process has exited — detached, so git doesn't wait;
+    # (ARCHITECTURE.md §9), so the tag goes once that process has exited — detached, so git doesn't wait;
     # --no-verify, as a tag needs no hook. If the shell closes first, the tag waits for the
     # next release (fail-safe: at worst one redundant release).
     # shellcheck disable=SC2016  # $0/$1 expand in the inner shell, on purpose

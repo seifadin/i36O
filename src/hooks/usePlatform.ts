@@ -21,7 +21,7 @@ export function resolveEffectiveOS(useWeb: boolean, simIOS: boolean): OSType {
 
 // Plain, synchronous — no React state involved, so callers always get a
 // fresh answer with zero lag. Deliberately not stored in appState: a stored
-// copy would trail one render behind useWeb changing (§5). This function is
+// copy would trail one render behind useWeb changing (ARCHITECTURE.md §3). This function is
 // the only source.
 export function computeIsGMSorApple(useWeb: boolean, isChina: boolean, useHMS: boolean, simIOS: boolean): boolean {
   const os = resolveEffectiveOS(useWeb, simIOS)
@@ -34,7 +34,7 @@ export function computeIsGMSorApple(useWeb: boolean, isChina: boolean, useHMS: b
 // is itself only visible when useWeb is off; without this gate, a stale
 // useHMS from a native-mode session would keep applying after switching
 // back to web. The one copy of this decision, used by ScienceGrid.tsx and
-// SearchBar.tsx (§5: two copies had drifted apart).
+// SearchBar.tsx (ARCHITECTURE.md §3: two copies had drifted apart).
 export function computeUseHuawei(useWeb: boolean, isChina: boolean, useHMS: boolean): boolean {
   return !useWeb && (isChina || useHMS)
 }

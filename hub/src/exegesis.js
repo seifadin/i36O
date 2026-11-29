@@ -11,7 +11,7 @@
 
 /**
  * Baserow's rows in one shape: numbers as numbers (Baserow can send them as text, i360-instructions
- * §3), the address trimmed; rows without a chapter, a valid verse range or an address left out.
+ * ARCHITECTURE.md §7), the address trimmed; rows without a chapter, a valid verse range or an address left out.
  * @param {ReadonlyArray<BaserowExegesisRow>} rows
  * @returns {ExegesisRow[]}
  */

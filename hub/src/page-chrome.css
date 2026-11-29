@@ -1,5 +1,5 @@
 /* Every i360 toolbar: the hub pages' (the Reader, the i360 CSE, Daily Reflection) and the app's
-   bottom bar (i360-hub.md §10 "Toolbars"). scripts/build.js inlines this file into each page's own
+   bottom bar (ARCHITECTURE.md §4). scripts/build.js inlines this file into each page's own
    <style>, before the page's rules; the app imports it (src/index.css). A page only places its bar
    in the page (z-index, and its own content such as the Reader's page number); how a bar folds and
    widens its buttons by measurement is fittingToolbar() in src/page-chrome.js.
@@ -232,7 +232,7 @@ svg[data-lucide] {
 .toolbar-densest .i360-btn-ghost { padding: 0; }
 .toolbar-densest .tb-start > .divider { display: none; }
 
-/* ---------- Shared components (i360-hub.md §10 "Components") ----------
+/* ---------- Shared components (ARCHITECTURE.md §4) ----------
    One look for each piece that more than one page has, in the hub pages and the app alike. A page
    sets only where a piece sits and how big it is (width, height, outer spacing); never its look. */
 

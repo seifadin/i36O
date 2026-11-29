@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # scripts/pre-commit-hook.sh — runs on every `git commit` (installed once per clone as a shim,
-# i360-instructions.md §10). First, when a hub/ or app src/ file is staged, it builds the hub
+# ARCHITECTURE.md §9). First, when a hub/ or app src/ file is staged, it builds the hub
 # (the pages, hub/COMPONENTS.md, the catalogue) and adds what the build wrote to the commit (below).
 # Then, when a native-relevant file is staged (NATIVE_PATTERN), it asks
 # for the release version: runtimeVersion derives from package.json's version, so a native
-# change released without a bump would leave OTA bundles matched to the wrong binary (§14l).
+# change released without a bump would leave OTA bundles matched to the wrong binary (ARCHITECTURE.md §9).
 # Here, not in pre-push: only pre-commit can still add the bumped package.json to the commit
 # being made. pre-push later reads the state file this writes (store submission, Baserow).
 # Never blocks a commit: 'q' (or 'cancel') skips, and pre-push then falls back to its manual
@@ -23,8 +23,8 @@ source "$REPO_ROOT/scripts/fix-ci-scripts-exec-bit.sh"
 
 STAGED_FILES=$(git diff --cached --name-only)
 
-# The hub build, so a commit never holds a source without what is built from it (i360-instructions.md
-# §1): the built pages (public/day|md|cse, the quran page), hub/COMPONENTS.md (which reads the app's
+# The hub build, so a commit never holds a source without what is built from it (ARCHITECTURE.md
+# §9): the built pages (public/day|md|cse, the quran page), hub/COMPONENTS.md (which reads the app's
 # src/ too) and the catalogue (git-ignored). The build reads the files on disk, not the staged ones:
 # with other changes in hub/, src/ or public/ left out of the commit, what it wrote could include
 # them — so it is skipped then, with a warning (the push's tests still catch a stale COMPONENTS.md).
@@ -65,7 +65,7 @@ if [ "$IS_NATIVE" = false ]; then
   exit 0
 fi
 
-# Xcode Cloud's ci_scripts must stay executable (§15c); fixed here first, since a fix staged
+# Xcode Cloud's ci_scripts must stay executable (ARCHITECTURE.md §9); fixed here first, since a fix staged
 # now is part of this commit. Called inside `if`: its "nothing to fix" return 1 would
 # otherwise trip set -e.
 if fix_ci_scripts_exec_bit; then

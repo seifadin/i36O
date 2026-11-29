@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # scripts/pre-push-hook.sh — runs on every `git push` (installed once per clone as a shim,
-# i360-instructions.md §10). Only `vite` does anything; other branches push untouched.
+# ARCHITECTURE.md §9). Only `vite` does anything; other branches push untouched.
 # In order, each only when this push changes what it covers:
 #   1. hub tests (hub/) and app tests (src/ and the app's config) — a failure stops the push
 #   2. the hub Workers: hub/theme/ → theme.i36o.workers.dev, hub/hijri/ → dar-hijri.i36o.workers.dev,
 #      and the hub/src files each serves or bundles (scripts/hub-workers-pattern.sh)
 #      (check first — a failure stops the push; a failed publish only warns)
 #   3. build, preview deploy (a check), then ONE question releasing the same build to the web
-#      and, for a web-only change, to phones by OTA (§15r)
+#      and, for a web-only change, to phones by OTA (ARCHITECTURE.md §9)
 #   4. native changes: their own store and OTA questions; a plain push never submits to a store
 # Rule: automatic for what nobody sees, asked for what users see; checks stop the push,
-# releases only warn. Runs here rather than in CI (§12.17).
+# releases only warn. Runs here rather than in CI (ARCHITECTURE.md §9).
 
 set -e
 
@@ -68,16 +68,16 @@ echo
 echo "→ Branch: $BRANCH"
 echo "→ Checking what changed in this push..."
 
-# Xcode Cloud's ci_scripts must stay executable (§15c). pre-commit is the primary fix (it
+# Xcode Cloud's ci_scripts must stay executable (ARCHITECTURE.md §9). pre-commit is the primary fix (it
 # can fold the change into the commit); this catches a bit lost without a new commit.
 source "$(git rev-parse --show-toplevel)/scripts/fix-ci-scripts-exec-bit.sh"
 if fix_ci_scripts_exec_bit; then
   echo "  Commit this mode change and include it in a follow-up push."
 fi
 
-# Store submission, shared by the native path and the OTA-failure fallback (§12 rule 12).
+# Store submission, shared by the native path and the OTA-failure fallback (one decision in one place).
 # Re-syncs with `env -u OTA_CHANNEL` so neither a stale sync nor the calling shell can ship a
-# development channel, then verifies the compiled config has no channel key (§12.16c) — a
+# development channel, then verifies the compiled config has no channel key (ARCHITECTURE.md §9) — a
 # key there aborts the submission (and the push).
 submit_to_stores() {
   echo "→ Syncing native assets (guaranteed-clean OTA channel)..."
@@ -85,12 +85,12 @@ submit_to_stores() {
   if grep -q '"channel"' android/app/src/main/assets/capacitor.config.json; then
     echo "✗ ABORT: compiled capacitor.config.json contains a channel key —"
     echo "  this submission would ship targeting a non-production OTA"
-    echo "  channel. Investigate before submitting (see §12.16c)."
+    echo "  channel. Investigate before submitting (see ARCHITECTURE.md §9)."
     return 1
   fi
 
   # What's-new text saved by pre-commit with the version; optional (the OTA-failure fallback
-  # has none — each store then keeps its current notes). §14o, §14p.
+  # has none — each store then keeps its current notes). ARCHITECTURE.md §10, §9.
   if [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
     local whats_new
     whats_new=$(node -p "try { require('$STATE_FILE').whatsNew || '' } catch { '' }" 2>/dev/null || echo "")
@@ -101,7 +101,7 @@ submit_to_stores() {
       mkdir -p android/fastlane/metadata/android/ar/changelogs
       printf '%s' "$whats_new" > android/fastlane/metadata/android/ar/changelogs/default.txt
 
-      # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (§14p).
+      # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (ARCHITECTURE.md §9).
       mkdir -p android/fastlane/metadata/huawei/ar
       printf '%s' "$whats_new" > android/fastlane/metadata/huawei/ar/release_notes
     fi
@@ -114,7 +114,7 @@ submit_to_stores() {
 
 # After a real submission: PATCH i360dbc's Version in Baserow from the release state file,
 # with the write-capable BASEROW_WRITE_KEY (never VITE_-prefixed: it would ship in the
-# bundle; §9). Never aborts the push: a failure prints the value for manual entry.
+# bundle; README.md). Never aborts the push: a failure prints the value for manual entry.
 update_baserow_version() {
   local baserow_version_string
   baserow_version_string=$(node -p "require('$STATE_FILE').baserowVersionString")
@@ -155,7 +155,7 @@ fi
 
 # Could this push change the built web bundle (dist/)? If not, there is nothing to release
 # by OTA. Exclusion lists shared with release-to-otakit.sh (scripts/ota-relevant-pattern.sh,
-# §15f); any_file_outside() is called inside `if`, as a bare exit 1 would trip set -e.
+# ARCHITECTURE.md §9); any_file_outside() is called inside `if`, as a bare exit 1 would trip set -e.
 source "$(git rev-parse --show-toplevel)/scripts/ota-relevant-pattern.sh"
 OTA_RELEVANT=false
 if any_file_outside "$OTA_UNAFFECTED_PATTERN" "$CHANGED_FILES"; then
@@ -164,7 +164,7 @@ fi
 
 # Could Firebase Hosting serve anything differently? A strict superset of OTA_RELEVANT (it
 # also counts firebase.json, .firebaserc, tsconfig*.json, package*.json), so an OTA release
-# always has a fresh dist/. An unknown list always deploys (§15f).
+# always has a fresh dist/. An unknown list always deploys (ARCHITECTURE.md §9).
 DEPLOY_NEEDED=false
 if [ "$DIFF_UNKNOWN" = true ] || any_file_outside "$HOSTING_UNAFFECTED_PATTERN" "$CHANGED_FILES"; then
   DEPLOY_NEEDED=true
@@ -176,7 +176,7 @@ if [ "$BRANCH" != "vite" ]; then
   exit 0
 fi
 
-# --- Hub tests (§12.17): when hub/ changes (or the list is unknown), `npm test` in hub/ —
+# --- Hub tests (ARCHITECTURE.md §9): when hub/ changes (or the list is unknown), `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
 # theme, Hijri, built pages parse). A failure stops the push. `npm ci` first if
 # hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
@@ -205,7 +205,7 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -q '^hub/
   fi
 fi
 
-# --- App tests (§12.17, §15ab): when src/, vite.config.ts, package*.json or tsconfig*.json
+# --- App tests (ARCHITECTURE.md §9, §2): when src/, vite.config.ts, package*.json or tsconfig*.json
 # change (or the list is unknown), `npm test` (Vitest) — a failure stops the push. `npm ci`
 # first if package-lock.json changed or Vitest isn't installed.
 if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|vite\.config\.ts$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
@@ -229,8 +229,8 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(sr
   fi
 fi
 
-# --- Hub Workers (i360-hub.md §2): a Worker whose files changed (its folder, or a hub/src file
-# it serves or bundles — scripts/hub-workers-pattern.sh, §15az) is checked, then
+# --- Hub Workers (ARCHITECTURE.md §9): a Worker whose files changed (its folder, or a hub/src file
+# it serves or bundles — scripts/hub-workers-pattern.sh, ARCHITECTURE.md §9) is checked, then
 # published from hub/ with its own publish-* script (wrangler pinned there once), before any
 # deploy (pages load theme.css live). A failing CHECK stops the push, so repo and Worker
 # never disagree; a failing PUBLISH only warns. Cloudflare values come from .env in a
@@ -280,7 +280,7 @@ fi
 
 # Build once, for the deploys and OTA below — when hosting-relevant, or native (the store
 # path needs dist/). Without a build, nothing below uses dist/; a manual deploy still
-# builds first (§15b).
+# builds first (ARCHITECTURE.md §9).
 BUILT=false
 if [ "$DEPLOY_NEEDED" = true ] || [ "$IS_NATIVE" = true ]; then
   npm run build
@@ -289,7 +289,7 @@ else
   echo "→ No hosting-relevant files changed — skipping build and deploy."
 fi
 
-# --- Releasing to users (§15r). The preview deploys automatically and is a CHECK (a failure
+# --- Releasing to users (ARCHITECTURE.md §9). The preview deploys automatically and is a CHECK (a failure
 # stops the push). Then ONE question releases this same build to the web and, for a
 # web-only change that affects the bundle, to phones by OTA — so the website and the app
 # never drift apart. A failed release only warns; each is attempted on its own. Native
@@ -334,7 +334,7 @@ elif [ "$IS_NATIVE" = true ]; then
   echo "→ No hosting-relevant files changed — skipping preview deploy (the build above still ran, for the native path)."
 fi
 
-# Screenshots are for the web manifest only (Microsoft Store, §15b): the web already shipped
+# Screenshots are for the web manifest only (Microsoft Store, ARCHITECTURE.md §9): the web already shipped
 # them; the store build and the OTA bundle reuse dist/ without them. Only when this push
 # built dist/ — never touch a dist/ built by hand.
 if [ "$BUILT" = true ] && [ -d dist/assets/screenshots ]; then
@@ -440,7 +440,7 @@ else
     echo "→ No web-bundle-relevant files changed — skipping OTA release."
   else
     # Warn when the stores were declined: JS that relies on a native change must not reach
-    # phones still on the old binary (§14o).
+    # phones still on the old binary (ARCHITECTURE.md §10).
     if [ "$STORE_SUBMISSION_DECLINED" = true ]; then
       echo "  ⚠ Store submission was declined above, but this push also"
       echo "    changes web-bundle-relevant files. If any of those changes"

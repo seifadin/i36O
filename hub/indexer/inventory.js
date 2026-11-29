@@ -36,7 +36,7 @@ const TIMEOUT_MS = 30000;
 const RETRIES = 2;
 // The pause before the first retry (then doubled). The hub's tests set I360_RETRY_BACKOFF_MS
 // very short (package.json): they make links fail on purpose, and would otherwise sit out
-// the real pauses (§15ax).
+// the real pauses (ARCHITECTURE.md §2).
 const BACKOFF_MS = Number(process.env.I360_RETRY_BACKOFF_MS) || 1000;
 const MAX_REDIRECTS = 5;
 // Wikimedia projects that share the MediaWiki API (…/w/api.php).
@@ -214,7 +214,7 @@ async function fetchFollow(fetchFn, step, url, opts) {
 
 // Headers only. Some servers refuse HEAD: fall back to fetching one byte.
 async function probeHeaders(fetchFn, step, url) {
-  // As a page on the app's site would ask (i360-hub.md §10). Informational: since merge
+  // As a page on the app's site would ask (ARCHITECTURE.md §7). Informational: since merge
   // sprint 5 the Reader and the CSE read only the lib site, never a source directly.
   const origin = { Origin: APP_ORIGIN };
   let { res, finalUrl } = await fetchFollow(fetchFn, step, url, { method: 'HEAD', headers: origin });

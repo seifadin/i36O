@@ -48,7 +48,7 @@ function isLibBook(link) {
 }
 
 /* ---------------- Which books the Reader opens ----------------
-   Only our own books and the books in the CSE's catalog (i360-hub.md §10,
+   Only our own books and the books in the CSE's catalog (ARCHITECTURE.md §5,
    sprint 5). ownBook() recognises our own books wherever a link names
    them — on the lib site, and at the addresses they had before (the hub's
    /md/books/, the old i360-md.web.app/books/, and "books/<name>" next to

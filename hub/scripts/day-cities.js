@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Daily Reflection's default-city table (src/day-cities.json): for every device time
 // zone, its main city — from the time-zone database itself — with coordinates,
-// country and the city's name in the page's five languages (i360-hub.md §10).
+// country and the city's name in the page's five languages (ARCHITECTURE.md §5).
 // Built once at development time and committed; the page never asks anyone for it.
 //
 //   node scripts/day-cities.js --zones   cities, coordinates and countries from this

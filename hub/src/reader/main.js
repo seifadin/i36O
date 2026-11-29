@@ -54,7 +54,7 @@ async function initApp() {
     try { fileUrl = decodeURIComponent(fileUrl); } catch { /* keep as is */ }
   }
   if (fileUrl) {
-    // Only our own books and the books in the CSE's catalog open here (i360-hub.md §10).
+    // Only our own books and the books in the CSE's catalog open here (ARCHITECTURE.md §5).
     const own = LibCopy.ownBook(fileUrl, window.location.href);
     if (own) {
       try {

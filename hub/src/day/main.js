@@ -1,6 +1,6 @@
 // Daily Reflection's script (src/day.src.html), bundled into the page by scripts/build.js with
-// what it imports: the shared Hijri date (hijri/, i360-hub.md §8), Adhan (adhan-js, MIT,
-// Batoul Apps: prayer times calculated on the device, i360-hub.md §10) and the default-city
+// what it imports: the shared Hijri date (hijri/, ARCHITECTURE.md §8), Adhan (adhan-js, MIT,
+// Batoul Apps: prayer times calculated on the device, ARCHITECTURE.md §5) and the default-city
 // table (src/day-cities.json: every time zone's main city; the build keeps only the fields
 // used here).
 import * as adhan from 'adhan';
@@ -56,7 +56,7 @@ const CONFIG = {
 };
 
 /* Prayer-time calculation (adhan-js, on the device): the method by the city's country, from Adhan's
-   own methods and recommendations only (Seif 2026-10-22, i360-hub.md §10); every other country:
+   own methods and recommendations only (Seif 2026-10-22, ARCHITECTURE.md §5); every other country:
    Muslim World League. Its name: Arabic on the Arabic page, the institution's English name otherwise. */
 const METHOD_BY_COUNTRY = {
   Egyptian: 'EG SD LY SY LB IQ JO PS', UmmAlQura: 'SA YE BH OM', Dubai: 'AE', Kuwait: 'KW', Qatar: 'QA',
@@ -100,7 +100,7 @@ const DataStore = createStore();   // src/storage.js — keys as they are (CONFI
 
 /* ---------- Network: timeout, no retry on 4xx, bounded retries on network/5xx (src/net.js) ---------- */
 
-/* ---------- Hijri date: the shared files (hijri/calc.js, hijri/client.js; i360-hub.md §8) ----------
+/* ---------- Hijri date: the shared files (hijri/calc.js, hijri/client.js; ARCHITECTURE.md §8) ----------
    The date comes from the dar-hijri Worker (Dar al-Ifta's), or is calculated here when the Worker
    can't be reached; the label says which. The browser keeps the Worker's answer (its cache headers),
    so the page saves nothing itself. k = the day shift between the calculator and that date, used
@@ -413,7 +413,7 @@ const Cols = {
   }
 };
 
-/* ---------- The date converter (Seif 2026-11-15; i360-daily-reflection.md) ----------
+/* ---------- The date converter (Seif 2026-11-15; ARCHITECTURE.md §5) ----------
    One direction at a time (the swap button), each a day list, a month list and a year box; the
    answer as the long date (weekday first, its calendar's mark last) and the numeric one (year
    first). Calculated by the shared calculator, shifted by the offset measured from the Worker's

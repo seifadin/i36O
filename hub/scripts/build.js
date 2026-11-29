@@ -1,4 +1,4 @@
-// Builds the self-contained pages into the i360إ app (i360-hub.md §10), served by the app,
+// Builds the self-contained pages into the i360إ app (ARCHITECTURE.md §5), served by the app,
 // i36o.web.app/<page>/ and its OTA bundle (since merge sprint 7 the hub site only forwards):
 //   ../public/md/index.html    the Reader    (from src/reader.src.html + src/reader/main.js)
 //   ../public/cse/index.html   the i360 CSE  (from src/cse.src.html + src/cse/main.js)
@@ -188,7 +188,7 @@ buildPage({
 // only the classes the page uses) is filled in; its script brings the shared Hijri files, Adhan
 // (prayer times on the device) and the default-city table, of which only the fields the page uses
 // are kept. Its outside services are a fixed list, so it gets the same hash-based policy as the
-// other pages (2026-10-22, i360-hub.md §10).
+// other pages (2026-10-22, ARCHITECTURE.md §5).
 {
   const tailwind = execFileSync(process.execPath, [join(root, 'node_modules/tailwindcss/lib/cli.js'), '-c', join(root, 'src/day.tailwind.js'), '--minify'],
     { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

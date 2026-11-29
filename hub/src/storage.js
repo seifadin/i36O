@@ -30,7 +30,7 @@ export function createStore(prefix = '') {
 }
 
 /** The Reader's public address from Baserow (i360dbc's MdReader): written by the app, read by the
- * Reader for "copy link" (i360-md-reader.md §4). */
+ * Reader for "copy link" (ARCHITECTURE.md §5). */
 export const MD_READER_KEY = 'i360.mdReader';
 
 /** The names the i360إ app saves its own values under (its store has no prefix,

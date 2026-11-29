@@ -74,7 +74,7 @@ export default class ErrorBoundary extends Component<Props, State> {
         <div
           dir="rtl"
           className="flex h-dvh flex-col items-center justify-center gap-md bg-brand-ivory safe-area text-center"
-          // Safe-area padding, same as Home.tsx (§14d) — applied defensively to the
+          // Safe-area padding, same as Home.tsx (ARCHITECTURE.md §2) — applied defensively to the
           // crash screen for consistency.
         >
           <p className="text-lg font-bold text-brand-blue">

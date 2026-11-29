@@ -35,7 +35,7 @@ function cacheFeedbackMailto(sciences: Science[]): void {
 
 // The Reader's public address (i360dbc's MdReader, e.g. "https://…/md/?file="), saved for
 // the app's own Reader page (public/md/, same site and storage): its "copy link" builds the
-// public link from it instead of copying the app's internal address (i360-hub.md §10). The
+// public link from it instead of copying the app's internal address (ARCHITECTURE.md §5). The
 // Reader checks the value before using it. Kept when a load lacks it, like the feedback link.
 // Stored as JSON, the format the hub pages' settings use (hub/src/storage.js): the Reader reads it
 // through the same helper.
@@ -78,7 +78,7 @@ async function resolveCached<T>(
   return fresh
 }
 
-// Staged icon preloading by tier (§14e): preloading every icon at once (~50
+// Staged icon preloading by tier (ARCHITECTURE.md §3): preloading every icon at once (~50
 // dynamic imports) blocked the main thread for ~1–1.8 s at load, though only
 // Major icons are visible before a tap. Major loads now; Intermediate, then
 // Minor, at idle time — not lazily per tap, which would bring back the burst
@@ -115,7 +115,7 @@ const BASELINES = [
 // (for the OTA safety net, useOtaHealth.ts).
 interface LoadFailure { message: string; detail: string; network: boolean }
 
-// While loading keeps failing, the next try after this long (§14).
+// While loading keeps failing, the next try after this long (ARCHITECTURE.md §3).
 const RETRY_INTERVAL_MS = 10000
 
 interface DataCacheContextType {
@@ -156,7 +156,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
     let hasAttempted = false
     let showingCopy = false   // the saved copy is on screen (set once, until a real load)
 
-    // Session-level retry on top of fetchWithRetry (§14): a transient failure once
+    // Session-level retry on top of fetchWithRetry (ARCHITECTURE.md §3): a transient failure once
     // broke loading for the whole session (on Android, reopening is usually a
     // resume, not a fresh mount). Retry every 10 s until success — no need to
     // reopen the app (RETRY_INTERVAL_MS). The isFetching guard prevents overlap, so the interval can

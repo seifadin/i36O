@@ -1,6 +1,6 @@
 // The release checks (scripts/ota-relevant-pattern.sh) decide from the changed files whether a push
 // deploys the web and releases to phones. They exclude parts of hub/ — so they must never exclude a
-// hub file the app's build reads, or a change to it alone would reach nobody (§15au).
+// hub file the app's build reads, or a change to it alone would reach nobody (ARCHITECTURE.md §9).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

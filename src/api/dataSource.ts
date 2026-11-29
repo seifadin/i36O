@@ -51,11 +51,11 @@ export interface Resource {
   Revision: string
   inWebList: string
   URIschemes: string
-  // The Reader's public address, a prefix ending in "?file=" (i360-hub.md §1). Not used by
+  // The Reader's public address, a prefix ending in "?file=" (ARCHITECTURE.md §1). Not used by
   // the app itself: saved on the device for the Reader's "copy link" (dataCache.tsx).
   MdReader: string
   // i360dbqEOF exists in the Baserow table but is deliberately NOT typed
-  // here: nothing reads it (§5), and an interface field with zero readers
+  // here: nothing reads it (ARCHITECTURE.md §3), and an interface field with zero readers
   // only implies a dependency that doesn't exist. The column itself stays
   // in Baserow (old installs read it, like IconName).
 }
@@ -77,7 +77,7 @@ interface BaserowResponse<T> {
 
 // ─── Pagination helper ────────────────────────────────────────────────────────
 
-// Why timeout + retry (§14): without them, one transient network failure, from any
+// Why timeout + retry (ARCHITECTURE.md §3): without them, one transient network failure, from any
 // source, could break data loading for the whole session. fetchJson (hub/src/net.js, shared
 // with the hub pages): 3 tries, 1 s then 2 s apart, the 10 s limit covering the answer's body
 // too; a permanent error (4xx other than 429) isn't retried. Closing and reopening the app
@@ -136,7 +136,7 @@ export async function fetchQuran(): Promise<QuranEntry[]> {
   )
 }
 
-// The feedback address: the Web field of the i360dbs row named 'Feedback' (§3, §14e), when it is
+// The feedback address: the Web field of the i360dbs row named 'Feedback' (ARCHITECTURE.md §7, §3), when it is
 // a mailto: link. Used for the saved copy (dataCache.tsx) and its fallback (feedbackReport.ts).
 export function feedbackMailto(sciences: readonly Science[]): string | null {
   const row = sciences.find(s => s?.ScienceMinor_En === 'Feedback')

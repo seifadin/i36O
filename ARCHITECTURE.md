@@ -1,0 +1,594 @@
+# i360إ — Architecture
+
+How the system is built as it stands today: the app, the pages inside it, the Workers, the data, the release pipeline and how phones update. Each fact is written here once; values that live in code are named by their constant and file, never copied.
+
+What the project is, and how to work on it: [README.md](README.md). What was released: [CHANGELOG.md](CHANGELOG.md).
+
+## Contents
+1. [The system at a glance](#1-the-system-at-a-glance)
+2. [The repo](#2-the-repo)
+3. [The app at runtime](#3-the-app-at-runtime)
+4. [The shared look](#4-the-shared-look)
+5. [The pages inside the app](#5-the-pages-inside-the-app)
+6. [Book format](#6-book-format)
+7. [Data](#7-data)
+8. [The Hijri date](#8-the-hijri-date)
+9. [Releasing](#9-releasing)
+10. [How a phone updates](#10-how-a-phone-updates)
+11. [Monitoring](#11-monitoring)
+
+---
+
+## 1. The system at a glance
+
+```mermaid
+flowchart LR
+  subgraph ways_in["Ways in"]
+    web["Web browser"]
+    gp["Android: Google Play"]
+    hw["Android: Huawei AppGallery"]
+    ios["iPhone: App Store"]
+  end
+
+  subgraph firebase["Firebase Hosting"]
+    app["App site (APP_ORIGIN)<br/>the app + /day /md /cse"]
+    fwd["Forwarders<br/>(SITE_FORWARDERS, TOOL_FORWARDERS)"]
+  end
+
+  subgraph cloudflare["Cloudflare Workers"]
+    theme["theme<br/>(THEME_ORIGIN)"]
+    hijri["dar-hijri"]
+    lib["lib<br/>(LIB)"]
+    quran["quran<br/>(QURAN_ORIGIN)"]
+  end
+
+  subgraph outside["Outside services"]
+    darifta["Dar al-Ifta"]
+    tanzil["tanzil.net<br/>(TANZIL_ORIGIN)"]
+    translator["MS Translator"]
+    pse["Google PSE<br/>(cold-start fallback)"]
+    bot["Botpress"]
+    archive["archive.org"]
+    dayapis["AlQuran.cloud · HadeethEnc.com · Open-Meteo"]
+  end
+
+  baserow[("Baserow<br/>i360dbs · i360dbc · i360dbq")]
+  otakit["OtaKit<br/>(OTA bundles)"]
+
+  subgraph actions["GitHub Actions (scheduled)"]
+    cseidx["CSE index"]
+    fonts["Check fonts"]
+    health["Health check"]
+  end
+
+  web --> app
+  gp --> app
+  hw --> app
+  ios --> app
+  fwd -- "301" --> app
+  otakit -- "bundle" --> gp
+  otakit -- "bundle" --> hw
+  otakit -- "bundle" --> ios
+
+  app --> baserow
+  app --> translator
+  app --> theme
+  app -. "fallback" .-> pse
+  app -- "opens" --> bot
+  app -- "opens" --> quran
+  app -- "/md /cse" --> lib
+  app -- "/day" --> hijri
+  app -- "/day" --> dayapis
+  app -- "/md scan button" --> archive
+
+  hijri --> darifta
+  quran -- "service binding" --> lib
+  quran -- "everything else" --> tanzil
+
+  cseidx --> baserow
+  cseidx --> archive
+  cseidx -- "publishes" --> lib
+  health -.-> app
+  health -.-> theme
+  health -.-> hijri
+  health -.-> quran
+  health -.-> lib
+  health -.-> baserow
+```
+
+- **One app, four ways in.** One codebase is the web app and, through Capacitor, the Android (Google Play and Huawei AppGallery) and iOS apps. The installed apps carry the web bundle and take newer bundles over the air from OtaKit (§10).
+- **One site.** The app and the three pages inside it (Daily Reflection `/day`, the Reader `/md`, the CSE `/cse`) are served from one Firebase Hosting site, so they share their saved settings (theme, numerals): browser storage belongs to a site, and `web.app` is a public suffix, so separate sites never could. Its address is `APP_ORIGIN` in `hub/src/sites.js`; the site and project are named in `firebase.json` and `.firebaserc`.
+- **Forwarders.** Every earlier address forwards with a 301, keeping the path and query: the whole-site forwarders (`SITE_FORWARDERS`) to the same path on the app's site, each tool forwarder (`TOOL_FORWARDERS`) to its page, and old book paths (`OLD_BOOK_PATHS`) to `lib`. All are in `hub/src/sites.js` and `hub/firebase.json`, deployed apart from the app (README).
+- **Workers**, each with its own config in `hub/`:
+  - `theme` (`theme/wrangler.jsonc`) — files only: the shared stylesheet, the theme loader, the fonts (§4).
+  - `dar-hijri` (`hijri/wrangler.jsonc`) — the Hijri date (§8).
+  - `lib` (`indexer/wrangler.jsonc`) — files only: the CSE's index, our books, the Quran data (§7).
+  - `quran` (`quran/wrangler.jsonc`) — tanzil's Quran Navigator from our own address, with the «تفسير» page (§5).
+- **Shared quotas.** The app's site and the forwarders share one Firebase project's free quota: going over takes every site of that project offline until the next month. The Workers share the Cloudflare account's free limits on daily requests and CPU time per request.
+- **Search.** The app's search box opens the address template in Baserow's `CustomSearch` field (today the CSE); `VITE_PSE_CX` builds a Google PSE address only as a cold-start fallback (`src/components/SearchBar.tsx`).
+
+### Sites and addresses
+
+| Address (constant in `hub/src/sites.js`) | What | Source |
+|---|---|---|
+| `APP_ORIGIN` | the app; `/day/`, `/md/`, `/cse/` inside it | `src/`; the hub build writes `public/day|md|cse/` |
+| `QURAN_ORIGIN` + `/i360/` | the quran page | `hub/src/quran.src.html` → `hub/quran/site/i360/` (the `quran` Worker) |
+| `SITE_FORWARDERS`, `TOOL_FORWARDERS` | forwarders only: 301 to the app's site, path and `?…` kept | `hub/forward/404.html` + the redirects in `hub/firebase.json` |
+| `THEME_ORIGIN` | the shared theme: `theme.css`, the loader, the fonts, `botpress.css` | `hub/theme/site/` |
+| `LIB` | the CSE's data, our own books, the Quran data | §7 |
+| the `dar-hijri` Worker | the Hijri date | `hub/hijri/` (its address in `hijri/client.js`, `WORKER`) |
+
+- **Firebase:** the app's site and the forwarders are in one project (`.firebaserc`, `firebase.json`; the forwarders' targets in `hub/.firebaserc` and `hub/firebase.json`, the old address's target in its own project). ⚠️ A site can't move between projects, and a deleted site ID can never be reused — never delete one. The preview channel is on the app's site. Firebase is hosting only (no Auth, FCM or Analytics), so the preview deploy's "Unable to add channel domain to Firebase Auth" warning is harmless.
+- `hub/test/sites.test.js` checks `firebase.json` and `.firebaserc` against `sites.js`: every forwarder in both, `/` and `^/(.+)$` going 301 to the right place, old book paths going to `lib`'s `books/`.
+- **Outside the repo:** GitHub Pages is served from the orphan branch `pages` (a forwarding page to the app: refresh + `location.replace` + canonical; `.nojekyll`), committed and pushed with `--no-verify` (that branch has no `scripts/`); its address follows the repo's name, and GitHub doesn't forward Pages addresses. A short Cloudflare Pages address forwards with a 302 (`_redirects`), kept 302 so it stays free to repoint.
+- **The repo's settings:** default branch `vite` (the one permanent branch; `MS5` holds the AppGyver archive); secret scanning with push protection; Dependabot alerts; CodeQL default setup for JavaScript/TypeScript, GitHub Actions and Ruby (Java/Kotlin and Swift off: they can't autobuild a Capacitor project). Never create a repo named after an earlier name of this one: GitHub forwards the old name only while it's free. The repo's secrets are those the scheduled workflows need.
+
+## 2. The repo
+
+| Folder | Holds |
+|---|---|
+| `src/` | the app (React + TypeScript), its tests beside the code (`*.test.ts`) |
+| `public/` | the app's static files; `day/`, `md/`, `cse/` are the hub pages as built — never edited by hand |
+| `hub/` | the pages' sources, the shared theme, the Workers, the CSE indexer, our own books (`library/books/`); its own `package.json` |
+| `android/`, `ios/` | the native apps (Capacitor), each with its own Fastlane; `ios/App/ci_scripts/` for Xcode Cloud |
+| `scripts/` | the git hooks and release helpers |
+| `.github/workflows/` | the three scheduled workflows (§11, §7) |
+
+- **The app bundles some hub files.** Shared modules in `hub/src/` are imported by the app through the aliases in `tsconfig.app.json`'s `paths` (the one place import names are written; `vite.config.ts` reads them). So a change in `hub/` can change the app: the release checks know which files (`hub/scripts/app-inputs.js`, guarded by `hub/test/release-checks.test.js`).
+- **Shared modules (`hub/src/`)**, each the one copy of its job:
+
+| Module | Job | Used by |
+|---|---|---|
+| `net.js` | requests with a time limit and the one retry rule (`fetchWithTimeout`, `fetchJson`, `retrying`; `DEFAULT_TIMEOUT_MS`) | app, pages, Workers, indexer |
+| `storage.js` | device settings as JSON (`createStore`); `MD_READER_KEY`, `APP_KEYS` | app, pages, theme loader |
+| `dates.js` | every displayed date (`numericDate` and the long forms) | app, Daily Reflection, CSE |
+| `digits.js` | the digit converter (`writeNumerals`, `toWestern`) | theme loader, book format, Hijri Worker |
+| `sites.js` | every i360 address | app, pages, indexer, build |
+| `platform.js` | `detectOS`, `isDesktop`, `openNewTab` (tells a blocked pop-up apart; clears `window.opener` — not `'noopener'`, which would hide a block) | app, quran page, Reader |
+| `exegesis.js` | the exegesis lookup (`findExegesisUrl`) | app, quran page, indexer |
+| `icons.js` | each icon's meaning (`ICON_SEMANTICS`) | app, pages |
+| `components.js` | the shared components' markup | pages; the app's React twins |
+| `locales.js` | every page's words, and the app's | app, pages |
+| `hash.js`, `quran-format.js`, `frame.js` | text fingerprints; the Quran data format; once-per-frame work | Reader, indexer; indexer, quran Worker; pages |
+| `book-format.js`, `search-core.js`, `cse-index.js`, `cse-view.js`, `lib-copy.js` | the book format (§6), the search rules, the index format, the CSE's display, our copies on `lib` | Reader, CSE, indexer |
+| `page-chrome.css`, `page-chrome.js` | every toolbar, the shared components' look, the safe areas; the page helpers | app, pages |
+
+### The app's build and tooling
+
+- **Stack:** React + TypeScript, Vite, Tailwind (right-to-left), Capacitor (Android, iOS, Huawei), Baserow (data), Firebase (hosting), OtaKit (OTA), Fastlane (stores); development in GitHub Codespaces. Every version is pinned in `package.json` (Capacitor's core, Android, iOS and CLI pinned exactly alike; Vitest pinned) and `hub/package.json`; Node at `engines`, matching every runtime (`@types/node`). The dependency lines: stay on the newest maintained line, move up deliberately one planned sprint at a time, take a release only after about two weeks.
+- **Three tsconfig files, solution-style:** `tsconfig.json` is a pure solution root (`"files": []` + `references`); `tsconfig.app.json` owns `src/`; `tsconfig.node.json` (non-composite, `noEmit`) owns `vite.config.ts` and `capacitor.config.ts`. Build: `tsc -b && vite build`, checking both. Both build-info files go to `node_modules/.tmp/` (a stray emitted `capacitor.config.js` would override the `.ts`). Keep `references`: the editor maps files to projects through them. ⚠️ CLI-clean isn't editor-clean: confirm coverage with `--listFiles`, not an exit code. Strict options beyond `strict`: `noUnusedLocals` / `Parameters`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noUncheckedIndexedAccess`.
+- **Lint:** ESLint flat config (`eslint.config.js`) over the app's own code, the configs and `scripts/` (the hub has its own): the Vite React template's rules, type-aware `no-floating-promises` / `no-misused-promises` (JSX attributes exempt), React's full recommended hooks rules (the React Compiler itself isn't used). Kept at zero problems. A rejection that can happen gets `.catch`; `void` only where it can't.
+- **Tests:** Vitest, `src/**/*.test.ts` beside the code they test, in plain Node; run by the push hook (§9).
+- **Quiet builds:** `vite.config.ts` logs only warnings during a build (the dev server keeps its address lines) — set there, not in `package.json`, which is native-relevant.
+- **Build plugins** (`vite.config.ts`): the security policy (§3), the shared theme (`early.js` built inline, the loader bundled, the Support link read from Baserow at build), the aliases from `tsconfig.app.json`'s `paths`.
+- ⚠️ **Never write a literal head or body tag inside an `index.html` comment:** Vite and the plugins insert their scripts at the first one.
+- **Colours in the app:** Tailwind's brand colours are the theme's variables with the light value as fallback (`tailwind.config.ts`); use the `brand-*` classes, never an inline colour. `color` is set on `html, body` only — a universal `* { color }` once stopped icons from inheriting their parent's colour.
+- **Layout rules:** no layout tied to screen widths — everything measured or decided by the space there is, sizes in `rem`; the order of controls follows the usual standard. ⚠️ `position: fixed` was tried and reverted for the search bar and bottom bar: normal flow can't overlap by construction.
+- **iOS safe area:** `viewport-fit=cover` + `env(safe-area-inset-*)` (Capacitor's iOS view is edge to edge); after a layout fix in one full-screen view, check the others.
+- **Accessibility:** dialogs with `role="dialog"`, `aria-modal`, labels, focus trap and Escape; a dynamic `aria-label` follows a state-changing icon; a hidden `role="status"` announcer for flashes — deliberately different from the crash screen's live region on visible text; `opacity: 0` still reads, so `aria-hidden`; one keyboard focus ring (a gap in the page colour, then the focus colour, as a box-shadow — outlines ignore rounded corners in some WebViews). `robots.txt` and `llms.txt` are real files in `public/` (the single-page rewrite would serve `index.html` otherwise).
+- **Hosting headers** (`firebase.json`): `no-cache` + `nosniff` / `SAMEORIGIN` / `strict-origin-when-cross-origin` on everything, then (last rule wins) the hashed `/assets/*.js|css` cached a year, immutable; the same for the pages in `public/day|md|cse/`.
+- **Device storage** holds JSON only (§3); the app's keys are `APP_KEYS` (`hub/src/storage.js`), never renamed — devices hold them.
+
+### The hub build (`hub/scripts/build.js`)
+
+- **esbuild** bundles each page's script (`src/<page>/main.js`) with everything it imports — the shared files, the theme loader, `marked`, `adhan`, the city table (only the fields the page uses) — into **one inline script** (licence notices kept at its top; comments left out — they stay in `src/`). Each page then has two inline scripts: the theme's early script and the bundle. The browsers it builds for: `hub/build-targets.json`, shared with the app's build.
+- **Every page has a hash-based policy:** only its own inline scripts run; fonts and `theme.css` only from the theme site; `connect-src` per page (§5).
+- Daily Reflection's Tailwind CSS (config `src/day.tailwind.js`; content = its HTML and scripts) is filled in after its own `<style>`.
+- **The build stops** if a placeholder is missing, doubled or left over, a `<script src>` or Google Fonts appear, an inline script doesn't parse (`check-inline-scripts.js`; the committed pages are checked by `test/pages-parse.test.js`), or the Lucide credit is missing.
+- **It also writes** `hub/COMPONENTS.md` and the catalogue (§4).
+- **Code layout:** every `.js` in `hub/` is an ES module (`"type": "module"`), Node at the version in `hub/package.json`'s `engines`. ESLint (`hub/eslint.config.js`, first in the hub's tests) bans the confusing browser globals (`no-restricted-globals`): write `window.…` when the browser's own is meant — a missing import can otherwise hide behind a global. Nothing in a part of the Reader reads another part's values at load time except `state.js`; variables other parts change go through a function (an imported variable is read-only). What stays per page: how it picks its language (the Reader by the book's direction, Daily Reflection by the visitor's choice); the Reader's toolbar levels and Daily Reflection's column fit (only `oncePerFrame` shared).
+- **Pinned on purpose:** a tool that looks for optional packages walks up parent folders (Tailwind's CLI once took the app's `autoprefixer`), so the hub declares and pins everything its build uses in its own `package.json`; `wrangler` is pinned in exactly one place, the `publish-*` scripts there.
+- **The science menus** of the app and the CSE share one component (§4), each keeping its own data and behaviour; their grouping order agrees (checked against the live table). The CSE sorts intermediates by intermediate ID and its no-intermediate block by minor ID; that can only drift if Baserow IDs are ever entered out of order.
+
+## 3. The app at runtime
+
+```mermaid
+flowchart TD
+  early["index.html: early.js<br/>removes non-JSON i360 values,<br/>applies the saved theme and theme.css copy"]
+  main["main.tsx: startup error guard,<br/>diagnostics, startTheme, back button"]
+  load{"i360dbc load<br/>(fetchResources)"}
+  gate["hasChanged: Edition, Version, Revision"]
+  cached["i360dbs: cache or fetchSciences<br/>i360dbq: cache or fetchQuran"]
+  commit["commitBaseline, saveResource"]
+  grid["Home: science grid and search bar"]
+  ready["notifyAppReady (once)"]
+  copy{"saved copy?<br/>(savedCopy)"}
+  shown["saved copy shown;<br/>data sign: not refreshed"]
+  err["load error shown"]
+  retry["retry every RETRY_INTERVAL_MS"]
+  net{"SAFETY_NET_DELAY_MS reached:<br/>still loading, or network-only failure?"}
+
+  early --> main --> load
+  load -- "ok" --> gate --> cached --> commit --> grid --> ready
+  load -- "fails" --> copy
+  copy -- "yes" --> shown --> retry
+  copy -- "no" --> err --> retry
+  retry --> load
+  load -. "no answer in time" .-> net
+  net -- "yes, and no JS error" --> ready
+```
+
+- **Before anything draws**, `hub/theme/early.js` (built inline into `index.html`, plain ES5) removes any `i360…` value in device storage that isn't JSON, then applies the saved theme and the saved copy of `theme.css`, so there is no flash. On a browser too old for the build it replaces the page with a note instead (the minimum: `hub/build-targets.json`).
+- **Start-up** (`src/main.tsx`): the startup error guard, the diagnostics for problem reports, the theme and numerals (`startTheme`, `src/lib/theme.ts`), Android's back button (`src/lib/backButton.ts`).
+- **Data** (`src/store/dataCache.tsx`): `i360dbc` is always fetched fresh and saved after each successful load (`src/lib/savedData.ts`). Its `Edition`, `Version` and `Revision` decide whether `i360dbs` and `i360dbq` are re-fetched or read from the cache; the baselines are written only after the gated fetches succeed (`src/lib/changeBaseline.ts`). A failed load shows the saved copy if there is one — without change notices or new baselines — and retries every `RETRY_INTERVAL_MS`. ⚠️ A saved copy never counts as a successful load: the error stays set, so it never confirms an update (§10).
+- **Readiness** (`src/hooks/useOtaHealth.ts`): `notifyAppReady` only after a successful load with no unrecovered JS error. Shortly before OtaKit's timeout (`SAFETY_NET_DELAY_MS`, from `ota-timing.json`), a load still on its way or failed only for network reasons confirms the bundle anyway, so a slow connection doesn't roll back a working update.
+- **Opening a resource** (`src/lib/openResource.ts`, the one place this is decided): the OS browser overlay on phones, a new tab on desktop (`openNewTab`); an in-app failure falls back to a new tab. Links to the app's own pages open its own copy, in the same view (`OWN_PAGES`). ⚠️ Always as `/<page>/index.html`, never `/<page>/`: Capacitor's built-in server answers a path without a file extension with the app's own `index.html`.
+- **Security policy.** The app's built `index.html` carries a `<meta>` Content-Security-Policy (`vite.config.ts`), its inline scripts allowed by hash. ⚠️ The tag must follow a plain `<head>`: on Android, Capacitor inserts its bridge right after the first `<head>`, so the bridge stays ahead of the policy. The hub pages carry their own hash-based policies (`hub/scripts/build.js`).
+
+- **The policy's choices** (`vite.config.ts`): `connect-src` allows any `https:` on purpose — on the web the reachability check probes the resource sites themselves; `style-src` allows inline styles, since the theme's saved copy is an inline `<style>` (scripts stay hash-locked); `object-src` and `frame-src` none.
+- **Numerals everywhere** (`startTheme`, `src/lib/theme.ts`): every digit in text and in `placeholder` / `title` / `aria-label` follows the choice, also text drawn later; skipped: `script`, `style`, `textarea`, `[data-i360-digits="keep"]`; input values are never read. In eastern numerals version numbers take «٫» between digits; OtaKit's update code stays as it is, character for character.
+- **Old browsers:** `early.js` replaces the page with a short note, its «للمزيد» linking to `i360dbc.Support` (put in by the app's build; the hub pages link to the app's home), when the browser has no modules or no `structuredClone` — the stand-in for "older than the build's targets" (`hub/build-targets.json`; the real minimum is Safari 15.4).
+- **Time limits:** one default in `net.js` (`DEFAULT_TIMEOUT_MS`); every other limit is a named constant for its job — `FETCH_TIMEOUT_MS` (Baserow), `TRANSLATE_TIMEOUT_MS`, `PAGE_TIMEOUT_MS` and `DOMAIN_TIMEOUT_MS` (probes), `SUPPORT_LINK_TIMEOUT_MS`, the Hijri Worker's and the indexer's own. The retry rule is `net.js`'s `retrying` (network, timeout, 5xx and 429 tried again with doubling waits; any other 4xx final).
+- **Failures classified where caught** (`isNetworkFailure`, `src/lib/startupHealth.ts`): an abort, the browsers' "failed to fetch" errors, Baserow 429 or 5xx count as network; the readiness safety net goes by it (§10).
+- **Problem reports** (`src/lib/feedbackReport.ts`): platform (and the Huawei flag), app version, OTA build, time, time zone and the failure's detail; the OTA build read once at start-up. The About dialog shows the OTA build (on the web, the app's version from the build).
+
+### The app's screen and state
+
+- **One screen:** `Home` — the science grid and the search bar, rendered by `App.tsx` (no router). Resources open outside the app (the OS browser overlay or a new tab), never in an in-app page; the exceptions are the app's own pages (`OWN_PAGES`).
+- **State:** app settings in one context (`src/store/appState.tsx`: `useWeb`, `isChina`, `useHMS`, and `simIOS` — the desktop simulator's Apple target, inert on real devices and in web mode); the data in another (`src/store/dataCache.tsx`); page state local. Derived platform values are functions called where needed, never stored copies (`computeIsGMSorApple`, `computeUseHuawei`, `resolveEffectiveOS` in `src/hooks/usePlatform.ts`): two hand-written copies of one decision once drifted into a bug.
+- **Platform fields:** store link — `useWeb` → `Web`; Apple or Google devices (real, or the simulator's choice) → `AppleAppStore` / `GooglePlayStore`; `useHMS` → `HuaweiAppGallery`. Bot, search and keyboard — the `Huawei_*` field when `useHMS`, else the default. Desktop + `isChina` simulating Apple still gets the Huawei search and bot, as a real Chinese iPhone would.
+- ⚠️ **Locked, app-wide:** desktop always opens a new tab (`resolveOpenMethod()`); so does native app-store mode (`!useWeb`). A resource's extra page (`WebAppendix`) opens only from its own paperclip button.
+- **Opening a resource:** `resolveUrl()` → the reachability check when the resource asks for it (`WebsiteStatus`; `src/lib/reachability.ts`) → `openResource()`; one tap at a time, and a blocked open offers a fresh-tap retry. On the web the check can't read other sites (CORS), so "continue anyway" is the default there. In the app's overlay `'default'` follows `resolveOpenMethod()` (`inWebList` / `URIschemes` → a new tab); `'bot'` checks only the web list. The keyboard button always opens a new tab (a native deep link).
+- **The bottom bar** (`OSRow.tsx`): the web/app switch; on a real Android phone the Google/Huawei switch; on desktop in app mode the three-way simulator (Google → Huawei → Apple, one position per tap; each step writes `useHMS` and `simIOS` together, so no stale flag survives); then ⋮ (version menu), theme, numerals and the data sign (`DataSign`: fresh / working / not refreshed; a tap shows its note or, after a failure, the details and report). Real iOS shows no store switch.
+- **The search bar** (`SearchBar.tsx`): detects what was typed — a `chapter.verse` (any digit set, `.` or «٫») opens that verse's exegesis (`findExegesisUrl`), Arabic searches, anything else is translated to Arabic first (MS Translator, its own time limit); icons by meaning for each state. One submit at a time; a finished search can be repeated.
+- **Dialogs** (`App.tsx`): the one-time privacy notice (its flag written only when it is closed by a tap); the edition, version and revision notices in one queue, in a fixed order, driven by the change flags (§3, Data); the OTA rollback notice (§10); crash screen and problem reports through `ErrorBoundary` — a manual copy + `mailto:` button, no telemetry (the address from the `i360dbs` row whose `ScienceMinor_En` is `Feedback`). ⚠️ Nothing in the report path may `await` before the clipboard write (WebKit refuses a later one).
+- **Icons:** the science icons load by name at runtime (`iconsLoader.ts`, `import.meta.glob`), preloaded as soon as the sciences arrive — majors first, the rest when idle (`scheduleIdle`) — never lazily per tap; so the build ships every Lucide icon as its own file. ⚠️ Kept that way on purpose: an allowlist would tie the app's build to Baserow's live data.
+- ⚠️ **No service worker** (`vite-plugin-pwa` removed): an aggregator of outside links has nothing to show offline; the saved `i360dbc` copy covers a Baserow outage while online, not being offline. Offline reading, a planned version of its own, would reopen this.
+- State that must survive navigation lives in `AppShell` (`App.tsx`), never in a screen's component. The privacy dialog waits for the data to settle (`cacheLoading`), so Amiri's arrival can't reflow it.
+- **Grouping:** `groupSciences()` builds one ordered list per major; an intermediate takes its place from its first row, interleaved with the direct rows in ID order.
+- **Header:** the title's size is measured (the largest of the theme's steps that fits), re-measured once the fonts load; the science list is never larger than the title.
+
+## 4. The shared look
+
+- **The theme site** (`hub/theme/site/`, served by the `theme` Worker): `theme.css` (every colour per theme — light, sepia, dark — and every size, set once), `theme-loader.js` (the two shared choices, theme and numerals), the fonts. Every page and the app read it live; each carries built-in colours for a first visit offline. A light colour change also changes the app; its fallbacks in `tailwind.config.ts` and `page-chrome.css` follow it (checked by tests).
+- **Values by name only.** Pages and the app use the theme's variables (`--i360-…`), never a fixed colour, size or speed — `hub/test/no-hardcoded.test.js` fails on one. ⚠️ A colour at part strength is its own theme colour (written per theme), never `color-mix()` in a page: the oldest build targets drop such a declaration whole.
+- **Sizes:** the theme's steps only — text, line heights (reading / interface), spacing, corners, shadows, icon sizes, the content width, speeds, layers; fixed sizes only for components (each listed with its reason in the guard); nothing tappable below the smallest text size.
+- **Fonts:** Amiri and Amiri Quran, self-hosted on the theme site, every face with `font-display: block`. Updated by the monthly check and its command (README).
+- **One toolbar** for every page and the app's bottom bar, in `hub/src/page-chrome.css`; its height is the theme's `--i360-toolbar-h`. The Reader's bar folds by measurement (`fittingToolbar`). On every bar the settings come first: ⋮ (where a page has one), theme, numerals.
+- **One safe-area rule** (`page-chrome.css`): content keeps clear of each screen edge by its inset plus one shared gap.
+
+### Components and icons
+
+- **The principle:** every instance of an entity comes from one source — structure, style and behaviour — and varies only in its own content (its words, icon, id, what a tap does). A page or component adds only placement (margin, width, position) or a state class. Style alone is not enough: hand-written markup drifts, so each shared piece has one builder and a test that nothing writes it by hand. A piece one page has is promoted to a builder when a second page needs it (the inventory's third table shows them).
+- **Builders:** `hub/src/components.js` — pure functions returning markup, used by the hub build (page HTML placeholders `<!--@@NAME …@@-->`, expanded by `hub/scripts/placeholders.js`; paired placeholders wrap the page's own contents, innermost first) and by page scripts (`fromMarkup()` in `page-chrome.js`). Attributes always in one order. `CLASS` exposes the few class names scripts need; nothing else writes a component class. A misspelled component, missing field or unknown icon meaning stops the build, as does any placeholder left in a finished page. `label` = title + aria-label; `title` = tooltip only; `class` = placement.
+- **Two button families:** `button` (a pill, outlined or filled) and `ghostButton` (no pill, a fill when hovered, pressed or open; `menu` for one that opens a list) — each an icon and/or text, icon first, at least one (a button with neither is refused). A search box is `box('fieldBox')` holding an in-box `field`, with inside it only what acts on the query.
+- **Field kinds:** `search` (search key, no autocomplete, corrections or spelling marks), `number` (numeric keyboard), `select` — the same behaviour everywhere.
+- **Page helpers** (`hub/src/page-chrome.js`): `setStatus` (a status line; on error it takes the notice's look), `setProgress` (a percent fills the bar, none shows the moving stripe; still with reduced motion), `setPressed`, `setLabel`, `wireMenu` (a button's pop-up menu: outside tap and Escape close it — Escape first, by capture — focus in on opening, back on Escape), `wireSettingsButtons` (the theme and numerals buttons, redrawn on every change), `setupClose` (the ✕), `fittingToolbar`.
+- **The app's twins:** `src/components/shared.tsx` (alias `@i360/components`), each rendered and compared with its hub builder for the same inputs by `src/components/shared.test.ts`; no `.tsx` writes a component class. Every app button has `type="button"`.
+- **The complete list** — every shared component (builder, placeholder, classes, React twin, where used), the app's own React components and each page's own classes — is generated from the code on every hub build: [hub/COMPONENTS.md](hub/COMPONENTS.md) (`hub/scripts/list-components.js`; a test fails when it is out of date). The dev-only catalogue draws every shared component with its real builder, from its examples (`hub/scripts/component-samples.js`), in light, sepia and dark (`hub/tools/catalogue/`, written on every build, never deployed).
+- **The pages' CSS as built** (`hub/scripts/css.js`): no comments (the Lucide credit kept), and `page-chrome.css` without the shared components a page never names; the app imports the whole file. One control reset for every clickable component (font, no underline, pointer) as a plain class rule — Tailwind's reset would outweigh a zero-weight one.
+- **Icons by meaning:** `ICON_SEMANTICS` in `hub/src/icons.js` maps each meaning (camelCase) to its Lucide name — one meaning, one icon; one icon, one meaning; no near-duplicate meanings beyond `DISTINCT` (each with its reason) — all checked by `hub/test/icons.test.js`. Hub pages: every `<svg>` carries `data-icon` + `data-lucide`, checked and redrawn by `hub/scripts/icons.js`; page scripts import drawings by meaning from the build's `i360:icons` module (no `<svg>` in a page script — tested). The app: `src/lib/icons.ts` (fixed icons by meaning; only it and `src/lib/iconsLoader.ts` may import `lucide-react`), `iconsLoader.ts` for icons named by data (the sciences; an unknown name shows `badIcon`) — kept apart so Vite can split each icon into its own file. Every icon is hidden from screen readers; each control names itself.
+- **Lucide's version:** `lucide-react` (app) and `lucide-static` (hub) are one release, pinned exactly and kept equal (`scripts/set-lucide-version.js`; a test fails if they differ). A rename then fails the tests at one line of `icons.js`; a removal fails the build. Updated on purpose, not on every release.
+- **Science icons:** named in Baserow; checked against the pinned Lucide in the first-week Friday full run of each quarter (`hub/indexer/science-icons.js`: old names reported with their current name, unknown ones flagged; never stops a publish), and drawn into the CSE's catalog with every build.
+- **Script names:** a script you run is verb first (`<verb>-<entity>`); a file imported or sourced is a noun.
+
+### The theme site and how a page uses it
+
+| File (`hub/theme/`) | Role |
+|---|---|
+| `site/theme.css` | colour variables for light (the app's look), sepia and dark; every size, set once in the light block (the theme test's `SET_ONCE`); `@font-face` (its Fonts section written by `fonts.js`) |
+| `site/theme-loader.js` | the two shared choices; applies them, refreshes `theme.css` (`no-cache`), keeps a copy on the device |
+| `early.js` | built into each page's `<head>` and the app's: storage cleanup, the saved theme and copy before anything draws (§3) |
+| `fallbacks.js` | plain colours for derived values; each page's built-in colours |
+| `fonts.js`, `woff2.js` | the font check and update |
+| `site/net.js`, `site/digits.js`, `site/storage.js` | links to `hub/src/`, so the hosted loader imports them from beside itself (a test fails if one becomes a copy) |
+| `site/_headers` | CORS everywhere; the theme files `no-cache`; fonts a year, immutable |
+
+- **A page** is built with the built-in colours, `early.js` inline, and the loader bundled into its script — so the theme button works offline and from disk; new colours and fonts arrive live, only a loader change needs a rebuild. The app likewise (`@i360/theme-loader`, `early.js` built into `index.html`). A page with `<html data-i360-lock="light">` always shows light.
+- **The two shared choices** (one per site, followed live in other tabs): theme — system → light → sepia → dark (`i360.theme`); numerals — Western → Arabic-Indic → Persian/Urdu (`i360.numerals`; display only — search treats all three digit sets as equal). The buttons' text lives in the loader (`NUMERALS_SAMPLE`, `LABELS`), the numerals conversion too (`convertNumerals`, `watchNumerals`; the digit mapping is `digits.js`). Every digit a page or the app shows follows the choice, also text drawn later; version numbers use «٫» between digits in eastern numerals.
+- **Derived colours** are written as plain colours per theme (`--i360-divider`, `--i360-fab-bg`, `--i360-code-stripe`, `--i360-quran-bg`); after changing a colour another is derived from, `fallbacks.js` rewrites the plain values (the tests and the hook's colour check stop while one is stale).
+- **Fonts:** from the `@fontsource` packages (split by script, so a page downloads only what it uses), in `site/fonts/<font>/<version>/` with the licence beside each; a new version gets a new folder (files are cached a year), the previous stays one update. The update keeps every character of the current font, every Quranic mark included.
+- **A page's own rules** come after the shared file and win at equal weight, so a page never sets a look property there; Tailwind's reset (Daily Reflection, the app) loads after `page-chrome.css`, so the chip and filled-button rules add a `[type]` selector.
+
+### Toolbars and safe areas
+
+- **One toolbar** (`page-chrome.css`, the app's too): a fixed bar at the top of each page; the app keeps its bottom bar beside its search box. In Arabic, from the right: the settings, the page's own controls, the title, ✕ at the far left (only inside the installed app, `Capacitor.isNativePlatform()`); other languages mirror. Variants are modifier classes (`toolbar-bottom`, `toolbar-sticky`), amounts are variables (older WebViews can't branch on a word in a variable). Every button is at least the bar's height wide where there's room, with a tap area the bar's full height; one text size on buttons. Folding is by measurement only (`fittingToolbar({ bar, fold })`: a bar lists what it folds, in order — items into a `<template data-slot>`, a flag class, or a density step; the engine keeps the first level that fits with every button at its narrowest, then widens them evenly). The title has the reading line height, so Amiri's marks aren't cut. Dividers between groups need `:has()`.
+- **Safe areas:** content keeps clear of each edge by its inset (`env()`) plus one shared gap, `--safe-gap`. Classes: `safe-area` (a content area), `safe-area-top-bar` (under a toolbar), `safe-sides` (a full-width row, `--safe-level` for indent levels), `safe-edges` (a page of such rows). A page that takes one sets no padding of its own on those sides; positioned parts keep their own `env()`.
+
+## 5. The pages inside the app
+
+Each page is built by the hub build from `hub/src/<page>.src.html` and `hub/src/<page>/`, into the app's `public/<page>/index.html`, and reaches users with the app's web and OTA release. Inside the installed app each shows a ✕ back to the app.
+
+
+### Daily Reflection «التأمل اليومي» (`/day`)
+
+A Quran verse with its tafsir, a hadith, prayer times for a city, a date converter and the coming year's Islamic events, with the Hijri date, in five languages (Arabic, English, Turkish, Indonesian, Urdu). Source: `hub/src/day.src.html` + `hub/src/day/main.js` (its settings in `CONFIG`); Tailwind with `hub/src/day.tailwind.js`, which offers only the theme's scales and colours.
+
+- **Look:** the frame colour behind the cards, cards in the page colour; each card in its theme colour — the Quran green, hadith, prayer, events and the converter's teal (`--i360-hadith`, `--i360-prayer`, `--i360-event`, `--i360-converter` and their backgrounds). Cards, inner boxes, the language list, city results, the madhab ✓ options and the small buttons are the shared components (§4). No width breakpoints: everything is measured or follows the room there is.
+- **Layout:** two columns where two of at least half the content width fit — the verse and the hadith on one side, prayer times above the date converter on the other — and the events across both underneath; never more than two (`--two-at-most`); one column elsewhere (verse, hadith, prayer times, converter, events). The prayer times show six in a row wherever every box fits, else three (`Cols.fitPrayers()`).
+- **Cards end alike** (`cardFooter`, §4): under one line, in the card's colour, what the text is cited as, the work it comes from and its source; an empty row hides itself.
+- **Verse and hadith:** from AlQuran.cloud and HadeethEnc.com through `fetchJson` (§2) with the shared time limit and one retry; the editions per language in `CONFIG.EDITIONS`, named by translator (`CONFIG.EDITION_NAMES` where the API's own name isn't the translator's); the verse's source line links to the verse's own page there (`CONFIG.API.Q_PAGE`). A non-Arabic hadith's Arabic reference is fetched in the background with its own shorter limit and no retry, so it never delays the hadith.
+- **Hijri date** (§8): the calculated date shows at once, then the Worker's, with its label from `calc.js`; the provisional state shows the `provisional` icon. The page saves no Hijri date. Events are projected with the shared calculator, shifted by the offset measured from the Worker's date.
+- **Prayer times and city:** calculated on the device with `adhan`, for today in the city's own time zone, shown in that zone. The city is the device time zone's main city (the built table `hub/src/day-cities.json`, made by `hub/scripts/day-cities.js`; old zone names resolved), else Makkah (`MAKKAH`). A city picked by name — Open-Meteo's geocoding, asked only from the picker once typing pauses (`CONFIG.CITY_SEARCH_DEBOUNCE_MS`), with Arabic and Urdu letter variants sent together and the results sorted by population — is kept on the device until another is picked or «المنطقة الزمنية للجهاز» is chosen. The method follows the city's country (`METHOD_BY_COUNTRY`: Adhan's own methods only, no tuned settings; every other country Muslim World League); high latitudes by Adhan's recommended rule; the madhab buttons switch Shafi'i / Hanafi. No GPS.
+- **Credits and privacy:** a footer in all five languages credits the city data (Open-Meteo · GeoNames) and the prayer-time calculation (Adhan); the privacy text says prayer times are calculated on the device and only a typed city name goes to Open-Meteo.
+- **Events:** every event of the coming 12 months, in date order, under a note that the Islamic day runs from sunset to sunset (its source link `CONFIG.DAY_NOTE_SOURCE`). This page holds the one list of events (the support site links here).
+- **Date converter:** Gregorian → Hijri or back, one direction at a time; the swap button carries the result over as the new input; day and month lists and a year box (any digit set); Arabic Gregorian months also show the Levantine name (`CONFIG.CONV_SECOND_MONTHS`); a calendar button where the browser can open its own date picker. The answer: the long date with its weekday and calendar mark, the numeric date under it, then the calculation's label and the note that the date may differ by a day or two. Calculated with `HijriCalc.fromCivil` / `toCivil`, shifted like the events.
+- **Dates and numerals:** every date through `dates.js` (§2); the shared numerals apply to every number on the page, also text drawn later.
+- **Inside the app:** the ✕ shows only when Capacitor's bridge is present and returns to `/index.html`; theme and numerals are shared with the app (same site, same storage).
+
+### The Reader «القارئ» (`/md`)
+
+Reads books in the [book format](#6-book-format) as A4-style pages, in Arabic or English, on desktop and phone; it also runs from a file on the device. Source: `hub/src/reader.src.html` + `hub/src/reader/` (in parts; `main.js` wires them in their original order — listener order matters), with the shared `book-format.js`, `search-core.js` and `lib-copy.js`; `marked` built in. Its settings in `hub/src/reader/constants.js`.
+
+- **What it opens:** «فتح ملف» opens any file from the device as it is. ⚠️ `?file=` opens only the i360 library, everywhere: our own books wherever a link names them (`lib`'s `books/`, `books/<name>` beside the page, and the old book addresses in `OLD_BOOK_PATHS` — a plain file name only, no folders, no `..`; `LibCopy.ownBook()`), and links in the CSE's catalog, opened as our page-split copy from `lib`. Anything else is refused without being fetched; `lib` unreachable is reported as such. The opened text is never stored on the device.
+- **Our copies** (`LibCopy`): a catalog link is looked up in `lib`'s catalog; each page becomes `[ص X]` / `[ج N ص X]` (or `[ص -]`), OCR text escaped so nothing in it becomes Markdown; text chunks download `PARALLEL` at a time and are split into pages as they arrive. «الصفحة الأصلية» (our copies of archive.org books only) opens the scan of the current page in archive.org's one-page mode — the book's name goes into that address only when the catalog lists several books of the item.
+- **Integrity banner:** gaps in the printed numbering per volume, each `[ص ?]`, load errors (never a sample), a refused link, `lib` unreachable.
+- **Display:** direction from the share of Arabic vs Latin letters; each paragraph sets its own (`dir=auto`), lists and quotes from their first letter; the toggle forces one. The interface language follows the direction (Arabic for RTL, English for LTR), the toolbar mirroring with it. Justified text, but a line ending at a printed line break isn't stretched; headings, cells and mind-map boxes aligned to their start. Pages up to the content width, following the browser's text size. Quran quotations in Amiri Quran. Shared theme, numerals and components (§4); print gives one book page per sheet.
+- **Toolbar:** ⋮ · theme · numerals | connection · «فتح ملف» … text size | zoom | ‹ page › | copy link · bookmark | «الصفحة الأصلية» · reading mode … search · contents · «القارئ» · ✕. It folds by measurement (`fittingToolbar`), level by level, as listed in `READER_FOLD` (`hub/src/reader/fold.js`, tested against the HTML); ⋮, theme, numerals, the page arrows and number, contents and ✕ never fold. The arrows keep their physical places: in an RTL book the left arrow is next.
+- **Connection icon:** asks `lib` itself (a small no-cache request) when the page opens, when it comes back to the front, every `CONNECTION_CHECK_MS` while visible, on the browser's online event and when a download fails; the offline event turns it red at once. ⚠️ Android's WebView never changes `navigator.onLine` without the `ACCESS_NETWORK_STATE` permission, and Wi-Fi without internet reads as online — so never rely on it.
+- **Building a big book:** every page exists at once as an empty sheet; each is filled in time slices (`BUILD_SLICE_MS`, a free frame after each), starting at the landing page and moving outward in blocks of `BUILD_BLOCK`, whatever is on screen jumping the queue; building pauses while a finger or button is down and for `INPUT_PAUSE_MS` after. The view never moves on its own (the browser's scroll anchoring where it has it, else the page puts it back). Only pages near the screen are left to the browser (`content-visibility: auto`); far ones are skipped. A progress row under the toolbar shows the download, then the preparation. Search waits for the whole book.
+- **Page counter:** the printed page, «of» the last printed number in its volume, and the file position; typing `45`, `2:45` or `(12)`, in any digits, jumps there (or to the nearest page). Multi-volume books get a volume menu.
+- **Zoom and text size:** zoom by CSS `zoom` between `ZOOM_MIN` and `ZOOM_MAX`, fit width / fit page; text size in the steps of `TEXT_SCALES`, apart from zoom. The page keeps its place through both.
+- **Contents and bookmarks:** the book's headings with their printed pages; bookmarks by printed page (they survive a re-export).
+- **Search:** the shared rules (`search-core.js`) — diacritics, tatweel and Quranic marks ignored, letter variants folded, the three digit sets equal; whole-word and exact-diacritics options; results list (first `SEARCH_LIST_MAX`, counted to `SEARCH_MAX_MATCHES`); highlights never change the page's text.
+- **Storage and links:** on the device, through `createStore`: text size, search options, the reading position per book (up to `POSITIONS_MAX`) and bookmarks. A local file is known by its name and a fingerprint of its opening text; a linked book by its own address. `#p=45`, `#p=2:45` or `#n=12` open a book opened by link at a page; the address follows the reading (`SAVE_DEBOUNCE_MS` after scrolling stops) and a link beats the saved place; an address naming a page the book lacks gives way to the page shown.
+- **Copy link** builds the public link from `MdReader` (saved by the app as `MD_READER_KEY`), used only if it is an `https:` prefix ending in `file=`; without one, on the web the page's own address, and inside the app the button hides — the app's internal address is never copied.
+- **Policy:** only its two inline scripts run (by hash); `connect-src` the theme site and `lib` only.
+
+### The CSE «البحث في i360إ» (`/cse`)
+
+A full-text search engine over the books and pages linked in `i360dbs` (`LINK_FIELDS` in `hub/indexer/inventory.js`), its results grouped by science as in the app. "Google PSE" always means the app's Google search fallback (§1), never this. Source: `hub/src/cse.src.html` + `hub/src/cse/main.js`, with the shared `search-core.js`, `cse-index.js` (the index format, query and grouping — the indexer and the page can't disagree) and `cse-view.js` (names, page labels, links, groups, the address).
+
+- **Searching:** the box, «بحث», and the options «مطابقة التشكيل» / «كلمة كاملة». A query needs at least `MIN_QUERY` normalized characters (a trigram index can't look up shorter); its trigrams (at most `MAX_QUERY_TRIGRAMS`, spread across it) → their shards → pages having all → each confirmed with `search-core.js`, `CONFIRM_BATCH` at a time, text chunks shared within a search. A new searcher per search.
+- **Results start collapsed:** every science found shows at once, closed, with an approximate count from the index alone; a group is checked only when opened — then its count becomes exact and its results come 20 at a time with «المزيد». A science that is the only one opens by itself, as does a lone sub-group inside an opened science; an opened group with no real match says «لا توجد نتائج مطابقة». «توسيع الكل» / «طي الكل» beside the counts.
+- **Groups as in the app:** `ScienceMajor_Ar` → `ScienceIntermediate_Ar` → source, Arabic names only, in the app's order (IDs `Number()`-coerced); rows without an intermediate directly under their major; the science icons from the catalog (§7). One disclosure row per group (§4).
+- **A result:** the source as «item title» \ «file name» (the file name only when the item has several files in Baserow), then each page: its label («ص 804», «ج 2 ص 804», «ص (804)» for a position; none for a one-page source), «مواضع: N» when the page has several matches, and a snippet with the match marked.
+- **Where a result opens:** archive.org books and our own books in the Reader at that page, our copy (`#p=` printed page or `#n=` position; the scan one tap away there); PDFs at `#page=N`; Wikipedia, Wikisource and other HTML by a text fragment (`#:~:text=`). Inside the app, Reader results open the app's Reader in the same view (relative `/md/index.html`), outside results in the OS browser overlay (fallback: plain navigation); on the web, outside results in a new tab.
+- **The address:** `?q=…&exact=1&word=1` reruns the search, so it can be shared; Back and Forward work; each search adds a history step, so the ✕ inside the app goes back past all of them. `?data=<address>` (another data source) only on `localhost` over `http:`.
+- **A new build mid-search:** a missing build file (404) rereads `latest.json`; if the build changed, the search reruns quietly.
+- **Right-to-left details:** the page scrolls inside a right-to-left area below the header, so the scrollbar sits on the left; the index line's date and the name «i360إ» sit in left-to-right isolates (`BRAND`), so they hold with any digits.
+- **Search engines:** the page is indexable; `public/robots.txt` disallows result pages (`/cse/*?`), which also carry `noindex`.
+- **Policy:** `connect-src` the theme site, `lib` and `localhost`; all result text set as text, never HTML.
+
+### The quran page «القرآن الكريم»
+
+tanzil's Quran Navigator (tanzil.net) inside i360إ, with a «تفسير» button that opens the exegesis of the verse being read, from the app's own index (`i360dbq`). The app opens it like any resource, from its `i360dbs` row (the browser overlay on phones, a new tab on desktop) — not as one of `OWN_PAGES`: the reading needs the Worker's address.
+
+- **Reading the verse:** tanzil keeps the verse in its page — the global `curr` (updated on a tap and on a page turn) and its title, `Name [s:a] - …`; its mobile view never writes it into the address. A page can read another page only from the same origin, so **tanzil is served from our own address by the `quran` Worker**, with our page beside it (`readVerse()`, `hub/src/quran/verse.js`: `curr`, else the title).
+- ⚠️ **tanzil's two data scripts** (`/php/get-aya.php`, `/php/search.php`) refuse requests from other sites, and that check is never bypassed. The Worker never calls them: it answers both itself, from tanzil's own downloads published on `lib`, verbatim with tanzil's notice (§7) — answers checked byte for byte against tanzil's server.
+- **The Worker** (`hub/quran/`, `QURAN_ORIGIN`): `/i360/` is the page (a static file, built by the hub build into `hub/quran/site/i360/index.html`); `/i360/health` answers whether the data can be served (else 503); `/i360/exegesis` the exegesis rows; `POST /php/get-aya.php` and `/php/search.php` tanzil's formats, from the published texts (root search answers nothing: no root data is offered); anything else passes through to tanzil.net unchanged, a redirect to tanzil pointed back at the Worker. It reads `lib` through a service binding (a Worker can't fetch another `workers.dev` Worker of the same account); the manifest is re-read every `MANIFEST_TTL_MS`, texts kept in memory up to `KEEP` (`hub/quran/worker/data.js`); only finished values are kept between requests. Published by the push hook when `hub/quran/` or a shared file it uses changes (§9); it never triggers an app release.
+- **The page** (`hub/src/quran.src.html`, `hub/src/quran/main.js`): the shared toolbar — theme · numerals | «تفسير» … «القرآن الكريم», no ✕ (the overlay has its own); under it tanzil's own banner, linked to tanzil.net, as its credit on every screen, lined up with the Navigator below; then tanzil, opening on تفسير الجلالين. «تفسير» is a `button` with its icon and word; a tap reads the verse, looks it up (`findExegesisUrl`) and opens it — a new tab on desktop, in place on a phone (`isDesktop()`). Its signs by meaning (`BUTTON_ICONS`): no verse readable, no exegesis for it, the tab was blocked. Its words in `locales.js` (`QURAN.ar`, Arabic only).
+- **Fallback:** `/i360/health` failing → tanzil's official embed from tanzil.net in the frame (fully working, but another site: unreadable) and «تفسير» off with the `unavailable` sign; the exegesis index failing → the same button state over the Worker's tanzil.
+- **Policy:** `connect-src` the theme site and `'self'`; `img-src 'self'`; `frame-src 'self'` and tanzil.net; `noindex` (`hub/scripts/build.js`).
+
+### The AI assistant (Botpress)
+
+A Botpress bot that answers from a knowledge base of Islamic books. The app only opens it, as any resource: `BotSearch`, or `Huawei_BotSearch` on Huawei (`openResource(…, 'bot')`). `Huawei_BotSearch` opens another bot, not this one.
+
+- **Knowledge base:** website sources kept in Botpress by hand — mostly archive.org `/details/` pages, some covering several books. The book links meant for the bot are `i360dbs`'s `BotKB` and `CustomSearchAIKBlessBotKB` (names from an old scheme; the CSE indexes the same links, §7). Botpress's API adds only documents, not website sources, so they aren't read from Baserow.
+- **Its look:** `hub/theme/site/botpress.css` on the theme site. It starts with a relative `@import url("theme.css")`, so the theme's colours and the Amiri fonts come from the same site; served `no-cache` (`hub/theme/site/_headers`, tested). Botpress's Styles field (Webchat → Styles) holds one line, `@import url("<THEME_ORIGIN>/botpress.css");`, so a change is a push: the hook publishes the theme Worker (§9) and the next chat opening picks it up. Every value is a theme name; no screen-size or dark-mode rule, so a phone gets what a desktop gets. **Light only:** Botpress draws the chat on its own page, which gets no theme choice.
+- **What it sets:** Botpress's colour variables (its primary and grey scales, header, bubbles, buttons, floating button, errors, scrollbar) to theme colours; Amiri, page and text colours; each message's direction by its own content (`unicode-bidi: plaintext`) at the reading line height; the box you type in at the interface line height, right-to-left while empty; headings; lists indented like the Reader's; the bot's bubble in the surface colour with a theme line; tables and code as the Reader's (code always left-to-right); the share page's top bar in the toolbar colours.
+- **Left to Botpress:** the composer's direction while typing (it follows the text), the message date and delivery mark, bubble corners and text sizes.
+
+
+## 6. Book format
+
+The format the OCR engine exports, our own books on `lib` use, and the Reader and the CSE indexer read (`hub/src/book-format.js`, `BookFormat`). One file per book, Markdown.
+
+| Item | Format |
+|---|---|
+| Page marker | `[ص X]` at the start of each page; `[ص -]` when no number is printed; `[ص ?]` plus a comment for a page not transcribed; a browser-printed web page's "N/M" footer label as `[ص N]` |
+| Multi-volume books | `[ج N ص X]` (ج = the unit in which page numbering restarts, part or volume); plain `[ص X]` for a single volume. |
+| Running header / footer | `<!-- ترويسة: … -->` under the page marker; other notes are HTML comments too — all hidden by readers |
+| Footnotes | plain text below the page's last `---`, numbers as printed; the marker glued to its word: `كلمة(5)` (not Markdown's `[^1]`) |
+| Item numbers | `13-` as printed |
+| Paragraphs | printed lines joined into one line, a blank line between paragraphs; a single line break left inside a block is a real printed line break (title-page, imprint, a name with its title, signature or address lines) |
+| Headings | `##` / `###` / `####`, only for text set as a heading |
+| Bold | `**…**` for text printed in bold (not added to headings) |
+| Tables | Markdown tables: header row, separator row, one row per printed row; first column = the table's first in reading order; cells verbatim, empty where the book leaves them empty; `<br>` for a line break in a cell (the only HTML besides comments). A table continuing at the top of a page gets an empty header row; short rows are padded |
+| Mind maps / trees | nested lists, one `- ` item per box, children indented two spaces, branches in reading order; a box's range and title joined by a colon |
+| Other figures | a `[شكل]` line (`[شكل: caption]` only if one is printed — never an invented description), then its labels as a list, legend entries and scale values included; decorative pictures left out |
+| Digits | Western digits throughout; a hyphen between two numbers becomes an en dash (`22–23`) |
+| Quran quotations | `﴿…﴾ [السورة: 22–23]` in the canonical text; a partial quote corrected but not extended, with a verse number only where it reaches a verse's end; the book's own reference kept instead of ours; ۞ and ۩ taken out; a weak match left as printed with a comment. Whenever a quotation was replaced, the file ends with `<!-- نص القرآن الكريم: مشروع تنزيل — tanzil.net -->` (Tanzil's text is CC BY 3.0, verbatim copies only) |
+| Text | verbatim, diacritics exactly as printed; hadith verbatim, never completed or corrected |
+
+**How the Reader shows it:**
+- Each marker starts a page; text before the first marker is a page of its own; the footer shows the printed label (`ج 2 · ص 12`). `[ص ?]` becomes a placeholder page «لم تُنسخ هذه الصفحة».
+- Comments are hidden. Footnotes stay at the foot of their own page; a glued marker links to its note and back; several notes joined on one line are split again.
+- In the book format a single line break is a printed one; in other Markdown files it is a space, as standard.
+- A table's column order follows its own language (header first), whatever the book's direction; a continuation table (an empty header row added at export) shows no header; wide tables scroll sideways inside the page. Mind maps show their levels with guide lines at one text size.
+- Raw HTML, Markdown links and images are shown as plain text, never run — except a plain `<br>`; only bare `http(s)` addresses become links.
+- The old `==Start pN==` … `==End pN==` format still opens; plain Markdown with no markers opens as one page.
+
+
+## 7. Data
+
+```mermaid
+flowchart LR
+  baserow[("Baserow<br/>i360dbs · i360dbc · i360dbq")]
+  books["hub/library/books/<br/>(our own books)"]
+  sources["archive.org · Wikipedia ·<br/>Wikisource · other pages"]
+  tz["tanzil.net downloads"]
+  idx["CSE index workflow<br/>hub/indexer/build-index.js"]
+  lib["lib Worker<br/>latest.json → b/&lt;build&gt;/ · books/ · quran/"]
+  reader["Reader (/md)"]
+  cse["CSE (/cse)"]
+  qw["quran Worker"]
+  app["App"]
+
+  baserow -- "links (i360dbs)" --> idx
+  baserow -- "exegesis (i360dbq)" --> idx
+  books --> idx
+  sources --> idx
+  tz --> idx
+  idx -- "publishes when changed" --> lib
+  lib --> reader
+  lib --> cse
+  lib -- "service binding" --> qw
+  baserow --> app
+```
+
+- **Baserow, three tables:** `i360dbs` (the sciences and their resources), `i360dbc` (the app's settings, one row: search and bot addresses, `Edition` / `Version` / `Revision`, `MdReader`, `Support` …), `i360dbq` (the Quran exegesis index). Their IDs are in `.env.example`.
+- **The CSE indexer** (`hub/indexer/`, run by the CSE index workflow on its schedule and by hand) reads the links in `i360dbs`, downloads each source, splits it into pages exactly as the Reader would (`book-format.js`, `search-core.js`), builds the trigram index and publishes a whole new build to `lib` only when something changed. The live build on `lib` is its cache.
+- **`lib`'s layout:** `latest.json` names the current build; `b/<build>/` holds its catalog, index and page text (cached a year); `books/` our own books; `quran/` the Quran data (below).
+
+### The CSE indexer (`hub/indexer/`)
+
+- **Sources:** the same links as the inventory — every `i360dbs` row read fresh; a cell may hold several links, one per line, each its own source (one source used by several rows shows under each); links used exactly as stored in Baserow. A link to a whole site (home page, no query) is listed as "website, not indexed" and never requested. A link to `lib`'s `books/` is read from `hub/library/books/`, so an own book can be indexed before it is published.
+- **How each type is read** (`extract.js`):
+
+| Type | Read from | Pages |
+|---|---|---|
+| archive.org djvu text | `_hocr_searchtext.txt.gz` cut by `_hocr_pageindex.json.gz`, printed numbers from `_page_numbers.json` (only with one entry per page); older scans `_djvu.xml`; last resort `_djvu.txt` as one page; downloads fall back to the item's other storage servers | printed numbers where archive.org has them |
+| `_ocr.md` / `.md` | as it is (§6) | its page markers |
+| searchable PDF | text per page (`pdfjs-dist`, NFKC for Arabic presentation forms); scans without a text layer reported, not indexed | PDF pages |
+| Wikipedia / Wikisource | the API's plain-text extract (revision ID as fingerprint); rendered HTML only if a site has none | one |
+| a Google-translated Wikipedia link (`*.translate.goog`) | Wikipedia's own Arabic article, found through the source's language links (no Arabic version → not indexed, with that reason); results link to that article | one |
+| other HTML, plain text | tags, scripts and styles stripped; text as it is | one |
+
+- **The live build is the cache:** `latest.json` and the catalog are read from `lib`; their text is reused only if made by the same `EXTRACTOR_VERSION` and `BookFormat.VERSION`. The daily `links` check reuses text as it is; the Friday `full` check first compares cheap fingerprints (archive.org's md5 from the item's metadata only — never the storage server; the Wikimedia revision; ETag), and reindexes only a changed source. A different extractor or book format redownloads everything; a different search core rebuilds the index from the published text. An unreachable source keeps its previous text, marked stale — never treated as removed. Nothing changed → no build, nothing published.
+- **The index:** every page fed to `search-core.js` exactly as the Reader feeds its pages, trigrams never crossing a paragraph; `SHARDS` binary shards (trigram → ascending page ids), built in passes to keep memory low; text in chunks of `CHUNK_BYTES`. A build stops with an error if it would pass Cloudflare's static-asset limits (`MAX_FILES`, `MAX_FILE_BYTES`, `hub/indexer/index-writer.js`).
+- **Publishing:** each build is published whole under its own folder, with `_headers` (CORS everywhere; `latest.json` `no-cache`; `b/*` a year, immutable; `books/*` `no-cache`) and `robots.txt` (`Disallow: /`) in every build, since a deploy replaces the whole site.
+- **The workflow** (`.github/workflows/cse-index.yml`): a daily `links` check, a Friday `full` check, or by hand (`check` full/links, optional `refresh` of one link or `all`); one run at a time; publishes only when the build changed; the run's report kept as an artifact. Its request `Origin` and user agents name the app's address (`APP_ORIGIN`).
+
+### The Quran data on `lib` (`hub/indexer/quran-data.js`)
+
+Written with every CSE build (the deploy replaces the whole site), under `quran/` (paths in `hub/src/quran-format.js`):
+- `manifest.json` (`no-cache`): tanzil's page version, each text's file and hash, the exegesis index's revision and file.
+- `t/<id>.<hash>.json`: one text verbatim with tanzil's `#` notice lines — the Quran scripts, downloaded with all of tanzil's options ticked (then identical to what its Navigator serves), and the translations of tanzil's own menu; `exegesis/<hash>.json`: the `i360dbq` rows (`exegesis.js`'s shape). Both cached a year, immutable.
+- **When texts are downloaded:** tanzil's page version is read on every run; unchanged, the texts are reused from the live build. A new version, the quarterly check (the first Friday full run of January, April, July and October), `--refresh quran` or nothing published yet → all downloaded and compared; only a changed text gets a new file (tanzil's downloads send no change headers). The exegesis is re-read only when `i360dbc.Revision` changes. A source down keeps the live build's copy; the CSE build goes on.
+- Baserow's paging link (`next`) comes back as `http://`, and the redirect drops the key: `readRows` rewrites it to `https://`, as the app's `dataSource.ts` does.
+
+### Baserow: the fields that matter
+
+The app reads Baserow with the read-only key (`VITE_BASEROW_KEY`; write and delete off), through `src/api/dataSource.ts` on the shared `fetchJson`; the push hook writes `i360dbc.Version` with a separate write key (§9).
+
+| Table | Key fields |
+|---|---|
+| `i360dbs` (sciences) | `ScienceMinor` / `Intermediate` / `Major` (`Id`, `_Ar`, `_En`, `Icon`), the store-link fields, `Web`, `WebAppendix`, `IconName`, `BotKB`, `CustomSearchAIKBlessBotKB` |
+| `i360dbc` (settings) | `CustomSearch`, `Huawei_CustomSearch`, `Translator`, `BotSearch`, `Huawei_BotSearch`, `Google_VirtualKeyboard`, `Huawei_VirtualKeyboard`, `WebsiteStatus`, `Edition`, `Version`, `Revision`, `inWebList`, `URIschemes`, `MdReader`, `Support`, `SmartAppLink` |
+| `i360dbq` (Quran exegesis index) | `QuranChapter`, `QuranVerseMin` / `Max`, `ExegesisURL`, `ExegesisPage` |
+
+- ⚠️ **Columns stay, even unused:** every installed app version reads them on every launch. `IconName` is kept forever (the original AppGyver build likely still draws its icons from it); `SmartAppLink` is kept though nothing reads it. Unused TypeScript type fields go; Baserow columns don't.
+- ⚠️ **Number fields can come back as strings:** always `Number()` them before comparing values from different fetches (`groupSciences()`); and a row's `id` is not its `ScienceMinorId`.
+- `Translator`, `CustomSearch` and `Huawei_CustomSearch` are whole address templates, used as they are; `VITE_TRANSLATOR_URL` and `VITE_PSE_CX` are cold-start fallbacks in the same shape; the translator's key is never in Baserow.
+- `MdReader` — the Reader's public address, a prefix ending in `?file=`; the app saves it on the device after each load (kept when a load lacks it) for the Reader's copy link (§5).
+- `Support` — the support site's address, read by the app's **build** (`vite.config.ts`, https only), not at runtime: the old-browser note links to it, so a change reaches users with the next release.
+- ⚠️ The `i360dbs` row whose `ScienceMinor_En` is `Feedback`: its `Web` field (a `mailto:` link) is read by the crash screen's report button — it must stay a valid `mailto:`.
+- `Edition` gates `i360dbs`, `Revision` gates `i360dbq` (§3). A tool's address change in `i360dbc` applies at the next launch; in `i360dbs` it needs an `Edition` bump, which shows users the new-edition notice.
+- Rows are sorted by `ScienceMinorId`; a table past one page is read page by page, Baserow's `next` link rewritten to `https://` (§7, the Quran data).
+
+## 8. The Hijri date
+
+Every i360 page takes the Hijri date from one Worker, `dar-hijri` (`hub/hijri/`), and calculates it with one shared file when the Worker can't be reached.
+
+- `hijri/calc.js` — the calculator (the browser's own `islamic` calendar), its labels in five languages, conversion both ways; `hijri/client.js` — asks the Worker, else returns the calculated date marked as such; never fails. Both are bundled into the pages, imported by the release script (`scripts/get-hijri-date.js`), and served by the Worker for anyone else.
+- **Two stages:** Dar al-Ifta's date, through the Worker; otherwise the calculated date, labelled as approximate — and, the day after a 29th while Dar al-Ifta hasn't settled, as provisional.
+- **The Worker's rules** (`hijri/worker/source.js`, on a schedule in `hijri/wrangler.jsonc`, state in its KV namespace): a month has 29 or 30 days, so days 3–27 are counted; around the month's end it asks Dar al-Ifta until its date changes; a reading too far from the calculation is refused.
+
+| File (`hub/hijri/`) | Role | Used by |
+|---|---|---|
+| `calc.js` | the calculator (the browser's ICU `islamic` calendar), civil-date helpers, counting rules, the labels in five languages, `toCivil` (Hijri → civil), `VERSION` | the Worker (bundled; also served), the pages (bundled), the release script |
+| `client.js` | asks the Worker (`WORKER`, with the shared time limit); otherwise the date from `calc.js`, marked calculated — never fails | pages, release script; also served |
+| `net.js`, `site/` | links to the shared files, so the Worker serves exactly what it runs (a test fails if one becomes a copy); `_headers` (CORS, `nosniff`) | the Worker |
+| `worker/source.js` | the rules below; reads Dar al-Ifta's site, then its API | the Worker |
+| `worker/index.js` | requests and the schedule | the Worker |
+| `wrangler.jsonc` | the Worker, its KV namespace, its schedule | — |
+
+- **The rules** (`worker/source.js`): a month has 29 or 30 days, so counting +1 is certain up to day 29, and after a 30th comes the 1st. Days 3–27: Dar al-Ifta isn't asked; each day is the last confirmed date + 1. Days 28–2: from `CHECK_FROM_HOUR` (Cairo) the schedule asks Dar al-Ifta until its date differs from yesterday's (its site keeps yesterday's date for part of the day), then stops for the day. The blind period (midnight → Dar al-Ifta's change) counts +1, except the day after a 29th → calculated and provisional. With nothing saved, the first reading waits until `FIRST_READ_HOUR`, so a stale page can't become the start. A reading more than `MAX_OFFSET` days from the calculator is refused. Answers only for civil dates within a day of Cairo's (every time zone). State: one KV key.
+- **Requests:** `GET /?date=YYYY-MM-DD` → the date, its Hijri day, its source (Dar al-Ifta or calculated), whether provisional, and the Worker's `calc.js` version (a page with another is flagged outdated); cached a day when from Dar al-Ifta, minutes otherwise. `/calc.js` and `/client.js` serve the shared files as they are (ES modules, CORS) for anything outside the repo. `?debug=1` (state, rules, a live reading), `?check=1` (run the scheduled check now). Anything else → 400.
+- Published by the push hook when `hub/hijri/` or a shared file it uses changes, after its tests (§9). The release record's Hijri date comes from `client.js` too; a calculated date gives a framed warning in the terminal only.
+
+## 9. Releasing
+
+```mermaid
+flowchart TD
+  commit["git commit"]
+  pc["pre-commit hook<br/>hub/ or src/ staged → hub build, output added;<br/>native file staged → version and what's-new asked"]
+  push["git push (branch vite)"]
+  tests["pre-push hook: hub tests and app tests<br/>(each when its files changed; a failure stops the push)"]
+  workers["changed Workers: their check, then publish<br/>(a failing check stops the push)"]
+  preview["preview deploy (a check)"]
+  q1{"Release this build to users —<br/>web and phones?"}
+  web["web: firebase deploy"]
+  ota["phones: release-to-otakit.sh"]
+  q2{"native change:<br/>submit to the stores?"}
+  stores["Fastlane: Google Play + Huawei"]
+  manual["iOS: a manual build<br/>in Xcode Cloud"]
+  xc["archive → TestFlight;<br/>ci_post_xcodebuild.sh → OTA release"]
+
+  commit --> pc --> push --> tests --> workers --> preview --> q1
+  q1 -- "y" --> web
+  q1 -- "y" --> ota
+  preview -. "native change" .-> q2
+  q2 -- "y" --> stores
+  manual --> xc
+```
+
+- **Every push goes through the hooks**, installed once per clone (README). Only the `vite` branch goes past the change check.
+- **The commit hook** (`scripts/pre-commit-hook.sh`): a commit with a `hub/` or `src/` file gets the hub build's output added (the built pages, `hub/COMPONENTS.md`), because the push never builds them — what is committed is what ships. It skips the build, with a warning, while those folders hold changes left out of the commit; a failing build stops the commit. A staged native file (`NATIVE_PATTERN`, `scripts/native-pattern.sh`) brings the version and what's-new questions.
+- **The push hook** (`scripts/pre-push-hook.sh`): ⚠️ automatic for what nobody sees, asked for what users see; checks stop the push, releases only warn. Tests first, then each changed Worker (`scripts/hub-workers-pattern.sh`: its own folder or a shared file it uses) — its check, then its publish. The preview deploys automatically; then **one question** releases the same build to the web and to phones, so the two never drift apart. A native change brings its own store and OTA questions. ⚠️ Nothing inside the hook runs `git push`.
+
+### Platforms
+
+| Platform | How it ships |
+|---|---|
+| Web | Firebase Hosting |
+| Android | Capacitor → Google Play |
+| Huawei | Capacitor → AppGallery (Android-based devices only: EMUI / HarmonyOS up to 4; HarmonyOS NEXT dropped Android apps) |
+| iOS | Capacitor → Xcode Cloud → App Store |
+
+The minimum native versions: Android's `minSdkVersion` (`android/variables.gradle`), the iOS deployment target (`ios/App/App.xcodeproj`); browsers: `hub/build-targets.json`. ⚠️ When any of these changes, the requirements published on the support site change too (kept by hand).
+
+### The hooks in detail
+
+- **Install** once per clone as a two-line shim that runs the tracked script (README), so later edits apply without re-copying. `release-to-otakit.sh` and Xcode Cloud's scripts run from the repo, so commit + push is their update path.
+- **Version numbers:** the commit hook asks for a version only when a staged file matches `NATIVE_PATTERN` (`android/`, `ios/`, `capacitor.config.ts`, `ota-timing.json`, the root `package.json` / lock); it bumps `package.json`, re-stages it and writes the pending release record (`.git/i360-pending-release.json`, with the Gregorian and Hijri dates and the what's-new text, used for both stores). `q` cancels at once. JS-only work never asks — a version question during JS-only work means something native slipped in. Android's `versionName` comes from `package.json` and its `versionCode` is the build time as `yyyyDDDHH` (`android/app/build.gradle`); iOS the same by a Run Script (`PlistBuddy`), with user-script sandboxing off for the App target so it can write `Info.plist`. At store submission the push hook writes the version and dates to `i360dbc.Version`; versions are compared with `sort -V` (the commit hook).
+- **A dev tool added to the app** touches `package.json`, which is native-relevant: expect the version question (answer `q`) and the store question (`n`).
+- **Which pushes release what** (`scripts/ota-relevant-pattern.sh`, exclusion lists, so an unclassified file counts): a push builds and deploys only when hosting- or native-relevant, and is OTA-relevant only if hosting-relevant too. Hub files the app bundles count (`_HUB_UNAFFECTED` skips only the rest; guarded by `hub/test/release-checks.test.js`). An unresolvable remote marks the change list unknown (everything counts).
+- **Tests in the hook:** the hub's (`npm test` in `hub/`: ESLint, then the tests; `npm ci` first when its packages are missing or its lock changed) whenever `hub/` changes; the app's (Vitest) when `src/`, `vite.config.ts`, `package*.json` or a `tsconfig*.json` change — either failing stops the push.
+- **Releasing:** the preview channel deploys automatically and is a check (a failure stops the push; it expires 30 days after the last hosting-relevant push). Every y/N question takes `y`, `Y` or «غ» (the `y` key on an Arabic keyboard; `scripts/prompt.sh`). The release question deploys the web, then, after stripping the PWA screenshots, releases to phones; `n` releases neither and prints both commands. A failed release warns with its manual command and the other is still tried; a failed OTA still offers a store submission. A native change brings its own store and OTA questions, and the hook warns before the OTA question when a native push declined the stores. For a change users will see, the safer order is `n`, check the preview, then release by hand. Interrupting the hook cancels the push itself: nothing reaches GitHub or users. ⚠️ Nothing inside the hook runs `git push`: the OTA tag is pushed after git's own push exits (`I360_DEFER_TAG_PUSH_UNTIL_PID`); if a push is rejected after the hook ran, finish with `git push --no-verify`. Store release notes are written to `android/fastlane/metadata/android/ar/changelogs/default.txt` (Google) and `android/fastlane/metadata/huawei/ar/release_notes` (Huawei, set before the upload).
+- **The exec bit** of Xcode Cloud's scripts is checked and fixed by `scripts/fix-ci-scripts-exec-bit.sh` (the commit hook first, the push hook as a safety net).
+- **One OTA safeguard:** Android and iOS share OtaKit's one channel (one `dist/`), so every release path goes through `release-to-otakit.sh`, which skips when nothing OTA-relevant changed since the movable `last-ota-release` tag (any git failure → release). Re-releasing an unchanged bundle by hand skips the script (it would skip): build, strip the screenshots, `otakit upload --release` with the channel unset.
+- ⚠️ **Any manual `firebase deploy` follows a fresh `npm run build`.**
+
+### Test builds
+
+```
+npm run build
+OTA_CHANNEL=development npx cap sync android     # or: ios
+cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fastlane ios build_release
+```
+
+⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed — so forgetting it can only test against the real channel, never ship a real release on the development one. Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
+
+### Stores and Xcode Cloud
+
+- **Fastlane per platform** (`android/fastlane/`, `ios/fastlane/`), never one root Fastfile: Fastlane parses the whole file first, so a broken iOS block would stop Android's lanes too, and the two never share a toolchain. iOS Fastlane is pinned by its `Gemfile` (`bundle exec`). `deploy_apple` uploads with an app-specific password (its absence gives `Code=-22938`, not a clear message). Huawei uses AppGallery Connect's "API client" credential, not a service account.
+- **Xcode Cloud** (`ios/App/ci_scripts/`): `ci_post_clone.sh` installs Node, builds and syncs (and strips the screenshots); `ci_post_xcodebuild.sh` releases the OTA bundle only after a successful archive of a manually started build. Two workflows: "iOS Validate" (automatic on pushes to `vite`; switched off) and "iOS Build & Release" (manual; the only upload path, to TestFlight internal testing). ⚠️ The build that goes live is always an Xcode Cloud build, never a local Fastlane one. Xcode Cloud builds with the newest Xcode, so the app uses the UIScene life cycle (`SceneDelegate.swift`; an app built with the newest SDK on the old app-delegate window crashes at launch); ⚠️ the iOS edge-swipe setting lives in `SceneDelegate`, after `makeKeyAndVisible()`. In Xcode Cloud's file filters, the exclusion list is exact (no wildcards).
+- **Local iOS builds** (Fastlane test builds, the Mac VM): Node pinned there, certificates in the login keychain, manual signing with the app's profile, pure Swift Package Manager (no Podfile).
+- **Android build:** Java 21, the Gradle wrapper's version, AGP from `android/build.gradle`; R8 shrinking and obfuscation (`proguard-android-optimize.txt` + `proguard-rules.pro`, keeping line numbers); signing from `keystore.properties`; icons and splash drawn with PIL. VS Code's Gradle extension scanning the plugins with its own Gradle fails — editor noise only.
+- **On-device inspection:** a store build's web view isn't inspectable (`chrome://inspect` lists only debug builds); checking a page on a phone needs a link to it in the app, or a development build.
+- **PWA:** the manifest (`public/manifest.json`; `prefer_related_applications` false — true breaks installability); the screenshots are for the PWA only and stripped from native builds after the web deploy (the hook, `ci_post_clone.sh`).
+
+## 10. How a phone updates
+
+```mermaid
+flowchart TD
+  rel["new OTA bundle released<br/>(same native version)"]
+  staged["staged in the background<br/>(resumePolicy: shadow)"]
+  cold["next cold start: applied<br/>(launchPolicy: apply-staged)"]
+  wait{"notifyAppReady within<br/>appReadyTimeout?"}
+  kept["bundle kept"]
+  back["rolled back to the previous bundle;<br/>notice shown once"]
+  native["new native version installed<br/>(store update)"]
+  catch["first launch: current bundle<br/>downloaded and applied at once<br/>(runtimePolicy: immediate)"]
+
+  rel --> staged --> cold --> wait
+  wait -- "yes" --> kept
+  wait -- "no" --> back
+  native --> catch --> wait
+```
+
+- **Bundles and native versions.** An OTA bundle reaches only phones with exactly its native version (`runtimeVersion`, taken from `package.json`'s version in `capacitor.config.ts`). So JS-only work keeps the installed version, and only a native change brings a version prompt (§9). Android and iOS share one channel, so every release path shares one safeguard (§9).
+- **When an update applies** (`capacitor.config.ts`): on a phone already on the current native version, a new bundle is staged in the background and applied at the next cold start — so it shows after two cold starts. A new native version catches up on its first launch.
+- **Readiness** (§3): the app confirms the bundle only after a successful data load; if it doesn't within `appReadyTimeout` (`ota-timing.json`), OtaKit rolls back. ⚠️ OtaKit keeps its last failed bundle until the native version changes; the app shows that failure once (`src/lib/otaFailureNotice.ts`). The app never triggers a rollback: OtaKit has none to call.
+
+## 11. Monitoring
+
+- **Health check** (`hub/scripts/check-health.js`, by `.github/workflows/health-check.yml` daily and by hand): the app and its three pages, the theme site, the Hijri Worker, the quran Worker, `lib`'s Quran manifest, Baserow, and one forwarder — each retried, with a time limit; a failure fails the run, and GitHub emails.
+- **Workers Logs** on `dar-hijri` and `quran`, invocation logs off (their `wrangler.jsonc`). ⚠️ Never log anything about the requester — address, headers, query or body.
+- **Check fonts** (`.github/workflows/check-fonts.yml`, monthly) fails on purpose when a newer font exists.
+- **Dependency alerts:** Dependabot, with a known set kept open on purpose.
+
+- **The known alerts:** a few moderate, build-time advisories are kept open on purpose as reminders — never shipped; most wait for Tailwind 4 (Tailwind 3's build chain), the rest for Capacitor's CLI and ESLint's `minimatch`. So the push banner shows a fixed count; a higher one means a new alert to look at. ⚠️ Never `npm audit fix --force` (it would force Tailwind 4).

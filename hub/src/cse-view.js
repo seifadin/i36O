@@ -7,7 +7,7 @@ import { num } from './cse-index.js';
 import { dataIcon } from './components.js';
 // The Reader on the same site as this page (i36o.web.app or the app's own copy).
 // Always /md/index.html: inside the app, Capacitor's server answers /md/ with the app's
-// home page (i360-hub.md §10).
+// home page (ARCHITECTURE.md §5).
 const READER = '/md/index.html';
 const RESULTS_PER_STEP = 20;
 

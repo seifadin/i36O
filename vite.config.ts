@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { fetchWithTimeout } from './hub/src/net.js'
 import { THEME_ORIGIN } from './hub/src/sites.js'
 
-// The app's Content Security Policy (2026-10-21, §15s) — written into the BUILT
+// The app's Content Security Policy (2026-10-21, ARCHITECTURE.md §3) — written into the BUILT
 // index.html only (the dev server's own inline scripts are left alone), as a
 // <meta> tag, so web, Android and iOS all get the same policy from this one place.
 // script-src is the protection that matters: only the app's own script files
@@ -19,7 +19,7 @@ import { THEME_ORIGIN } from './hub/src/sites.js'
 // The tag goes right after <head>: on Android, Capacitor inserts its bridge
 // script at that exact spot while serving the page, so the bridge stays ahead
 // of the policy (a <meta> policy only governs what follows it).
-// style-src 'unsafe-inline' (2026-10-21, §15t): the shared theme keeps its saved
+// style-src 'unsafe-inline' (2026-10-21, ARCHITECTURE.md §3): the shared theme keeps its saved
 // offline copy of theme.css as an inline <style> (early.js, theme-loader.js) —
 // the hub pages allow the same. Scripts stay locked: that is where the risk is.
 const CSP_SOURCES: Record<string, string> = {
@@ -34,8 +34,8 @@ const CSP_SOURCES: Record<string, string> = {
   'form-action': "'self'",
 }
 
-// The shared i360 theme (2026-10-21, §15t), used from where it lives — hub/theme/,
-// the one copy every i360 page uses (claude/i360-hub.md §3):
+// The shared i360 theme (2026-10-21, ARCHITECTURE.md §3), used from where it lives — hub/theme/,
+// the one copy every i360 page uses (ARCHITECTURE.md §4):
 //   - theme-loader.js is bundled into the app through the '@i360/theme-loader'
 //     alias; it finds theme.css next to itself (import.meta.url), so — exactly as
 //     the hub's own build does — that address is pointed at the theme site.
@@ -99,7 +99,7 @@ function sharedTheme(): Plugin {
       if (supportLink) early = early.replace(EARLY_LINK_DEFAULT, () => `var SUPPORT_LINK = ${JSON.stringify(supportLink)};`)
       // The LAST </head>: the real one, even if a comment above ever mentions the tag.
       const end = html.lastIndexOf('</head>')
-      if (end === -1) throw new Error('index.html: no </head> to put the theme script before (see §15t)')
+      if (end === -1) throw new Error('index.html: no </head> to put the theme script before (see ARCHITECTURE.md §3)')
       return `${html.slice(0, end)}  <script>${early}</script>\n  ${html.slice(end)}`
     },
   }
@@ -123,7 +123,7 @@ function contentSecurityPolicy(): Plugin {
           .map((name) => `${name} ${directives[name as keyof typeof directives]}`)
           .join('; ')
         if (html.indexOf('<head>') === -1) {
-          throw new Error('index.html: no plain <head> tag to put the Content Security Policy after (see §15s)')
+          throw new Error('index.html: no plain <head> tag to put the Content Security Policy after (see ARCHITECTURE.md §3)')
         }
         return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
       },
@@ -161,7 +161,7 @@ if (ALIASES['@i360/theme-loader'] !== THEME_LOADER) throw new Error('tsconfig.ap
 
 export default defineConfig(({ command }) => ({
   // A build prints only warnings and errors: the list of every output file (one per Lucide icon,
-  // §6) is too long to read. The dev server keeps its usual messages.
+  // ARCHITECTURE.md §4) is too long to read. The dev server keeps its usual messages.
   logLevel: command === 'build' ? 'warn' : 'info',
   plugins: [react(), sharedTheme(), contentSecurityPolicy()],
   resolve: { alias: ALIASES },

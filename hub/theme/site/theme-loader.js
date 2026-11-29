@@ -42,7 +42,7 @@ export const CHOICE_KEY = 'i360.theme';
 export const CACHE_KEY = 'i360.theme.css';
 const CSS_URL = new URL('theme.css', import.meta.url).href;
 
-// The two buttons' text, the same on every i360 page and in the i360إ app (claude/i360-hub.md §3):
+// The two buttons' text, the same on every i360 page and in the i360إ app (ARCHITECTURE.md §4):
 // the numerals button shows a sample of the choice (4–6, because 1–3 look the same in ٠١٢٣ and
 // ۰۱۲۳), and each button's tooltip names the current choice and what a click switches to, in
 // every language an i360 page offers. themeLabel() / numeralsLabel(): Arabic when a language has none.

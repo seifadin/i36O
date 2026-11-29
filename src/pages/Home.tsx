@@ -5,7 +5,7 @@ import ScienceGrid from '@/components/ScienceGrid'
 import OrnamentDivider from '@/components/OrnamentDivider'
 import { APP } from '@i360/locales'
 
-// Header sizing (§14i, §15al): the header is drawn, off-screen, at each of the theme's four text
+// Header sizing (ARCHITECTURE.md §3, §4): the header is drawn, off-screen, at each of the theme's four text
 // sizes, largest first, and the largest whose real rendered width fits the space available is used —
 // measured, never assumed; no device-width thresholds. The logo is sized in em, so it follows.
 const HEADER_STEPS = ['text-xl', 'text-lg', 'text-base', 'text-sm'] as const
@@ -30,7 +30,7 @@ function currentPortraitWidth() {
 export default function Home() {
   // useState+useLayoutEffect here, unlike the rest of this file — genuinely
   // different situation from the dialogs' remount bugs elsewhere in this
-  // project (§14), not an exception to that principle. Those broke because
+  // project (ARCHITECTURE.md §9), not an exception to that principle. Those broke because
   // a one-time flag got silently re-consumed or re-triggered on remount.
   // This is idempotent — recomputing "what size actually fits right now"
   // on every mount gives the same correct answer every time for an

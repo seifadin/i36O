@@ -15,7 +15,7 @@ interface Props {
 // A Dialog with an optional "report this problem" action — shared by the OTA
 // rollback notice (App.tsx) and the data-loading error (LoadFailureNotice, below). The
 // action appears only when a feedback address exists; it copies + opens the
-// pre-filled email synchronously inside the tap (§15g), then closes.
+// pre-filled email synchronously inside the tap (ARCHITECTURE.md §3), then closes.
 export default function ReportNotice({ open, title, message, subject, details, onClose }: Props) {
   // Resolved only while open: it reads storage and may parse the full cache.
   const canReport = useMemo(() => open && resolveFeedbackMailto() !== null, [open])

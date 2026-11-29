@@ -6,7 +6,7 @@ interface AppState {
   isChina: boolean
   useHMS: boolean
   // Desktop-simulator target only: simulate iOS (Apple links) instead of Android,
-  // for the three-way Google→Huawei→Apple cycle (§5). Read by resolveEffectiveOS /
+  // for the three-way Google→Huawei→Apple cycle (ARCHITECTURE.md §3). Read by resolveEffectiveOS /
   // computeIsGMSorApple, written by OSRow's cycle control. Consulted only when
   // detectOS()==='web' && !useWeb, so it's inert on real devices and in web mode.
   simIOS: boolean

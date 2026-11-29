@@ -1,4 +1,4 @@
-// Guard for the shared values (i360-instructions.md §15al): sizes, spacing, corners, lines, shadows,
+// Guard for the shared values (ARCHITECTURE.md §4): sizes, spacing, corners, lines, shadows,
 // speeds and colours come from the theme (--i360-…), never written into a page. What may stay fixed
 // is listed below, each with its reason; a new fixed value fails here. To pass: use a theme value,
 // or — only for a component's own size — add it to the list with why.

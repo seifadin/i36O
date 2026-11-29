@@ -42,7 +42,7 @@ export default function Dialog({ open, title, message, onClose, secondaryAction,
 
     // Move focus into the dialog on open, so keyboard/screen-reader users aren't
     // left on page content now hidden behind the overlay. (The separate focus-ring
-    // fix is on the button below, §14h.)
+    // fix is on the button below, ARCHITECTURE.md §2.)
     okButtonRef.current?.focus()
     if (emphasizeSecondary && secondaryAction) {
       // Overrides the focus set immediately above — the emphasized

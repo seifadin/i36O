@@ -87,7 +87,7 @@ const config: CapacitorConfig = {
     // resubmissions (confirmed directly — every purely OTA-eligible
     // change tonight, e.g. header sizing, never touched package.json's
     // version at all), and versionName is itself derived from pkg.version
-    // at native build time (§12g) — so any version bump inherently
+    // at native build time (ARCHITECTURE.md §10) — so any version bump inherently
     // requires a new native build to ever reach a store, regardless of
     // whether the underlying change was native. The two are structurally
     // linked, not just coincidentally aligned so far, which is what makes
@@ -102,7 +102,7 @@ const config: CapacitorConfig = {
     // that same build's content immediately after — so each new
     // runtimeVersion lane a version bump creates gets populated
     // automatically, the same guarantee the old manual scheme relied on.
-    // See i360-instructions.md §14/§14k/§15.
+    // See ARCHITECTURE.md §9.
     //
     // OTA_CHANNEL=development remains the deliberate, explicit isolation
     // mechanism for local test builds — don't rely on runtimeVersion

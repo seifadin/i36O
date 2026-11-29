@@ -10,7 +10,7 @@ interface OpenContext {
   inWebList: string
 }
 
-// The single "where does this URL open?" decision (§5, §12 rule 12), shared by
+// The single "where does this URL open?" decision (ARCHITECTURE.md §3, one decision in one place), shared by
 // ScienceGrid and SearchBar. In-app = the OS's own browser overlay (Custom Tabs /
 // SFSafariViewController); otherwise a new tab or external app. 'bot' routes on
 // useWeb alone (Botpress is embed-friendly); 'default' also honors
@@ -19,11 +19,11 @@ interface OpenContext {
 // Resolves true if something opened. Both openers are called before any await,
 // so they stay inside the user's tap. If the in-app browser fails, falls back
 // to a new tab and reports that result — never an unhandled rejection.
-// The app's own pages (hub/, built into public/ — i360-hub.md §10). In the installed app,
+// The app's own pages (hub/, built into public/ — ARCHITECTURE.md §3). In the installed app,
 // a link to one opens the app's own copy in the app's view, not the browser overlay:
 // the app's address i36o.web.app (since 2026-10-23), the old i360-e.web.app and hub
 // addresses and the old forwarders. Always as /<page>/index.html: Capacitor's built-in server answers a
-// path without a file extension with the app's own index.html (i360-hub.md §10).
+// path without a file extension with the app's own index.html (ARCHITECTURE.md §3).
 const OWN_PAGES = ['day', 'md', 'cse']
 // The addresses themselves are in hub/src/sites.js (shared with the hub and its forwarders' test).
 const OWN_HOSTS: readonly string[] = [APP_HOST, ...SITE_FORWARDERS]
