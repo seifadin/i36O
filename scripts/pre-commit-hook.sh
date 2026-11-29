@@ -2,7 +2,8 @@
 # scripts/pre-commit-hook.sh — runs on every `git commit` (installed once per clone as a shim,
 # ARCHITECTURE.md §9). First, when a hub/ or app src/ file is staged, it builds the hub
 # (the pages, hub/COMPONENTS.md, the catalogue) and adds what the build wrote to the commit (below).
-# Then, when a native-relevant file is staged (NATIVE_PATTERN), it asks
+# Then, when a native-relevant file is staged (NATIVE_PATTERN) with more than comments changed
+# (hub/scripts/native-cosmetic.js), it asks
 # for the release version: runtimeVersion derives from package.json's version, so a native
 # change released without a bump would leave OTA bundles matched to the wrong binary (ARCHITECTURE.md §9).
 # Here, not in pre-push: only pre-commit can still add the bumped package.json to the commit
@@ -70,6 +71,15 @@ fi
 # otherwise trip set -e.
 if fix_ci_scripts_exec_bit; then
   echo "  (folded into this commit automatically — no follow-up needed)"
+fi
+
+# Native files staged in comments only (hub/scripts/native-cosmetic.js: each one's committed and
+# staged versions compared without their comments): no version question. Any doubt asks.
+mapfile -t STAGED_NATIVE < <(printf '%s\n' "$STAGED_FILES" | grep -E "$NATIVE_PATTERN")
+if git rev-parse -q --verify HEAD >/dev/null \
+  && node hub/scripts/native-cosmetic.js HEAD : "${STAGED_NATIVE[@]}" >/dev/null 2>&1; then
+  echo "→ Native files staged in comments only — no version question."
+  exit 0
 fi
 
 STATE_FILE="$REPO_ROOT/.git/i360-pending-release.json"

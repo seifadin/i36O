@@ -9,7 +9,8 @@
 #   3. build, preview deploy (a check), then ONE question releasing everything that differs from
 #      users' last release — the Workers, the web and, for a change that isn't native, the phones
 #      by OTA; nothing differing (a comment-only change), no question (ARCHITECTURE.md §9)
-#   4. native changes: their own store and OTA questions; a plain push never submits to a store
+#   4. native changes (more than comments: hub/scripts/native-cosmetic.js): their own store and
+#      OTA questions; a plain push never submits to a store
 # Rule: automatic for what nobody sees, asked for what users see; checks stop the push,
 # releases only warn. Runs here rather than in CI (ARCHITECTURE.md §9).
 
@@ -44,6 +45,8 @@ BRANCH="${LOCAL_REF#refs/heads/}"
 # True only when the changed-file list is UNKNOWN (not merely empty): an empty list skips
 # the deploy, an unknown one must not.
 DIFF_UNKNOWN=false
+# The commit the changed-file list was taken from (empty when it isn't one: a new branch, unknown).
+DIFF_BASE=""
 
 # The remote SHA can't be resolved (a new branch, or a lookup git can't do here — under
 # set -e a failing `git diff` would kill the push): fall back instead of failing.
@@ -73,6 +76,7 @@ if [ -z "$REMOTE_SHA" ] || [[ "$REMOTE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$RE
   fi
 else
   CHANGED_FILES=$(git diff --name-only "$REMOTE_SHA" "$LOCAL_SHA")
+  DIFF_BASE="$REMOTE_SHA"
 fi
 
 echo
@@ -286,6 +290,20 @@ if [ ! -d hub/node_modules ]; then
     exit 1
   fi
 fi
+
+# A native change in comments only (hub/scripts/native-cosmetic.js: each native file's two versions
+# compared without their comments) is handled as not native: no store question. Any doubt keeps it
+# native.
+if [ "$IS_NATIVE" = true ] && [ -n "$DIFF_BASE" ]; then
+  mapfile -t NATIVE_FILES < <(printf '%s\n' "$CHANGED_FILES" | grep -E "$NATIVE_PATTERN")
+  if NATIVE_REAL=$(node hub/scripts/native-cosmetic.js "$DIFF_BASE" "$LOCAL_SHA" "${NATIVE_FILES[@]}" 2>/dev/null); then
+    echo "→ Native files changed in comments only — handled as not native (no store question)."
+    IS_NATIVE=false
+  elif [ -n "$NATIVE_REAL" ]; then
+    echo "→ Native change in: $(printf '%s' "$NATIVE_REAL" | tr '\n' ' ')"
+  fi
+fi
+
 if ! WORKER_ROWS=$(cd hub && node scripts/fingerprint.js workers); then
   echo "✗ The hub Workers' fingerprints couldn't be made — push stopped: nothing was pushed."
   echo "  Try: cd hub && node scripts/fingerprint.js workers"
