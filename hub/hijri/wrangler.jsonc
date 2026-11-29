@@ -2,7 +2,7 @@
 // shared calculator as fallback. Code: worker/index.js (entry), worker/source.js
 // (retrieval rules), calc.js (the shared calculator, bundled in). calc.js and client.js
 // are also served as files at /calc.js and /client.js (see "assets").
-// Published by the i360 pre-push hook when a push to vite changes hub/hijri/ (or by hand:
+// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §9) (or by hand:
 // npm run publish-hijri, which needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
 // Same name as the Worker first made in the dashboard, so its address doesn't change.
 {

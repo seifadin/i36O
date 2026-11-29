@@ -1,8 +1,7 @@
 // The quran Worker (quran.i36o.workers.dev): tanzil's Quran Navigator from our own address, with
 // its two data scripts answered from the lib site (worker/index.js, worker/data.js).
-// Published by the i360 pre-push hook when a push to vite changes hub/quran/ or a hub/src file
-// its code bundles (scripts/hub-workers-pattern.sh), or by hand: npm run publish-quran, which
-// needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §9), or by
+// hand: npm run publish-quran, which needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 // Same name as the test Worker first made in the dashboard (2026-11-21), so its address stays.
 {
   "name": "quran",

@@ -1,18 +1,29 @@
 #!/usr/bin/env bash
 # scripts/pre-push-hook.sh — runs on every `git push` (installed once per clone as a shim,
 # ARCHITECTURE.md §9). Only `vite` does anything; other branches push untouched.
-# In order, each only when this push changes what it covers:
-#   1. hub tests (hub/) and app tests (src/ and the app's config) — a failure stops the push
-#   2. the hub Workers: hub/theme/ → theme.i36o.workers.dev, hub/hijri/ → dar-hijri.i36o.workers.dev,
-#      and the hub/src files each serves or bundles (scripts/hub-workers-pattern.sh)
-#      (check first — a failure stops the push; a failed publish only warns)
-#   3. build, preview deploy (a check), then ONE question releasing the same build to the web
-#      and, for a web-only change, to phones by OTA (ARCHITECTURE.md §9)
+# In order:
+#   1. hub tests (hub/) and app tests (src/ and the app's config), when this push changes them —
+#      a failure stops the push
+#   2. the hub Workers (hub/scripts/workers.js) whose fingerprint differs from what users have:
+#      their checks — a failure stops the push
+#   3. build, preview deploy (a check), then ONE question releasing everything that differs from
+#      users' last release — the Workers, the web and, for a change that isn't native, the phones
+#      by OTA; nothing differing (a comment-only change), no question (ARCHITECTURE.md §9)
 #   4. native changes: their own store and OTA questions; a plain push never submits to a store
 # Rule: automatic for what nobody sees, asked for what users see; checks stop the push,
 # releases only warn. Runs here rather than in CI (ARCHITECTURE.md §9).
 
 set -e
+
+# Fixed settings, named once.
+PREVIEW_CHANNEL="pwa-test"                   # the Firebase preview channel
+PREVIEW_EXPIRES="30d"                        # its lifetime (Firebase's maximum)
+SCREENSHOTS_DIR="assets/screenshots"         # in dist/: for the web manifest only
+FASTLANE_GOOGLE_LANE="deploy_google"
+FASTLANE_HUAWEI_LANE="deploy_huawei"
+GOOGLE_NOTES_DIR="android/fastlane/metadata/android/ar/changelogs"   # Fastlane supply's layout
+HUAWEI_NOTES_DIR="android/fastlane/metadata/huawei/ar"               # read by the Huawei plugin
+RELEASED_TAG="released"                      # released/<target>: what users last received
 
 # The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
 source "$(git rev-parse --show-toplevel)/scripts/prompt.sh"
@@ -98,17 +109,17 @@ submit_to_stores() {
       echo "→ Writing release notes for both stores..."
       # Google Play (supply): the file-based changelog; "ar" = generic Arabic; default.txt,
       # since version codes (yyyyDDDHH) never repeat.
-      mkdir -p android/fastlane/metadata/android/ar/changelogs
-      printf '%s' "$whats_new" > android/fastlane/metadata/android/ar/changelogs/default.txt
+      mkdir -p "$GOOGLE_NOTES_DIR"
+      printf '%s' "$whats_new" > "$GOOGLE_NOTES_DIR/default.txt"
 
       # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (ARCHITECTURE.md §9).
-      mkdir -p android/fastlane/metadata/huawei/ar
-      printf '%s' "$whats_new" > android/fastlane/metadata/huawei/ar/release_notes
+      mkdir -p "$HUAWEI_NOTES_DIR"
+      printf '%s' "$whats_new" > "$HUAWEI_NOTES_DIR/release_notes"
     fi
   fi
 
   echo "→ Submitting to both stores..."
-  (cd android && fastlane deploy_google && fastlane deploy_huawei)
+  (cd android && fastlane "$FASTLANE_GOOGLE_LANE" && fastlane "$FASTLANE_HUAWEI_LANE")
   echo "✓ Submitted to Google Play and Huawei AppGallery."
 }
 
@@ -153,27 +164,62 @@ if echo "$CHANGED_FILES" | grep -qE "$NATIVE_PATTERN"; then
   IS_NATIVE=true
 fi
 
-# Could this push change the built web bundle (dist/)? If not, there is nothing to release
-# by OTA. Exclusion lists shared with release-to-otakit.sh (scripts/ota-relevant-pattern.sh,
-# ARCHITECTURE.md §9); any_file_outside() is called inside `if`, as a bare exit 1 would trip set -e.
-source "$(git rev-parse --show-toplevel)/scripts/ota-relevant-pattern.sh"
-OTA_RELEVANT=false
-if any_file_outside "$OTA_UNAFFECTED_PATTERN" "$CHANGED_FILES"; then
-  OTA_RELEVANT=true
-fi
-
-# Could Firebase Hosting serve anything differently? A strict superset of OTA_RELEVANT (it
-# also counts firebase.json, .firebaserc, tsconfig*.json, package*.json), so an OTA release
-# always has a fresh dist/. An unknown list always deploys (ARCHITECTURE.md §9).
-DEPLOY_NEEDED=false
-if [ "$DIFF_UNKNOWN" = true ] || any_file_outside "$HOSTING_UNAFFECTED_PATTERN" "$CHANGED_FILES"; then
-  DEPLOY_NEEDED=true
-fi
-
 # --- Only vite goes further (the one permanent branch; MS5 is the AppGyver archive). ---
 if [ "$BRANCH" != "vite" ]; then
   echo
   exit 0
+fi
+
+# --- What users last received: the released/<target> tags (ARCHITECTURE.md §9). Each holds the
+# fingerprint (hub/scripts/fingerprint.js) of the last release of that target and points at its
+# commit; a release moves it, a declined or failed one doesn't, so the next push offers it again.
+# Fetched first (best-effort), pushed once git's own push has finished (push_released_tags).
+git fetch -q origin "+refs/tags/$RELEASED_TAG/*:refs/tags/$RELEASED_TAG/*" 2>/dev/null \
+  || echo "  (Could not fetch the $RELEASED_TAG/ tags — using this clone's copies.)"
+released_fingerprint() { git for-each-ref --format='%(contents:subject)' "refs/tags/$RELEASED_TAG/$1"; }
+released_commit() { git rev-parse -q --verify "refs/tags/$RELEASED_TAG/$1^{commit}" 2>/dev/null || true; }
+TAGS_TO_PUSH=()
+mark_released() {   # <target> <fingerprint>
+  if git tag -f -a "$RELEASED_TAG/$1" -m "$2" "${LOCAL_SHA:-HEAD}" >/dev/null 2>&1; then
+    TAGS_TO_PUSH+=("refs/tags/$RELEASED_TAG/$1")
+  else
+    echo "  ⚠ Could not move the $RELEASED_TAG/$1 tag — the next push will offer it again."
+  fi
+}
+# Pushing from inside git's own push races it, so the tags go once it has exited — detached,
+# --no-verify (a tag needs no hook). If the shell closes first, a later release re-tags.
+push_released_tags() {
+  [ ${#TAGS_TO_PUSH[@]} -gt 0 ] || return 0
+  # shellcheck disable=SC2016  # $0 and $@ expand in the inner shell, on purpose
+  nohup bash -c 'while kill -0 "$0" 2>/dev/null; do sleep 1; done
+    git push --no-verify --force origin "$@"' "$PPID" "${TAGS_TO_PUSH[@]}" >/dev/null 2>&1 </dev/null &
+  echo "  (The ${TAGS_TO_PUSH[*]#refs/tags/} tag(s) will be pushed once this push has finished.)"
+}
+
+# Files changed since a target's last release (its tag's commit), added to this push's own
+# list; with no tag, or a commit git can't diff, the target counts as changed ("UNKNOWN").
+changed_since_release() {   # <target>
+  local base
+  base=$(released_commit "$1")
+  if [ -z "$base" ] || [ -z "$LOCAL_SHA" ] || ! git diff --name-only "$base" "$LOCAL_SHA" 2>/dev/null; then
+    echo "UNKNOWN"
+  fi
+}
+
+# Could the web or the phones' bundle differ from what users have? Exclusion lists shared with
+# release-to-otakit.sh (scripts/ota-relevant-pattern.sh); any_file_outside() is called inside
+# `if`, as a bare exit 1 would trip set -e. A hint for whether to build: the fingerprints decide.
+source "$(git rev-parse --show-toplevel)/scripts/ota-relevant-pattern.sh"
+WEB_SINCE=$(changed_since_release web)
+PHONES_SINCE=$(changed_since_release phones)
+DEPLOY_NEEDED=false
+if [ "$DIFF_UNKNOWN" = true ] || [ "$WEB_SINCE" = "UNKNOWN" ] \
+  || any_file_outside "$HOSTING_UNAFFECTED_PATTERN" "$CHANGED_FILES"$'\n'"$WEB_SINCE"; then
+  DEPLOY_NEEDED=true
+fi
+OTA_RELEVANT=false
+if [ "$PHONES_SINCE" = "UNKNOWN" ] || any_file_outside "$OTA_UNAFFECTED_PATTERN" "$CHANGED_FILES"$'\n'"$PHONES_SINCE"; then
+  OTA_RELEVANT=true
 fi
 
 # --- Hub tests (ARCHITECTURE.md §9): when hub/ changes (or the list is unknown), `npm test` in hub/ —
@@ -229,122 +275,171 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(sr
   fi
 fi
 
-# --- Hub Workers (ARCHITECTURE.md §9): a Worker whose files changed (its folder, or a hub/src file
-# it serves or bundles — scripts/hub-workers-pattern.sh, ARCHITECTURE.md §9) is checked, then
-# published from hub/ with its own publish-* script (wrangler pinned there once), before any
-# deploy (pages load theme.css live). A failing CHECK stops the push, so repo and Worker
-# never disagree; a failing PUBLISH only warns. Cloudflare values come from .env in a
-# subshell; without them the publish is skipped (wrangler would start a browser login).
-publish_hub_worker() {   # <name> <hub/package.json publish script> <check command, run in hub/>
-  local name="$1" script="$2" check="$3"
-  local manual="cd hub && set -a && source ../.env && set +a && npm run $script"
-  echo "→ $name changed — checking it before publishing..."
-  if ! (cd hub && bash -c "$check"); then
-    echo "✗ $name check failed — push stopped: nothing was pushed or published."
+# --- Hub Workers (ARCHITECTURE.md §9): each one in hub/scripts/workers.js whose fingerprint differs
+# from its released/<id> tag is checked now — a failing CHECK stops the push — and published
+# only through the release question below. Cloudflare values come from .env in a subshell;
+# without them the publish is skipped (wrangler would start a browser login).
+if [ ! -d hub/node_modules ]; then
+  echo "  Installing the hub's packages (cd hub && npm ci)..."
+  if ! (cd hub && npm ci --no-audit --no-fund); then
+    echo "✗ The hub's packages couldn't be installed — push stopped: nothing was pushed."
+    exit 1
+  fi
+fi
+if ! WORKER_ROWS=$(cd hub && node scripts/fingerprint.js workers); then
+  echo "✗ The hub Workers' fingerprints couldn't be made — push stopped: nothing was pushed."
+  echo "  Try: cd hub && node scripts/fingerprint.js workers"
+  exit 1
+fi
+PENDING_WORKERS=()   # rows of WORKER_ROWS still to publish
+while IFS=$'\t' read -r w_id w_label w_host _w_script w_check w_fp; do
+  [ -n "$w_id" ] || continue
+  if [ "$(released_fingerprint "$w_id")" = "$w_fp" ]; then
+    continue
+  fi
+  echo "→ $w_label ($w_host) differs from what users have — checking it..."
+  if ! (cd hub && bash -c "$w_check") </dev/null; then
+    echo "✗ $w_label check failed — push stopped: nothing was pushed or published."
     echo "  Fix it, commit, and push again."
     exit 1
   fi
+  PENDING_WORKERS+=("$(printf '%s\n' "$WORKER_ROWS" | grep -m1 "^$w_id"$'\t')")
+done <<< "$WORKER_ROWS"
+
+publish_worker() {   # <row of WORKER_ROWS>
+  local id label host script fp manual
+  IFS=$'\t' read -r id label host script _ fp <<< "$1"
+  manual="cd hub && set -a && source ../.env && set +a && npm run $script"
   if ! (set -a; [ ! -f .env ] || source .env; set +a; [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]); then
-    echo "⚠ $name NOT published: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID"
+    echo "⚠ $label NOT published: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID"
     echo "  missing from .env (the push continues). Add them, then publish by hand:"
     echo "    $manual"
     return 0
   fi
-  echo "→ Publishing $name..."
+  echo "→ Publishing $label ($host)..."
   if (set -a; [ ! -f .env ] || source .env; set +a; cd hub && npm run "$script"); then
-    echo "✓ $name published."
+    echo "✓ $label published."
+    mark_released "$id" "$fp"
   else
-    echo "⚠ $name NOT published (the push continues). Publish by hand:"
+    echo "⚠ $label NOT published (the push continues). Publish by hand:"
     echo "    $manual"
   fi
 }
 
-if [ "$DIFF_UNKNOWN" = true ]; then
-  echo "→ Changed files unknown — the theme, Hijri and quran Workers were not checked"
-  echo "  or published. If this push changes hub/theme/, hub/hijri/, hub/quran/ or hub/src/(net|digits|storage|sites).js, run:"
-  echo "    cd hub && node theme/fallbacks.js && set -a && source ../.env && set +a && npm run publish-theme"
-  echo "    cd hub && node --test test/hijri-*.test.js && set -a && source ../.env && set +a && npm run publish-hijri"
-  echo "    cd hub && node --test test/quran-worker.test.js && set -a && source ../.env && set +a && npm run publish-quran"
-else
-  source "$(git rev-parse --show-toplevel)/scripts/hub-workers-pattern.sh"
-  if printf '%s\n' "$CHANGED_FILES" | grep -qE "$THEME_WORKER_PATTERN"; then
-    publish_hub_worker "Theme (theme.i36o.workers.dev)" "publish-theme" "node theme/fallbacks.js"
-  fi
-  if printf '%s\n' "$CHANGED_FILES" | grep -qE "$HIJRI_WORKER_PATTERN"; then
-    publish_hub_worker "Hijri Worker (dar-hijri.i36o.workers.dev)" "publish-hijri" "node --test test/hijri-*.test.js"
-  fi
-  if printf '%s\n' "$CHANGED_FILES" | grep -qE "$QURAN_WORKER_PATTERN"; then
-    publish_hub_worker "quran Worker (quran.i36o.workers.dev)" "publish-quran" "node --test test/quran-worker.test.js"
-  fi
-fi
-
-# Build once, for the deploys and OTA below — when hosting-relevant, or native (the store
-# path needs dist/). Without a build, nothing below uses dist/; a manual deploy still
-# builds first (ARCHITECTURE.md §9).
+# Build once, for the fingerprints, the deploys and OTA below — when the web or the phones'
+# bundle may differ, or native (the store path needs dist/). A manual deploy still builds first
+# (ARCHITECTURE.md §9).
 BUILT=false
-if [ "$DEPLOY_NEEDED" = true ] || [ "$IS_NATIVE" = true ]; then
+if [ "$DEPLOY_NEEDED" = true ] || [ "$OTA_RELEVANT" = true ] || [ "$IS_NATIVE" = true ]; then
   npm run build
   BUILT=true
 else
-  echo "→ No hosting-relevant files changed — skipping build and deploy."
+  echo "→ No hosting-relevant files changed since the last web release — skipping build and deploy."
 fi
 
-# --- Releasing to users (ARCHITECTURE.md §9). The preview deploys automatically and is a CHECK (a failure
-# stops the push). Then ONE question releases this same build to the web and, for a
-# web-only change that affects the bundle, to phones by OTA — so the website and the app
-# never drift apart. A failed release only warns; each is attempted on its own. Native
-# changes ask about stores and OTA separately below, so here only the web is named.
-# The preview channel (--expires 30d, Firebase's maximum) lapses after 30 days without a
-# hosting-relevant push; the next one recreates it (new URL suffix).
+# The web (dist/ as built) and the phones (dist/ without the PWA screenshots, as OTA ships it)
+# differ when their fingerprints differ from their released/ tags. Phones: only with a known
+# list of changes (otherwise the manual commands at the end).
+WEB_DIFFERS=false
+PHONES_DIFFER=false
+if [ "$BUILT" = true ]; then
+  if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist) \
+    || ! PHONES_FP=$(cd hub && node scripts/fingerprint.js dir ../dist --without "$SCREENSHOTS_DIR"); then
+    echo "✗ The build's fingerprints couldn't be made — push stopped: nothing was pushed or released."
+    exit 1
+  fi
+  if [ "$DEPLOY_NEEDED" = true ] && [ "$(released_fingerprint web)" != "$WEB_FP" ]; then
+    WEB_DIFFERS=true
+  fi
+  if [ "$OTA_RELEVANT" = true ] && [ "$DIFF_UNKNOWN" = false ] && [ "$(released_fingerprint phones)" != "$PHONES_FP" ]; then
+    PHONES_DIFFER=true
+  fi
+fi
+
+# --- Releasing to users (ARCHITECTURE.md §9). The preview deploys automatically and is a CHECK (a
+# failure stops the push). Then ONE question releases everything that differs — the Workers
+# first (pages read the theme live), then the web, and, for a change that isn't native, the
+# phones by OTA — so nothing users receive drifts apart. A failed release only warns; each is
+# attempted on its own. Native changes ask about stores and OTA separately below.
+# The preview channel lapses after PREVIEW_EXPIRES without a deploy; the next one recreates it
+# (new URL suffix).
 OTA_WITH_RELEASE=false
-if [ "$IS_NATIVE" = false ] && [ "$OTA_RELEVANT" = true ]; then
+if [ "$IS_NATIVE" = false ] && [ "$PHONES_DIFFER" = true ]; then
   OTA_WITH_RELEASE=true
 fi
-RELEASE_TO_USERS=false
-if [ "$DEPLOY_NEEDED" = true ]; then
-  echo "→ Deploying preview channel (pwa-test)..."
-  if ! firebase hosting:channel:deploy pwa-test --expires 30d; then
+if [ "$WEB_DIFFERS" = true ] || [ "$OTA_WITH_RELEASE" = true ]; then
+  echo "→ Deploying preview channel ($PREVIEW_CHANNEL)..."
+  if ! firebase hosting:channel:deploy "$PREVIEW_CHANNEL" --expires "$PREVIEW_EXPIRES"; then
     echo "✗ Preview deploy failed — push stopped: nothing was pushed or released."
     echo "  Usually Firebase sign-in or the network; fix it and push again."
     exit 1
   fi
   echo "✓ Preview channel updated."
-  if [ "$OTA_WITH_RELEASE" = true ]; then
-    RELEASE_TARGETS="web (i36o.web.app) and phones (OTA)"
-  else
-    RELEASE_TARGETS="web (i36o.web.app)"
-  fi
-  if confirm "Release this build to users — $RELEASE_TARGETS?"; then
-    RELEASE_TO_USERS=true
-    echo "→ Releasing to the web (i36o.web.app)..."
+fi
+
+APP_HOST=$(cd hub && node scripts/fingerprint.js app-host)
+RELEASE_TARGETS=()
+for row in "${PENDING_WORKERS[@]}"; do
+  IFS=$'\t' read -r _ w_label w_host _ <<< "$row"
+  RELEASE_TARGETS+=("$w_label ($w_host)")
+done
+[ "$WEB_DIFFERS" = false ] || RELEASE_TARGETS+=("web ($APP_HOST)")
+[ "$OTA_WITH_RELEASE" = false ] || RELEASE_TARGETS+=("phones (OTA)")
+
+# "a", "a and b", "a, b and c"
+join_targets() {
+  local n=$# out="" i=0 t
+  for t in "$@"; do
+    i=$((i + 1))
+    if [ $i -eq 1 ]; then out="$t"; elif [ $i -eq "$n" ]; then out="$out and $t"; else out="$out, $t"; fi
+  done
+  printf '%s' "$out"
+}
+
+RELEASE_TO_USERS=false
+if [ ${#RELEASE_TARGETS[@]} -eq 0 ]; then
+  echo "→ Nothing users receive differs from their last release (comments or spacing only,"
+  echo "  or already released) — nothing to release."
+elif confirm "Release this build to users — $(join_targets "${RELEASE_TARGETS[@]}")?"; then
+  RELEASE_TO_USERS=true
+  for row in "${PENDING_WORKERS[@]}"; do
+    publish_worker "$row"
+  done
+  if [ "$WEB_DIFFERS" = true ]; then
+    echo "→ Releasing to the web ($APP_HOST)..."
     if firebase deploy --only hosting; then
       echo "✓ Web released."
+      mark_released web "$WEB_FP"
     else
       echo "⚠ Web NOT released (the push continues). Release it by hand:"
       echo "    npm run build && firebase deploy --only hosting"
     fi
-  else
-    echo "  Skipped — users are unchanged. Release later by hand:"
-    echo "    web:    npm run build && firebase deploy --only hosting"
-    if [ "$OTA_WITH_RELEASE" = true ]; then
-      echo "    phones: npm run build && rm -rf dist/assets/screenshots && set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
-    fi
   fi
-elif [ "$IS_NATIVE" = true ]; then
-  echo "→ No hosting-relevant files changed — skipping preview deploy (the build above still ran, for the native path)."
+else
+  echo "  Skipped — users are unchanged; the next push offers the same again. Release later by hand:"
+  for row in "${PENDING_WORKERS[@]}"; do
+    IFS=$'\t' read -r _ w_label _ w_script _ <<< "$row"
+    echo "    $w_label: cd hub && set -a && source ../.env && set +a && npm run $w_script"
+  done
+  if [ "$WEB_DIFFERS" = true ]; then
+    echo "    web:    npm run build && firebase deploy --only hosting"
+  fi
+  if [ "$OTA_WITH_RELEASE" = true ]; then
+    echo "    phones: npm run build && rm -rf dist/$SCREENSHOTS_DIR && set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
+  fi
 fi
 
 # Screenshots are for the web manifest only (Microsoft Store, ARCHITECTURE.md §9): the web already shipped
 # them; the store build and the OTA bundle reuse dist/ without them. Only when this push
 # built dist/ — never touch a dist/ built by hand.
-if [ "$BUILT" = true ] && [ -d dist/assets/screenshots ]; then
+if [ "$BUILT" = true ] && [ -d "dist/$SCREENSHOTS_DIR" ]; then
   echo "→ Stripping PWA-only screenshots from dist/ before native sync/OTA..."
-  rm -rf dist/assets/screenshots
+  rm -rf "dist/$SCREENSHOTS_DIR"
 fi
 
 # otakit and the Baserow update need .env's values exported (Vite's own reading of .env
 # exports nothing); only when something below can use them.
-if [ "$IS_NATIVE" = true ] || [ "$OTA_RELEVANT" = true ]; then
+if [ "$IS_NATIVE" = true ] || [ "$PHONES_DIFFER" = true ]; then
   if [ -f .env ]; then
     set -a
     # shellcheck source=/dev/null  # git-ignored, so there is nothing to follow
@@ -357,35 +452,43 @@ if [ "$IS_NATIVE" = true ] || [ "$OTA_RELEVANT" = true ]; then
   fi
 fi
 
+# One OTA release (scripts/release-to-otakit.sh, which also skips when nothing changed since its
+# own last-ota-release tag); true when the phones have this bundle.
+release_to_phones() {
+  if I360_DEFER_TAG_PUSH_UNTIL_PID=$PPID bash scripts/release-to-otakit.sh; then
+    mark_released phones "$PHONES_FP"
+    return 0
+  fi
+  return 1
+}
+
 if [ "$IS_NATIVE" = false ]; then
-  if [ "$OTA_RELEVANT" = false ]; then
+  if [ "$DIFF_UNKNOWN" = true ]; then
+    # Unknown list: no automatic release; the manual commands instead.
+    echo "→ Changed files unknown — native submission and OTA release were not"
+    echo "  attempted automatically. If this push needs them, run manually:"
+    echo "    npm run build && rm -rf dist/$SCREENSHOTS_DIR && env -u OTA_CHANNEL npx cap sync android"
+    echo "    cd android && fastlane $FASTLANE_GOOGLE_LANE && fastlane $FASTLANE_HUAWEI_LANE"
+    echo "    set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
+  elif [ "$PHONES_DIFFER" = false ]; then
     # Nothing to ship (not a failure), so no store fallback is offered.
-    if [ "$DIFF_UNKNOWN" = true ]; then
-      # Unknown list: no automatic release; the manual commands instead.
-      echo "→ Changed files unknown — native submission and OTA release were not"
-      echo "  attempted automatically. If this push needs them, run manually:"
-      echo "    npm run build && rm -rf dist/assets/screenshots && env -u OTA_CHANNEL npx cap sync android"
-      echo "    cd android && fastlane deploy_google && fastlane deploy_huawei"
-      echo "    set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
-    else
-      echo "→ No web-bundle-relevant files changed — skipping OTA release."
-    fi
+    echo "→ The phones' bundle doesn't differ from their last release — skipping OTA release."
   elif [ "$RELEASE_TO_USERS" != true ]; then
     # Declined above: phones stay as they are, like the web.
-    echo "→ Web and phones not released (declined above)."
+    echo "→ Phones not released (declined above)."
   else
     echo "→ Releasing to phones (OTA)..."
 
     # A failed OTA only warns (set -e must not end the push) and offers the second route for
     # the same bundle: a store submission.
-    if ! I360_DEFER_TAG_PUSH_UNTIL_PID=$PPID bash scripts/release-to-otakit.sh; then
+    if ! release_to_phones; then
       echo "⚠ Phones NOT released by OTA (the push continues)."
       if confirm "Submit to stores instead (Google Play + Huawei AppGallery)?"; then
         submit_to_stores
       else
         echo "  Skipped. Mobile users won't receive this update until OTA or a"
         echo "  store submission succeeds. Release by OTA later by hand:"
-        echo "    npm run build && rm -rf dist/assets/screenshots && set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
+        echo "    npm run build && rm -rf dist/$SCREENSHOTS_DIR && set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
       fi
     fi
   fi
@@ -426,8 +529,8 @@ else
     STORE_SUBMISSION_DECLINED=true
     echo "  Skipped. Run manually when ready (build + clean sync first —"
     echo "  see submit_to_stores above for why the sync matters):"
-    echo "    npm run build && rm -rf dist/assets/screenshots && env -u OTA_CHANNEL npx cap sync android"
-    echo "    cd android && fastlane deploy_google && fastlane deploy_huawei"
+    echo "    npm run build && rm -rf dist/$SCREENSHOTS_DIR && env -u OTA_CHANNEL npx cap sync android"
+    echo "    cd android && fastlane $FASTLANE_GOOGLE_LANE && fastlane $FASTLANE_HUAWEI_LANE"
     if [ "$HAS_VALID_STATE" = true ]; then
       echo "  The pending release state is preserved — this prompt will show"
       echo "  the same version and Baserow string again on a later push."
@@ -435,9 +538,9 @@ else
   fi
 
   # OTA is its own question, never tied to the store answer (OTA reaches users without store
-  # review), and only when the bundle changed.
-  if [ "$OTA_RELEVANT" = false ]; then
-    echo "→ No web-bundle-relevant files changed — skipping OTA release."
+  # review), and only when the phones' bundle differs from their last release.
+  if [ "$PHONES_DIFFER" = false ]; then
+    echo "→ The phones' bundle doesn't differ from their last release — skipping OTA release."
   else
     # Warn when the stores were declined: JS that relies on a native change must not reach
     # phones still on the old binary (ARCHITECTURE.md §10).
@@ -450,8 +553,8 @@ else
     fi
     if confirm "Release current bundle to OtaKit?"; then
       echo "→ Releasing current bundle to OtaKit (runtimeVersion-tagged)..."
-      # || true: a failed OTA must not end the push under set -e.
-      I360_DEFER_TAG_PUSH_UNTIL_PID=$PPID bash scripts/release-to-otakit.sh || true
+      # A failed OTA must not end the push under set -e.
+      release_to_phones || true
     else
       echo "  Skipped. Run manually when ready:"
       echo "    set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
@@ -459,5 +562,6 @@ else
   fi
 fi
 
+push_released_tags
 echo
 exit 0
