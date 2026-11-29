@@ -19,22 +19,17 @@ export function resolveEffectiveOS(useWeb: boolean, simIOS: boolean): OSType {
   return os
 }
 
-// Plain, synchronous — no React state involved, so callers always get a
-// fresh answer with zero lag. Deliberately not stored in appState: a stored
-// copy would trail one render behind useWeb changing (ARCHITECTURE.md §3). This function is
-// the only source.
+// Plain and synchronous, the only source: a stored copy would trail one render behind useWeb
+// (ARCHITECTURE.md §3).
 export function computeIsGMSorApple(useWeb: boolean, isChina: boolean, useHMS: boolean, simIOS: boolean): boolean {
   const os = resolveEffectiveOS(useWeb, simIOS)
   return ((os === 'android' && !(isChina || useHMS)) || os === 'ios') && !useWeb
 }
 
-// Whether Huawei-specific resources (BotSearch, VirtualKeyboard, CustomSearch)
-// should be used instead of their Google/default counterparts. Gated on
-// !useWeb because MobileServicesToggle — the only thing that sets useHMS —
-// is itself only visible when useWeb is off; without this gate, a stale
-// useHMS from a native-mode session would keep applying after switching
-// back to web. The one copy of this decision, used by ScienceGrid.tsx and
-// SearchBar.tsx (ARCHITECTURE.md §3: two copies had drifted apart).
+// Whether Huawei-specific resources (BotSearch, VirtualKeyboard, CustomSearch) replace their
+// Google/default counterparts. ⚠️ Gated on !useWeb: MobileServicesToggle, the only setter of
+// useHMS, shows only then, so a stale useHMS must not apply on web. The one copy of this
+// decision, used by ScienceGrid.tsx and SearchBar.tsx (ARCHITECTURE.md §3).
 export function computeUseHuawei(useWeb: boolean, isChina: boolean, useHMS: boolean): boolean {
   return !useWeb && (isChina || useHMS)
 }
@@ -42,12 +37,8 @@ export function computeUseHuawei(useWeb: boolean, isChina: boolean, useHMS: bool
 export function usePlatform() {
   const { setState } = useAppState()
 
-  // OS/HMS/China detection — computed once on mount, doesn't depend on
-  // useWeb. Must be called from a component that survives in-app
-  // navigation (App.tsx, not a route-level page like Home.tsx) — calling
-  // it from a page component means React Router unmounting/remounting
-  // that page re-runs this and silently overwrites any manual
-  // MobileServicesToggle override, defeating the simulator's purpose.
+  // OS/HMS/China detection, once on mount; independent of useWeb. ⚠️ Call it from a component that
+  // survives navigation (App.tsx): a remounted page would overwrite a manual MobileServicesToggle.
   useEffect(() => {
     const ua = navigator.userAgent
     const useHMS = /huawei|hmscore|harmony/i.test(ua)

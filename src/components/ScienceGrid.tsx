@@ -36,13 +36,9 @@ function DynamicIcon({ name }: { name: string }) {
   return loadedIcon(name) ?? FALLBACK_ICON
 }
 
-// One button for a minor science, under an intermediate or directly under
-// its major (only the indent differs: 3 gaps vs 2). Defined
-// at module scope, not nested inside ScienceGrid, with onTap passed as a
-// prop rather than closed over — a component defined inside another
-// component's render body gets a fresh function identity every render,
-// which React treats as a brand-new component type and remounts instead
-// of reconciling.
+// One button for a minor science, under an intermediate or directly under its major (only the
+// indent differs: 3 gaps vs 2). ⚠️ At module scope, onTap as a prop: a component defined inside
+// another's render remounts on every render.
 
 // A science or group row is the shared disclosure (shared.tsx; look: page-chrome.css), as in the
 // CSE. Placed here: every row reaches the screen's edges (its highlight and dividers), its content
@@ -198,9 +194,7 @@ export default function ScienceGrid() {
   }
 
   if (loading && !lastFailure) {
-    // First load, no failure yet — plain, non-interactive status text,
-    // unchanged from the original behavior. Nothing to report yet, so
-    // this deliberately isn't a button at all.
+    // First load, no failure yet: plain status text, not a button (nothing to report).
     return (
       <div className="flex items-center justify-center gap-sm p-md text-base text-brand-muted">
         <ICON.loading className="animate-spin" />
@@ -211,14 +205,9 @@ export default function ScienceGrid() {
   // With the saved copy shown, the grid is drawn as usual; the bottom bar's data sign says it
   // isn't fresh and opens the failure's details (OSRow.tsx).
   if (lastFailure && !usingSavedCopy) {
-    // At least one failure has happened since the last genuine success —
-    // one continuously-tappable indicator for loading, retrying and failed.
-    // Opens a dialog with the error details and an optional report
-    // action instead, matching the OTA rollback notice's own pattern
-    // (App.tsx) — same shared reporting mechanism, same Dialog.tsx
-    // component, closes immediately after reporting rather than staying
-    // open with a "reported" confirmation, since there's no content
-    // behind it worth returning to mid-failure either way.
+    // At least one failure since the last success: one tappable indicator for loading, retrying
+    // and failed, opening the error details and a report (as the OTA rollback notice, App.tsx);
+    // closed at once after reporting.
     return (
       <>
         {/* Retrying: plain status text; failed: the shared notice, as the hub pages' errors — here a

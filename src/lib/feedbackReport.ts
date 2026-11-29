@@ -11,18 +11,10 @@ import { timestamp } from '@i360/dates'
 import { detectOS } from '@/hooks/usePlatform'
 
 
-// Two-tier lookup, both reading localStorage directly — this needs to work
-// even from ErrorBoundary, which sits ABOVE DataCacheProvider in the tree
-// (main.tsx), so useDataCache() isn't reachable from every caller. Tier 1:
-// the small dedicated key (dataCache.tsx writes this on every successful
-// Sciences load, not just during a crash — see its own comment for why).
-// Tier 2: fall back to parsing the full Sciences cache directly, in case
-// the dedicated key hasn't been written yet (e.g. an OTA update landing
-// between a user's last successful Sciences fetch and this feature
-// shipping). Both can come up empty only on a device's very first ever
-// launch, before any successful fetch has happened at all — an
-// unavoidable, narrow edge case each caller handles at its own render
-// level (see ErrorBoundary's and App.tsx's own comments).
+// Two tiers, both read from localStorage directly: ErrorBoundary sits above DataCacheProvider
+// (main.tsx), so useDataCache() isn't reachable from every caller. 1: the small dedicated key
+// (written by dataCache.tsx on every successful Sciences load). 2: the full Sciences cache. Both
+// are empty only before a device's first successful load; each caller handles that.
 export function resolveFeedbackMailto(): string | null {
   const saved = deviceStore.get<unknown>(APP_KEYS.feedbackMailto, null)
   if (typeof saved === 'string' && saved) return saved
@@ -72,14 +64,8 @@ function buildDiagnosticContext(): string {
     `App version: ${__APP_VERSION__}`,
     `OTA build: ${otaBuild}`,
     `Time: ${timestamp()}`,
-    // Directly relevant here in a way it wouldn't be for most apps:
-    // usePlatform.ts's own isChina heuristic already matches this exact
-    // string (Shanghai/Urumqi) — and there is a real,
-    // still-open China-access limitation (archive.org blocked, search
-    // engines untested). A China-based timezone on an incoming report is
-    // a fast, strong signal pointing at that known issue, not a fresh
-    // code bug. Raw string, not a derived yes/no flag, so the real value
-    // is visible directly rather than trusted through a boolean.
+    // Raw, as usePlatform.ts's isChina reads it (Shanghai/Urumqi): a China time zone points at the
+    // known China-access limitation.
     `Timezone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
   ].join('\n')
 }

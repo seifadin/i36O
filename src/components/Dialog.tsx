@@ -13,23 +13,13 @@ interface DialogProps {
   // Optional second button — e.g. "continue anyway" after the reachability check,
   // whose false negatives make a hard block too aggressive.
   secondaryAction?: { label: string; onClick: () => void }
-  // Emphasizes the secondary action as the filled, primary-style button
-  // (green, receives initial focus) instead of the usual "close" button
-  // — used specifically for the website-reachability warning on web,
-  // where the check is often unreliable (CORS-subject there, unlike
-  // native), so "continue anyway" is frequently the correct choice
-  // rather than a risky override. Every other call site omits this and
-  // keeps its original styling/focus unchanged.
+  // The secondary action as the filled, focused button: the web reachability warning, whose check
+  // is often wrong there (CORS), so «continue anyway» leads. Other dialogs omit it.
   emphasizeSecondary?: boolean
 }
 
 export default function Dialog({ open, title, message, onClose, secondaryAction, emphasizeSecondary = false }: DialogProps) {
-  // useId() rather than a hardcoded string — Dialog is a single shared
-  // component rendered from several independent call sites (privacy notice,
-  // the queued Edition/Version/Revision dialogs, OSRow's version-info
-  // dialog). A hardcoded id would collide with duplicate DOM ids if two
-  // instances ever mounted at once; useId() gives each instance its own
-  // stable, unique id.
+  // useId(): several dialogs can be mounted at once, each with its own id.
   const id = useId()
   const okButtonRef = useRef<HTMLButtonElement>(null)
   const secondaryButtonRef = useRef<HTMLButtonElement>(null)

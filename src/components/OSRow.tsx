@@ -26,7 +26,7 @@ const TOOLTIP_MS = 1500 // how long a toggle's tooltip stays up
 // The theme/numerals pair keeps the order of every i360 page (theme to the right
 // of numerals, ARCHITECTURE.md §4) and the hub's Arabic labels and icons.
 
-// The shared theme's two buttons (2026-10-21, ARCHITECTURE.md §3) — the same choices, labels
+// The shared theme's two buttons (ARCHITECTURE.md §3) — the same choices, labels
 // and icons as the hub pages (ARCHITECTURE.md §4), stored per site, so the
 // app and its merged pages share them. Their text (the numerals sample and both
 // tooltips) comes from the shared theme loader, like the hub pages'.
@@ -109,15 +109,9 @@ function ToggleItem({
   ariaLabel: string
   onToggle: () => void
   tooltipAlign?: 'center' | 'left'
-  // When defined, renders a THREE-position track instead of the binary
-  // switch — same h-5 w-9 footprint and knob, three stops instead of two
-  // (a sibling of OS_WebToggle beside it). Knob stops follow RTL
-  // first-is-right: 0=right (Google), 1=center (Huawei), 2=left (Apple);
-  // each tap advances the cycle, so the knob slides leftward and wraps.
-  // Track stays brand-green — a target is always selected; gray would read
-  // as disabled. The track itself shows the control is tappable and where
-  // it stands (ARCHITECTURE.md §3). One component for both switches:
-  // the tooltip-flash machinery is the same (one decision in one place).
+  // When defined, a THREE-position track (Google → Huawei → Apple; RTL: right, centre, left; each
+  // tap advances and wraps) in the same footprint as the binary switch beside it. The track stays
+  // green: a target is always selected (ARCHITECTURE.md §3). One component for both switches.
   triPosition?: 0 | 1 | 2
 }) {
   // Mobile has no real :hover — tapping already toggles the switch, so the
@@ -241,14 +235,10 @@ export default function OSRow() {
   const hmsIcon = state.useHMS ? <HuaweiIcon /> : <GoogleIcon />
   const hmsAriaLabel = state.useHMS ? T.huawei : T.google
 
-  // Desktop simulator — a three-way cycle: Google → Huawei → Apple → …
-  // (the first tap does what the binary switch does). Each state is an explicit PAIR write so no
-  // stale flag survives a transition — cycling into Apple clears useHMS,
-  // otherwise Huawei bot/search variants would silently leak into the
-  // Apple simulation (the same stale-flag class computeUseHuawei's !useWeb
-  // gate was added for). Deliberate nuance left as-is: a desktop with
-  // isChina simulating Apple still gets Huawei search/bot — matching what
-  // a real Chinese iPhone does (Apple store links + Huawei services).
+  // Desktop simulator — a three-way cycle: Google → Huawei → Apple → … (the first tap does what
+  // the binary switch does). ⚠️ Each state writes both flags, so none survives a transition (Apple
+  // clears useHMS). A desktop with isChina simulating Apple still gets Huawei search and bot, as a
+  // real Chinese iPhone does.
   const isSimulating = isDesktop() && !state.useWeb
   const simIcon = state.simIOS ? <AppleIcon /> : state.useHMS ? <HuaweiIcon /> : <GoogleIcon />
   const simAriaLabel = state.simIOS ? T.apple : state.useHMS ? T.huawei : T.google
@@ -282,7 +272,7 @@ export default function OSRow() {
         <DataSign />
       </ToolbarStart>
 
-      {/* Middle — real Android: the original binary Google/Huawei switch */}
+      {/* Middle — real Android: the binary Google/Huawei switch */}
       {showBinaryServicesToggle && (
         <ToggleItem
           active={state.useHMS}

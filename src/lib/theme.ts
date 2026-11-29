@@ -1,4 +1,4 @@
-// The shared i360 theme in the app (2026-10-21, ARCHITECTURE.md §3): the two shared choices —
+// The shared i360 theme in the app (ARCHITECTURE.md §3): the two shared choices —
 // theme (system / light / sepia / dark) and numerals (0123 · ٠١٢٣ · ۰۱۲۳) — from
 // the one loader every i360 page uses (hub/theme/site/theme-loader.js, bundled
 // in, so the buttons also work offline). The choices are stored per site, so

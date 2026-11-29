@@ -21,7 +21,7 @@ interface OpenContext {
 // to a new tab and reports that result — never an unhandled rejection.
 // The app's own pages (hub/, built into public/ — ARCHITECTURE.md §3). In the installed app,
 // a link to one opens the app's own copy in the app's view, not the browser overlay:
-// the app's address i36o.web.app (since 2026-10-23), the old i360-e.web.app and hub
+// the app's address i36o.web.app, the old i360-e.web.app and hub
 // addresses and the old forwarders. Always as /<page>/index.html: Capacitor's built-in server answers a
 // path without a file extension with the app's own index.html (ARCHITECTURE.md §3).
 const OWN_PAGES = ['day', 'md', 'cse']

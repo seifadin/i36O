@@ -1,7 +1,7 @@
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 
-// Android's back button on the app's home screen (2026-10-22, Seif): an open
+// Android's back button on the app's home screen: an open
 // dialog closes first; with nothing open, the app goes to the background — what
 // Android itself does for an app's first screen since Android 12 (it stays in
 // memory, so reopening is instant).

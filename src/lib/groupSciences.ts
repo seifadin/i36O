@@ -11,15 +11,9 @@ interface MajorGroup {
   children: MajorChild[]
 }
 
-// Builds one ordered `children` list per major, not separate
-// "intermediates" and "direct items" arrays — two arrays would always put
-// direct items after every intermediate group, regardless of their true
-// relative position by ScienceMinorId (the table's primary key, which the
-// data's actual insertion order respects).
-// Here, an intermediate group's position is set by its FIRST-encountered
-// item; later items for that same intermediate append to the existing
-// entry rather than creating a new position — this genuinely interleaves
-// intermediate groups and direct items in original minor-ID order.
+// One ordered `children` list per major (not separate intermediate and direct-item lists), in
+// ScienceMinorId order: an intermediate group takes the position of its first item; its later
+// items join it.
 export function groupSciences(sciences: Science[]): MajorGroup[] {
   const majorMap = new Map<number, {
     major: string

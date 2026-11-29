@@ -48,12 +48,8 @@ export default class ErrorBoundary extends Component<Props, State> {
   // makes navigator.clipboard.writeText() (inside copyAndEmailReport)
   // reliable to call here.
   handleReport = () => {
-    // copyAndEmailReport() (src/lib/feedbackReport.ts) handles the actual
-    // clipboard write and, if a feedback address was found, opens the
-    // pre-filled mailto:. See its own comment for the full reasoning
-    // (why clipboard always gets the full text, why the mailto body is
-    // trimmed, why the return value is worded to what's actually
-    // verifiable).
+    // copyAndEmailReport() (src/lib/feedbackReport.ts): the clipboard copy and, with a feedback
+    // address, the pre-filled mailto:.
     copyAndEmailReport(T.reportCrash, this.state.errorDetails)
     this.setState({ reported: true })
   }
@@ -62,11 +58,8 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       const canEmail = !!this.state.feedbackMailto
       const { reported } = this.state
-      // Four distinct labels, not just a toggle — wording differs by
-      // whether an email destination was available even before the tap
-      // (canEmail), and separately by whether the tap has now happened
-      // (reported). Confirmation text stays accurate to what's actually
-      // verifiable (see handleReport's own comment on this).
+      // Four labels: whether an email address exists (canEmail) × whether the tap has happened
+      // (reported); each says only what can be verified.
       const reportLabel = reported
         ? (canEmail ? T.copiedAndMailOpened : T.copied)
         : (canEmail ? T.report : T.copyDetails)

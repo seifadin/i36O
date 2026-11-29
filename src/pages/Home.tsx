@@ -28,15 +28,8 @@ function currentPortraitWidth() {
 }
 
 export default function Home() {
-  // useState+useLayoutEffect here, unlike the rest of this file — genuinely
-  // different situation from the dialogs' remount bugs elsewhere in this
-  // project (ARCHITECTURE.md §9), not an exception to that principle. Those broke because
-  // a one-time flag got silently re-consumed or re-triggered on remount.
-  // This is idempotent — recomputing "what size actually fits right now"
-  // on every mount gives the same correct answer every time for an
-  // unchanged device, and the one case a remount could legitimately
-  // produce a different answer (the PWA's window was actually resized) is
-  // exactly when recomputing is correct, not a bug.
+  // useState + useLayoutEffect: recomputing the size that fits on every mount is idempotent (a
+  // remount after a window resize should recompute).
   const [headerStep, setHeaderStep] = useState<HeaderStep>(HEADER_STEPS[0])
   // The chosen step's size, as drawn — the science list never goes bigger (--app-title-size).
   const [titleSize, setTitleSize] = useState<string>()
@@ -65,17 +58,8 @@ export default function Home() {
 
     recalculate()
 
-    // Real double-measurement, not a single mount-time guess — the hidden
-    // reference element below is measured once immediately (whatever font
-    // is active at that moment), then again once Amiri has genuinely
-    // settled. A real, measured test (Playwright + the actual Amiri font
-    // file vs. a realistic fallback candidate) showed the fallback landing
-    // wider than Amiri, not narrower — meaning a single early measurement
-    // would likely be safe in practice — but that was one candidate on one
-    // platform, not a guarantee across every real device's actual
-    // fallback. This removes the need to trust that direction at all, at
-    // the cost of one extra, usually-imperceptible step change right when
-    // Amiri finishes loading.
+    // Measured twice: at once (whatever font is active), then again once Amiri has settled, so the
+    // fallback font's width never has to be trusted.
     void document.fonts.ready.then(recalculate) // never rejects, by spec
 
     // Real resize handling too (PWA/desktop-browser window resize).
@@ -102,9 +86,8 @@ export default function Home() {
           measurement doesn't always match real DOM rendering for complex script shaping,
           and this header is Arabic. position:absolute + a large negative offset (not
           display:none, which reports 0 for every dimension) keeps them out of the visible
-          layout; aria-hidden keeps them from screen readers. Real <img>, not a placeholder:
-          a real device measured natural===available exactly (2026-08-31), and at zero
-          margin even a tiny rendering difference matters. */}
+          layout; aria-hidden keeps them from screen readers. A real <img>, not a placeholder:
+          at zero margin even a tiny rendering difference matters. */}
       {HEADER_STEPS.map((step, i) => (
         <div
           key={step}
@@ -146,13 +129,7 @@ export default function Home() {
         <ScienceGrid />
       </main>
 
-      {/* Search bar + OSRow — ordinary flex document flow, not fixed. The
-          original OS_WebToggle tooltip-overflow bug is already fixed at
-          its actual root cause (ToggleItem's tooltipAlign prop), so the
-          extra robustness fixed positioning offered wasn't actually needed
-          — and it cost several rounds of real debugging pain for content
-          being hidden underneath it. Reverted in favor of the simpler,
-          overlap-proof-by-construction normal flow. */}
+      {/* Search bar + OSRow: ordinary document flow, not fixed. */}
       <OrnamentDivider />
       <div className="shrink-0 bg-brand-ivory">
         <SearchBar />

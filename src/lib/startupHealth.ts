@@ -16,10 +16,7 @@ import { probeStatus } from '@/lib/reachability'
 import { BASE_URL } from '@/api/dataSource'
 import otaTiming from '../../ota-timing.json'
 
-// Shared with capacitor.config.ts's appReadyTimeout (see its own comment
-// for the full reasoning on why this needed a real, structural link
-// rather than two independently-drifting hardcoded numbers). App.tsx's
-// safety-net timer uses this directly instead of its own literal.
+// Shared with capacitor.config.ts's appReadyTimeout; App.tsx's safety-net timer uses it.
 export const SAFETY_NET_DELAY_MS = otaTiming.appReadyTimeoutMs - otaTiming.safetyNetMarginMs
 
 let hadStartupError = false

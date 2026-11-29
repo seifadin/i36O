@@ -54,10 +54,7 @@ export interface Resource {
   // The Reader's public address, a prefix ending in "?file=" (ARCHITECTURE.md §1). Not used by
   // the app itself: saved on the device for the Reader's "copy link" (dataCache.tsx).
   MdReader: string
-  // i360dbqEOF exists in the Baserow table but is deliberately NOT typed
-  // here: nothing reads it (ARCHITECTURE.md §3), and an interface field with zero readers
-  // only implies a dependency that doesn't exist. The column itself stays
-  // in Baserow (old installs read it, like IconName).
+  // i360dbqEOF (kept in Baserow for old installs) isn't typed: nothing reads it.
 }
 
 export interface QuranEntry {
@@ -77,11 +74,9 @@ interface BaserowResponse<T> {
 
 // ─── Pagination helper ────────────────────────────────────────────────────────
 
-// Why timeout + retry (ARCHITECTURE.md §3): without them, one transient network failure, from any
-// source, could break data loading for the whole session. fetchJson (hub/src/net.js, shared
-// with the hub pages): 3 tries, 1 s then 2 s apart, the 10 s limit covering the answer's body
-// too; a permanent error (4xx other than 429) isn't retried. Closing and reopening the app
-// starts a fresh set of tries — no state is kept across calls.
+// fetchJson (hub/src/net.js, shared with the hub pages; ARCHITECTURE.md §3): retried with backoff,
+// the time limit covering the answer's body too; a permanent error (4xx other than 429) isn't
+// retried. No state is kept across calls.
 const FETCH_TIMEOUT_MS = 10000
 const MAX_RETRIES = 2 // 1 initial attempt + 2 retries = 3 total tries
 const RETRY_BACKOFF_MS = 1000 // doubling: 1 s, then 2 s
@@ -128,8 +123,7 @@ export async function fetchResources(): Promise<Resource[]> {
   )
 }
 
-// Full table fetch — i360dbq is cached client-side (Phase 7a), so lookups
-// run locally against cached rows instead of a network round-trip per verse.
+// Full table fetch: i360dbq is cached on the device, so verse lookups run locally.
 export async function fetchQuran(): Promise<QuranEntry[]> {
   return fetchAllPages<QuranEntry>(
     `${BASE_URL}${TABLE_QURAN}/?user_field_names=true`

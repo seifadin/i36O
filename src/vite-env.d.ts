@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 
-// Injected at build time by vite.config.ts's define block — the app's
-// real package.json version, used specifically as a web/PWA fallback
-// where OtaKit's own reported version is meaningless (see OSRow.tsx).
+// The app's package.json version, set by vite.config.ts's define block: the web's version, where
+// OtaKit's is meaningless (OSRow.tsx).
 declare const __APP_VERSION__: string

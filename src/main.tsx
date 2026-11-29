@@ -13,10 +13,8 @@ import { installBackButton } from './lib/backButton'
 // mount. See startupHealth.ts's own header comment for the full reasoning.
 installStartupErrorGuard()
 
-// Reads the OTA build once so bug reports never have to await it at tap
-// time — see feedbackReport.ts's copyAndEmailReport() for why. Installed
-// AFTER the error guard: it can't reject (fully caught), but the guard
-// should exist before anything async starts regardless.
+// Reads the OTA build once, so a report never awaits it at tap time (feedbackReport.ts); after the
+// error guard, which should exist before anything async starts.
 primeDiagnosticContext()
 
 // The shared theme and numerals (ARCHITECTURE.md §3) — after the error guard, like the line
