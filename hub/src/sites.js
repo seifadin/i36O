@@ -5,12 +5,12 @@
 // test/sites.test.js checks it against this file, so the two can't drift apart.
 // The Hijri files (hijri/client.js, served alone) keep their Worker's address themselves.
 
-/** The app's site (since 2026-10-23), with the side tools at /day/, /md/ and /cse/. */
+/** The app's site, with the side tools at /day/, /md/ and /cse/. */
 export const APP_HOST = 'i36o.web.app';
 export const APP_ORIGIN = `https://${APP_HOST}`;
 
-/** Sites that forward every path to the same path on the app's site: the app's address until
- * 2026-10-23, and the hub's (2026-10-17 → 2026-10-23). */
+/** Sites that forward every path to the same path on the app's site: the app's former address
+ * and the hub's. */
 export const SITE_FORWARDERS = Object.freeze(['i360-e.web.app', 'i360-hub.web.app']);
 
 /** Sites of a single tool, forwarding to that tool's folder on the app's site. */

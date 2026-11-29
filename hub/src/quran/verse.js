@@ -2,7 +2,7 @@
 // by the quran Worker). No page wiring here, so the tests can run it in Node.
 //
 // First tanzil's own `curr` (the verse last tapped, or the first verse of the page turned to — on
-// phones too), else the [sura:aya] in its title. Both checked on desktop and mobile, 2026-11-23.
+// phones too), else the [sura:aya] in its title.
 // null when neither can be read: tanzil not loaded yet, or served from another site (the
 // official embed), or tanzil changed.
 

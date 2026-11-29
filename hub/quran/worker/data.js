@@ -8,7 +8,7 @@
 //                     terms joined by "+" must all match, "!" excludes, "|" is plain regex OR;
 //                     each verse is searched as " text " (quoted phrases need the spaces).
 //                     → "<verses>:<matches>|<index>:<text>:<translation, ':' as '↕'>\n…"
-// Both were checked byte for byte against tanzil's own server (2026-11-23). Root search
+// Root search
 // ("Root <root>") needs word-root data tanzil doesn't offer for download: no results.
 
 import { MANIFEST_PATH, QURAN_TYPES, VERSES } from '../../src/quran-format.js';

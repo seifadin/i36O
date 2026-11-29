@@ -94,8 +94,7 @@ const queueScroll = oncePerFrame(() => { updateNear(); updateCounter(false); });
    After a jump, content above the target can still grow: the Arabic
    fonts finish loading and rewrap the text, and a page that was only
    estimated (content-visibility) is laid out for real. Without help the
-   target slides down and the wrong page becomes current (a link to
-   #p=3 turned into #n=2). So every jump "pins" its target: until the
+   target slides down and the wrong page becomes current. So every jump "pins" its target: until the
    layout settles, the target is put back where it was placed. Any
    touch, wheel, click or key from the reader releases the pin.
    ---------------------------------------------------------------- */

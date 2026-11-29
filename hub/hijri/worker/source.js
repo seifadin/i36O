@@ -3,8 +3,7 @@
    that is hijri/calc.js. Dependencies are passed in (fetch, KV, clock), so the
    rules run the same in the Worker and in the tests.
 
-   The rules (Seif, 2026-10-19; month length checked against the hadith «الشهر تسع
-   وعشرون… فأكملوا العدة ثلاثين» and Dar al-Ifta's sighting on the evening of the 29th):
+   The rules:
    - Days 3–27: Dar al-Ifta is not asked. Each day is the last confirmed date + 1
      (counting is certain up to day 29: every month has at least 29 days).
    - Days 28–2: a scheduled check (every 30 minutes, from CHECK_FROM_HOUR Cairo
@@ -27,8 +26,8 @@ import { toWestern } from '../../src/digits.js';
 const CAIRO = 'Africa/Cairo';
 const STATE_KEY = 'state';
 const CHECK_FROM_HOUR = 12;          // Cairo hour from which Dar al-Ifta is asked (days 28–2); set from observation
-const FIRST_READ_HOUR = 21;          // with nothing saved yet, read only this late: by then the site has changed day
-                                     // (observed changed by 20:27 on 2026-10-18), so the first reading isn't stale
+const FIRST_READ_HOUR = 21;          // with nothing saved yet, read only this late: by then the site has changed day,
+                                     // so the first reading isn't stale
 const MAX_OFFSET = 3;                // furthest Dar al-Ifta is accepted from the calculator, in days
 const SITE = 'https://www.dar-alifta.org/en';
 const API = 'https://di107.dar-alifta.org/api/HijriDate?langID=1';

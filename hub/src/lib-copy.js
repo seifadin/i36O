@@ -141,11 +141,9 @@ function itemBooks(catalog, source) {
   return n;
 }
 
-// The BookReader at a page (position in the file, from 0; checked on a
-// real book: position 45 = /page/n45 in single-page mode). The book's
-// name goes in the address only for an item holding several books: it
-// picks the book there, but stops a single-book item from opening the
-// page (Seif's check, 2026-10-16). books: itemBooks() for the source.
+// The BookReader at a page (position in the file, from 0: /page/n<position>, single-page mode).
+// The book's name goes in the address only for an item holding several books: it picks the book
+// there, but stops a single-book item from opening the page. books: itemBooks() for the source.
 function scanLink(source, index, books) {
   const id = source && source.id;
   if (!id || !id.startsWith('archive:') || source.type !== 'djvu-txt') return null;

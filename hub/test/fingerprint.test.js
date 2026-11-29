@@ -35,6 +35,10 @@ test('HTML: comments and spacing count for nothing; text, tags and inline code d
   // JSON in a script is data, counted as written.
   differ('p.html', '<script type="application/json">{"a": 1}</script>', '<script type="application/json">{"a":1}</script>');
   assert.equal(normalizeHtml('<p>a</p>   <p>b</p>'), '<p>a</p> <p>b</p>');
+  // A script's hash in the page's policy follows the script: only the script itself counts.
+  const page = (hash, code) => `<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-${hash}'"><script>${code}</script>`;
+  same('p.html', page('AAA=', '// one\nconst a = 1;'), page('BBB=', '// two\nconst a = 1;'));
+  differ('p.html', page('AAA=', 'const a = 1;'), page('BBB=', 'const a = 2;'));
 });
 
 test('other files count byte for byte', () => {

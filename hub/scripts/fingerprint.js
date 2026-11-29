@@ -2,7 +2,8 @@
 // A fingerprint of what users would receive from a release: the same for two versions that
 // differ only in comments or spacing, different when anything served changes. JS and CSS are
 // minified (esbuild, comments dropped); HTML loses its comments and spacing outside <script> and
-// <style>, whose contents are minified as JS and CSS; any other file counts byte for byte;
+// <style>, whose contents are minified as JS and CSS (a script's sha256 in a Content Security Policy
+// is left out: the script itself counts); any other file counts byte for byte;
 // source maps are left out. (esbuild keeps a CSS custom property's value as written, so spacing
 // there counts.) A Worker's fingerprint also covers its code (bundled and minified as
 // for the JS), its wrangler config (comments dropped) and its publish script (the wrangler
@@ -30,6 +31,8 @@ const minify = (code, loader) => {
   }
 };
 
+// An inline script's hash in a Content Security Policy: it follows the script, which is compared itself.
+const CSP_HASH = /'sha256-[A-Za-z0-9+/=]+'/g;
 const SCRIPT_TYPES = /^(|module|text\/javascript|application\/javascript)$/i;
 
 /** HTML without its comments and spacing; inline scripts and styles minified. Read in one pass,
@@ -37,7 +40,7 @@ const SCRIPT_TYPES = /^(|module|text\/javascript|application\/javascript)$/i;
 export function normalizeHtml(html) {
   const out = [];
   let text = '', last = 0;
-  const flush = () => { out.push(text.replace(/\s+/g, ' ')); text = ''; };
+  const flush = () => { out.push(text.replace(/\s+/g, ' ').replace(CSP_HASH, "'sha256-*'")); text = ''; };
   for (const m of html.matchAll(/<!--[\s\S]*?-->|<(script|style)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)) {
     text += html.slice(last, m.index);
     last = m.index + m[0].length;

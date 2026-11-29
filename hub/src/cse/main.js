@@ -170,7 +170,7 @@ async function runSearch(run, q) {
   updateSummary(ctx);
   applyNumerals();
 
-  // Everything starts collapsed, so every science found shows at once (Seif 2026-10-26); a group is
+  // Everything starts collapsed, so every science found shows at once; a group is
   // checked only when opened, so its count stays approximate («≈») until then. A science that is
   // the only one opens by itself (and a lone sub-group inside it — see makeMajor).
   if (ctx.majors.length === 1) ctx.majors[0].el.open = true;

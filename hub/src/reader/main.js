@@ -100,9 +100,8 @@ async function initApp() {
 }
 
 /* ================================================================
-   Wiring: each part hooks up its buttons and listeners, in the order
-   they were set up when the Reader was one file (listener order matters:
-   e.g. two keyboard listeners for the same key).
+   Wiring: each part hooks up its buttons and listeners. ⚠️ In this order:
+   listener order matters (e.g. two keyboard listeners for the same key).
    ================================================================ */
 wireState();
 wirePages();

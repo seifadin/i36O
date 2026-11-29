@@ -31,16 +31,16 @@ const CONFIG = {
   HADEETH_EXCLUDE_ROOTS: ['2'],
   EDITIONS: { quran: { ar: 'ar.jalalayn', en: 'en.sahih', tr: 'tr.ates', id: 'id.indonesian', ur: 'ur.ahmedali' } },
   // An edition's name for the source line where Al Quran Cloud's isn't the translator's (id.indonesian:
-  // "Bahasa Indonesia" / "Unknown"); its terms ask for the translator by name (Seif, 2026-11-27).
+  // "Bahasa Indonesia" / "Unknown"); its terms ask for the translator by name.
   EDITION_NAMES: { 'id.indonesian': 'Kementerian Agama RI' },
   REVEAL_STAGGER_MS: 120,   // the cards enter one after another, this far apart
   CITY_SEARCH_DEBOUNCE_MS: 500,   // the city search asks Open-Meteo once typing pauses this long
   P_KEYS: ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
   P_NEXT_KEYS: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],   // Sunrise is shown but is not a prayer
   // Arabic Gregorian months also by their Levantine names (كانون الثاني …), from the browser's own
-  // data for this locale (Seif 2026-11-15); other languages: their own names only.
+  // data for this locale; other languages: their own names only.
   CONV_SECOND_MONTHS: { ar: 'ar-SY' },
-  // The note above the events (the Islamic day runs sunset to sunset) and its source (Seif, 2026-11-15).
+  // The note above the events (the Islamic day runs sunset to sunset) and its source.
   DAY_NOTE_SOURCE: 'https://ar.wikipedia.org/wiki/%D9%88%D9%8A%D9%83%D9%8A%D8%A8%D9%8A%D8%AF%D9%8A%D8%A7:%D9%81%D9%8A_%D9%87%D8%B0%D8%A7_%D8%A7%D9%84%D9%8A%D9%88%D9%85/%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA_%D8%A7%D9%84%D9%87%D8%AC%D8%B1%D9%8A%D8%A9',
   EV: [
     {id:'h_new',d:1,m:0},{id:'tasua',d:9,m:0},{id:'ashura',d:10,m:0},
@@ -56,7 +56,7 @@ const CONFIG = {
 };
 
 /* Prayer-time calculation (adhan-js, on the device): the method by the city's country, from Adhan's
-   own methods and recommendations only (Seif 2026-10-22, ARCHITECTURE.md §5); every other country:
+   own methods and recommendations only (ARCHITECTURE.md §5); every other country:
    Muslim World League. Its name: Arabic on the Arabic page, the institution's English name otherwise. */
 const METHOD_BY_COUNTRY = {
   Egyptian: 'EG SD LY SY LB IQ JO PS', UmmAlQura: 'SA YE BH OM', Dubai: 'AE', Kuwait: 'KW', Qatar: 'QA',
@@ -75,7 +75,7 @@ const METHOD_NAMES = {
   Singapore: ['مجلس الشؤون الإسلامية بسنغافورة', 'Majlis Ugama Islam Singapura'],
   MoonsightingCommittee: ['لجنة رؤية الهلال', 'Moonsighting Committee Worldwide']
 };
-// No usable device time zone: Makkah (Seif 2026-10-22).
+// No usable device time zone: Makkah.
 const MAKKAH = { cc: 'SA', lat: 21.4225, lng: 39.8262, tz: 'Asia/Riyadh',
          n: { ar: 'مكة المكرمة', en: 'Makkah', tr: 'Mekke', id: 'Makkah', ur: 'مکہ مکرمہ' } };
 
@@ -119,7 +119,7 @@ const Hijri = {
     return this.make(r.date, r.h, r.source, r.provisional);
   },
   label(h, lang) { return HijriCalc.label(h.provisional ? 'provisional' : h.source, lang); },
-  /* Next occurrence of every event within the coming year (the whole year, Seif 2026-11-15), by walking
+  /* Next occurrence of every event within the coming year (the whole year), by walking
      forward day by day (no drifting arithmetic). */
   events(h) {
     const out = [], seen = new Set();
@@ -413,7 +413,7 @@ const Cols = {
   }
 };
 
-/* ---------- The date converter (Seif 2026-11-15; ARCHITECTURE.md §5) ----------
+/* ---------- The date converter (ARCHITECTURE.md §5) ----------
    One direction at a time (the swap button), each a day list, a month list and a year box; the
    answer as the long date (weekday first, its calendar's mark last) and the numeric one (year
    first). Calculated by the shared calculator, shifted by the offset measured from the Worker's

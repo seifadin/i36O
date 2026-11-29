@@ -443,7 +443,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 
 /* A disclosure (disclosure()): the browser's <details>, its <summary> a row — the chevron, an
    optional icon, the text, an optional count — that opens and closes what it holds; the science
-   accordions' look, the app's (Seif 2026-11-28). Level 1: a science, level 2: a group inside one, one
+   accordions' look, the app's. Level 1: a science, level 2: a group inside one, one
    gap further in; inline: a collapsed list inside a text, in the text's own colour and size. Its
    chevron changes at once, with no animation. Size and spacing are written with :where(), so a page
    that places a row (the app's: the screen's edges, its sizes kept under the title's) wins. */

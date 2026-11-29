@@ -4,12 +4,12 @@
 // are also served as files at /calc.js and /client.js (see "assets").
 // Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §9) (or by hand:
 // npm run publish-hijri, which needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
-// Same name as the Worker first made in the dashboard, so its address doesn't change.
+// ⚠️ The name is the address: keep it.
 {
   "name": "dar-hijri",
   "main": "worker/index.js",
   "compatibility_date": "2026-10-01",
-  // The confirmed date (one key, "state"). Namespace "hijri", made in the dashboard 2026-10-19.
+  // The confirmed date (one key, "state"). Namespace "hijri".
   "kv_namespaces": [
     { "binding": "HIJRI", "id": "050a8db72610477f9908ab7ce02b64a2" }
   ],

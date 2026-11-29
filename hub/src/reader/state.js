@@ -101,7 +101,7 @@ const t = () => LOCALES[lang()];
 
 /* Connection icon: green while the lib site can be reached, red while it can't, live.
    The browser's own online/offline signal isn't enough: Android's WebView never changes
-   it unless the app declares ACCESS_NETWORK_STATE (seen on a phone, 2026-10-22), and
+   it unless the app declares ACCESS_NETWORK_STATE, and
    Wi-Fi without internet reads as online. So the page also asks the lib site itself —
    one small no-cache request for latest.json — when it opens, when it comes back to the
    front, every 30 s while it's visible, when the browser reports a change, and when a

@@ -366,8 +366,7 @@ function fillSheet(sheet, p, idx) {
 
 /* Pages are built a slice at a time (BUILD_SLICE_MS of work, then the page gets a frame),
    so a book of thousands of pages never blocks the screen: taps, ✕, the back button and
-   scrolling keep working while «جارٍ عرض ٤٢٪» counts up. Before 2026-10-22 every page
-   was built in one go — «التفسير الوسيط» held a phone's screen for minutes. All the pages
+   scrolling keep working while «جارٍ عرض ٤٢٪» counts up. All the pages
    exist from the start as empty sheets showing their page number (state.sheets is always
    complete); the landing page is built first, then outward from it, and whatever is on
    screen jumps the queue. Search waits until every page has its text. A newer book stops
@@ -381,7 +380,7 @@ function isBuilding() { return state.built < state.sheets.length; }
 
 // Build order: the page the reader lands on first, then outward in blocks of 10 — the 10
 // before it (nearest first) and the 10 after it, then the next 10 on each side — until the
-// whole book is built; readers usually move a little up or down first (Seif 2026-10-22).
+// whole book is built; readers usually move a little up or down first.
 const BUILD_BLOCK = 10;
 function buildOrder(n, c) {
   const order = [c];
@@ -445,8 +444,7 @@ function keepAnchor(a) {
 }
 
 // Taps come first: building pauses while a finger (or mouse button) is down and for
-// INPUT_PAUSE_MS after it lifts or a key is pressed, so a tap never waits behind it — while
-// building, a tap on the toolbar could go unanswered on a phone (2026-10-22). Scrolling is
+// INPUT_PAUSE_MS after it lifts or a key is pressed, so a tap never waits behind it. Scrolling is
 // the phone's own work and doesn't pause anything.
 const INPUT_PAUSE_MS = 400;
 let inputPauseUntil = 0;
