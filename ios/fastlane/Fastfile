@@ -43,27 +43,9 @@ platform :ios do
       skip_waiting_for_build_processing: true
     )
 
-    # Shared release-with-retry script (scripts/release-to-otakit.sh, see
-    # its own header comment) — extracted 2026-08-17 after the exact same
-    # retry logic was duplicated here, in pre-push-hook.sh, and in
-    # ci_post_xcodebuild.sh. cd ../.. first — Fastlane runs from
-    # ios/fastlane/, but otakit needs the repo root (where dist/,
-    # package.json, capacitor.config.ts actually live) — confirmed via a
-    # real "Bundle directory does not exist: .../ios/dist" failure when
-    # this wasn't accounted for.
-    #
-    # This lane previously had no check at all for whether dist/ actually
-    # changed since the last OTA release — every real deploy_apple run
-    # published a release unconditionally, unlike pre-push-hook.sh's own
-    # web-relevance check. That asymmetry now lives (2026-09-04) inside
-    # release-to-otakit.sh itself, shared across all three callers — this
-    # lane doesn't need its own copy, and needs no changes here.
-    #
-    # Ruby's system() here, not Fastlane's sh() — system() returns
-    # true/false rather than raising, and the shared script already
-    # retries once internally, so wrapping it in Fastlane's own
-    # begin/rescue retry (like this lane used to) would risk up to 4
-    # total attempts instead of the intended 2 if it kept failing.
+    # The shared release script (scripts/release-to-otakit.sh: its own retry and skip check).
+    # ⚠️ cd ../.. first: Fastlane runs from ios/fastlane/, otakit needs the repo root. ⚠️ Ruby's
+    # system(), not Fastlane's sh() with a retry: the script already retries once.
     success = system("cd ../.. && bash scripts/release-to-otakit.sh")
     unless success
       UI.important("OtaKit release failed after retry — TestFlight upload still succeeded above.")

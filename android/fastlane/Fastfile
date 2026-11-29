@@ -26,19 +26,11 @@ platform :android do
       task: "bundleRelease"
     )
 
-    # Release notes via huawei_appgallery_connect_update_app_localization,
-    # called BEFORE the main upload/submission — changelog_path on the
-    # main action doesn't populate the real field (confirmed via a real
-    # submission); metadata can't be edited once a version is under
-    # review, which the main upload's default submit_for_review reaches
-    # within the same call. Directory-based
-    # (fastlane/metadata/huawei/<locale>/release_notes), matching the
-    # plugin's own documented convention. "ar" confirmed working via a
-    # real submission (2026-09-07). Genuinely optional (File.exist?
-    # guard) — the file may not exist if the what's-new prompt was
-    # skipped. __dir__-based absolute paths — Fastlane's own plain Ruby
-    # code runs with Dir.pwd set to fastlane/ itself, not android/ as
-    # might be assumed; confirmed via a real diagnostic (2026-09-07).
+    # Release notes via huawei_appgallery_connect_update_app_localization, ⚠️ BEFORE the upload:
+    # changelog_path on the main action doesn't fill the field, and metadata can't change once the
+    # version is under review. fastlane/metadata/huawei/<locale>/release_notes, the plugin's layout;
+    # optional (the what's-new question may be skipped). ⚠️ __dir__-based paths: Fastlane's Ruby runs
+    # in fastlane/, not android/.
     metadata_dir = File.expand_path("metadata/huawei", __dir__)
     release_notes_path = File.join(metadata_dir, "ar", "release_notes")
     if File.exist?(release_notes_path)

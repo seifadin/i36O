@@ -4,20 +4,9 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-// Single source of truth for the user-facing version: package.json's
-// "version" field. Extracted via a simple regex rather than a JSON parser —
-// groovy.json.JsonSlurper reproducibly fails to resolve in this specific
-// Codespace environment (confirmed across a fresh reload, not a one-off),
-// and a full parser is unnecessary overhead for pulling one predictable
-// string field anyway. versionCode is separate — computed as yyyyDDDHH
-// (4-digit year + 3-digit ordinal day-of-year + 2-digit hour, 9 digits
-// total). A 9-digit number's absolute maximum (999999999) is inherently
-// below Google Play's 2,100,000,000 ceiling regardless of the actual
-// date/time, so this never needs revisiting as the calendar advances —
-// unlike a full yyyyMMddHH scheme, which would eventually exceed the
-// ceiling around year 2100. Hour-level granularity avoids collisions
-// between same-day rebuilds, a real, demonstrated pattern in this
-// project's own workflow.
+// The user-facing version: package.json's "version", read with a regex (⚠️ JsonSlurper fails in the
+// Codespace). versionCode: yyyyDDDHH (year, day of the year, hour; 9 digits), always below Google
+// Play's ceiling; the hour keeps same-day rebuilds apart.
 def packageJsonText = file('../../package.json').text
 def versionMatcher = (packageJsonText =~ /"version"\s*:\s*"([^"]+)"/)
 def appVersionName = versionMatcher[0][1]

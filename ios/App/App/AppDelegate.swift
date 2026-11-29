@@ -45,7 +45,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
-    // UIScene life cycle (required when building with Xcode 27; Capacitor 8.5, 2026-10-22):
+    // UIScene life cycle (required when building with Xcode 27):
     // every window scene uses SceneDelegate.
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,

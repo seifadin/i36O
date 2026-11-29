@@ -18,16 +18,9 @@
 -keep public class * extends com.getcapacitor.Plugin
 
 # Moves all obfuscated classes into a single package, saving DEX space by
-# removing redundant package name strings (12g).
+# removing redundant package name strings.
 -repackageclasses
 
-# Keeps line-number info in obfuscated stack traces for native-level crashes
-# — otherwise a real Android crash shows no usable location at all. Paired
-# deliberately with -renamesourcefileattribute below: alone, this would also
-# expose real file names (MainActivity.java etc.) in a crash log or decompile;
-# together, real names stay hidden while line numbers survive. Low benefit in
-# practice (this app's native layer is thin — most logic is JS, already
-# covered by ErrorBoundary's own crash-report path), added anyway since the
-# combined pair has no real downside once decided on (2026-08-25).
+# Line numbers in native stack traces, with real file names hidden (the two lines together).
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
