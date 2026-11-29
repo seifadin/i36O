@@ -1,0 +1,43 @@
+# i360 health check: once a day, is every service answering? (hub/scripts/check-health.js)
+#
+# - Daily, 05:17 UTC (07:17 or 08:17 Cairo): the app's site and its three pages, the theme site,
+#   the Hijri and quran Workers, the lib site, Baserow's settings table and one forwarder.
+# - By hand: Actions → Health check → Run workflow.
+#
+# A failing check fails the run, and GitHub emails whoever last edited the schedule line below
+# (with Actions emails on in their notification settings). Warnings (a calculated Hijri date)
+# show in the log only. Nothing about any user is read: our own addresses, asked from GitHub.
+name: Health check
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: health-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: hub
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # Built-ins and the hub's own files only: no npm ci needed.
+      - name: Ask every service
+        env:
+          BASEROW_KEY: ${{ secrets.BASEROW_KEY }}
+        run: node scripts/check-health.js

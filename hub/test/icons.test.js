@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import * as icons from '../scripts/icons.js';
+import { ICON_SEMANTICS } from '../src/icons.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const FAKE = { x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]], plus: [['path', { d: 'M5 12h14' }]] };
@@ -76,4 +77,85 @@ test('icons: i360:icons exports every meaning drawn by svgFor (a group as an obj
 test('icons: no page script keeps a drawing of its own (they import them from i360:icons)', () => {
   const scripts = icons.PAGES.filter((rel) => rel.endsWith('.js') && rel !== 'src/components.js');
   for (const rel of scripts) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, rel), 'utf8'), /<svg\b/, `${rel}: import the icon by meaning from 'i360:icons'`);
+});
+
+/* ---------------- One meaning, one icon; one icon, one meaning (src/icons.js) ----------------
+   An object key holds one value, and ESLint's no-dupe-keys (js.configs.recommended) refuses a
+   meaning written twice — so a meaning can't have two icons. These checks cover the other way
+   round, and meanings that are the same idea under two names. */
+
+// Words that mean the same here: a meaning made of the same words as another, after these, is
+// the same meaning (word order and simple endings don't count). Add a word when a new near-twin
+// slips through.
+const SAME_WORDS = [
+  ['delete', 'remove', 'trash', 'erase'],
+  ['close', 'dismiss', 'exit', 'cancel', 'quit'],
+  ['fail', 'failed', 'failure', 'error'],
+  ['invalid', 'wrong', 'bad'],
+  ['load', 'loading', 'busy', 'pending', 'progress'],
+  ['check', 'checked', 'done', 'success', 'ok'],
+  ['unavailable', 'offline', 'down', 'unreachable'],
+  ['available', 'online', 'up', 'reachable'],
+  ['menu', 'more', 'options'],
+  ['copy', 'duplicate'],
+  ['link', 'url'],
+  ['contents', 'toc', 'index'],
+  ['search', 'find', 'lookup'],
+  ['not', 'no']
+];
+// Meanings that read alike but are different on purpose, each with its reason. An entry that
+// no longer reads alike (renamed, removed) fails too, so the list stays true.
+const DISTINCT = [
+  ['unavailable', 'offline', 'unavailable: the data source can\'t be reached while the device is online (database-x); offline: the device has no connection (globe-x)']
+];
+
+const flatMeanings = (meanings, prefix = '') => Object.entries(meanings).flatMap(([k, v]) =>
+  typeof v === 'string' ? [{ name: prefix + k, icon: v }] : flatMeanings(v, `${prefix}${k}.`));
+
+function sharedIcons(list) {
+  const by = new Map();
+  for (const { name, icon } of list) by.set(icon, [...(by.get(icon) || []), name]);
+  return [...by].filter(([, names]) => names.length > 1).map(([icon, names]) => `${icon}: ${names.join(', ')}`);
+}
+
+const stem = (w) => w.replace(/(ing|ed|s)$/, '');
+const canonical = (w) => {
+  const group = SAME_WORDS.find((g) => g.some((x) => stem(x) === stem(w)));
+  return group ? group[0] : stem(w);
+};
+const wordsOf = (name) => name.split('.').flatMap((part) => part.split(/(?=[A-Z])/)).map((w) => canonical(w.toLowerCase())).sort().join('+');
+const pairKey = (a, b) => [a, b].sort().join(' / ');
+
+function nearMeanings(list, distinct = DISTINCT) {
+  const allowed = new Set(distinct.map(([a, b]) => pairKey(a, b)));
+  const by = new Map();
+  for (const { name } of list) by.set(wordsOf(name), [...(by.get(wordsOf(name)) || []), name]);
+  const near = [], seen = new Set();
+  for (const names of by.values()) {
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+      const key = pairKey(names[i], names[j]);
+      seen.add(key);
+      if (!allowed.has(key)) near.push(key);
+    }
+  }
+  const unused = [...allowed].filter((key) => !seen.has(key));
+  return { near, unused };
+}
+
+test('icons: no icon has two meanings (src/icons.js)', () => {
+  assert.deepEqual(sharedIcons(flatMeanings(ICON_SEMANTICS)), [], 'one icon, one meaning: give one of them another icon');
+});
+
+test('icons: no two meanings are the same idea under two names, apart from the listed pairs (each with its reason)', () => {
+  const { near, unused } = nearMeanings(flatMeanings(ICON_SEMANTICS));
+  assert.deepEqual(near, [], 'these read as one meaning: merge them, or list the pair in DISTINCT with why they differ');
+  assert.deepEqual(unused, [], 'listed in DISTINCT but no longer alike: remove the entry');
+});
+
+test('icons: the meaning checks report a shared icon, a reordered or reworded twin and a stale exception', () => {
+  assert.deepEqual(sharedIcons(flatMeanings({ close: 'x', theme: { dark: 'x', light: 'sun' } })), ['x: close, theme.dark']);
+  const twins = flatMeanings({ openFailed: 'a', failedOpen: 'b', deleteItem: 'c', removeItem: 'd', bookmark: 'e', bookmarks: 'f', zoomIn: 'g', zoomOut: 'h' });
+  assert.deepEqual(nearMeanings(twins, []).near, ['failedOpen / openFailed', 'deleteItem / removeItem', 'bookmark / bookmarks']);
+  assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a', offline: 'b' })), { near: [], unused: [] });
+  assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a' })).unused, ['offline / unavailable']);
 });

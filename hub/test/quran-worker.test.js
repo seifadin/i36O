@@ -95,7 +95,8 @@ test('the manifest is read again after a few minutes, not on every request', asy
   assert.equal(l.calls.filter((c) => c === 'quran/manifest.json').length, 2);
 });
 
-test('the Worker: health 200 when the lib site answers, 503 when not; data scripts answered here', async () => {
+test('the Worker: health 200 when the lib site answers, 503 when not; data scripts answered here', async (t) => {
+  t.mock.method(console, 'error', () => {}); // its failures are logged (the next test checks how)
   const l = lib();
   const env = { LIB: { fetch: (req) => l.libFetch(new URL(req.url).pathname.slice(1)) } };
   const ok = await worker.fetch(new Request('https://quran.i36o.workers.dev/i360/health'), env);
@@ -109,6 +110,23 @@ test('the Worker: health 200 when the lib site answers, 503 when not; data scrip
   assert.equal((await bad.json()).ok, false);
   const failed = await worker.fetch(new Request('https://quran.i36o.workers.dev/php/search.php', { method: 'POST', body: ask('رب') }), down);
   assert.equal(failed.status, 503);
+});
+
+test('the Worker: a failure is logged as its route and the error only, nothing about who asked', async (t) => {
+  const logged = [];
+  t.mock.method(console, 'error', (...args) => { logged.push(args.map(String).join(' ')); });
+  const down = { LIB: { fetch: async () => new Response('down', { status: 500 }) } };
+  const who = { 'CF-Connecting-IP': '203.0.113.7', 'User-Agent': 'Requester-Agent/1.0', Cookie: 'id=secret-cookie' };
+  await worker.fetch(new Request('https://quran.i36o.workers.dev/i360/health?visitor=q-123', { headers: who }), down);
+  await worker.fetch(new Request('https://quran.i36o.workers.dev/i360/exegesis?visitor=q-123', { headers: who }), down);
+  await worker.fetch(new Request('https://quran.i36o.workers.dev/php/get-aya.php', { method: 'POST', headers: who, body: form({ texts: [{ textID: 'simple', start: 5, end: 6 }] }) }), down);
+  await worker.fetch(new Request('https://quran.i36o.workers.dev/php/search.php', { method: 'POST', headers: who, body: ask('رب') }), down);
+  assert.deepEqual(logged.map((line) => line.split(':')[0]), ['quran health', 'quran exegesis', 'quran get-aya', 'quran search']);
+  for (const line of logged) {
+    for (const trace of ['203.0.113.7', 'Requester-Agent', 'secret-cookie', 'q-123', 'رب', 'simple']) {
+      assert.ok(!line.includes(trace), `logged "${trace}": ${line}`);
+    }
+  }
 });
 
 test('the Worker: anything else goes to tanzil.net unchanged; a redirect to tanzil.net stays on this address', async (t) => {

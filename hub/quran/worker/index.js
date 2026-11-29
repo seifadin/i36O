@@ -41,9 +41,14 @@ const json = (body, status = 200, cacheSeconds = 0) => new Response(JSON.stringi
   }
 });
 const tanzilAnswer = (body, type) => new Response(body, { headers: { 'Content-Type': type } });
+// A failure goes to the Worker's logs (wrangler.jsonc, observability) as the route and the error
+// only — never anything about who asked (address, headers, query, body).
+const logFailure = (route, err) => console.error(`quran ${route}:`, err?.name, err?.message, err?.stack);
 // When the data can't be read: a 503 with the reason, never kept.
 const failed = (err) => new Response(`i360 quran Worker: ${err.message}`, { status: 503, headers: { 'Cache-Control': 'no-store' } });
-const orFailed = async (answer) => { try { return await answer(); } catch (err) { return failed(err); } };
+const orFailed = async (route, answer) => {
+  try { return await answer(); } catch (err) { logFailure(route, err); return failed(err); }
+};
 // The exegesis index may be kept a few minutes: it changes only when the indexer publishes.
 const EXEGESIS_CACHE_SECONDS = 300;
 
@@ -60,16 +65,16 @@ export default {
     const url = new URL(request.url);
     const s = storeFor(env);
     if (url.pathname === '/i360/health') {
-      try { return json(await s.health()); } catch (err) { return json({ ok: false, error: err.message }, 503); }
+      try { return json(await s.health()); } catch (err) { logFailure('health', err); return json({ ok: false, error: err.message }, 503); }
     }
     if (url.pathname === '/i360/exegesis') {
-      return orFailed(async () => json(await s.exegesis(), 200, EXEGESIS_CACHE_SECONDS));
+      return orFailed('exegesis', async () => json(await s.exegesis(), 200, EXEGESIS_CACHE_SECONDS));
     }
     if (request.method === 'POST' && url.pathname === '/php/get-aya.php') {
-      return orFailed(async () => tanzilAnswer(await s.getAya(await request.formData()), 'application/json; charset=utf-8'));
+      return orFailed('get-aya', async () => tanzilAnswer(await s.getAya(await request.formData()), 'application/json; charset=utf-8'));
     }
     if (request.method === 'POST' && url.pathname === '/php/search.php') {
-      return orFailed(async () => tanzilAnswer(await s.search(await request.formData()), 'text/plain; charset=utf-8'));
+      return orFailed('search', async () => tanzilAnswer(await s.search(await request.formData()), 'text/plain; charset=utf-8'));
     }
     return passThrough(request, url);
   }

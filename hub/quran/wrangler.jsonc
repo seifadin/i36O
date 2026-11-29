@@ -17,6 +17,10 @@
   // file (free, not counted as a Worker request). Any other path goes to the Worker: tanzil's own
   // files are all outside /i360/.
   "assets": { "directory": "./site", "not_found_handling": "none" },
+  // Workers Logs (dashboard → Logs): what the code itself writes and its errors, kept 7 days.
+  // Invocation logs are off — no per-request record of who asked; the code logs nothing about
+  // the requester either (claude/i360-hub.md, "Logs").
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "workers_dev": true,
   "preview_urls": false
 }

@@ -30,6 +30,9 @@ export const LIB = `https://${LIB_HOST}/`;
 /** The shared theme site (theme/wrangler.jsonc). */
 export const THEME_ORIGIN = 'https://theme.i36o.workers.dev';
 
+/** The quran Worker (quran/wrangler.jsonc): tanzil's Navigator from our address, the quran page at /i360/. */
+export const QURAN_ORIGIN = 'https://quran.i36o.workers.dev';
+
 /** Tanzil (tanzil.net): the Quran Navigator the quran Worker serves, and the source of the Quran
  * texts and translations the CSE workflow publishes on the lib site (indexer/quran-data.js). */
 export const TANZIL_ORIGIN = 'https://tanzil.net';
