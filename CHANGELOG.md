@@ -8,6 +8,9 @@ i360إ is an Arabic-only Islamic knowledge discovery app that organizes Islamic 
 
 ## [Unreleased] — live on the web and over the air (still version 0.14.0)
 
+### Added
+- The encyclopedia keeps working when its data source can't be reached: it shows the copy it saved at its last successful start (science list, links, search and the assistant), and a sign in the bottom bar, left of the numerals button, always says how the data stands — «البيانات محدّثة» (green) or «نسخة محفوظة — تعذّر التحديث» (red; tap it for the details and to report it). It updates by itself once the source answers again (2026-11-29)
+
 ### Fixed
 - In the encyclopedia, a quick second tap on a bottom-bar switch keeps its tooltip up for the full time, and a search-bar failure icon shown twice in a row stays its full moment, instead of vanishing early (2026-11-28)
 - On the Quran page, when the browser blocks the new tab outright, the «تفسير» button now says it couldn't open the exegesis instead of doing nothing (2026-11-28)

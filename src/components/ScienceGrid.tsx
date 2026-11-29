@@ -12,7 +12,7 @@ import { ICON } from '@/lib/icons'
 import { fetchIcon, iconLoaded, loadedIcon } from '@/lib/iconsLoader'
 import { APP } from '@i360/locales'
 import Dialog from '@/components/Dialog'
-import ReportNotice from '@/components/ReportNotice'
+import { LoadFailureNotice } from '@/components/ReportNotice'
 import { Banner, Disclosure, GhostButton, Rows, Toast } from '@/components/shared'
 
 const T = APP.ar
@@ -127,7 +127,7 @@ function StatusPill({ busy, text }: { busy?: boolean; text: string }) {
 
 export default function ScienceGrid() {
   const { state } = useAppState()
-  const { sciences, resource: globalResource, loading, isRetrying, lastFailure } = useDataCache()
+  const { sciences, resource: globalResource, loading, isRetrying, lastFailure, usingSavedCopy } = useDataCache()
   const [openMajorId, setOpenMajorId] = useState<number | null>(null)
   const [openIntermediateId, setOpenIntermediateId] = useState<number | null>(null)
   // Reachability-check UI: checkFlash = the brief "available" pill before opening;
@@ -208,7 +208,9 @@ export default function ScienceGrid() {
       </div>
     )
   }
-  if (lastFailure) {
+  // With the saved copy shown, the grid is drawn as usual; the bottom bar's data sign says it
+  // isn't fresh and opens the failure's details (OSRow.tsx).
+  if (lastFailure && !usingSavedCopy) {
     // At least one failure has happened since the last genuine success —
     // one continuously-tappable indicator for loading, retrying and failed.
     // Opens a dialog with the error details and an optional report
@@ -231,14 +233,7 @@ export default function ScienceGrid() {
             <span>{lastFailure.message}</span>
           </Banner>
         )}
-        <ReportNotice
-          open={errorDialogOpen}
-          title={T.loadError}
-          message={lastFailure.message}
-          subject={T.reportDataLoad}
-          details={`${lastFailure.message}\n\n${lastFailure.detail}`}
-          onClose={() => setErrorDialogOpen(false)}
-        />
+        <LoadFailureNotice failure={lastFailure} open={errorDialogOpen} onClose={() => setErrorDialogOpen(false)} />
       </>
     )
   }

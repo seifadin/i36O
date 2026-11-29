@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-DgoahvlsRYtRplMCqWd5NrxSD3Iab7s51QPGaUSeREA='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-CvaWAsq7B7uv74l7Aj7sbeMVxs3C0KFsfzOd/zE3s8c='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -1137,6 +1137,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     // the sciences, kept between starts (dataCache.tsx)
     cacheQuran: "i360CacheQuran",
     // the exegesis index, kept between starts (dataCache.tsx)
+    cacheResource: "i360CacheResource",
+    // the settings (i360dbc), used only when loading fails (savedData.ts)
     edition: "i360Edition",
     // the last i360dbc Edition, Version and Revision seen
     version: "i360Version",

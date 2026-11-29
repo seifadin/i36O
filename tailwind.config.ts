@@ -69,6 +69,7 @@ export default {
           input: 'var(--i360-input, #FAF7F2)',         // text-box backgrounds
           'on-accent': 'var(--i360-on-accent, #FAF7F2)', // text and knobs on blue/green
           danger: 'var(--i360-danger, #b91c1c)',       // errors
+          quran: 'var(--i360-quran, #2E8B57)',         // a working connection or fresh data (the Reader's online sign too)
           overlay: 'var(--i360-overlay, rgba(0, 0, 0, 0.4))', // behind dialogs
         },
       },

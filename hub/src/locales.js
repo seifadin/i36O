@@ -32,6 +32,8 @@ export const APP = {
     // The science list
     attachment: 'فتح الملحق',
     loading: 'جارٍ التحميل…',
+    dataFresh: 'البيانات محدّثة',
+    dataSaved: 'نسخة محفوظة — تعذّر التحديث',
     retrying: 'إعادة المحاولة…',
     loadError: 'تعذّر تحميل البيانات',
     checkingSite: 'جارٍ التحقق من الموقع…',

@@ -26,7 +26,8 @@ export const ICON_SEMANTICS = Object.freeze({
   invalid: 'circle-exclamation-point',
   notFound: 'circle-question-mark',
   openFailed: 'circle-x',
-  unavailable: 'database-x',
+  available: 'database-check', // the app's data is fresh (its bottom bar)
+  unavailable: 'database-x', // the data source can't be reached (the app: its saved copy is shown)
   warning: 'triangle-exclamation-point',
   online: 'globe-check',
   offline: 'globe-x',

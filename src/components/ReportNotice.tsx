@@ -13,7 +13,7 @@ interface Props {
 }
 
 // A Dialog with an optional "report this problem" action — shared by the OTA
-// rollback notice (App.tsx) and the data-loading error (ScienceGrid.tsx). The
+// rollback notice (App.tsx) and the data-loading error (LoadFailureNotice, below). The
 // action appears only when a feedback address exists; it copies + opens the
 // pre-filled email synchronously inside the tap (§15g), then closes.
 export default function ReportNotice({ open, title, message, subject, details, onClose }: Props) {
@@ -30,6 +30,21 @@ export default function ReportNotice({ open, title, message, subject, details, o
           ? { label: APP.ar.report, onClick: () => { copyAndEmailReport(subject, details); onClose() } }
           : undefined
       }
+    />
+  )
+}
+
+// The data-loading failure's details, with the report action: opened from the grid's notice
+// (ScienceGrid.tsx) and from the bottom bar's data sign while the saved copy is shown (OSRow.tsx).
+export function LoadFailureNotice({ failure, open, onClose }: { failure: { message: string; detail: string }; open: boolean; onClose: () => void }) {
+  return (
+    <ReportNotice
+      open={open}
+      title={APP.ar.loadError}
+      message={failure.message}
+      subject={APP.ar.reportDataLoad}
+      details={`${failure.message}\n\n${failure.detail}`}
+      onClose={onClose}
     />
   )
 }

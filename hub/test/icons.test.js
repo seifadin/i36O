@@ -106,6 +106,7 @@ const SAME_WORDS = [
 // Meanings that read alike but are different on purpose, each with its reason. An entry that
 // no longer reads alike (renamed, removed) fails too, so the list stays true.
 const DISTINCT = [
+  ['available', 'online', 'available: the app\'s data is fresh from its source (database-check); online: the device has a connection (globe-check)'],
   ['unavailable', 'offline', 'unavailable: the data source can\'t be reached while the device is online (database-x); offline: the device has no connection (globe-x)']
 ];
 
@@ -156,6 +157,7 @@ test('icons: the meaning checks report a shared icon, a reordered or reworded tw
   assert.deepEqual(sharedIcons(flatMeanings({ close: 'x', theme: { dark: 'x', light: 'sun' } })), ['x: close, theme.dark']);
   const twins = flatMeanings({ openFailed: 'a', failedOpen: 'b', deleteItem: 'c', removeItem: 'd', bookmark: 'e', bookmarks: 'f', zoomIn: 'g', zoomOut: 'h' });
   assert.deepEqual(nearMeanings(twins, []).near, ['failedOpen / openFailed', 'deleteItem / removeItem', 'bookmark / bookmarks']);
-  assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a', offline: 'b' })), { near: [], unused: [] });
-  assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a' })).unused, ['offline / unavailable']);
+  const listed = [['unavailable', 'offline', 'a reason']];
+  assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a', offline: 'b' }), listed), { near: [], unused: [] });
+  assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a' }), listed).unused, ['offline / unavailable']);
 });

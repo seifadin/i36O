@@ -80,7 +80,7 @@ test('createStore: JSON under the prefix; missing, empty or broken values give t
 test('the saved names: the app\'s and the Reader link\'s, as devices hold them', () => {
   assert.deepEqual({ ...APP_KEYS }, {
     privacy: 'i360Privacy', otaFailureSeen: 'i360OtaFailureSeen', feedbackMailto: 'i360FeedbackMailto',
-    cacheSciences: 'i360CacheSciences', cacheQuran: 'i360CacheQuran',
+    cacheSciences: 'i360CacheSciences', cacheQuran: 'i360CacheQuran', cacheResource: 'i360CacheResource',
     edition: 'i360Edition', version: 'i360Version', revision: 'i360Revision'
   });
   assert.ok(Object.isFrozen(APP_KEYS));

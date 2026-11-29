@@ -8,6 +8,8 @@ import CircleQuestionMark from 'lucide-react/icons/circle-question-mark'
 import CircleSlash from 'lucide-react/icons/circle-slash'
 import CircleX from 'lucide-react/icons/circle-x'
 import Coffee from 'lucide-react/icons/coffee'
+import DatabaseCheck from 'lucide-react/icons/database-check'
+import DatabaseX from 'lucide-react/icons/database-x'
 import EllipsisVertical from 'lucide-react/icons/ellipsis-vertical'
 import Globe from 'lucide-react/icons/globe'
 import Keyboard from 'lucide-react/icons/keyboard'
@@ -46,6 +48,8 @@ export const ICON = {
   invalid: CircleExclamationPoint,
   notFound: CircleQuestionMark,
   openFailed: CircleX,
+  available: DatabaseCheck,
+  unavailable: DatabaseX,
   badIcon: CircleSlash,
   collapsed: ChevronLeft,
   expanded: ChevronDown,

@@ -14,25 +14,13 @@ import { deviceStore } from '@/lib/deviceStorage'
 import { hasChanged, commitBaseline } from '@/lib/changeBaseline'
 import { isNetworkFailure } from '@/lib/startupHealth'
 import { APP } from '@i360/locales'
-
-
-// A missing or unreadable cache is treated as absent: a fresh fetch.
-function loadCached<T>(cacheKey: string): T[] | null {
-  const cached = deviceStore.get<T[] | null>(cacheKey, null)
-  return Array.isArray(cached) ? cached : null
-}
-
-// deviceStore.set() already swallows storage errors (full/unavailable) — the
-// next mount just refetches.
-function saveCached<T>(cacheKey: string, data: T[]): void {
-  deviceStore.set(cacheKey, data)
-}
+import { loadCached, saveCached, saveResource, savedCopy } from '@/lib/savedData'
 
 
 // Small persisted copy of the feedback mailto: link. ErrorBoundary sits above
 // DataCacheProvider (main.tsx), so it reads localStorage directly; this key
 // works even if the full Sciences cache didn't survive or this session's fetch
-// hasn't finished. Sourced from i360dbs (i360dbc is never cached). Written on
+// hasn't finished. Sourced from i360dbs (not from the saved i360dbc). Written on
 // every successful Sciences load (APP_KEYS.feedbackMailto).
 
 function cacheFeedbackMailto(sciences: Science[]): void {
@@ -90,6 +78,23 @@ async function resolveCached<T>(
   return fresh
 }
 
+// Staged icon preloading by tier (§14e): preloading every icon at once (~50
+// dynamic imports) blocked the main thread for ~1–1.8 s at load, though only
+// Major icons are visible before a tap. Major loads now; Intermediate, then
+// Minor, at idle time — not lazily per tap, which would bring back the burst
+// of requests on a category's first tap. Best-effort: if the loader chunk
+// itself can't load, DynamicIcon's per-icon fallback still draws something.
+function preloadIconsFor(sciences: Science[]): void {
+  import('@/lib/iconsLoader').then(({ preloadIcons, scheduleIdle }) => {
+    const tiers = collectIconNamesByTier(sciences)
+    preloadIcons(tiers.major)
+    scheduleIdle(() => {
+      preloadIcons(tiers.intermediate)
+      scheduleIdle(() => { preloadIcons(tiers.minor) })
+    })
+  }).catch(() => {})
+}
+
 interface ChangeFlags {
   editionChanged: boolean
   versionChanged: boolean
@@ -121,6 +126,9 @@ interface DataCacheContextType {
   error: string | null
   lastFailure: LoadFailure | null
   isRetrying: boolean
+  // Loading failed and the saved copy is shown (savedData.ts): the app works, but isn't fresh.
+  // `error` and `lastFailure` stay set meanwhile, so update health still waits for a real load.
+  usingSavedCopy: boolean
   findExegesisUrl: (chapter: number, verse: number) => string | null
 }
 
@@ -138,6 +146,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isRetrying, setIsRetrying] = useState(false)
+  const [usingSavedCopy, setUsingSavedCopy] = useState(false)
   const [lastFailure, setLastFailure] = useState<LoadFailure | null>(null)
 
   useEffect(() => {
@@ -145,6 +154,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
     let retryTimer: ReturnType<typeof setInterval> | null = null
     let isFetching = false
     let hasAttempted = false
+    let showingCopy = false   // the saved copy is on screen (set once, until a real load)
 
     // Session-level retry on top of fetchWithRetry (§14): a transient failure once
     // broke loading for the whole session (on Android, reopening is usually a
@@ -164,11 +174,13 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
       setLoading(true)
 
       let stage = 'i360dbc'
+      let freshResource: Resource | null = null
       try {
         // i360dbc — always fetched fresh (small, cheap), drives all change checks
         const resources = await fetchResources()
         const globalResource = resources[0] ?? null
         if (cancelled) return
+        freshResource = globalResource
         setResource(globalResource)
         cacheMdReader(globalResource)
 
@@ -191,30 +203,11 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
         for (const b of BASELINES) commitBaseline(b.key, globalResource?.[b.field])
         setChangeFlags(flags)
         setLastFailure(null)
+        saveResource(globalResource)
+        showingCopy = false
+        setUsingSavedCopy(false)
 
-        // Staged icon preloading by tier (§14e): preloading every icon at once (~50
-        // dynamic imports) blocked the main thread for ~1–1.8 s at load, though only
-        // Major icons are visible before a tap. Major loads now; Intermediate, then
-        // Minor, at idle time — not lazily per tap, which would bring back the burst
-        // of requests on a category's first tap.
-        import('@/lib/iconsLoader').then(({ preloadIcons, scheduleIdle }) => {
-          const tiers = collectIconNamesByTier(freshSciences)
-
-          preloadIcons(tiers.major)
-
-          scheduleIdle(() => {
-            preloadIcons(tiers.intermediate)
-            scheduleIdle(() => {
-              preloadIcons(tiers.minor)
-            })
-          })
-        })
-          // Best-effort, matching preloadIcons' own internal stance — if
-          // this chunk fetch itself fails (e.g. network drops right after
-          // data resolved from localStorage cache), DynamicIcon's per-icon
-          // fallback still handles rendering; an unhandled rejection here
-          // would only add console noise, never a functional difference.
-          .catch(() => {})
+        preloadIconsFor(freshSciences)
 
         // Success — clear any retry cycle that was running
         if (retryTimer) {
@@ -229,6 +222,17 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
             detail: `${stage}: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`,
             network: isNetworkFailure(err),   // for the OTA safety net (useOtaHealth.ts)
           })
+          // The saved copy, if there is one, keeps the app usable meanwhile — no change notices,
+          // no new baselines (nothing fresh arrived); the retries go on and a real load replaces it.
+          const copy = showingCopy ? null : savedCopy(freshResource)
+          if (copy) {
+            showingCopy = true
+            setResource(copy.resource)
+            setSciences(copy.sciences)
+            setQuran(copy.quran)
+            setUsingSavedCopy(true)
+            preloadIconsFor(copy.sciences)
+          }
           if (!retryTimer) {
             retryTimer = setInterval(() => {
               if (!cancelled) void init()
@@ -257,8 +261,8 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
   )
 
   const value = useMemo(
-    () => ({ resource, sciences, changeFlags, loading, error, lastFailure, isRetrying, findExegesisUrl }),
-    [resource, sciences, changeFlags, loading, error, lastFailure, isRetrying, findExegesisUrl]
+    () => ({ resource, sciences, changeFlags, loading, error, lastFailure, isRetrying, usingSavedCopy, findExegesisUrl }),
+    [resource, sciences, changeFlags, loading, error, lastFailure, isRetrying, usingSavedCopy, findExegesisUrl]
   )
 
   return (

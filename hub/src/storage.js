@@ -42,6 +42,7 @@ export const APP_KEYS = Object.freeze({
   feedbackMailto: 'i360FeedbackMailto',  // the report address, for the crash screen (dataCache.tsx)
   cacheSciences: 'i360CacheSciences',    // the sciences, kept between starts (dataCache.tsx)
   cacheQuran: 'i360CacheQuran',          // the exegesis index, kept between starts (dataCache.tsx)
+  cacheResource: 'i360CacheResource',    // the settings (i360dbc), used only when loading fails (savedData.ts)
   edition: 'i360Edition',                // the last i360dbc Edition, Version and Revision seen
   version: 'i360Version',                // (dataCache.tsx: a change shows its notice)
   revision: 'i360Revision'

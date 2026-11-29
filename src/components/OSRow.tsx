@@ -11,6 +11,7 @@ import { detectOS, isDesktop, resolveEffectiveOS } from '@/hooks/usePlatform'
 import { useBriefly } from '@/hooks/useBriefly'
 import { AndroidIcon, AppleIcon, GoogleIcon, HuaweiIcon } from './BrandIcons'
 import Dialog from './Dialog'
+import { LoadFailureNotice } from './ReportNotice'
 import { APP } from '@i360/locales'
 
 const T = APP.ar
@@ -44,6 +45,46 @@ function useSharedChoices() {
 //
 // OS_WebToggle: switch + label, always visible, always interactive (all platforms).
 // MobileServicesToggle: visible only when useWeb === false.
+
+// The bar's floating note above an item: on hover (desktop) or briefly after a tap (phones have
+// no hover). aria-hidden: the item itself carries the same words as its name. Inside a
+// `group relative` parent.
+function BarTooltip({ text, show, align = 'center' }: { text: string; show: boolean; align?: 'center' | 'left' }) {
+  return (
+    <Popup as="span" aria-hidden="true" className={`pointer-events-none absolute -top-7 whitespace-nowrap px-sm py-xs text-base text-brand-blue transition-opacity group-hover:opacity-100 ${
+      align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
+    } ${
+      show ? 'opacity-100' : 'opacity-0'
+    }`}>
+      {text}
+    </Popup>
+  )
+}
+
+// The data sign, always on the bar (as the Reader's connection sign): loading, fresh
+// (database-check, green) or the saved copy shown because loading failed (database-x, red).
+// A tap shows its note; on the red sign it opens the failure's details and report instead.
+function DataSign() {
+  const { loading, lastFailure, usingSavedCopy } = useDataCache()
+  const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const failed = usingSavedCopy || lastFailure !== null
+  const state = failed ? 'saved' : loading ? 'loading' : 'fresh'
+  const text = state === 'saved' ? (usingSavedCopy ? T.dataSaved : T.loadError) : state === 'loading' ? T.loading : T.dataFresh
+  const Icon = state === 'saved' ? ICON.unavailable : state === 'loading' ? ICON.loading : ICON.available
+  const colour = state === 'saved' ? 'text-brand-danger' : state === 'loading' ? 'text-brand-muted animate-spin' : 'text-brand-quran'
+  return (
+    <span className="group relative flex items-center">
+      <GhostButton icon={<Icon className={colour} />} aria-label={text}
+        onClick={() => { if (failed) setDetailsOpen(true); else flashTooltip(true) }} />
+      <BarTooltip text={text} show={showTooltip} />
+      {lastFailure && (
+        <LoadFailureNotice failure={usingSavedCopy ? { ...lastFailure, message: T.dataSaved } : lastFailure}
+          open={detailsOpen} onClose={() => setDetailsOpen(false)} />
+      )}
+    </span>
+  )
+}
 
 function ToggleItem({
   active,
@@ -134,13 +175,7 @@ function ToggleItem({
         <span className="text-brand-blue" aria-hidden="true">
           {icon}
         </span>
-        <Popup as="span" aria-hidden="true" className={`pointer-events-none absolute -top-7 whitespace-nowrap px-sm py-xs text-base text-brand-blue transition-opacity group-hover:opacity-100 ${
-          tooltipAlign === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
-        } ${
-          showTooltip ? 'opacity-100' : 'opacity-0'
-        }`}>
-          {ariaLabel}
-        </Popup>
+        <BarTooltip text={ariaLabel} show={showTooltip} align={tooltipAlign} />
       </span>
     </div>
   )
@@ -236,6 +271,7 @@ export default function OSRow() {
         <GhostButton className="numerals-btn" label={i360Theme.numeralsLabel(numerals)} data-i360-digits="keep" onClick={() => { i360Theme.cycleNumerals() }}>
           {i360Theme.NUMERALS_SAMPLE[numerals]}
         </GhostButton>
+        <DataSign />
       </ToolbarStart>
 
       {/* Middle — real Android: the original binary Google/Huawei switch */}
