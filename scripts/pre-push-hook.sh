@@ -136,7 +136,7 @@ submit_to_stores() {
 
 # After a real submission: PATCH i360dbc's Version in Baserow from the release state file,
 # with the write-capable BASEROW_WRITE_KEY (never VITE_-prefixed: it would ship in the
-# bundle; README.md). Never aborts the push: a failure prints the value for manual entry.
+# bundle; docs/CONTRIBUTING.md). Never aborts the push: a failure prints the value for manual entry.
 update_baserow_version() {
   local baserow_version_string
   baserow_version_string=$(node -p "require('$STATE_FILE').baserowVersionString")

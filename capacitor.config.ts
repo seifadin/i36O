@@ -22,7 +22,7 @@ const config: CapacitorConfig = {
     },
     // OtaKit: the plugin's recommended policies. appReadyTimeout must outlast one full data load
     // (dataSource.ts's fetchWithRetry); App.tsx's notifyAppReady() pairs with it.
-    // ⚠️ `channel` only when OTA_CHANNEL is set (test builds: ARCHITECTURE.md §9, Test builds); a
+    // ⚠️ `channel` only when OTA_CHANNEL is set (test builds: docs/CONTRIBUTING.md, Test builds); a
     // real build omits the key — never the string "base". runtimeVersion: ARCHITECTURE.md §10.
     OtaKit: {
       appId: '423c89c7-e4c3-40e9-891a-e9f6bfe27386',

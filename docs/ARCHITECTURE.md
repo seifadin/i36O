@@ -2,7 +2,7 @@
 
 How the system is built as it stands today: the app, the pages inside it, the Workers, the data, the release pipeline and how phones update. Each fact is written here once; values that live in code are named by their constant and file, never copied.
 
-What the project is, and how to work on it: [README.md](../README.md). What was released: [CHANGELOG.md](../CHANGELOG.md).
+What the project is: [README.md](../README.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md). What was released: [CHANGELOG.md](../CHANGELOG.md).
 
 ## Contents
 1. [The system at a glance](#1-the-system-at-a-glance)
@@ -98,7 +98,7 @@ flowchart LR
 
 - **One app, four ways in.** One codebase is the web app and, through Capacitor, the Android (Google Play and Huawei AppGallery) and iOS apps. The installed apps carry the web bundle and take newer bundles over the air from OtaKit (§10).
 - **One site.** The app and the three pages inside it (Daily Reflection `/day`, the Reader `/md`, the CSE `/cse`) are served from one Firebase Hosting site, so they share their saved settings (theme, numerals): browser storage belongs to a site, and `web.app` is a public suffix, so separate sites never could. Its address is `APP_ORIGIN` in `hub/src/sites.js`; the site and project are named in `firebase.json` and `.firebaserc`.
-- **Forwarders.** Every earlier address forwards with a 301, keeping the path and query: the whole-site forwarders (`SITE_FORWARDERS`) to the same path on the app's site, each tool forwarder (`TOOL_FORWARDERS`) to its page, and old book paths (`OLD_BOOK_PATHS`) to `lib`. All are in `hub/src/sites.js` and `hub/firebase.json`, deployed apart from the app (README).
+- **Forwarders.** Every earlier address forwards with a 301, keeping the path and query: the whole-site forwarders (`SITE_FORWARDERS`) to the same path on the app's site, each tool forwarder (`TOOL_FORWARDERS`) to its page, and old book paths (`OLD_BOOK_PATHS`) to `lib`. All are in `hub/src/sites.js` and `hub/firebase.json`, deployed apart from the app (CONTRIBUTING.md).
 - **Workers**, each with its own config in `hub/`:
   - `theme` (`theme/wrangler.jsonc`) — files only: the shared stylesheet, the theme loader, the fonts (§4).
   - `dar-hijri` (`hijri/wrangler.jsonc`) — the Hijri date (§8).
@@ -121,7 +121,7 @@ flowchart LR
 - **Firebase:** the app's site and the forwarders are in one project (`.firebaserc`, `firebase.json`; the forwarders' targets in `hub/.firebaserc` and `hub/firebase.json`, the old address's target in its own project). ⚠️ A site can't move between projects, and a deleted site ID can never be reused — never delete one. The preview channel is on the app's site. Firebase is hosting only (no Auth, FCM or Analytics), so the preview deploy's "Unable to add channel domain to Firebase Auth" warning is harmless.
 - `hub/test/sites.test.js` checks `firebase.json` and `.firebaserc` against `sites.js`: every forwarder in both, `/` and `^/(.+)$` going 301 to the right place, old book paths going to `lib`'s `books/`.
 - **Outside the repo:** GitHub Pages is served from the orphan branch `pages` (a forwarding page to the app: refresh + `location.replace` + canonical; `.nojekyll`), committed and pushed with `--no-verify` (that branch has no `scripts/`); its address follows the repo's name, and GitHub doesn't forward Pages addresses. A short Cloudflare Pages address forwards with a 302 (`_redirects`), kept 302 so it stays free to repoint.
-- **The repo's settings:** default branch `vite` (the one permanent branch; `MS5` holds the AppGyver archive); secret scanning with push protection; Dependabot alerts; CodeQL default setup for JavaScript/TypeScript, GitHub Actions and Ruby (Java/Kotlin and Swift off: they can't autobuild a Capacitor project). Never create a repo named after an earlier name of this one: GitHub forwards the old name only while it's free. The repo's secrets are those the scheduled workflows need.
+- **The repo's settings:** default branch `vite` (the one permanent branch; `MS5` holds the AppGyver archive); secret scanning with push protection; private vulnerability reporting (with a daily limit; [SECURITY.md](SECURITY.md)); Dependabot alerts; CodeQL default setup for JavaScript/TypeScript, GitHub Actions and Ruby (Java/Kotlin and Swift off: they can't autobuild a Capacitor project). Never create a repo named after an earlier name of this one: GitHub forwards the old name only while it's free. The repo's secrets are those the scheduled workflows need.
 
 ## 2. The repo
 
@@ -243,7 +243,7 @@ flowchart TD
 - **The theme site** (`hub/theme/site/`, served by the `theme` Worker): `theme.css` (every colour per theme — light, sepia, dark — and every size, set once), `theme-loader.js` (the two shared choices, theme and numerals), the fonts. Every page and the app read it live; each carries built-in colours for a first visit offline. A light colour change also changes the app; its fallbacks in `tailwind.config.ts` and `page-chrome.css` follow it (checked by tests).
 - **Values by name only.** Pages and the app use the theme's variables (`--i360-…`), never a fixed colour, size or speed — `hub/test/no-hardcoded.test.js` fails on one. ⚠️ A colour at part strength is its own theme colour (written per theme), never `color-mix()` in a page: the oldest build targets drop such a declaration whole.
 - **Sizes:** the theme's steps only — text, line heights (reading / interface), spacing, corners, shadows, icon sizes, the content width, speeds, layers; fixed sizes only for components (each listed with its reason in the guard); nothing tappable below the smallest text size.
-- **Fonts:** Amiri and Amiri Quran, self-hosted on the theme site, every face with `font-display: block`. Updated by the monthly check and its command (README).
+- **Fonts:** Amiri and Amiri Quran, self-hosted on the theme site, every face with `font-display: block`. Updated by the monthly check and its command (CONTRIBUTING.md).
 - **One toolbar** for every page and the app's bottom bar, in `hub/src/page-chrome.css`; its height is the theme's `--i360-toolbar-h`. The Reader's bar folds by measurement (`fittingToolbar`). On every bar the settings come first: ⋮ (where a page has one), theme, numerals.
 - **One safe-area rule** (`page-chrome.css`): content keeps clear of each screen edge by its inset plus one shared gap.
 
@@ -519,7 +519,7 @@ flowchart TD
   manual --> xc
 ```
 
-- **Every push goes through the hooks**, installed once per clone (README). Only the `vite` branch goes past the change check; a push that only deletes refs (a tag, a branch) passes untouched.
+- **Every push goes through the hooks**, installed once per clone (CONTRIBUTING.md). Only the `vite` branch goes past the change check; a push that only deletes refs (a tag, a branch) passes untouched.
 - **The commit hook** (`scripts/pre-commit-hook.sh`): a commit with a `hub/` or `src/` file gets the hub build's output added (the built pages, `hub/COMPONENTS.md`), because the push never builds them — what is committed is what ships. It skips the build, with a warning, while those folders hold changes left out of the commit; a failing build stops the commit. A staged native file (`NATIVE_PATTERN`, `scripts/native-pattern.sh`) brings the version and what's-new questions.
 - **The push hook** (`scripts/pre-push-hook.sh`): ⚠️ automatic for what nobody sees, asked for what users see; checks stop the push, releases only warn. Tests first; then each Worker whose fingerprint differs from what users have is checked. The preview deploys automatically; then **one question** releases everything that differs — the Workers, the web and the phones — so nothing users receive drifts apart; when nothing differs (a comment-only change), there is no question. A native change brings its own store and OTA questions. ⚠️ Nothing inside the hook runs `git push`.
 
@@ -536,7 +536,7 @@ The minimum native versions: Android's `minSdkVersion` (`android/variables.gradl
 
 ### The hooks in detail
 
-- **Install** once per clone as a two-line shim that runs the tracked script (README), so later edits apply without re-copying. `release-to-otakit.sh` and Xcode Cloud's scripts run from the repo, so commit + push is their update path.
+- **Install** once per clone as a two-line shim that runs the tracked script (CONTRIBUTING.md), so later edits apply without re-copying. `release-to-otakit.sh` and Xcode Cloud's scripts run from the repo, so commit + push is their update path.
 - **Version numbers:** the commit hook asks for a version only when a staged file matches `NATIVE_PATTERN` with more than comments changed (`android/`, `ios/`, `capacitor.config.ts`, `ota-timing.json`, the root `package.json` / lock); it bumps `package.json`, re-stages it and writes the pending release record (`.git/i360-pending-release.json`, with the Gregorian and Hijri dates and the what's-new text, used for both stores). `q` cancels at once. JS-only work never asks — a version question during JS-only work means something native slipped in. Android's `versionName` comes from `package.json` and its `versionCode` is the build time as `yyyyDDDHH` (`android/app/build.gradle`); iOS the same by a Run Script (`PlistBuddy`), with user-script sandboxing off for the App target so it can write `Info.plist`. At store submission the push hook writes the version and dates to `i360dbc.Version`; versions are compared with `sort -V` (the commit hook).
 - **A dev tool added to the app** touches `package.json`, which is native-relevant: expect the version question (answer `q`) and the store question (`n`).
 - **What users have: the fingerprints** (`hub/scripts/fingerprint.js`). A target — each Worker in `hub/scripts/workers.js`, the web, the phones — is released only when its fingerprint differs from the one in its `released/<target>` tag: the same for two versions that differ only in comments or spacing (what counts: the script's header). The web's covers `dist/`; the phones', `dist/` without the screenshots. A release moves its tag to the pushed commit; a declined or failed one doesn't, so the next push offers it again. The tags are fetched at the start of the hook and pushed after git's own push. Fixed settings (the preview channel and its lifetime, the Fastlane lanes, the store notes folders) are named once at the top of the hook; the two it shares with `release-to-otakit.sh` (the tag prefix, the screenshots folder), once in `scripts/release-settings.sh`. A phone binary can't be built and compared here (iOS isn't built on Linux; Android's builds differ each time), so native files are compared as sources instead: a change to them in comments only (`hub/scripts/native-cosmetic.js`; what counts: its header) asks neither the version question (commit hook) nor the store question (push hook); any doubt asks. Limit: Xcode Cloud's GitHub access is read-only, so an OTA release from there can't move `released/phones`; the hook may then offer phones again, and that release repeats the same bundle.
@@ -546,16 +546,6 @@ The minimum native versions: Android's `minSdkVersion` (`android/variables.gradl
 - **The exec bit** of Xcode Cloud's scripts is checked and fixed by `scripts/fix-ci-scripts-exec-bit.sh` (the commit hook first, the push hook as a safety net).
 - **One OTA safeguard:** Android and iOS share OtaKit's one channel (one `dist/`), so every release path (the hook, `deploy_apple` on the Mac VM, Xcode Cloud's `ci_post_xcodebuild.sh`) goes through `release-to-otakit.sh`. It skips when the phones' fingerprint of `dist/` equals the one in `released/phones`; after a release outside the hook it moves that tag and pushes it, best-effort. A fingerprint or tag it can't read releases rather than skips. In Xcode Cloud it fingerprints with the app's packages, so the app pins the hub's exact esbuild (`package.json`; `hub/test/fingerprint.test.js` checks both lockfiles match). Re-releasing an unchanged bundle by hand skips the script (it would skip): build, strip the screenshots, `otakit upload --release` with the channel unset.
 - ⚠️ **Any manual `firebase deploy` follows a fresh `npm run build`.**
-
-### Test builds
-
-```
-npm run build
-OTA_CHANNEL=development npx cap sync android     # or: ios
-cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fastlane ios build_release
-```
-
-⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed — so forgetting it can only test against the real channel, never ship a real release on the development one. Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
 
 ### Stores and Xcode Cloud
 
@@ -595,5 +585,4 @@ flowchart TD
 - **Workers Logs** on `dar-hijri` and `quran`, invocation logs off (their `wrangler.jsonc`). ⚠️ Never log anything about the requester — address, headers, query or body.
 - **Check fonts** (`.github/workflows/check-fonts.yml`, monthly) fails on purpose when a newer font exists.
 - **Dependency alerts:** Dependabot, with a known set kept open on purpose.
-
-- **The known alerts:** a few moderate, build-time advisories are kept open on purpose as reminders — never shipped; most wait for Tailwind 4 (Tailwind 3's build chain), the rest for Capacitor's CLI and ESLint's `minimatch`. So the push banner shows a fixed count; a higher one means a new alert to look at. ⚠️ Never `npm audit fix --force` (it would force Tailwind 4).
+  ⚠️ Never `npm audit fix --force`: it upgrades packages past the chosen versions, likely breaking the app.
