@@ -35,10 +35,17 @@ LOCAL_REF=""
 REMOTE_SHA=""
 LOCAL_SHA=""
 while read -r local_ref local_sha _remote_ref remote_sha; do
+  # A deleted ref (an all-zero local sha) has nothing to check, build or release.
+  [[ $local_sha =~ ^0+$ ]] && continue
   LOCAL_REF="$local_ref"
   LOCAL_SHA="$local_sha"
   REMOTE_SHA="$remote_sha"
 done
+
+# Only deletions in this push: let it through untouched.
+if [ -z "$LOCAL_REF" ]; then
+  exit 0
+fi
 
 BRANCH="${LOCAL_REF#refs/heads/}"
 

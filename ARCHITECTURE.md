@@ -519,7 +519,7 @@ flowchart TD
   manual --> xc
 ```
 
-- **Every push goes through the hooks**, installed once per clone (README). Only the `vite` branch goes past the change check.
+- **Every push goes through the hooks**, installed once per clone (README). Only the `vite` branch goes past the change check; a push that only deletes refs (a tag, a branch) passes untouched.
 - **The commit hook** (`scripts/pre-commit-hook.sh`): a commit with a `hub/` or `src/` file gets the hub build's output added (the built pages, `hub/COMPONENTS.md`), because the push never builds them — what is committed is what ships. It skips the build, with a warning, while those folders hold changes left out of the commit; a failing build stops the commit. A staged native file (`NATIVE_PATTERN`, `scripts/native-pattern.sh`) brings the version and what's-new questions.
 - **The push hook** (`scripts/pre-push-hook.sh`): ⚠️ automatic for what nobody sees, asked for what users see; checks stop the push, releases only warn. Tests first; then each Worker whose fingerprint differs from what users have is checked. The preview deploys automatically; then **one question** releases everything that differs — the Workers, the web and the phones — so nothing users receive drifts apart; when nothing differs (a comment-only change), there is no question. A native change brings its own store and OTA questions. ⚠️ Nothing inside the hook runs `git push`.
 
