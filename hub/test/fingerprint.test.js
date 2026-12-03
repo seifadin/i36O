@@ -103,3 +103,10 @@ test('the Worker table: every row is complete and points at real owners', async 
     assert.match(await workerFingerprint(w), /^[0-9a-f]{64}$/);
   }
 });
+
+test("the app's esbuild is the hub's: release-to-otakit.sh fingerprints with the app's packages", () => {
+  const esbuildIn = (lock) => JSON.parse(readFileSync(join(HUB, lock), 'utf8')).packages['node_modules/esbuild']?.version;
+  const hub = esbuildIn('package-lock.json');
+  assert.ok(hub, 'the hub locks esbuild');
+  assert.equal(esbuildIn('../package-lock.json'), hub, 'set the app\'s esbuild (package.json devDependencies) to the hub\'s exact version');
+});

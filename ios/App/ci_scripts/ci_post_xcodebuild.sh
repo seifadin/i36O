@@ -29,6 +29,6 @@ npm install -g @otakit/cli@1.4.0
 # build only copies it into the app), so nothing is rebuilt here.
 cd ../../..
 
-# The one OTA release path (scripts/release-to-otakit.sh, ARCHITECTURE.md §9), which also skips when nothing
-# web-relevant changed since the last release. || true: a failed release never fails the build.
+# The one OTA release path (scripts/release-to-otakit.sh, ARCHITECTURE.md §9), which also skips when the phones
+# already have this bundle. || true: a failed release never fails the build.
 bash scripts/release-to-otakit.sh || true

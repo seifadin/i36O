@@ -19,12 +19,12 @@ set -e
 # Fixed settings, named once.
 PREVIEW_CHANNEL="pwa-test"                   # the Firebase preview channel
 PREVIEW_EXPIRES="30d"                        # its lifetime (Firebase's maximum)
-SCREENSHOTS_DIR="assets/screenshots"         # in dist/: for the web manifest only
 FASTLANE_GOOGLE_LANE="deploy_google"
 FASTLANE_HUAWEI_LANE="deploy_huawei"
 GOOGLE_NOTES_DIR="android/fastlane/metadata/android/ar/changelogs"   # Fastlane supply's layout
 HUAWEI_NOTES_DIR="android/fastlane/metadata/huawei/ar"               # read by the Huawei plugin
-RELEASED_TAG="released"                      # released/<target>: what users last received
+# RELEASED_TAG and SCREENSHOTS_DIR, shared with release-to-otakit.sh.
+source "$(git rev-parse --show-toplevel)/scripts/release-settings.sh"
 
 # The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
 source "$(git rev-parse --show-toplevel)/scripts/prompt.sh"
@@ -181,7 +181,6 @@ fi
 git fetch -q origin "+refs/tags/$RELEASED_TAG/*:refs/tags/$RELEASED_TAG/*" 2>/dev/null \
   || echo "  (Could not fetch the $RELEASED_TAG/ tags — using this clone's copies.)"
 released_fingerprint() { git for-each-ref --format='%(contents:subject)' "refs/tags/$RELEASED_TAG/$1"; }
-released_commit() { git rev-parse -q --verify "refs/tags/$RELEASED_TAG/$1^{commit}" 2>/dev/null || true; }
 TAGS_TO_PUSH=()
 mark_released() {   # <target> <fingerprint>
   if git tag -f -a "$RELEASED_TAG/$1" -m "$2" "${LOCAL_SHA:-HEAD}" >/dev/null 2>&1; then
@@ -199,32 +198,6 @@ push_released_tags() {
     git push --no-verify --force origin "$@"' "$PPID" "${TAGS_TO_PUSH[@]}" >/dev/null 2>&1 </dev/null &
   echo "  (The ${TAGS_TO_PUSH[*]#refs/tags/} tag(s) will be pushed once this push has finished.)"
 }
-
-# Files changed since a target's last release (its tag's commit), added to this push's own
-# list; with no tag, or a commit git can't diff, the target counts as changed ("UNKNOWN").
-changed_since_release() {   # <target>
-  local base
-  base=$(released_commit "$1")
-  if [ -z "$base" ] || [ -z "$LOCAL_SHA" ] || ! git diff --name-only "$base" "$LOCAL_SHA" 2>/dev/null; then
-    echo "UNKNOWN"
-  fi
-}
-
-# Could the web or the phones' bundle differ from what users have? Exclusion lists shared with
-# release-to-otakit.sh (scripts/ota-relevant-pattern.sh); any_file_outside() is called inside
-# `if`, as a bare exit 1 would trip set -e. A hint for whether to build: the fingerprints decide.
-source "$(git rev-parse --show-toplevel)/scripts/ota-relevant-pattern.sh"
-WEB_SINCE=$(changed_since_release web)
-PHONES_SINCE=$(changed_since_release phones)
-DEPLOY_NEEDED=false
-if [ "$DIFF_UNKNOWN" = true ] || [ "$WEB_SINCE" = "UNKNOWN" ] \
-  || any_file_outside "$HOSTING_UNAFFECTED_PATTERN" "$CHANGED_FILES"$'\n'"$WEB_SINCE"; then
-  DEPLOY_NEEDED=true
-fi
-OTA_RELEVANT=false
-if [ "$PHONES_SINCE" = "UNKNOWN" ] || any_file_outside "$OTA_UNAFFECTED_PATTERN" "$CHANGED_FILES"$'\n'"$PHONES_SINCE"; then
-  OTA_RELEVANT=true
-fi
 
 # --- Hub tests (ARCHITECTURE.md §9): when hub/ changes (or the list is unknown), `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
@@ -344,34 +317,25 @@ publish_worker() {   # <row of WORKER_ROWS>
   fi
 }
 
-# Build once, for the fingerprints, the deploys and OTA below — when the web or the phones'
-# bundle may differ, or native (the store path needs dist/). A manual deploy still builds first
-# (ARCHITECTURE.md §9).
-BUILT=false
-if [ "$DEPLOY_NEEDED" = true ] || [ "$OTA_RELEVANT" = true ] || [ "$IS_NATIVE" = true ]; then
-  npm run build
-  BUILT=true
-else
-  echo "→ No hosting-relevant files changed since the last web release — skipping build and deploy."
-fi
+# Build every time, for the fingerprints, the deploys and OTA below: only the build shows what
+# users would receive (ARCHITECTURE.md §9). A manual deploy still builds first.
+npm run build
 
 # The web (dist/ as built) and the phones (dist/ without the PWA screenshots, as OTA ships it)
 # differ when their fingerprints differ from their released/ tags. Phones: only with a known
 # list of changes (otherwise the manual commands at the end).
 WEB_DIFFERS=false
 PHONES_DIFFER=false
-if [ "$BUILT" = true ]; then
-  if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist) \
-    || ! PHONES_FP=$(cd hub && node scripts/fingerprint.js dir ../dist --without "$SCREENSHOTS_DIR"); then
-    echo "✗ The build's fingerprints couldn't be made — push stopped: nothing was pushed or released."
-    exit 1
-  fi
-  if [ "$DEPLOY_NEEDED" = true ] && [ "$(released_fingerprint web)" != "$WEB_FP" ]; then
-    WEB_DIFFERS=true
-  fi
-  if [ "$OTA_RELEVANT" = true ] && [ "$DIFF_UNKNOWN" = false ] && [ "$(released_fingerprint phones)" != "$PHONES_FP" ]; then
-    PHONES_DIFFER=true
-  fi
+if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist) \
+  || ! PHONES_FP=$(cd hub && node scripts/fingerprint.js dir ../dist --without "$SCREENSHOTS_DIR"); then
+  echo "✗ The build's fingerprints couldn't be made — push stopped: nothing was pushed or released."
+  exit 1
+fi
+if [ "$(released_fingerprint web)" != "$WEB_FP" ]; then
+  WEB_DIFFERS=true
+fi
+if [ "$DIFF_UNKNOWN" = false ] && [ "$(released_fingerprint phones)" != "$PHONES_FP" ]; then
+  PHONES_DIFFER=true
 fi
 
 # --- Releasing to users (ARCHITECTURE.md §9). The preview deploys automatically and is a CHECK (a
@@ -448,9 +412,8 @@ else
 fi
 
 # Screenshots are for the web manifest only (Microsoft Store, ARCHITECTURE.md §9): the web already shipped
-# them; the store build and the OTA bundle reuse dist/ without them. Only when this push
-# built dist/ — never touch a dist/ built by hand.
-if [ "$BUILT" = true ] && [ -d "dist/$SCREENSHOTS_DIR" ]; then
+# them; the store build and the OTA bundle reuse dist/ without them (this push built dist/).
+if [ -d "dist/$SCREENSHOTS_DIR" ]; then
   echo "→ Stripping PWA-only screenshots from dist/ before native sync/OTA..."
   rm -rf "dist/$SCREENSHOTS_DIR"
 fi
@@ -470,10 +433,10 @@ if [ "$IS_NATIVE" = true ] || [ "$PHONES_DIFFER" = true ]; then
   fi
 fi
 
-# One OTA release (scripts/release-to-otakit.sh, which also skips when nothing changed since its
-# own last-ota-release tag); true when the phones have this bundle.
+# One OTA release (scripts/release-to-otakit.sh, which also skips when the phones already have this
+# bundle); true when the phones have it. The hook moves released/phones itself.
 release_to_phones() {
-  if I360_DEFER_TAG_PUSH_UNTIL_PID=$PPID bash scripts/release-to-otakit.sh; then
+  if I360_TAGS_BY_HOOK=1 bash scripts/release-to-otakit.sh; then
     mark_released phones "$PHONES_FP"
     return 0
   fi
