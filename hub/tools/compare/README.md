@@ -7,7 +7,7 @@ the release checks).
 
 ## Running
 
-```
+```sh
 cd hub/tools/compare
 node run.js                                # only the scripts this change needs, two at a time
 node run.js --plan                         # what it would run, and why, without running anything

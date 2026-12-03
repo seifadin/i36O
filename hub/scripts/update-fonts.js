@@ -56,7 +56,7 @@ async function updateFonts() {
       throw new Error(failed.length ? failed.join('; ') : `npm test exited with ${t.status}`);
     }
     step = 'the commit failed: ';
-    const msg = `Fonts: ${report.map((r) => `${r.family} ${r.to}${r.fontTo ? ` (${r.fontTo.replace(/^Version\s*/i, 'font ')})` : ''}`).join(', ')}`;
+    const msg = `build(look): fonts ${report.map((r) => `${r.family} ${r.to}${r.fontTo ? ` (${r.fontTo.replace(/^Version\s*/i, 'font ')})` : ''}`).join(', ')}`;
     git('add', '-A', '--', SITE_REL);
     git('commit', '-q', '-m', msg, '--', SITE_REL);
     console.log(`Fonts: committed "${msg}"`);

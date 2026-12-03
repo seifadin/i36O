@@ -4,8 +4,8 @@
 
 An Arabic-only Islamic knowledge app: apps, websites and books organised by Islamic science, in one right-to-left interface. One codebase for the web and the Android, iOS and Huawei apps.
 
-- **Web:** https://i36o.web.app/ — with the Markdown Reader (`/md/`), the book search (`/cse/`) and the Daily Reflection (`/day/`), also inside the installed app
-- **Support:** https://i36o.wordpress.com
+- **Web:** <https://i36o.web.app/> — with the Markdown Reader (`/md/`), the book search (`/cse/`) and the Daily Reflection (`/day/`), also inside the installed app
+- **Support:** <https://i36o.wordpress.com>
 - **How it's built:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the system, the repo's folders, the release pipeline
 - **Working on it:** [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — setup, commands, hooks, test builds, commits
 - **Security:** [docs/SECURITY.md](docs/SECURITY.md) — reporting a vulnerability

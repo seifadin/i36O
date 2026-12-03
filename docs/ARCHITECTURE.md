@@ -5,6 +5,7 @@ How the system is built as it stands today: the app, the pages inside it, the Wo
 What the project is: [README.md](../README.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md). What was released: [CHANGELOG.md](../CHANGELOG.md).
 
 ## Contents
+
 1. [The system at a glance](#1-the-system-at-a-glance)
 2. [The repo](#2-the-repo)
 3. [The app at runtime](#3-the-app-at-runtime)
@@ -111,7 +112,7 @@ flowchart LR
 
 | Address (constant in `hub/src/sites.js`) | What | Source |
 |---|---|---|
-| `APP_ORIGIN` | the app; `/day/`, `/md/`, `/cse/` inside it | `src/`; the hub build writes `public/day|md|cse/` |
+| `APP_ORIGIN` | the app; `/day/`, `/md/`, `/cse/` inside it | `src/`; the hub build writes `public/day\|md\|cse/` |
 | `QURAN_ORIGIN` + `/i360/` | the quran page | `hub/src/quran.src.html` → `hub/quran/site/i360/` (the `quran` Worker) |
 | `SITE_FORWARDERS`, `TOOL_FORWARDERS` | forwarders only: 301 to the app's site, path and `?…` kept | `hub/forward/404.html` + the redirects in `hub/firebase.json` |
 | `THEME_ORIGIN` | the shared theme: `theme.css`, the loader, the fonts, `botpress.css` | `hub/theme/site/` |
@@ -289,7 +290,6 @@ flowchart TD
 
 Each page is built by the hub build from `hub/src/<page>.src.html` and `hub/src/<page>/`, into the app's `public/<page>/index.html`, and reaches users with the app's web and OTA release. Inside the installed app each shows a ✕ back to the app.
 
-
 ### Daily Reflection «التأمل اليومي» (`/day`)
 
 A Quran verse with its tafsir, a hadith, prayer times for a city, a date converter and the coming year's Islamic events, with the Hijri date, in five languages (Arabic, English, Turkish, Indonesian, Urdu). Source: `hub/src/day.src.html` + `hub/src/day/main.js` (its settings in `CONFIG`); Tailwind with `hub/src/day.tailwind.js`, which offers only the theme's scales and colours.
@@ -360,7 +360,6 @@ A Botpress bot that answers from a knowledge base of Islamic books. The app only
 - **What it sets:** Botpress's colour variables (its primary and grey scales, header, bubbles, buttons, floating button, errors, scrollbar) to theme colours; Amiri, page and text colours; each message's direction by its own content (`unicode-bidi: plaintext`) at the reading line height; the box you type in at the interface line height, right-to-left while empty; headings; lists indented like the Reader's; the bot's bubble in the surface colour with a theme line; tables and code as the Reader's (code always left-to-right); the share page's top bar in the toolbar colours.
 - **Left to Botpress:** the composer's direction while typing (it follows the text), the message date and delivery mark, bubble corners and text sizes.
 
-
 ## 6. Book format
 
 The format the OCR engine exports, our own books on `lib` use, and the Reader and the CSE indexer read (`hub/src/book-format.js`, `BookFormat`). One file per book, Markdown.
@@ -376,20 +375,20 @@ The format the OCR engine exports, our own books on `lib` use, and the Reader an
 | Headings | `##` / `###` / `####`, only for text set as a heading |
 | Bold | `**…**` for text printed in bold (not added to headings) |
 | Tables | Markdown tables: header row, separator row, one row per printed row; first column = the table's first in reading order; cells verbatim, empty where the book leaves them empty; `<br>` for a line break in a cell (the only HTML besides comments). A table continuing at the top of a page gets an empty header row; short rows are padded |
-| Mind maps / trees | nested lists, one `- ` item per box, children indented two spaces, branches in reading order; a box's range and title joined by a colon |
+| Mind maps / trees | nested lists, one `-` item per box, children indented two spaces, branches in reading order; a box's range and title joined by a colon |
 | Other figures | a `[شكل]` line (`[شكل: caption]` only if one is printed — never an invented description), then its labels as a list, legend entries and scale values included; decorative pictures left out |
 | Digits | Western digits throughout; a hyphen between two numbers becomes an en dash (`22–23`) |
 | Quran quotations | `﴿…﴾ [السورة: 22–23]` in the canonical text; a partial quote corrected but not extended, with a verse number only where it reaches a verse's end; the book's own reference kept instead of ours; ۞ and ۩ taken out; a weak match left as printed with a comment. Whenever a quotation was replaced, the file ends with `<!-- نص القرآن الكريم: مشروع تنزيل — tanzil.net -->` (Tanzil's text is CC BY 3.0, verbatim copies only) |
 | Text | verbatim, diacritics exactly as printed; hadith verbatim, never completed or corrected |
 
 **How the Reader shows it:**
+
 - Each marker starts a page; text before the first marker is a page of its own; the footer shows the printed label (`ج 2 · ص 12`). `[ص ?]` becomes a placeholder page «لم تُنسخ هذه الصفحة».
 - Comments are hidden. Footnotes stay at the foot of their own page; a glued marker links to its note and back; several notes joined on one line are split again.
 - In the book format a single line break is a printed one; in other Markdown files it is a space, as standard.
 - A table's column order follows its own language (header first), whatever the book's direction; a continuation table (an empty header row added at export) shows no header; wide tables scroll sideways inside the page. Mind maps show their levels with guide lines at one text size.
 - Raw HTML, Markdown links and images are shown as plain text, never run — except a plain `<br>`; only bare `http(s)` addresses become links.
 - The old `==Start pN==` … `==End pN==` format still opens; plain Markdown with no markers opens as one page.
-
 
 ## 7. Data
 
@@ -444,6 +443,7 @@ flowchart LR
 ### The Quran data on `lib` (`hub/indexer/quran-data.js`)
 
 Written with every CSE build (the deploy replaces the whole site), under `quran/` (paths in `hub/src/quran-format.js`):
+
 - `manifest.json` (`no-cache`): tanzil's page version, each text's file and hash, the exegesis index's revision and file.
 - `t/<id>.<hash>.json`: one text verbatim with tanzil's `#` notice lines — the Quran scripts, downloaded with all of tanzil's options ticked (then identical to what its Navigator serves), and the translations of tanzil's own menu; `exegesis/<hash>.json`: the `i360dbq` rows (`exegesis.js`'s shape). Both cached a year, immutable.
 - **When texts are downloaded:** tanzil's page version is read on every run; unchanged, the texts are reused from the live build. A new version, the quarterly check (the first Friday full run of January, April, July and October), `--refresh quran` or nothing published yet → all downloaded and compared; only a changed text gets a new file (tanzil's downloads send no change headers). The exegesis is re-read only when `i360dbc.Revision` changes. A source down keeps the live build's copy; the CSE build goes on.
@@ -521,6 +521,8 @@ flowchart TD
 
 - **Every push goes through the hooks**, installed once per clone (CONTRIBUTING.md). Only the `vite` branch goes past the change check; a push that only deletes refs (a tag, a branch) passes untouched.
 - **The commit hook** (`scripts/pre-commit-hook.sh`): a commit with a `hub/` or `src/` file gets the hub build's output added (the built pages, `hub/COMPONENTS.md`), because the push never builds them — what is committed is what ships. It skips the build, with a warning, while those folders hold changes left out of the commit; a failing build stops the commit. A staged native file (`NATIVE_PATTERN`, `scripts/native-pattern.sh`) brings the version and what's-new questions.
+- **The docs checks** (in the commit hook): a staged line naming a private doc (`i360-<name>.md`) stops the commit; a staged `.md` file brings markdownlint over the hand-written docs (`.markdownlint-cli2.jsonc`) and the in-repo link check over every doc outside the books (`.markdown-link-check.json`, links between files, not anchors). Their tools are in `hub/package.json`.
+- **The commit-msg hook** (`scripts/commit-msg-hook.sh`): commitlint against `hub/.commitlintrc.json` (the allowed types and scopes); a message that fails stops the commit.
 - **The push hook** (`scripts/pre-push-hook.sh`): ⚠️ automatic for what nobody sees, asked for what users see; checks stop the push, releases only warn. Tests first; then each Worker whose fingerprint differs from what users have is checked. The preview deploys automatically; then **one question** releases everything that differs — the Workers, the web and the phones — so nothing users receive drifts apart; when nothing differs (a comment-only change), there is no question. A native change brings its own store and OTA questions. ⚠️ Nothing inside the hook runs `git push`.
 
 ### Platforms

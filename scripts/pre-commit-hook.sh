@@ -8,8 +8,8 @@
 # change released without a bump would leave OTA bundles matched to the wrong binary (ARCHITECTURE.md §9).
 # Here, not in pre-push: only pre-commit can still add the bumped package.json to the commit
 # being made. pre-push later reads the state file this writes (store submission, Baserow).
-# Never blocks a commit: 'q' (or 'cancel') skips, and pre-push then falls back to its manual
-# prompt.
+# The version question never blocks a commit: 'q' (or 'cancel') skips, and pre-push then falls
+# back to its manual prompt. The docs checks (below) do stop a commit that fails them.
 
 set -e
 
@@ -55,6 +55,44 @@ if echo "$STAGED_FILES" | grep -qE '^(hub|src)/'; then
       echo "✓ Hub build: nothing changed."
     fi
   fi
+fi
+
+# The docs checks (docs/CONTRIBUTING.md, Documentation). Public files never name a private doc:
+# the maintainer's private docs are all named i360-<name>.md, so a staged line naming one stops the
+# commit. A staged .md file brings markdownlint over the hand-written docs (.markdownlint-cli2.jsonc)
+# and the in-repo link check over every doc outside the books (.markdown-link-check.json); a
+# finding stops the commit.
+PRIVATE_NAMES=$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -vE '^\+\+\+' \
+  | grep -E 'i360-[a-z-]+\.md' || true)
+if [ -n "$PRIVATE_NAMES" ]; then
+  printf '%s\n' "$PRIVATE_NAMES" | sed 's/^/    /'
+  echo "✗ A staged line names a private doc — commit stopped. Public files never point to private ones."
+  exit 1
+fi
+if echo "$STAGED_FILES" | grep -qE '\.md$'; then
+  DOC_TOOLS="$REPO_ROOT/hub/node_modules/.bin"
+  if [ ! -x "$DOC_TOOLS/markdownlint-cli2" ] || [ ! -x "$DOC_TOOLS/markdown-link-check" ]; then
+    echo "✗ The docs checks' tools are missing: run (cd hub && npm ci), then commit again."
+    exit 1
+  fi
+  echo "→ Docs checks (markdownlint, links)..."
+  if ! LINT_LOG=$("$DOC_TOOLS/markdownlint-cli2" 2>&1); then
+    printf '%s\n' "$LINT_LOG" | grep -E ' error ' | sed 's/^/    /'
+    echo "✗ markdownlint found the above — commit stopped."
+    exit 1
+  fi
+  LINK_FAILED=false
+  while IFS= read -r DOC; do
+    if ! LINK_LOG=$("$DOC_TOOLS/markdown-link-check" -q -c .markdown-link-check.json "$DOC" 2>&1); then
+      printf '%s\n' "$LINK_LOG" | sed 's/^/    /'
+      LINK_FAILED=true
+    fi
+  done < <(git ls-files '*.md' | grep -v '^hub/library/')
+  if [ "$LINK_FAILED" = true ]; then
+    echo "✗ Dead links above — commit stopped."
+    exit 1
+  fi
+  echo "✓ Docs checks passed."
 fi
 
 IS_NATIVE=false

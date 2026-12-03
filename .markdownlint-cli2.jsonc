@@ -1,0 +1,12 @@
+// The hand-written docs markdownlint checks (the commit hook runs it when a .md file is staged).
+// Left out: generated files, the frozen records (CHANGELOG.md, docs/README-AppGyver.md) and the books.
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD060": false,
+    "MD024": { "siblings_only": true }
+  },
+  "globs": ["README.md", "docs/**/*.md", "hub/tools/compare/README.md"],
+  "ignores": ["docs/README-AppGyver.md"]
+}

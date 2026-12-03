@@ -6,7 +6,7 @@ How to work on the repo. How the system works and why: [ARCHITECTURE.md](ARCHITE
 
 Node at the version in `package.json`'s `engines`.
 
-```
+```sh
 npm ci                 # the app's packages
 npm run dev            # the app, locally
 npm test               # the app's tests (Vitest)
@@ -21,9 +21,10 @@ npm run build          # the hub pages into public/, the quran page, hub/COMPONE
 
 **Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §9](ARCHITECTURE.md#9-releasing)):
 
-```
+```sh
 printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/pre-push-hook.sh" "$@"\n' > .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/pre-commit-hook.sh" "$@"\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/commit-msg-hook.sh" "$@"\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
 ```
 
 Secrets live in `.env` (see `.env.example`). ⚠️ Never give a secret a `VITE_` prefix: that puts it into the app's bundle.
@@ -42,13 +43,21 @@ Secrets live in `.env` (see `.env.example`). ⚠️ Never give a secret a `VITE_
 
 ## Test builds
 
-```
+```sh
 npm run build
 OTA_CHANNEL=development npx cap sync android     # or: ios
 cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fastlane ios build_release
 ```
 
 ⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed — so forgetting it can only test against the real channel, never ship a real release on the development one. Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
+
+## Commits
+
+`type(scope): label`, in English ([Conventional Commits](https://www.conventionalcommits.org/)). The allowed types and scopes are in `hub/.commitlintrc.json`; the commit-msg hook checks every message against it.
+
+- **Scope:** the ARCHITECTURE.md section the change belongs to; left out when the change has none.
+- **`feat` and `fix` are written for users:** what they will notice, with Arabic interface text quoted as shown (e.g. `fix(quran): «تفسير» says when the browser blocks the new tab`). These subjects become the release notes. The other types are written for developers, and a change users can't notice is never `feat` or `fix`.
+- **The body:** only the event that prompted the change (and `implements ADR NNNN` when it does). Never how things work or why they are this way: those have their own places (Documentation, below).
 
 ## Documentation
 
