@@ -215,4 +215,4 @@ This release replaces the original low-code SAP Build Apps (AppGyver) implementa
 
 ## [0.12.4] and earlier
 
-Original implementation, built on SAP Build Apps (AppGyver). Its release history is in [README-AppGyver.md](README-AppGyver.md).
+Original implementation, built on SAP Build Apps (AppGyver). Its release history is in [docs/README-AppGyver.md](docs/README-AppGyver.md).

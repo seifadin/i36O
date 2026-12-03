@@ -6,8 +6,8 @@ An Arabic-only Islamic knowledge app: apps, websites and books organised by Isla
 
 - **Web:** https://i36o.web.app/ — with the Markdown Reader (`/md/`), the book search (`/cse/`) and the Daily Reflection (`/day/`), also inside the installed app
 - **Support:** https://i36o.wordpress.com
-- **How it's built:** [ARCHITECTURE.md](ARCHITECTURE.md) — the system, the repo's folders, the release pipeline
-- **Release notes:** [CHANGELOG.md](CHANGELOG.md) (from v0.13.0, the React rewrite); the SAP Build Apps (AppGyver) history up to v0.12.4: [README-AppGyver.md](README-AppGyver.md)
+- **How it's built:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the system, the repo's folders, the release pipeline
+- **Release notes:** [CHANGELOG.md](CHANGELOG.md) (from v0.13.0, the React rewrite); the SAP Build Apps (AppGyver) history up to v0.12.4: [docs/README-AppGyver.md](docs/README-AppGyver.md)
 
 ## Working on it
 
@@ -26,7 +26,7 @@ npm test               # ESLint, then the hub's tests
 npm run build          # the hub pages into public/, the quran page, hub/COMPONENTS.md and the catalogue
 ```
 
-**Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §9](ARCHITECTURE.md#9-releasing)):
+**Install the git hooks once per clone** — every commit and push goes through them (what they do: [docs/ARCHITECTURE.md §9](docs/ARCHITECTURE.md#9-releasing)):
 
 ```
 printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/pre-push-hook.sh" "$@"\n' > .git/hooks/pre-push && chmod +x .git/hooks/pre-push
