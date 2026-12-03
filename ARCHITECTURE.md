@@ -134,7 +134,7 @@ flowchart LR
 | `scripts/` | the git hooks and release helpers |
 | `.github/workflows/` | the three scheduled workflows (§11, §7) |
 
-- **The app bundles some hub files.** Shared modules in `hub/src/` are imported by the app through the aliases in `tsconfig.app.json`'s `paths` (the one place import names are written; `vite.config.ts` reads them). So a change in `hub/` can change the app; the release decision needs no list of them, since it compares what is built (§9). Which hub files the app reads: `hub/scripts/app-inputs.js` (used by the comparison runner).
+- **The app bundles some hub files.** Shared modules in `hub/src/` are imported by the app through the aliases in `tsconfig.app.json`'s `paths` (the one place import names are written; `vite.config.ts` reads them). So a change in `hub/` can change the app; neither the release decision (§9) nor the comparison runner keeps a list of them: both compare what is built.
 - **Shared modules (`hub/src/`)**, each the one copy of its job:
 
 | Module | Job | Used by |

@@ -1,147 +1,43 @@
 #!/usr/bin/env node
 // Whether a change to native files (NATIVE_PATTERN, scripts/native-pattern.sh) is in comments only:
 // the hooks then skip the store and version questions (ARCHITECTURE.md §9). A phone binary can't be
-// compared here, so the sources are: each file's two versions must be the same once comments and
-// blank lines are left out.
-//   - JS and TS (capacitor.config.ts): minified by esbuild, comments dropped.
-//   - JSON (package.json, ota-timing.json): the same data, whatever its spacing or key order.
-//   - Gradle, Java, Kotlin, Swift, xcconfig: lines that are only a // or /* … */ comment; a //
-//     comment ending a line outside strings.
-//   - Ruby (Fastfile, Gemfile …), shell, ProGuard, properties, YAML: lines that are only a #
-//     comment (not a #! first line, not Ruby's magic comments); a # comment ending a line after a
-//     space, outside strings.
-//   - XML, plists, storyboards: lines inside <!-- … --> that hold nothing else.
-//   - Markdown: never shipped, so always cosmetic. Anything else: byte for byte.
-// Any doubt counts as a real change (the question is asked, as without this check): a file added or
-// removed, a comment inside a line of code, a file that can't be read.
+// built and compared here, so the sources are compared instead: git lists each file's changed lines,
+// and every one of them must be a whole-line comment (COMMENT_LINE, one pattern for every file type)
+// or blank. Anything else is a real change: a comment after code, a line inside a multi-line comment,
+// a change in spacing alone (it counts in some formats), a file added, removed or renamed, a binary
+// file, a git error. A doubt asks the question, as without this check.
 //
 //   node scripts/native-cosmetic.js <base> <head> <file>...    <head> ':' = the staged version
 //   exit 0: every file changed in comments only; 1: a real change (each such file printed);
 //   2: couldn't tell (a git or usage error)
 import { execFileSync } from 'node:child_process';
-import { basename, extname, resolve } from 'node:path';
-import * as esbuild from 'esbuild';
+import { resolve } from 'node:path';
 
-// Where a comment starts after code: the first match of `marker` outside strings; -1 if none.
-const trailingComment = (line, marker) => {
-  for (const m of line.matchAll(marker)) if (m.index > 0 && outsideStrings(line, m.index)) return m.index;
-  return -1;
-};
+// A whole-line comment: // …, a one-line /* … */ or <!-- … -->, or # followed by a space or nothing
+// (so #if, #import and a #! first line are code).
+export const COMMENT_LINE = /^\s*(\/\/.*|\/\*.*\*\/\s*|<!--.*-->\s*|#(\s.*)?)$/;
 
-const C_LIKE = new Set(['.gradle', '.java', '.kt', '.kts', '.swift', '.xcconfig', '.m', '.h', '.c']);
-const HASH = new Set(['.rb', '.sh', '.pro', '.properties', '.yml', '.yaml']);
-const HASH_NAMES = new Set(['Fastfile', 'Gemfile', 'Appfile', 'Pluginfile', 'Matchfile', 'Podfile']);
-const XML = new Set(['.xml', '.plist', '.storyboard', '.xib']);
-const RUBY_MAGIC = /^#\s*(frozen_string_literal|encoding|coding|warn_indent)\s*:/;
-
-// Outside any string: every quote before the comment is closed (an even number of each kind, no
-// backslash among them).
-const outsideStrings = (line, i) => {
-  const before = line.slice(0, i);
-  if (before.includes('\\')) return false;
-  return ['"', "'", '`'].every((q) => before.split(q).length % 2 === 1);
-};
-
-/** The lines that count in a C-like file. */
-function cLike(text) {
-  const out = [];
-  let inBlock = false;
-  for (const raw of text.split('\n')) {
-    let line = raw.trim();
-    if (inBlock) {
-      const end = line.indexOf('*/');
-      if (end === -1) continue;
-      inBlock = false;
-      line = line.slice(end + 2).trim();
-      if (line) out.push(`?${line}`);   // code after a closing */: kept, marked
-      continue;
-    }
-    if (line.startsWith('/*')) {
-      const end = line.indexOf('*/', 2);
-      if (end === -1) { inBlock = true; continue; }
-      line = line.slice(end + 2).trim();
-      if (!line) continue;
-    }
-    if (line.startsWith('//')) continue;
-    const at = trailingComment(line, /\/\//g);
-    if (at > 0) line = line.slice(0, at).trimEnd();
-    if (line) out.push(line);
+/** Whether a `git diff -U0` text changes only whole-line comments and blank lines. */
+export function onlyComments(diff) {
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('Binary files ')) return false;
+    if (line.startsWith('+++') || line.startsWith('---')) continue;
+    if (!line.startsWith('+') && !line.startsWith('-')) continue;
+    const text = line.slice(1);
+    if (text.trim() && !COMMENT_LINE.test(text)) return false;
   }
-  return out;
+  return true;
 }
 
-/** The lines that count in a # file. */
-function hash(text) {
-  const out = [];
-  text.split('\n').forEach((raw, n) => {
-    let line = raw.trimEnd();
-    const t = line.trim();
-    if (!t) return;
-    if (t.startsWith('#') && !(n === 0 && t.startsWith('#!')) && !RUBY_MAGIC.test(t)) return;
-    const at = trailingComment(line, /\s#/g);
-    if (at > 0) line = line.slice(0, at).trimEnd();
-    out.push(line);
-  });
-  return out;
-}
+const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
 
-/** The lines that count in an XML file. */
-function xml(text) {
-  const out = [];
-  let inComment = false;
-  for (const raw of text.split('\n')) {
-    let line = raw.trim();
-    if (inComment) {
-      const end = line.indexOf('-->');
-      if (end === -1) continue;
-      inComment = false;
-      line = line.slice(end + 3).trim();
-      if (line) out.push(`?${line}`);
-      continue;
-    }
-    if (line.startsWith('<!--')) {
-      const end = line.indexOf('-->', 4);
-      if (end === -1) { inComment = true; continue; }
-      line = line.slice(end + 3).trim();
-    }
-    if (line) out.push(line);
-  }
-  return out;
-}
-
-const sorted = (v) => Array.isArray(v) ? v.map(sorted)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v;
-
-/** Whether two versions of a file differ only in comments (or spacing, where it doesn't count). */
-export function cosmetic(path, before, after) {
-  if (before === after) return true;
-  if (before === null || after === null) return false;   // added or removed
-  const ext = extname(path).toLowerCase();
-  const name = basename(path);
-  try {
-    if (ext === '.md') return true;
-    if (['.js', '.mjs', '.cjs', '.ts'].includes(ext)) {
-      const min = (s) => esbuild.transformSync(s, { loader: ext === '.ts' ? 'ts' : 'js', minify: true, legalComments: 'none' }).code;
-      return min(before) === min(after);
-    }
-    if (ext === '.json' || ext === '.resolved') return JSON.stringify(sorted(JSON.parse(before))) === JSON.stringify(sorted(JSON.parse(after)));
-    const same = (f) => JSON.stringify(f(before)) === JSON.stringify(f(after));
-    if (C_LIKE.has(ext)) return same(cLike);
-    if (HASH.has(ext) || HASH_NAMES.has(name)) return same(hash);
-    if (XML.has(ext)) return same(xml);
-  } catch {
-    return false;
-  }
-  return false;
-}
-
-// A file's text at a commit, or staged (':'); null when it isn't there.
-function show(rev, path) {
-  try {
-    return execFileSync('git', ['show', `${rev === ':' ? '' : rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
-  } catch {
-    return null;
-  }
+// Whether one file changed in comments only between base and head (':' = staged).
+function cosmetic(base, head, file) {
+  const range = head === ':' ? ['--cached', base] : [base, head];
+  const status = git(['diff', '--name-status', '--no-renames', ...range, '--', file]).trim();
+  if (!status) return true;                       // unchanged
+  if (!status.startsWith('M')) return false;      // added, removed, type changed
+  return onlyComments(git(['diff', '-U0', '--no-color', '--no-ext-diff', '--ignore-blank-lines', ...range, '--', file]));
 }
 
 function main([base, head, ...files]) {
@@ -149,13 +45,14 @@ function main([base, head, ...files]) {
     console.error('usage: node scripts/native-cosmetic.js <base> <head> <file>...');
     return 2;
   }
+  let real;
   try {
-    execFileSync('git', ['rev-parse', '--verify', '-q', `${base}^{commit}`], { stdio: 'ignore' });
-    if (head !== ':') execFileSync('git', ['rev-parse', '--verify', '-q', `${head}^{commit}`], { stdio: 'ignore' });
+    git(['rev-parse', '--verify', '-q', `${base}^{commit}`]);
+    if (head !== ':') git(['rev-parse', '--verify', '-q', `${head}^{commit}`]);
+    real = files.filter((f) => !cosmetic(base, head, f));
   } catch {
     return 2;
   }
-  const real = files.filter((f) => !cosmetic(f, show(base, f), show(head, f)));
   for (const f of real) console.log(f);
   return real.length ? 1 : 0;
 }

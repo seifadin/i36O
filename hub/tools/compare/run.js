@@ -9,7 +9,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { appHubFiles } from '../../scripts/app-inputs.js';
+import { dirFingerprint } from '../../scripts/fingerprint.js';
 import { REPO, WORK, gitRaw, options, label, pages, app } from './lib/versions.js';
 import { BUILT, MULTI, SCRIPTS, select, everything } from './lib/select.js';
 
@@ -32,13 +32,18 @@ if (opts.new === WORK && !opts['no-build']) {
   execFileSync('npm', ['run', 'build', '--silent'], { cwd: join(REPO, 'hub'), stdio: ['ignore', 'ignore', 'inherit'] });
 }
 
+// The app is judged like the hub pages, by what is built: each version's app is built (once, shared
+// with the scripts) and their fingerprints compared.
+const appDiffers = () => dirFingerprint(app(opts.old).dist) !== dirFingerprint(app(opts.new).dist);
 const plan = opts.all ? everything() : select({
   changed: changedFiles(),
-  builtDiffers: Object.fromEntries(Object.entries(BUILT).map(([page, path]) => {
-    const a = fileAt(opts.old, path), b = fileAt(opts.new, path);
-    return [page, !a || !b || !a.equals(b)];
-  })),
-  appHub: await appHubFiles()
+  builtDiffers: {
+    ...Object.fromEntries(Object.entries(BUILT).map(([page, path]) => {
+      const a = fileAt(opts.old, path), b = fileAt(opts.new, path);
+      return [page, !a || !b || !a.equals(b)];
+    })),
+    app: appDiffers()
+  }
 });
 
 console.log(`compare: ${label(opts.old)} → ${label(opts.new)}`);
@@ -47,14 +52,10 @@ if (!plan.run.length) { console.log('  Nothing these checks look at differs: no 
 for (const { script, pages: p, whole } of plan.run) console.log(`  → ${script}${MULTI.has(script) ? ` (${p.join(', ')})` : ''}${whole ? ` — ${whole} changed` : ''}`);
 if (opts.plan) process.exit(0);
 
-// Unpack and build each version once here, so the scripts running side by side reuse them.
+// Unpack and build each version once here, so the scripts running side by side reuse them (the
+// cache names each version by its content, lib/versions.js).
 pages(opts.old); pages(opts.new);
-const env = { ...process.env };
-if (plan.run.some((j) => j.pages.includes('app'))) {
-  app(opts.old);
-  const built = app(opts.new);
-  if (opts.new === WORK) env.I360_COMPARE_WORK_APP = built.dist;
-}
+if (plan.run.some((j) => j.pages.includes('app'))) { app(opts.old); app(opts.new); }
 
 function runOne({ script, pages: p }) {
   const args = [script, '--old', opts.old, '--new', opts.new];
@@ -62,7 +63,7 @@ function runOne({ script, pages: p }) {
   if (typeof opts.out === 'string') args.push('--out', join(opts.out, script.replace(/\.js$/, '')));
   const start = Date.now();
   return new Promise((done) => {
-    const child = spawn(process.execPath, args, { cwd: import.meta.dirname, env });
+    const child = spawn(process.execPath, args, { cwd: import.meta.dirname });
     let output = '';
     child.stdout.on('data', (d) => { output += d; });
     child.stderr.on('data', (d) => { output += d; });
