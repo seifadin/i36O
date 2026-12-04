@@ -18,6 +18,7 @@ cd hub && npm ci       # the hub's packages
 npm test               # ESLint, then the hub's tests
 npm run build          # the hub pages into public/, the quran page, hub/COMPONENTS.md, the catalogue, the ADR index
 npm run adrs           # only the ADR index (docs/adr/README.md)
+npm run changelog      # only CHANGELOG.md's generated part (the commit hook writes it anyway)
 ```
 
 **Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)):
@@ -61,6 +62,7 @@ cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fas
 - **Scope:** the subject the change belongs to ([ARCHITECTURE.md](ARCHITECTURE.md#subjects), Subjects); left out when the change has none.
 - **`feat` and `fix` are written for users:** what they will notice, with Arabic interface text quoted as shown (e.g. `fix(quran): «تفسير» says when the browser blocks the new tab`). These subjects become the release notes. The other types are written for developers, and a change users can't notice is never `feat` or `fix`.
 - **The body:** only the event that prompted the change (and `implements ADR NNNN` when it does). Never how things work or why they are this way: those have their own places (Documentation, below).
+- **The changelog trailer:** a `feat` goes under Added and a `fix` under Fixed; one that belongs elsewhere ends its body with a trailer line, `Changelog: Changed`, `Changelog: Removed` or `Changelog: Security`, and one users won't notice after all with `Changelog: skip`. The commit-msg hook refuses any other value.
 
 ## Documentation
 
@@ -72,12 +74,12 @@ Each question has one place; everywhere else points to it (file and section), ne
 | Why it is this way: decisions, the alternatives rejected, things decided against | `docs/adr/`: one decision per file; its index, [adr/README.md](adr/README.md), is generated |
 | How to do it: setup, commits, test builds, releasing | this file |
 | What's live where | git tags: `released/<target>`, moved by the push hook ([ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)); `vX.Y.Z` on the commit each store version was built from, never moved |
-| What users got | generated from the `feat` and `fix` commit subjects; [CHANGELOG.md](../CHANGELOG.md) up to 2026-12-02 stays as the hand-written record |
+| What users got | the top of [CHANGELOG.md](../CHANGELOG.md), generated from the `feat` and `fix` subjects by every commit (a commit's entry appears with the next one); below it, the hand-written record up to 2026-12-02 |
 | How it got here | git history |
 
 - **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record's decision is never changed in place: only its status line moves, and a changed decision gets a new record that supersedes the old one. Its wording may be corrected where it misstates the decision as made. ARCHITECTURE.md links the record at the fact it explains. A new record takes the next number; its format is in the header of `hub/scripts/list-adrs.js`, whose test fails on a record it can't read.
 - **Subjects are the shared key:** the commit scopes, the decision records' topics and the backlog's groups are one set of subject tags, each mapped to its place in [ARCHITECTURE.md](ARCHITECTURE.md#subjects) (Subjects), so one name finds a topic everywhere.
-- **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, `docs/adr/README.md`, the built pages) is build output, not a place.
+- **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, `docs/adr/README.md`, CHANGELOG.md's top part, the built pages) is build output, not a place.
 - **Code comments say what;** why goes in a decision record.
 - **A warning sits where its fact is stated.** A fact that must be copied carries, at its owner, a warning that names the copy.
 - **Before writing a fact, find its owner;** if it has one, point there.

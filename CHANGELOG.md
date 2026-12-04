@@ -6,6 +6,14 @@ i360إ is an Arabic-only Islamic knowledge discovery app that organizes Islamic 
 
 ---
 
+<!-- changelog:generated — written by hub/scripts/write-changelog.js from the commits; never edit by hand -->
+
+## [Unreleased] (since 0.14.0)
+
+Nothing users notice yet.
+
+<!-- changelog:record — the hand-written record, up to 2026-12-02, below -->
+
 ## [Unreleased] — live on the web and over the air (still version 0.14.0)
 
 ### Added

@@ -71,6 +71,19 @@ if echo "$STAGED_FILES" | grep -qE '^docs/adr/[0-9]{4}-'; then
   echo "✓ Decision records' index written and added."
 fi
 
+# What users got (CHANGELOG.md's generated part) is written from the history by
+# hub/scripts/write-changelog.js on every commit and added to it when it changed: a commit's own
+# feat or fix entry appears with the next commit, since a commit can't list itself.
+if ! CHANGELOG_LOG=$(node hub/scripts/write-changelog.js 2>&1); then
+  printf '%s\n' "$CHANGELOG_LOG" | sed 's/^/    /'
+  echo "✗ CHANGELOG.md couldn't be written — commit stopped."
+  exit 1
+fi
+if [ -n "$(git diff --name-only -- CHANGELOG.md)" ]; then
+  git add CHANGELOG.md
+  echo "✓ CHANGELOG.md's generated part updated and added."
+fi
+
 # The docs checks (docs/CONTRIBUTING.md, Documentation). Public files never name a private doc:
 # the maintainer's private docs are all named i360-<name>.md, so a staged line naming one stops the
 # commit. A staged .md file brings markdownlint over the hand-written docs (.markdownlint-cli2.jsonc)

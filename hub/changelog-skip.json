@@ -1,0 +1,6 @@
+[
+  {
+    "commit": "f097bc21",
+    "reason": "A push-hook fix nobody using the app notices; committed as fix(release) before the Changelog: skip trailer existed."
+  }
+]
