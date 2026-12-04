@@ -16,7 +16,8 @@ npm run lucide -- <v>  # Lucide's version, for the app and the hub together
 
 cd hub && npm ci       # the hub's packages
 npm test               # ESLint, then the hub's tests
-npm run build          # the hub pages into public/, the quran page, hub/COMPONENTS.md and the catalogue
+npm run build          # the hub pages into public/, the quran page, hub/COMPONENTS.md, the catalogue, the ADR index
+npm run adrs           # only the ADR index (docs/adr/README.md)
 ```
 
 **Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §9](ARCHITECTURE.md#9-releasing)):
@@ -39,7 +40,7 @@ Secrets live in `.env` (see `.env.example`). ⚠️ Never give a secret a `VITE_
 - **Our own books:** copy the export into `library/books/` (plain Latin letters, digits and hyphens in the file name, e.g. `fatawa-v5.md` — it appears in links), commit and push; the CSE index workflow publishes it to `lib` on its next run, or now: Actions → CSE index → Run workflow, `links`. From a terminal, `gh workflow run cse-index.yml -f check=links` needs `gh` signed in with your own account (the Codespace's token can't start workflows: `unset GITHUB_TOKEN && gh auth login`). Link to a book: `https://i36o.web.app/md/?file=books/NAME.md`, to a page `#p=45` (or `#p=2:45` for volume 2).
 - **The CSE indexer locally** (with `BASEROW_KEY`, the read-only token, in `hub/.env`): `npm run inventory` (new and failed links; `-- --all` every link), `npm run index` (a full check into `indexer/dist/`; `-- --check links`, `-- --refresh <link>` or `all`, `-- --previous dist`), `npm run search -- "…"` (`--exact`, `--word`).
 - **The city table:** `node scripts/day-cities.js --zones` rereads the time-zone database; `--names` fills missing names from Open-Meteo (needs the network).
-- **Browser checks:** [hub/tools/compare/README.md](../hub/tools/compare/README.md).
+- **Browser checks:** [hub/tools/compare/README.md](../hub/tools/compare/README.md) ([ADR 0056](adr/0056-comparison-tools-in-repo.md)).
 
 ## Test builds
 
@@ -49,7 +50,7 @@ OTA_CHANNEL=development npx cap sync android     # or: ios
 cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fastlane ios build_release
 ```
 
-⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed — so forgetting it can only test against the real channel, never ship a real release on the development one. Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
+⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed — so forgetting it can only test against the real channel, never ship a real release on the development one ([ADR 0014](adr/0014-ota-channel-one-command-prefix.md)). Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
 
 ## Commits
 
@@ -66,7 +67,7 @@ Each question has one place; everywhere else points to it (file and section), ne
 | Question | Its one place |
 |---|---|
 | What the system is and how it works, including accepted limitations | [ARCHITECTURE.md](ARCHITECTURE.md), edited in the same commit as the code it describes |
-| Why it is this way: decisions, the alternatives rejected, things decided against | `docs/adr/`: one decision per file (from the first record on) |
+| Why it is this way: decisions, the alternatives rejected, things decided against | `docs/adr/`: one decision per file; its index, [adr/README.md](adr/README.md), is generated |
 | How to do it: setup, commits, test builds, releasing | this file |
 | What's live where | git tags: `released/<target>`, moved by the push hook ([ARCHITECTURE.md §9](ARCHITECTURE.md#9-releasing)); `vX.Y.Z` on the commit each store version was built from, never moved |
 | What users got | generated from the `feat` and `fix` commit subjects; [CHANGELOG.md](../CHANGELOG.md) up to 2026-12-02 stays as the hand-written record |
@@ -74,7 +75,7 @@ Each question has one place; everywhere else points to it (file and section), ne
 
 - **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record is never edited except its status line; a changed decision gets a new record that supersedes the old one. ARCHITECTURE.md links the record at the fact it explains.
 - **Section names are the shared key:** ARCHITECTURE.md's sections name the commit scopes and the decision records' topics, so one name finds a topic everywhere.
-- **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, the built pages) is build output, not a place.
+- **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, `docs/adr/README.md`, the built pages) is build output, not a place.
 - **Code comments say what;** why goes in a decision record.
 - **A warning sits where its fact is stated.** A fact that must be copied carries, at its owner, a warning that names the copy.
 - **Before writing a fact, find its owner;** if it has one, point there.

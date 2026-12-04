@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # scripts/pre-commit-hook.sh — runs on every `git commit` (installed once per clone as a shim,
 # ARCHITECTURE.md §9). First, when a hub/ or app src/ file is staged, it builds the hub
-# (the pages, hub/COMPONENTS.md, the catalogue) and adds what the build wrote to the commit (below).
+# (the pages, hub/COMPONENTS.md, the catalogue, the decision records' index) and adds what the build
+# wrote to the commit (below); a staged decision record alone brings only its index.
 # Then, when a native-relevant file is staged (NATIVE_PATTERN) with more than comments changed
 # (hub/scripts/native-cosmetic.js), it asks
 # for the release version: runtimeVersion derives from package.json's version, so a native
@@ -55,6 +56,19 @@ if echo "$STAGED_FILES" | grep -qE '^(hub|src)/'; then
       echo "✓ Hub build: nothing changed."
     fi
   fi
+fi
+
+# The decision records' index (docs/adr/README.md) is written from the records by
+# hub/scripts/list-adrs.js: a staged record brings it, added to this commit. A record it can't
+# read (number, fields, sections) stops the commit.
+if echo "$STAGED_FILES" | grep -qE '^docs/adr/[0-9]{4}-'; then
+  if ! ADR_LOG=$(node hub/scripts/list-adrs.js 2>&1); then
+    printf '%s\n' "$ADR_LOG" | sed 's/^/    /'
+    echo "✗ Decision records above can't be indexed — commit stopped."
+    exit 1
+  fi
+  git add docs/adr/README.md
+  echo "✓ Decision records' index written and added."
 fi
 
 # The docs checks (docs/CONTRIBUTING.md, Documentation). Public files never name a private doc:

@@ -8,5 +8,5 @@
     "MD024": { "siblings_only": true }
   },
   "globs": ["README.md", "docs/**/*.md", "hub/tools/compare/README.md"],
-  "ignores": ["docs/README-AppGyver.md"]
+  "ignores": ["docs/README-AppGyver.md", "docs/adr/README.md"]
 }
