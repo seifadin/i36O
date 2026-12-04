@@ -8,7 +8,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 |---|---|---|---|---|
 | 0001 | [Platform values are computed where needed, never stored](0001-platform-values-computed-not-stored.md) | app | ≤ 2026-08-17 (Phase 9; exact day not recorded) | Accepted |
 | 0002 | [Science icons: every Lucide icon shipped, loaded by name, preloaded by tier](0002-science-icons-all-shipped.md) | app | ≤ 2026-08-17 (Phase 9; exact day not recorded; tiers 2026-08-25) | Accepted |
-| 0003 | [The search bar and bottom bar stay in normal flow, not fixed](0003-bars-in-normal-flow.md) | app | ≤ 2026-11-29 (exact day not recorded) | Accepted |
+| 0003 | [The search bar and bottom bar stay in normal flow, not fixed](0003-bars-in-normal-flow.md) | app | ≤ 2026-08-17 (Phase 9; exact day not recorded) | Accepted |
 | 0004 | [One Fastlane setup per platform](0004-fastlane-per-platform.md) | release | ≤ 2026-08-17 (Phase 12g; exact day not recorded) | Accepted |
 | 0005 | [Android's versionCode is the build time as yyyyDDDHH](0005-android-versioncode-yyyydddhh.md) | release | ≤ 2026-08-17 (Phase 12g; exact day not recorded) | Accepted |
 | 0006 | [Xcode user-script sandboxing is off for the version script](0006-ios-user-script-sandboxing-off.md) | release | ≤ 2026-08-17 (Phase 12g; exact day not recorded) | Accepted |

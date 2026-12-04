@@ -1,6 +1,6 @@
 # 0003. The search bar and bottom bar stay in normal flow, not fixed
 
-- **Date:** ≤ 2026-11-29 (exact day not recorded)
+- **Date:** ≤ 2026-08-17 (Phase 9; exact day not recorded)
 - **Status:** Accepted
 - **Topic:** app
 

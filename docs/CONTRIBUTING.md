@@ -28,6 +28,8 @@ printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts
 printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/commit-msg-hook.sh" "$@"\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
 ```
 
+**`gh` in a Codespace:** the Codespace's own token can't start workflows or read Dependabot alerts (HTTP 403). `unset GITHUB_TOKEN && gh auth login` (GitHub.com · HTTPS · Authenticate Git: No · login with a web browser) signs `gh` in with your own account, for that terminal only — a new terminal brings the Codespace's token back. Or use the Actions page.
+
 Secrets live in `.env` (see `.env.example`). ⚠️ Never give a secret a `VITE_` prefix: that puts it into the app's bundle.
 
 ### In `hub/`
@@ -37,7 +39,7 @@ Secrets live in `.env` (see `.env.example`). ⚠️ Never give a secret a `VITE_
 - **Fonts:** `npm run check-fonts` reports; `npm run update-fonts` downloads a newer Amiri / Amiri Quran into a new version folder, checks that every character of the current font is still there, rewrites the Fonts section of `theme.css`, runs the tests and commits on its own — then push as usual. Anything that goes wrong is shown with its cause, and a half-done update is undone. The monthly check fails on purpose when a newer font exists.
 - **Workers by hand** (normally through the push hook's release question; a Worker published by hand is offered again by the next push, which only re-publishes it): `set -a && source ../.env && set +a && npm run publish-theme` (likewise `publish-hijri`, `publish-quran`, `publish-lib`). Updating `wrangler`: read its changelog, change the version in the `publish-*` lines of `package.json`, dry-run each with `-- --dry-run`.
 - **Forwarders:** `npm run deploy-forwarders` (a bare `firebase deploy --only hosting` in `hub/` stops at once and deploys nothing).
-- **Our own books:** copy the export into `library/books/` (plain Latin letters, digits and hyphens in the file name, e.g. `fatawa-v5.md` — it appears in links), commit and push; the CSE index workflow publishes it to `lib` on its next run, or now: Actions → CSE index → Run workflow, `links`. From a terminal, `gh workflow run cse-index.yml -f check=links` needs `gh` signed in with your own account (the Codespace's token can't start workflows: `unset GITHUB_TOKEN && gh auth login`). Link to a book: `https://i36o.web.app/md/?file=books/NAME.md`, to a page `#p=45` (or `#p=2:45` for volume 2).
+- **Our own books:** copy the export into `library/books/` (plain Latin letters, digits and hyphens in the file name, e.g. `fatawa-v5.md` — it appears in links), commit and push; the CSE index workflow publishes it to `lib` on its next run, or now: Actions → CSE index → Run workflow, `links`. From a terminal, `gh workflow run cse-index.yml -f check=links` needs `gh` signed in with your own account (`gh` in a Codespace, above). Link to a book: `https://i36o.web.app/md/?file=books/NAME.md`, to a page `#p=45` (or `#p=2:45` for volume 2).
 - **The CSE indexer locally** (with `BASEROW_KEY`, the read-only token, in `hub/.env`): `npm run inventory` (new and failed links; `-- --all` every link), `npm run index` (a full check into `indexer/dist/`; `-- --check links`, `-- --refresh <link>` or `all`, `-- --previous dist`), `npm run search -- "…"` (`--exact`, `--word`).
 - **The city table:** `node scripts/day-cities.js --zones` rereads the time-zone database; `--names` fills missing names from Open-Meteo (needs the network).
 - **Browser checks:** [hub/tools/compare/README.md](../hub/tools/compare/README.md) ([ADR 0056](adr/0056-comparison-tools-in-repo.md)).
@@ -73,7 +75,7 @@ Each question has one place; everywhere else points to it (file and section), ne
 | What users got | generated from the `feat` and `fix` commit subjects; [CHANGELOG.md](../CHANGELOG.md) up to 2026-12-02 stays as the hand-written record |
 | How it got here | git history |
 
-- **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record's decision is never changed in place: only its status line moves, and a changed decision gets a new record that supersedes the old one. Its wording may be corrected where it misstates the decision as made. ARCHITECTURE.md links the record at the fact it explains.
+- **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record's decision is never changed in place: only its status line moves, and a changed decision gets a new record that supersedes the old one. Its wording may be corrected where it misstates the decision as made. ARCHITECTURE.md links the record at the fact it explains. A new record takes the next number; its format is in the header of `hub/scripts/list-adrs.js`, whose test fails on a record it can't read.
 - **Section names are the shared key:** ARCHITECTURE.md's sections name the commit scopes and the decision records' topics, so one name finds a topic everywhere.
 - **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, `docs/adr/README.md`, the built pages) is build output, not a place.
 - **Code comments say what;** why goes in a decision record.
