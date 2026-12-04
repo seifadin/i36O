@@ -10,7 +10,7 @@ Three mechanisms answered "does what users have differ?": lists of which files m
 
 ## Decision
 
-Each target (each Worker, the web, the phones) is released only when the fingerprint of its built output differs from the one in its `released/<target>` tag, and every push to the main branch builds. The hook and every OTA path use the same check.
+Each target (each Worker, the web, the phones) is released only when the fingerprint of its built output differs from the one in its `released/<target>` tag, and every push to `vite`, the one permanent branch, builds. The hook and every OTA path use the same check.
 
 ## Alternatives
 

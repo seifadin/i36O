@@ -10,7 +10,7 @@ The web, the phones' OTA bundle and the Workers can each be released alone, and 
 
 ## Decision
 
-Checks and the preview run automatically; what users would see is asked once. One question releases everything that differs — the Workers first (pages read the theme live), then the web, then the phones. Checks stop the push; a failed release only warns. Workers are published only from the repo, through this question, never by hand from elsewhere.
+Checks and the preview run automatically; what users would see is asked once. One question releases everything that differs — the Workers first (pages read the theme live), then the web, then the phones. Checks stop the push; a failed release only warns. Workers are published only from the repo: through this question, or by hand with its manual command (CONTRIBUTING.md), never from anywhere else.
 
 ## Alternatives
 

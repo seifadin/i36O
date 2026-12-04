@@ -50,7 +50,7 @@ OTA_CHANNEL=development npx cap sync android     # or: ios
 cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fastlane ios build_release
 ```
 
-⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed — so forgetting it can only test against the real channel, never ship a real release on the development one ([ADR 0014](adr/0014-ota-channel-one-command-prefix.md)). Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
+⚠️ `OTA_CHANNEL=development` goes on `npx cap sync`, never on `npm run build` (which never reads `capacitor.config.ts`), as a one-command prefix, never `export`ed ([ADR 0014](adr/0014-ota-channel-one-command-prefix.md)). Check before building: the compiled `capacitor.config.json` must show `"channel": "development"`. OtaKit replaces any fresh install with what is live on its channel, so uninstall before testing channel behaviour; never upgrade-install over a build from another channel. `npx cap sync` copies `dist/`, never `src/`: build before every sync. Real releases (the push hook's store path, `deploy_apple`) never set it; they re-sync without it and stop if a `channel` key survives.
 
 ## Commits
 
@@ -73,7 +73,7 @@ Each question has one place; everywhere else points to it (file and section), ne
 | What users got | generated from the `feat` and `fix` commit subjects; [CHANGELOG.md](../CHANGELOG.md) up to 2026-12-02 stays as the hand-written record |
 | How it got here | git history |
 
-- **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record is never edited except its status line; a changed decision gets a new record that supersedes the old one. ARCHITECTURE.md links the record at the fact it explains.
+- **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record's decision is never changed in place: only its status line moves, and a changed decision gets a new record that supersedes the old one. Its wording may be corrected where it misstates the decision as made. ARCHITECTURE.md links the record at the fact it explains.
 - **Section names are the shared key:** ARCHITECTURE.md's sections name the commit scopes and the decision records' topics, so one name finds a topic everywhere.
 - **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, `docs/adr/README.md`, the built pages) is build output, not a place.
 - **Code comments say what;** why goes in a decision record.
