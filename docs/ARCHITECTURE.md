@@ -521,7 +521,7 @@ flowchart TD
   manual --> xc
 ```
 
-- **Every push goes through the hooks**, installed once per clone (CONTRIBUTING.md). ([ADR 0008](adr/0008-releases-from-local-hooks.md)) Only the `vite` branch goes past the change check; a push that only deletes refs (a tag, a branch) passes untouched.
+- **Every push goes through the hooks**, installed once per clone (CONTRIBUTING.md). ([ADR 0008](adr/0008-releases-from-local-hooks.md)) Only `vite` is checked, built and released: a push carrying it (with a tag too, say) is judged by `vite` alone, and a push without it — another branch, a tag, deletions — passes untouched.
 - **The commit hook** (`scripts/pre-commit-hook.sh`): a commit with a `hub/` or `src/` file gets the hub build's output added (the built pages, `hub/COMPONENTS.md`); the push never builds them ([ADR 0061](adr/0061-built-pages-committed.md)). It skips the build, with a warning, while those folders hold changes left out of the commit; a failing build stops the commit. A staged decision record brings only its index (`hub/scripts/list-adrs.js`; a record it can't read stops the commit). A staged native file (`NATIVE_PATTERN`, `scripts/native-pattern.sh`) brings the version and what's-new questions.
 - **The docs checks** (in the commit hook): a staged line naming a private doc (`i360-<name>.md`) stops the commit; a staged `.md` file brings markdownlint over the hand-written docs (`.markdownlint-cli2.jsonc`) and the in-repo link check over every doc outside the books (`.markdown-link-check.json`, links between files, not anchors). Their tools are in `hub/package.json`.
 - **The commit-msg hook** (`scripts/commit-msg-hook.sh`): commitlint against `hub/.commitlintrc.json` (the allowed types and scopes); a message that fails stops the commit.

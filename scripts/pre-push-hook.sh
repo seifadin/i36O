@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/pre-push-hook.sh — runs on every `git push` (installed once per clone as a shim,
-# ARCHITECTURE.md §9). Only `vite` does anything; other branches push untouched.
+# ARCHITECTURE.md §9). Only `vite` does anything; other refs (branches, tags) push untouched.
 # In order:
 #   1. hub tests (hub/) and app tests (src/ and the app's config), when this push changes them —
 #      a failure stops the push
@@ -30,19 +30,21 @@ source "$(git rev-parse --show-toplevel)/scripts/release-settings.sh"
 source "$(git rev-parse --show-toplevel)/scripts/prompt.sh"
 
 # stdin: one line per pushed ref, "<local ref> <local sha> <remote ref> <remote sha>"; the
-# whole pushed range is diffed, so every changed file of every commit counts.
+# whole pushed range is diffed, so every changed file of every commit counts. Only the `vite`
+# line is read, wherever it sits: a push of `vite` with a tag is judged by `vite`, never by the tag.
 LOCAL_REF=""
 REMOTE_SHA=""
 LOCAL_SHA=""
 while read -r local_ref local_sha _remote_ref remote_sha; do
   # A deleted ref (an all-zero local sha) has nothing to check, build or release.
   [[ $local_sha =~ ^0+$ ]] && continue
+  [ "$local_ref" = "refs/heads/vite" ] || continue
   LOCAL_REF="$local_ref"
   LOCAL_SHA="$local_sha"
   REMOTE_SHA="$remote_sha"
 done
 
-# Only deletions in this push: let it through untouched.
+# No `vite` in this push (another branch, a tag, deletions only): let it through untouched.
 if [ -z "$LOCAL_REF" ]; then
   exit 0
 fi
@@ -173,12 +175,6 @@ source "$(git rev-parse --show-toplevel)/scripts/native-pattern.sh"
 IS_NATIVE=false
 if echo "$CHANGED_FILES" | grep -qE "$NATIVE_PATTERN"; then
   IS_NATIVE=true
-fi
-
-# --- Only vite goes further (the one permanent branch; MS5 is the AppGyver archive). ---
-if [ "$BRANCH" != "vite" ]; then
-  echo
-  exit 0
 fi
 
 # --- What users last received: the released/<target> tags (ARCHITECTURE.md §9). Each holds the
