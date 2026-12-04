@@ -2,7 +2,7 @@
 
 Written by `npm run components` (`hub/scripts/list-components.js`) from the code — never by hand.
 `npm test` fails when this file is out of date. What each component looks like: the catalogue
-(`npm run catalogue`, `hub/tools/catalogue/`). The rules behind them: `ARCHITECTURE.md` §4.
+(`npm run catalogue`, `hub/tools/catalogue/`). The rules behind them: `ARCHITECTURE.md` §8.
 
 ## 1. Shared components
 

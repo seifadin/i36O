@@ -61,7 +61,7 @@ export default function SearchBar() {
   const trimmed = query.trim()
   // chapter.verse may be typed in any of the three digit sets (Arabic
   // keyboards often give ٠١٢٣ by default), and with the Arabic decimal
-  // separator ٫ — read as Western digits and a dot (ARCHITECTURE.md §3).
+  // separator ٫ — read as Western digits and a dot (ARCHITECTURE.md §6).
   // Only the exegesis check uses this; a search sends what was typed.
   const exegesisTerm = i360Theme.toNumerals(trimmed, 'western').replace(/٫/g, '.')
   const isExegesisMatch = EXEGESIS_PATTERN.test(exegesisTerm)

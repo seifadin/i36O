@@ -237,7 +237,7 @@ export default function ScienceGrid() {
         message={T.siteUnreachable}
         onClose={() => setUnreachableUrl(null)}
         // Native: the check is reliable, so "OK" stays the default. Web: CapacitorHttp
-        // falls back to fetch, so CORS often makes this a false positive (ARCHITECTURE.md §3) —
+        // falls back to fetch, so CORS often makes this a false positive (ARCHITECTURE.md §6) —
         // "continue anyway" is emphasized there.
         emphasizeSecondary={!Capacitor.isNativePlatform()}
         secondaryAction={{

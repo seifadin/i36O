@@ -14,7 +14,7 @@
 //
 // The lib site is reached through a service binding (wrangler.jsonc, LIB): a Worker can't fetch
 // another workers.dev Worker of the same account over the Internet (Cloudflare error 1042).
-// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §9), or by
+// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §7), or by
 // hand: npm run publish-quran.
 import { createStore } from './data.js';
 import { LIB, TANZIL_ORIGIN } from '../../src/sites.js';

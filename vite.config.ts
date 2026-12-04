@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { fetchWithTimeout } from './hub/src/net.js'
 import { THEME_ORIGIN } from './hub/src/sites.js'
 
-// The app's Content Security Policy (ARCHITECTURE.md §3), written into the BUILT index.html only, as
+// The app's Content Security Policy (ARCHITECTURE.md §6), written into the BUILT index.html only, as
 // a <meta> tag: one policy for web, Android and iOS. Inline <script>s in index.html are allowed by
 // their SHA-256, computed at build time. connect-src: any https: (on web, the reachability check
 // asks resource sites). style-src 'unsafe-inline': the theme's saved copy of theme.css is an inline
@@ -26,7 +26,7 @@ const CSP_SOURCES: Record<string, string> = {
   'form-action': "'self'",
 }
 
-// The shared i360 theme, used from where it lives: hub/theme/ (ARCHITECTURE.md §4).
+// The shared i360 theme, used from where it lives: hub/theme/ (ARCHITECTURE.md §8).
 //   - theme-loader.js is bundled through the '@i360/theme-loader' alias; it finds theme.css next to
 //     itself (import.meta.url), so that address is pointed at the theme site, as the hub build does.
 //   - early.js (the saved theme and saved theme.css, applied before anything is drawn) is built into
@@ -86,7 +86,7 @@ function sharedTheme(): Plugin {
       if (supportLink) early = early.replace(EARLY_LINK_DEFAULT, () => `var SUPPORT_LINK = ${JSON.stringify(supportLink)};`)
       // The LAST </head>: the real one, even if a comment above ever mentions the tag.
       const end = html.lastIndexOf('</head>')
-      if (end === -1) throw new Error('index.html: no </head> to put the theme script before (see ARCHITECTURE.md §3)')
+      if (end === -1) throw new Error('index.html: no </head> to put the theme script before (see ARCHITECTURE.md §6)')
       return `${html.slice(0, end)}  <script>${early}</script>\n  ${html.slice(end)}`
     },
   }
@@ -110,7 +110,7 @@ function contentSecurityPolicy(): Plugin {
           .map((name) => `${name} ${directives[name as keyof typeof directives]}`)
           .join('; ')
         if (html.indexOf('<head>') === -1) {
-          throw new Error('index.html: no plain <head> tag to put the Content Security Policy after (see ARCHITECTURE.md §3)')
+          throw new Error('index.html: no plain <head> tag to put the Content Security Policy after (see ARCHITECTURE.md §6)')
         }
         return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
       },
@@ -145,7 +145,7 @@ if (ALIASES['@i360/theme-loader'] !== THEME_LOADER) throw new Error('tsconfig.ap
 
 export default defineConfig(({ command }) => ({
   // A build prints only warnings and errors: the list of every output file (one per Lucide icon,
-  // ARCHITECTURE.md §4) is too long to read. The dev server keeps its usual messages.
+  // ARCHITECTURE.md §8) is too long to read. The dev server keeps its usual messages.
   logLevel: command === 'build' ? 'warn' : 'info',
   plugins: [react(), sharedTheme(), contentSecurityPolicy()],
   resolve: { alias: ALIASES },

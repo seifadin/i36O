@@ -20,4 +20,4 @@ A Vite plugin writes a `<meta>` policy into the built `index.html` only: scripts
 
 ## Consequences
 
-Web, Android and iOS get the same policy. The tag must follow a plain `<head>`, so Capacitor's bridge stays ahead of it (ARCHITECTURE.md §3).
+Web, Android and iOS get the same policy. The tag must follow a plain `<head>`, so Capacitor's bridge stays ahead of it (ARCHITECTURE.md §6).

@@ -3,8 +3,8 @@ import { wait } from '@i360/net'
 
 // One status probe via CapacitorHttp — shared by the resource pre-check
 // (ScienceGrid) and the OTA safety net (startupHealth). Native: no CORS, a
-// real status. Web: falls back to fetch, so CORS-limited (ARCHITECTURE.md §3). Browser-
-// like headers, since bot/WAF protection can reject a bare request (ARCHITECTURE.md §10).
+// real status. Web: falls back to fetch, so CORS-limited (ARCHITECTURE.md §6). Browser-
+// like headers, since bot/WAF protection can reject a bare request (ARCHITECTURE.md §6).
 // Resolves the HTTP status, or null if the request failed or timed out;
 // each caller applies its own policy.
 export async function probeStatus(url: string, timeoutMs: number, accept: string): Promise<number | null> {

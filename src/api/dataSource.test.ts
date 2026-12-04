@@ -15,7 +15,7 @@ function baserow(...answers: Answer[]) {
 }
 const page = (results: unknown[], next: string | null = null) => ({ status: 200, body: { count: results.length, next, previous: null, results } })
 
-describe('loading from Baserow: fetchJson with 3 tries (ARCHITECTURE.md §3)', () => {
+describe('loading from Baserow: fetchJson with 3 tries (ARCHITECTURE.md §6)', () => {
   afterEach(() => { vi.unstubAllGlobals() })
 
   test('a passing failure is tried again, and the rows arrive', async () => {

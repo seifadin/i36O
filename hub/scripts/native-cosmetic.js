@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Whether a change to native files (NATIVE_PATTERN, scripts/native-pattern.sh) is in comments only:
-// the hooks then skip the store and version questions (ARCHITECTURE.md §9). A phone binary can't be
+// the hooks then skip the store and version questions (ARCHITECTURE.md §7). A phone binary can't be
 // built and compared here, so the sources are compared instead: git lists each file's changed lines,
 // and every one of them must be a whole-line comment (COMMENT_LINE, one pattern for every file type)
 // or blank. Anything else is a real change: a comment after code, a line inside a multi-line comment,

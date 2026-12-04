@@ -5,7 +5,7 @@ import ScienceGrid from '@/components/ScienceGrid'
 import OrnamentDivider from '@/components/OrnamentDivider'
 import { APP } from '@i360/locales'
 
-// Header sizing (ARCHITECTURE.md §3, §4): the header is drawn, off-screen, at each of the theme's four text
+// Header sizing (ARCHITECTURE.md §6, §8): the header is drawn, off-screen, at each of the theme's four text
 // sizes, largest first, and the largest whose real rendered width fits the space available is used —
 // measured, never assumed; no device-width thresholds. The logo is sized in em, so it follows.
 const HEADER_STEPS = ['text-xl', 'text-lg', 'text-base', 'text-sm'] as const

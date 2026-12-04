@@ -1,5 +1,5 @@
 // Tailwind for Daily Reflection, built into the page by scripts/build.js. Its scales are the shared theme's
-// (theme.css, ARCHITECTURE.md §4), replacing Tailwind's own, so only these exist;
+// (theme.css, ARCHITECTURE.md §8), replacing Tailwind's own, so only these exist;
 // the page carries the theme's built-in values, so no fallbacks here. Colours too: the
 // theme's, which follow the chosen theme by themselves (no dark: classes).
 const v = (name) => `var(--i360-${name})`;

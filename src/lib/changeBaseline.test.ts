@@ -13,7 +13,7 @@ const localStorage = {
 Object.assign(globalThis, { localStorage, window: { localStorage } })
 const saved = (k: string) => JSON.parse(store.get(k) ?? 'null')
 
-describe('change flags: read first, baseline written only after a successful load (ARCHITECTURE.md §3)', () => {
+describe('change flags: read first, baseline written only after a successful load (ARCHITECTURE.md §6)', () => {
   beforeEach(() => store.clear())
 
   test('first launch: nothing stored is not a change', () => {

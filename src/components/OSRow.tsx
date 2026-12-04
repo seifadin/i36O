@@ -24,10 +24,10 @@ const TOOLTIP_MS = 1500 // how long a toggle's tooltip stays up
 // last item in HTML = leftmost visually. So HTML order here is:
 // VersionMenu, ThemeButton, NumeralsButton, MobileServicesToggle, OS_WebToggle.
 // The theme/numerals pair keeps the order of every i360 page (theme to the right
-// of numerals, ARCHITECTURE.md §4) and the hub's Arabic labels and icons.
+// of numerals, ARCHITECTURE.md §8) and the hub's Arabic labels and icons.
 
-// The shared theme's two buttons (ARCHITECTURE.md §3) — the same choices, labels
-// and icons as the hub pages (ARCHITECTURE.md §4), stored per site, so the
+// The shared theme's two buttons (ARCHITECTURE.md §6) — the same choices, labels
+// and icons as the hub pages (ARCHITECTURE.md §8), stored per site, so the
 // app and its merged pages share them. Their text (the numerals sample and both
 // tooltips) comes from the shared theme loader, like the hub pages'.
 
@@ -111,7 +111,7 @@ function ToggleItem({
   tooltipAlign?: 'center' | 'left'
   // When defined, a THREE-position track (Google → Huawei → Apple; RTL: right, centre, left; each
   // tap advances and wraps) in the same footprint as the binary switch beside it. The track stays
-  // green: a target is always selected (ARCHITECTURE.md §3). One component for both switches.
+  // green: a target is always selected (ARCHITECTURE.md §6). One component for both switches.
   triPosition?: 0 | 1 | 2
 }) {
   // Mobile has no real :hover — tapping already toggles the switch, so the
@@ -145,7 +145,7 @@ function ToggleItem({
         }`}
         aria-pressed={triPosition === undefined ? active : undefined}
         // The label lives on the sibling icon, so the button needs its own accessible
-        // name — the same ariaLabel (ARCHITECTURE.md §3).
+        // name — the same ariaLabel (ARCHITECTURE.md §6).
         aria-label={ariaLabel}
       >
         <span
@@ -202,7 +202,7 @@ export default function OSRow() {
 
   // In Arabic-Indic and Persian numerals the zero (٠ / ۰) looks like a dot, so
   // "0.13.2" would read as "٠٠١٣٠٢": between digits, "." becomes the Arabic
-  // separator "٫" (ARCHITECTURE.md §3). The digits themselves are converted app-wide (lib/theme.ts).
+  // separator "٫" (ARCHITECTURE.md §6). The digits themselves are converted app-wide (lib/theme.ts).
   const versionDots = (text: string) => text.replace(/(\d)\.(?=\d)/g, numerals === 'western' ? '$1.' : '$1٫')
   // Its release dates (written day first by the hook) shown year first and held in that order,
   // like every numeric date in i360 (hub/src/dates.js). Until i360dbc's Version arrives, a
@@ -257,7 +257,7 @@ export default function OSRow() {
 
       {/* Right group: VersionMenu — rightmost (first in HTML for RTL) — then
           the shared theme's theme and numerals buttons, the order of every i360
-          page (ARCHITECTURE.md §3, §4). Both buttons'
+          page (ARCHITECTURE.md §6, §8). Both buttons'
           labels show digits on purpose, so they're kept as written
           (data-i360-digits="keep", lib/theme.ts). The bar and its buttons are
           every i360 toolbar's (hub/src/page-chrome.css, imported by index.css):

@@ -21,7 +21,7 @@
    An ES module (bundled into the CSE page, imported by the indexer). */
 import * as SearchCore from './search-core.js';
 
-// A Baserow ID as a number for sorting (strings and numbers both arrive, ARCHITECTURE.md §7); a missing one sorts last.
+// A Baserow ID as a number for sorting (strings and numbers both arrive, ARCHITECTURE.md §5); a missing one sorts last.
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? Infinity : Number(v));
 
 const FORMAT = 1;

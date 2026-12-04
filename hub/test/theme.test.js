@@ -22,7 +22,7 @@ test('theme.css: every plain-colour fallback is up to date', () => {
   for (const r of results) assert.ok(r.ok, `${r.selector} ${r.name}: ${r.actual}, should be ${r.expected} — run node theme/fallbacks.js --write`);
 });
 
-// The values set once, in the light block: fonts, sizes, spacing, shapes, motion, layers (ARCHITECTURE.md §4).
+// The values set once, in the light block: fonts, sizes, spacing, shapes, motion, layers (ARCHITECTURE.md §8).
 const SET_ONCE = /^--i360-(font|toolbar-h$|text-size|line-height|line-width|bar-width|space-|gap$|cell-padding$|radius-|toolbar-shadow$|popup-shadow$|icon-size|content-width$|disabled-opacity$|speed|layer-)/;
 
 test('theme.css: light, sepia and dark set the same colours', () => {
@@ -77,7 +77,7 @@ test('fonts: every file theme.css names is there, in a versioned folder, with it
     assert.match(fs.readFileSync(path.join(SITE, d, 'OFL.txt'), 'utf8'), /SIL Open Font License, Version 1\.1/);
   }
   assert.doesNotMatch(css, /KFGQPC/);
-  // block, not swap: no reflow when Amiri arrives (ARCHITECTURE.md §3)
+  // block, not swap: no reflow when Amiri arrives (ARCHITECTURE.md §6)
   const faces = css.match(/@font-face \{[^}]*\}/g);
   assert.equal(faces.length, 8);
   for (const f of faces) assert.match(f, /font-display: block;/);

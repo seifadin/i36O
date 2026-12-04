@@ -20,4 +20,4 @@ The events moved to Daily Reflection (the site links there); the version and edi
 
 ## Consequences
 
-Nothing to sync; the requirements carry a warning where they are stated (ARCHITECTURE.md §9).
+Nothing to sync; the requirements carry a warning where they are stated (ARCHITECTURE.md §7).

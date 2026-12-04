@@ -20,7 +20,7 @@ npm run build          # the hub pages into public/, the quran page, hub/COMPONE
 npm run adrs           # only the ADR index (docs/adr/README.md)
 ```
 
-**Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §9](ARCHITECTURE.md#9-releasing)):
+**Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)):
 
 ```sh
 printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/pre-push-hook.sh" "$@"\n' > .git/hooks/pre-push && chmod +x .git/hooks/pre-push
@@ -58,7 +58,7 @@ cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fas
 
 `type(scope): label`, in English ([Conventional Commits](https://www.conventionalcommits.org/)). The allowed types and scopes are in `hub/.commitlintrc.json`; the commit-msg hook checks every message against it.
 
-- **Scope:** the ARCHITECTURE.md section the change belongs to; left out when the change has none.
+- **Scope:** the subject the change belongs to ([ARCHITECTURE.md](ARCHITECTURE.md#subjects), Subjects); left out when the change has none.
 - **`feat` and `fix` are written for users:** what they will notice, with Arabic interface text quoted as shown (e.g. `fix(quran): «تفسير» says when the browser blocks the new tab`). These subjects become the release notes. The other types are written for developers, and a change users can't notice is never `feat` or `fix`.
 - **The body:** only the event that prompted the change (and `implements ADR NNNN` when it does). Never how things work or why they are this way: those have their own places (Documentation, below).
 
@@ -71,12 +71,12 @@ Each question has one place; everywhere else points to it (file and section), ne
 | What the system is and how it works, including accepted limitations | [ARCHITECTURE.md](ARCHITECTURE.md), edited in the same commit as the code it describes |
 | Why it is this way: decisions, the alternatives rejected, things decided against | `docs/adr/`: one decision per file; its index, [adr/README.md](adr/README.md), is generated |
 | How to do it: setup, commits, test builds, releasing | this file |
-| What's live where | git tags: `released/<target>`, moved by the push hook ([ARCHITECTURE.md §9](ARCHITECTURE.md#9-releasing)); `vX.Y.Z` on the commit each store version was built from, never moved |
+| What's live where | git tags: `released/<target>`, moved by the push hook ([ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)); `vX.Y.Z` on the commit each store version was built from, never moved |
 | What users got | generated from the `feat` and `fix` commit subjects; [CHANGELOG.md](../CHANGELOG.md) up to 2026-12-02 stays as the hand-written record |
 | How it got here | git history |
 
 - **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record's decision is never changed in place: only its status line moves, and a changed decision gets a new record that supersedes the old one. Its wording may be corrected where it misstates the decision as made. ARCHITECTURE.md links the record at the fact it explains. A new record takes the next number; its format is in the header of `hub/scripts/list-adrs.js`, whose test fails on a record it can't read.
-- **Section names are the shared key:** ARCHITECTURE.md's sections name the commit scopes and the decision records' topics, so one name finds a topic everywhere.
+- **Subjects are the shared key:** the commit scopes, the decision records' topics and the backlog's groups are one set of subject tags, each mapped to its place in [ARCHITECTURE.md](ARCHITECTURE.md#subjects) (Subjects), so one name finds a topic everywhere.
 - **Code is a place:** a value is named by its constant and file, never copied. A generated file (`hub/COMPONENTS.md`, `docs/adr/README.md`, the built pages) is build output, not a place.
 - **Code comments say what;** why goes in a decision record.
 - **A warning sits where its fact is stated.** A fact that must be copied carries, at its owner, a warning that names the copy.

@@ -14,7 +14,7 @@ const T = APP.ar
 const Home = lazy(() => import('@/pages/Home'))
 
 // One-time privacy notice. The check is read-only: the key is written only
-// when the user actually dismisses the dialog (ARCHITECTURE.md §3).
+// when the user actually dismisses the dialog (ARCHITECTURE.md §6).
 function checkPrivacyNotice(): boolean {
   return deviceStore.get<string | null>(APP_KEYS.privacy, null) === null
 }
@@ -23,7 +23,7 @@ function checkPrivacyNotice(): boolean {
 interface QueuedDialog { title: string; message: string }
 
 // The app shell mounts once and never unmounts, so every "once per app
-// session" concern lives here, not in a page (ARCHITECTURE.md §3).
+// session" concern lives here, not in a page (ARCHITECTURE.md §6).
 function AppShell() {
   usePlatform()
   const { resource, changeFlags, loading: cacheLoading } = useDataCache()
@@ -35,13 +35,13 @@ function AppShell() {
   const [queuedFor, setQueuedFor] = useState<{ resource: typeof resource, changeFlags: typeof changeFlags } | null>(null)
 
   // Shown only once data has settled — the fastest-rendering UI otherwise
-  // caught Amiri's font swap mid-view (ARCHITECTURE.md §3). Set while rendering, once (React's pattern for
+  // caught Amiri's font swap mid-view (ARCHITECTURE.md §6). Set while rendering, once (React's pattern for
   // state that follows other state; an effect would draw a frame without it first).
   if (!cacheLoading && needsPrivacyNotice && !privacyOpen) setPrivacyOpen(true)
 
   // Stable, so Dialog's focus/keydown effect doesn't re-run on every render.
   // needsPrivacyNotice is cleared too, or the effect above would reopen the
-  // dialog on every retry cycle (ARCHITECTURE.md §9).
+  // dialog on every retry cycle (ARCHITECTURE.md §7).
   const handlePrivacyClose = useCallback(() => {
     deviceStore.set(APP_KEYS.privacy, '1')
     setNeedsPrivacyNotice(false)

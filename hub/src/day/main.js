@@ -1,5 +1,5 @@
 // Daily Reflection's script (src/day.src.html), bundled into the page by scripts/build.js with
-// what it imports: the shared Hijri date (hijri/, ARCHITECTURE.md §8), Adhan (adhan-js, MIT,
+// what it imports: the shared Hijri date (hijri/, ARCHITECTURE.md §5), Adhan (adhan-js, MIT,
 // Batoul Apps: prayer times calculated on the device, ARCHITECTURE.md §5) and the default-city
 // table (src/day-cities.json: every time zone's main city; the build keeps only the fields
 // used here).
@@ -100,7 +100,7 @@ const DataStore = createStore();   // src/storage.js — keys as they are (CONFI
 
 /* ---------- Network: timeout, no retry on 4xx, bounded retries on network/5xx (src/net.js) ---------- */
 
-/* ---------- Hijri date: the shared files (hijri/calc.js, hijri/client.js; ARCHITECTURE.md §8) ----------
+/* ---------- Hijri date: the shared files (hijri/calc.js, hijri/client.js; ARCHITECTURE.md §5) ----------
    The date comes from the dar-hijri Worker (Dar al-Ifta's), or is calculated here when the Worker
    can't be reached; the label says which. The browser keeps the Worker's answer (its cache headers),
    so the page saves nothing itself. k = the day shift between the calculator and that date, used

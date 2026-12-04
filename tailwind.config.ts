@@ -8,7 +8,7 @@ export default {
   // sr-only: the shared one (hub/src/page-chrome.css, the Announcer component), so it reads the same everywhere.
   blocklist: ['sr-only'],
   theme: {
-    // The shared i360 theme's sizes (theme.css, set once for every theme; ARCHITECTURE.md §4), each with its value
+    // The shared i360 theme's sizes (theme.css, set once for every theme; ARCHITECTURE.md §8), each with its value
     // built in for when theme.css can't be reached. Replacing Tailwind's own scales, not extending
     // them, so only these exist: three text sizes, three corners, three shadows.
     fontSize: {
@@ -54,9 +54,9 @@ export default {
       // The shared i360 theme's colours (https://theme.i36o.workers.dev/theme.css),
       // each with the theme's LIGHT value built in as the fallback for when
       // theme.css can't be reached. They follow the chosen theme (system /
-      // light / sepia / dark, ARCHITECTURE.md §4); a change in theme.css reaches the app
+      // light / sepia / dark, ARCHITECTURE.md §8); a change in theme.css reaches the app
       // without a release. Every colour in the app goes through these — no
-      // fixed greys or whites (ARCHITECTURE.md §3).
+      // fixed greys or whites (ARCHITECTURE.md §6).
       colors: {
         brand: {
           blue: 'var(--i360-text, #0010CF)',

@@ -10,7 +10,7 @@ A calculated Islamic calendar can differ by a day from the date announced by sig
 
 ## Decision
 
-Every i360 page and the release record take the Hijri date from Dar al-Ifta through one Worker (`dar-hijri`), which reads it only around the month's end and counts days in between; when it can't be reached, the date is calculated with the browser's `islamic` calendar and labelled approximate (ARCHITECTURE.md §8).
+Every i360 page and the release record take the Hijri date from Dar al-Ifta through one Worker (`dar-hijri`), which reads it only around the month's end and counts days in between; when it can't be reached, the date is calculated with the browser's `islamic` calendar and labelled approximate (ARCHITECTURE.md §5).
 
 ## Alternatives
 

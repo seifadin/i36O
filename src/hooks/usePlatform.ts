@@ -20,7 +20,7 @@ export function resolveEffectiveOS(useWeb: boolean, simIOS: boolean): OSType {
 }
 
 // Plain and synchronous, the only source: a stored copy would trail one render behind useWeb
-// (ARCHITECTURE.md §3).
+// (ARCHITECTURE.md §6).
 export function computeIsGMSorApple(useWeb: boolean, isChina: boolean, useHMS: boolean, simIOS: boolean): boolean {
   const os = resolveEffectiveOS(useWeb, simIOS)
   return ((os === 'android' && !(isChina || useHMS)) || os === 'ios') && !useWeb
@@ -29,7 +29,7 @@ export function computeIsGMSorApple(useWeb: boolean, isChina: boolean, useHMS: b
 // Whether Huawei-specific resources (BotSearch, VirtualKeyboard, CustomSearch) replace their
 // Google/default counterparts. ⚠️ Gated on !useWeb: MobileServicesToggle, the only setter of
 // useHMS, shows only then, so a stale useHMS must not apply on web. The one copy of this
-// decision, used by ScienceGrid.tsx and SearchBar.tsx (ARCHITECTURE.md §3).
+// decision, used by ScienceGrid.tsx and SearchBar.tsx (ARCHITECTURE.md §6).
 export function computeUseHuawei(useWeb: boolean, isChina: boolean, useHMS: boolean): boolean {
   return !useWeb && (isChina || useHMS)
 }

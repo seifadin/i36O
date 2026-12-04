@@ -15,7 +15,7 @@ if [ "${CI_XCODEBUILD_ACTION}" != "archive" ]; then
 fi
 
 # Only a manual Start Build releases — the deliberate "ship this", like the hook's release
-# question; an automatic build (a workflow started by a push) never does (ARCHITECTURE.md §9).
+# question; an automatic build (a workflow started by a push) never does (ARCHITECTURE.md §7).
 if [ "${CI_START_CONDITION}" != "manual" ]; then
   echo "Automatic build (start condition: ${CI_START_CONDITION}) — skipping OtaKit release. Use a manual Start Build to actually ship."
   exit 0
@@ -29,6 +29,6 @@ npm install -g @otakit/cli@1.4.0
 # build only copies it into the app), so nothing is rebuilt here.
 cd ../../..
 
-# The one OTA release path (scripts/release-to-otakit.sh, ARCHITECTURE.md §9), which also skips when the phones
+# The one OTA release path (scripts/release-to-otakit.sh, ARCHITECTURE.md §7), which also skips when the phones
 # already have this bundle. || true: a failed release never fails the build.
 bash scripts/release-to-otakit.sh || true

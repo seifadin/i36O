@@ -19,4 +19,4 @@ The build submitted for release is always an Xcode Cloud build; Fastlane builds 
 
 ## Consequences
 
-Mixed numbers coexist harmlessly in TestFlight. iOS releases start with a manual Xcode Cloud build (ARCHITECTURE.md §9).
+Mixed numbers coexist harmlessly in TestFlight. iOS releases start with a manual Xcode Cloud build (ARCHITECTURE.md §7).

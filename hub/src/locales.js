@@ -1,5 +1,5 @@
 // Every hub page's interface text, in each language it offers: one section per page, each
-// language beside the others (ARCHITECTURE.md §2) — and the i360إ app's (APP, Arabic only;
+// language beside the others (ARCHITECTURE.md §5) — and the i360إ app's (APP, Arabic only;
 // alias @i360/locales). The theme and numerals buttons' text
 // is the theme loader's (theme/site/theme-loader.js), and the Hijri date's labels are
 // hijri/calc.js's: both are shared beyond these pages. Each page picks its own language:

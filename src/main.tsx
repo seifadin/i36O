@@ -17,7 +17,7 @@ installStartupErrorGuard()
 // error guard, which should exist before anything async starts.
 primeDiagnosticContext()
 
-// The shared theme and numerals (ARCHITECTURE.md §3) — after the error guard, like the line
+// The shared theme and numerals (ARCHITECTURE.md §6) — after the error guard, like the line
 // above; the saved theme is already on screen (index.html's built-in early script).
 startTheme()
 

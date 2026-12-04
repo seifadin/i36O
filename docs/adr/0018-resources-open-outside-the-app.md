@@ -10,7 +10,7 @@ Resources first opened in an in-app iframe page. A page can't read a cross-origi
 
 ## Decision
 
-Resources open in the OS browser overlay on phones (`@capacitor/browser`) and in a new tab on desktop, decided in one place (`src/lib/openResource.ts`). Sites known to need it are pre-vetted into `inWebList` / `URIschemes`. The in-app page was deleted. The exceptions are the app's own pages (ARCHITECTURE.md §3).
+Resources open in the OS browser overlay on phones (`@capacitor/browser`) and in a new tab on desktop, decided in one place (`src/lib/openResource.ts`). Sites known to need it are pre-vetted into `inWebList` / `URIschemes`. The in-app page was deleted. The exceptions are the app's own pages (ARCHITECTURE.md §6).
 
 ## Alternatives
 

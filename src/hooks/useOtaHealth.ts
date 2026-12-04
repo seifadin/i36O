@@ -5,7 +5,7 @@ import { hadUnrecoveredStartupError, likelyGenuineDataFailure, SAFETY_NET_DELAY_
 import { isNewFailure, markFailureSeen } from '@/lib/otaFailureNotice'
 import type { BundleInfo } from '@otakit/capacitor-updater'
 
-// OtaKit health handshake + rollback visibility (ARCHITECTURE.md §10). Call once, from
+// OtaKit health handshake + rollback visibility (ARCHITECTURE.md §6). Call once, from
 // AppShell (it never unmounts). notifyAppReady() fires only after the first
 // genuine data load, so OtaKit's own appReadyTimeout can roll back a bundle
 // that runs but can't load data. Returns the rollback notice's state.
@@ -34,7 +34,7 @@ export function useOtaHealth(): { rollbackDetails: string | null; dismissRollbac
   // so a good bundle isn't rolled back over a dead or slow network. A load
   // still on its way, or one that failed only for network reasons, confirms
   // the bundle (unless a JS error happened); otherwise the device and the data
-  // source are checked (ARCHITECTURE.md §10).
+  // source are checked (ARCHITECTURE.md §6).
   useEffect(() => {
     const timer = setTimeout(() => {
       if (notified.current) return

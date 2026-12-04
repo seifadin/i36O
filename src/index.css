@@ -1,4 +1,4 @@
-/* Every i360 toolbar's bar and buttons — the hub pages' file itself (OSRow; ARCHITECTURE.md §4). First, so the app's own Tailwind classes on them win where they differ. */
+/* Every i360 toolbar's bar and buttons — the hub pages' file itself (OSRow; ARCHITECTURE.md §8). First, so the app's own Tailwind classes on them win where they differ. */
 @import '../hub/src/page-chrome.css';
 
 @tailwind base;
@@ -19,14 +19,14 @@
   }
 
   /* Every icon (lucide-react draws them as svg.lucide) at the theme's one icon size, whatever
-     size a component asks for (ARCHITECTURE.md §4). */
+     size a component asks for (ARCHITECTURE.md §8). */
   svg.lucide {
     width: var(--i360-icon-size, 1.25rem);
     height: var(--i360-icon-size, 1.25rem);
   }
 
   /* No colour variables are declared here: tailwind.config.ts's brand tokens
-     are the single source of colours in the app (ARCHITECTURE.md §4), and they read the
+     are the single source of colours in the app (ARCHITECTURE.md §8), and they read the
      shared i360 theme's --i360-* variables (index.html's theme.css link),
      each with its own value built in as the fallback. */
 }

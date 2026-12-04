@@ -7,7 +7,7 @@
 // source maps are left out. (esbuild keeps a CSS custom property's value as written, so spacing
 // there counts.) A Worker's fingerprint also covers its code (bundled and minified as
 // for the JS), its wrangler config (comments dropped) and its publish script (the wrangler
-// version). The pre-push hook keeps each one in the released/<id> tag (ARCHITECTURE.md §9).
+// version). The pre-push hook keeps each one in the released/<id> tag (ARCHITECTURE.md §7).
 //
 //   node scripts/fingerprint.js workers                      a row per Worker, tab-separated:
 //                                                            id, label, host, publish script, check, fingerprint

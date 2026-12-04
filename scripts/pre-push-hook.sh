@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/pre-push-hook.sh — runs on every `git push` (installed once per clone as a shim,
-# ARCHITECTURE.md §9). Only `vite` does anything; other refs (branches, tags) push untouched.
+# ARCHITECTURE.md §7). Only `vite` does anything; other refs (branches, tags) push untouched.
 # In order:
 #   1. hub tests (hub/) and app tests (src/ and the app's config), when this push changes them —
 #      a failure stops the push
@@ -8,11 +8,11 @@
 #      their checks — a failure stops the push
 #   3. build, preview deploy (a check), then ONE question releasing everything that differs from
 #      users' last release — the Workers, the web and, for a change that isn't native, the phones
-#      by OTA; nothing differing (a comment-only change), no question (ARCHITECTURE.md §9)
+#      by OTA; nothing differing (a comment-only change), no question (ARCHITECTURE.md §7)
 #   4. native changes (more than comments: hub/scripts/native-cosmetic.js): their own store and
 #      OTA questions; a plain push never submits to a store
 # Rule: automatic for what nobody sees, asked for what users see; checks stop the push,
-# releases only warn. Runs here rather than in CI (ARCHITECTURE.md §9).
+# releases only warn. Runs here rather than in CI (ARCHITECTURE.md §7).
 
 set -e
 
@@ -92,7 +92,7 @@ echo
 echo "→ Branch: $BRANCH"
 echo "→ Checking what changed in this push..."
 
-# Xcode Cloud's ci_scripts must stay executable (ARCHITECTURE.md §9). pre-commit is the primary fix (it
+# Xcode Cloud's ci_scripts must stay executable (ARCHITECTURE.md §7). pre-commit is the primary fix (it
 # can fold the change into the commit); this catches a bit lost without a new commit.
 source "$(git rev-parse --show-toplevel)/scripts/fix-ci-scripts-exec-bit.sh"
 if fix_ci_scripts_exec_bit; then
@@ -101,7 +101,7 @@ fi
 
 # Store submission, shared by the native path and the OTA-failure fallback (one decision in one place).
 # Re-syncs with `env -u OTA_CHANNEL` so neither a stale sync nor the calling shell can ship a
-# development channel, then verifies the compiled config has no channel key (ARCHITECTURE.md §9) — a
+# development channel, then verifies the compiled config has no channel key (ARCHITECTURE.md §7) — a
 # key there aborts the submission (and the push).
 submit_to_stores() {
   echo "→ Syncing native assets (guaranteed-clean OTA channel)..."
@@ -109,12 +109,12 @@ submit_to_stores() {
   if grep -q '"channel"' android/app/src/main/assets/capacitor.config.json; then
     echo "✗ ABORT: compiled capacitor.config.json contains a channel key —"
     echo "  this submission would ship targeting a non-production OTA"
-    echo "  channel. Investigate before submitting (see ARCHITECTURE.md §9)."
+    echo "  channel. Investigate before submitting (see ARCHITECTURE.md §7)."
     return 1
   fi
 
   # What's-new text saved by pre-commit with the version; optional (the OTA-failure fallback
-  # has none — each store then keeps its current notes). ARCHITECTURE.md §10, §9.
+  # has none — each store then keeps its current notes). ARCHITECTURE.md §6, §7.
   if [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
     local whats_new
     whats_new=$(node -p "try { require('$STATE_FILE').whatsNew || '' } catch { '' }" 2>/dev/null || echo "")
@@ -125,7 +125,7 @@ submit_to_stores() {
       mkdir -p "$GOOGLE_NOTES_DIR"
       printf '%s' "$whats_new" > "$GOOGLE_NOTES_DIR/default.txt"
 
-      # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (ARCHITECTURE.md §9).
+      # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (ARCHITECTURE.md §7).
       mkdir -p "$HUAWEI_NOTES_DIR"
       printf '%s' "$whats_new" > "$HUAWEI_NOTES_DIR/release_notes"
     fi
@@ -177,7 +177,7 @@ if echo "$CHANGED_FILES" | grep -qE "$NATIVE_PATTERN"; then
   IS_NATIVE=true
 fi
 
-# --- What users last received: the released/<target> tags (ARCHITECTURE.md §9). Each holds the
+# --- What users last received: the released/<target> tags (ARCHITECTURE.md §7). Each holds the
 # fingerprint (hub/scripts/fingerprint.js) of the last release of that target and points at its
 # commit; a release moves it, a declined or failed one doesn't, so the next push offers it again.
 # Fetched first (best-effort), pushed once git's own push has finished (push_released_tags).
@@ -202,7 +202,7 @@ push_released_tags() {
   echo "  (The ${TAGS_TO_PUSH[*]#refs/tags/} tag(s) will be pushed once this push has finished.)"
 }
 
-# --- Hub tests (ARCHITECTURE.md §9): when hub/ changes (or the list is unknown), `npm test` in hub/ —
+# --- Hub tests (ARCHITECTURE.md §7): when hub/ changes (or the list is unknown), `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
 # theme, Hijri, built pages parse). A failure stops the push. `npm ci` first if
 # hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
@@ -231,7 +231,7 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -q '^hub/
   fi
 fi
 
-# --- App tests (ARCHITECTURE.md §9, §2): when src/, vite.config.ts, package*.json or tsconfig*.json
+# --- App tests (ARCHITECTURE.md §7, §5): when src/, vite.config.ts, package*.json or tsconfig*.json
 # change (or the list is unknown), `npm test` (Vitest) — a failure stops the push. `npm ci`
 # first if package-lock.json changed or Vitest isn't installed.
 if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|vite\.config\.ts$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
@@ -255,7 +255,7 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(sr
   fi
 fi
 
-# --- Hub Workers (ARCHITECTURE.md §9): each one in hub/scripts/workers.js whose fingerprint differs
+# --- Hub Workers (ARCHITECTURE.md §7): each one in hub/scripts/workers.js whose fingerprint differs
 # from its released/<id> tag is checked now — a failing CHECK stops the push — and published
 # only through the release question below. Cloudflare values come from .env in a subshell;
 # without them the publish is skipped (wrangler would start a browser login).
@@ -321,7 +321,7 @@ publish_worker() {   # <row of WORKER_ROWS>
 }
 
 # Build every time, for the fingerprints, the deploys and OTA below: only the build shows what
-# users would receive (ARCHITECTURE.md §9). A manual deploy still builds first.
+# users would receive (ARCHITECTURE.md §7). A manual deploy still builds first.
 npm run build
 
 # The web (dist/ as built) and the phones (dist/ without the PWA screenshots, as OTA ships it)
@@ -341,7 +341,7 @@ if [ "$DIFF_UNKNOWN" = false ] && [ "$(released_fingerprint phones)" != "$PHONES
   PHONES_DIFFER=true
 fi
 
-# --- Releasing to users (ARCHITECTURE.md §9). The preview deploys automatically and is a CHECK (a
+# --- Releasing to users (ARCHITECTURE.md §7). The preview deploys automatically and is a CHECK (a
 # failure stops the push). Then ONE question releases everything that differs — the Workers
 # first (pages read the theme live), then the web, and, for a change that isn't native, the
 # phones by OTA — so nothing users receive drifts apart. A failed release only warns; each is
@@ -414,7 +414,7 @@ else
   fi
 fi
 
-# Screenshots are for the web manifest only (Microsoft Store, ARCHITECTURE.md §9): the web already shipped
+# Screenshots are for the web manifest only (Microsoft Store, ARCHITECTURE.md §7): the web already shipped
 # them; the store build and the OTA bundle reuse dist/ without them (this push built dist/).
 if [ -d "dist/$SCREENSHOTS_DIR" ]; then
   echo "→ Stripping PWA-only screenshots from dist/ before native sync/OTA..."
@@ -527,7 +527,7 @@ else
     echo "→ The phones' bundle doesn't differ from their last release — skipping OTA release."
   else
     # Warn when the stores were declined: JS that relies on a native change must not reach
-    # phones still on the old binary (ARCHITECTURE.md §10).
+    # phones still on the old binary (ARCHITECTURE.md §6).
     if [ "$STORE_SUBMISSION_DECLINED" = true ]; then
       echo "  ⚠ Store submission was declined above, but this push also"
       echo "    changes web-bundle-relevant files. If any of those changes"

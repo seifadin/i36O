@@ -1,5 +1,5 @@
 // What the frame of every hub page shares (Daily Reflection, the Reader, the CSE;
-// ARCHITECTURE.md §4): `$` and `el`, whether it runs inside the installed i360إ
+// ARCHITECTURE.md §8): `$` and `el`, whether it runs inside the installed i360إ
 // app, the ✕ that returns to the app's home, the theme and numerals buttons, a button's pop-up
 // menu, labels, progress and status lines, and the toolbar that fits by measurement
 // (fittingToolbar, below; its style: src/page-chrome.css). Bundled into each page by
@@ -133,7 +133,7 @@ export function setStatus(line, { text = '', retry = null, error = false } = {})
   if (!line.hasAttribute('data-status-keep')) line.hidden = !text && !retry;
 }
 
-/* ---------- A toolbar that fits by measurement (ARCHITECTURE.md §4) ----------
+/* ---------- A toolbar that fits by measurement (ARCHITECTURE.md §8) ----------
    A bar lists what it folds away when room runs out, in order: `fold`, one entry per level. Level n
    = the first n entries folded. fit() tries level 0, 1, 2… with every button at its narrowest
    (--toolbar-button-min, src/page-chrome.css) and keeps the first level whose row fits; then every

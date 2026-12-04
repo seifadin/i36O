@@ -22,7 +22,7 @@ export function resolveFeedbackMailto(): string | null {
   return Array.isArray(sciences) ? feedbackMailto(sciences as Science[]) : null
 }
 
-// Diagnostic context prepended to every report (ARCHITECTURE.md §3) — nothing personal:
+// Diagnostic context prepended to every report (ARCHITECTURE.md §6) — nothing personal:
 // platform (detectOS(), plus a Huawei/HMS flag via usePlatform()'s regex), the
 // app version (__APP_VERSION__, what shipped) and the OTA build actually running
 // (they can differ), time and timezone. On web, OTA doesn't apply, so the OTA
@@ -74,7 +74,7 @@ function buildDiagnosticContext(): string {
 // can be truncated), then, if a feedback address exists, opens a pre-filled
 // mailto: with the first 500 characters.
 //
-// SYNCHRONOUS ON PURPOSE — keep it that way (ARCHITECTURE.md §3). Clipboard writes are only
+// SYNCHRONOUS ON PURPOSE — keep it that way (ARCHITECTURE.md §6). Clipboard writes are only
 // allowed during a user gesture, and WebKit (iOS) rejects one made after an
 // await; failing silently there would hit ErrorBoundary's crash screen, where
 // the copy can be the only way out. So the OTA build is read at startup and

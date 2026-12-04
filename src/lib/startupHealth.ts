@@ -1,4 +1,4 @@
-// Two signals behind useOtaHealth's notifyAppReady() decision (ARCHITECTURE.md §10):
+// Two signals behind useOtaHealth's notifyAppReady() decision (ARCHITECTURE.md §6):
 //
 // 1. A global error/unhandledrejection guard, installed first thing in
 //    main.tsx — catches what ErrorBoundary can't (event handlers, timers,
@@ -37,7 +37,7 @@ export function hadUnrecoveredStartupError(): boolean {
 // A data failure the network explains — no answer in time (AbortError), no connection (the
 // browsers' own wording: Chrome "Failed to fetch", Safari "Load failed", Firefox "NetworkError…"),
 // or the server busy or down (429, 5xx, as dataSource.ts reports them). Not this bundle's fault, so
-// it must not roll a good update back (ARCHITECTURE.md §10). Anything else — another 4xx, an unexpected answer,
+// it must not roll a good update back (ARCHITECTURE.md §6). Anything else — another 4xx, an unexpected answer,
 // a code error — still points at the bundle.
 export function isNetworkFailure(err: unknown): boolean {
   if (!(err instanceof Error)) return false

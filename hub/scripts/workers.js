@@ -1,7 +1,7 @@
 // The hub Workers the pre-push hook checks and publishes, one row each: its name in the
 // released/<id> tag, how the hook names it, its address (from its owner), its wrangler config,
 // its publish script in package.json and its check (run in hub/; a failure stops the push).
-// Read by scripts/fingerprint.js (ARCHITECTURE.md §9).
+// Read by scripts/fingerprint.js (ARCHITECTURE.md §7).
 import { THEME_ORIGIN, QURAN_ORIGIN } from '../src/sites.js';
 import { WORKER as HIJRI_ORIGIN } from '../hijri/client.js';
 

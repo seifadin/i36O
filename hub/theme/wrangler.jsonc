@@ -1,6 +1,6 @@
 // The theme site (theme.i36o.workers.dev): an assets-only Worker serving the
 // shared theme — theme.css, theme-loader.js and the fonts. No Worker code.
-// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §9)
+// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §7)
 // (or by hand: npm run publish-theme, which needs CLOUDFLARE_API_TOKEN and
 // CLOUDFLARE_ACCOUNT_ID). Headers (CORS, caching) come from site/_headers.
 {

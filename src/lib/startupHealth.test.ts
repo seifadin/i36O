@@ -3,7 +3,7 @@ import { isNetworkFailure } from '@/lib/startupHealth'
 
 const err = (name: string, message: string) => Object.assign(new Error(message), { name })
 
-describe('a data failure the network explains never rolls a good update back (ARCHITECTURE.md §10)', () => {
+describe('a data failure the network explains never rolls a good update back (ARCHITECTURE.md §6)', () => {
   test('no answer in time, no connection (in each browser\'s wording), the server busy or down', () => {
     expect(isNetworkFailure(err('AbortError', 'timeout'))).toBe(true)
     expect(isNetworkFailure(new TypeError('Failed to fetch'))).toBe(true)

@@ -74,7 +74,7 @@ async function resolveCached<T>(
   return fresh
 }
 
-// Staged icon preloading by tier (ARCHITECTURE.md §3): Major now; Intermediate, then Minor, at idle
+// Staged icon preloading by tier (ARCHITECTURE.md §6): Major now; Intermediate, then Minor, at idle
 // time (not per tap). If the loader chunk can't load, DynamicIcon's own fallback still draws.
 function preloadIconsFor(sciences: Science[]): void {
   import('@/lib/iconsLoader').then(({ preloadIcons, scheduleIdle }) => {
@@ -107,7 +107,7 @@ const BASELINES = [
 // (for the OTA safety net, useOtaHealth.ts).
 interface LoadFailure { message: string; detail: string; network: boolean }
 
-// While loading keeps failing, the next try after this long (ARCHITECTURE.md §3).
+// While loading keeps failing, the next try after this long (ARCHITECTURE.md §6).
 const RETRY_INTERVAL_MS = 10000
 
 interface DataCacheContextType {
@@ -148,7 +148,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
     let hasAttempted = false
     let showingCopy = false   // the saved copy is on screen (set once, until a real load)
 
-    // Session-level retry on top of fetchWithRetry (ARCHITECTURE.md §3): every RETRY_INTERVAL_MS until
+    // Session-level retry on top of fetchWithRetry (ARCHITECTURE.md §6): every RETRY_INTERVAL_MS until
     // success, no reopening needed. The isFetching guard prevents overlap.
     async function init() {
       if (isFetching) return

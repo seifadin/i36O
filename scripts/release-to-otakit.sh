@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The one OTA release path, shared by its three callers: pre-push-hook.sh, ios/fastlane/Fastfile
-# (deploy_apple) and ios/App/ci_scripts/ci_post_xcodebuild.sh (ARCHITECTURE.md §9, one decision in one place).
+# (deploy_apple) and ios/App/ci_scripts/ci_post_xcodebuild.sh (ARCHITECTURE.md §7, one decision in one place).
 # Run from the repo root (dist/, package.json, capacitor.config.ts): each caller cd's there.
 # No set -e at the top: its job is to survive a failure and retry once.
 # Exit code: 0 on success or when skipped because the phones already have this bundle (callers
@@ -8,7 +8,7 @@
 set +e
 # Skips when the phones already have this bundle: dist/'s fingerprint (without the PWA screenshots,
 # as OTA ships it) equals the one in released/<phones>, the record the push hook keeps
-# (ARCHITECTURE.md §9). Here, not in each caller, so all three are covered. ⚠️ A fingerprint or
+# (ARCHITECTURE.md §7). Here, not in each caller, so all three are covered. ⚠️ A fingerprint or
 # tag that can't be read releases rather than skips.
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 source "$REPO_ROOT/scripts/release-settings.sh"

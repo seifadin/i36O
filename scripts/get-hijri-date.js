@@ -4,7 +4,7 @@
 // Hijri half, read by pre-commit-hook.sh); notes go to stderr, so stdout stays clean.
 //
 // The date comes from the shared i360 Hijri files, used where they live —
-// hub/hijri/ (ARCHITECTURE.md §8), the one copy every i360 page and Worker uses:
+// hub/hijri/ (ARCHITECTURE.md §5), the one copy every i360 page and Worker uses:
 // hub/hijri/client.js asks the dar-hijri Worker (Dar al-Ifta's date, counted
 // between their changes) and, when it can't, returns the date from
 // hub/hijri/calc.js marked as calculated. Never fails.

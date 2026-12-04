@@ -53,7 +53,7 @@ export function preloadIcons(names: Iterable<string>) {
 }
 
 // WebKit (Safari, the iOS app's WKWebView) has no requestIdleCallback, so without a fallback
-// nothing scheduled this way would ever run there (ARCHITECTURE.md §3: standard APIs differ in this app's web
+// nothing scheduled this way would ever run there (ARCHITECTURE.md §6: standard APIs differ in this app's web
 // views). A short timeout stands in — "the page has likely settled by now", not a precise
 // substitute.
 const IDLE_FALLBACK_MS = 200

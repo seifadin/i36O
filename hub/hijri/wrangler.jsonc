@@ -2,7 +2,7 @@
 // shared calculator as fallback. Code: worker/index.js (entry), worker/source.js
 // (retrieval rules), calc.js (the shared calculator, bundled in). calc.js and client.js
 // are also served as files at /calc.js and /client.js (see "assets").
-// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §9) (or by hand:
+// Published by the i360 pre-push hook when what it serves changes (ARCHITECTURE.md §7) (or by hand:
 // npm run publish-hijri, which needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
 // ⚠️ The name is the address: keep it.
 {
@@ -22,7 +22,7 @@
   "assets": { "directory": "./site", "not_found_handling": "none" },
   // Workers Logs (dashboard → Logs): what the code itself writes and its errors, kept 7 days.
   // Invocation logs are off — no per-request record of who asked; the code logs nothing about
-  // the requester either (ARCHITECTURE.md §11).
+  // the requester either (ARCHITECTURE.md §8).
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "workers_dev": true,
   "preview_urls": false

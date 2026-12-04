@@ -23,7 +23,7 @@ export default tseslint.config(
     rules: {
       // The plugin's full recommended set: the two classic hooks rules plus the React Compiler's
       // rules (no state set inside effects, no components created while rendering…). We don't run
-      // the compiler; the rules keep the code in the shape React recommends (ARCHITECTURE.md §2).
+      // the compiler; the rules keep the code in the shape React recommends (ARCHITECTURE.md §5).
       ...reactHooks.configs['recommended-latest'].rules,
       // The two providers also export their hooks; fast refresh falls back to
       // a full reload for those two files only, which is acceptable.
