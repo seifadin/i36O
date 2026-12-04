@@ -6,7 +6,7 @@ What the project is: [README.md](../README.md). How to work on it: [CONTRIBUTING
 
 ## Contents
 
-The sections follow [arc42](https://arc42.org/overview).
+The sections follow [arc42](https://arc42.org/overview) ([ADR 0073](adr/0073-architecture-on-arc42-with-subject-tags.md)).
 
 1. [Introduction and goals](#1-introduction-and-goals)
 2. [Constraints](#2-constraints)
@@ -591,7 +591,7 @@ flowchart TD
 - **The commit hook** (`scripts/pre-commit-hook.sh`): a commit with a `hub/` or `src/` file gets the hub build's output added (the built pages, `hub/COMPONENTS.md`); the push never builds them ([ADR 0061](adr/0061-built-pages-committed.md)). It skips the build, with a warning, while those folders hold changes left out of the commit; a failing build stops the commit. A staged decision record brings only its index (`hub/scripts/list-adrs.js`; a record it can't read stops the commit). A staged native file (`NATIVE_PATTERN`, `scripts/native-pattern.sh`) brings the version and what's-new questions.
 - **The docs checks** (in the commit hook): a staged line naming a private doc (`i360-<name>.md`) stops the commit; a staged `.md` file brings markdownlint over the hand-written docs (`.markdownlint-cli2.jsonc`) and the in-repo link check over every doc outside the books (`.markdown-link-check.json`, links between files, not anchors). Their tools are in `hub/package.json`.
 - **The commit-msg hook** (`scripts/commit-msg-hook.sh`): commitlint against `hub/.commitlintrc.json` (the allowed types and scopes), then any `Changelog:` trailer's value (CONTRIBUTING.md, Commits); a message that fails stops the commit.
-- **The changelog** (`hub/scripts/write-changelog.js`, run by the commit hook on every commit): CHANGELOG.md's top part is written from the `feat` and `fix` subjects since the hand-written record ended (`RECORD_END`), grouped by store version (the `vX.Y.Z` tags), newest first; a trailer moves an entry to Changed, Removed or Security or leaves it out, as does `hub/changelog-skip.json` for older commits. A commit can't list itself, so its entry appears with the next commit. `hub/test/changelog.test.js` checks the file is current, except in a shallow clone (the CSE index workflow's), which has no history to read.
+- **The changelog** (`hub/scripts/write-changelog.js`, run by the commit hook on every commit; [ADR 0074](adr/0074-changelog-from-commits.md)): CHANGELOG.md's top part is written from the `feat` and `fix` subjects since the hand-written record ended (`RECORD_END`), grouped by store version (the `vX.Y.Z` tags), newest first; a trailer moves an entry to Changed, Removed or Security or leaves it out, as does `hub/changelog-skip.json` for older commits. A commit can't list itself, so its entry appears with the next commit. `hub/test/changelog.test.js` checks the file is current, except in a shallow clone (the CSE index workflow's), which has no history to read.
 - **The push hook** (`scripts/pre-push-hook.sh`): ⚠️ automatic for what nobody sees, asked for what users see; checks stop the push, releases only warn. Tests first; then each Worker whose fingerprint differs from what users have is checked. The preview deploys automatically; then **one question** releases everything that differs — the Workers, the web and the phones ([ADR 0038](adr/0038-one-release-question.md)); when nothing differs (a comment-only change), there is no question. A native change brings its own store and OTA questions. ⚠️ Nothing inside the hook runs `git push`. ([ADR 0025](adr/0025-nothing-in-push-hook-runs-git-push.md))
 
 #### Platforms
