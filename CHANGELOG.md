@@ -1,8 +1,6 @@
 # Changelog
 
-All notable changes to **i360إ** (الموسوعة الإسلامية) are documented in this file.
-
-i360إ is an Arabic-only Islamic knowledge discovery app that organizes Islamic resources — apps, websites, and books — by discipline (Qur'an, Tafsir, Tajweed, Hadith, and more), aggregated from several content sources into a single searchable interface.
+All notable changes to **i360إ** (الموسوعة الإسلامية) are documented in this file, in the [Keep a Changelog](https://keepachangelog.com/) format. What i360إ is: [README.md](README.md). Version numbers: [ARCHITECTURE.md §7](docs/ARCHITECTURE.md#releasing); what ships over the web and OTA is listed under the current version until the next store release.
 
 ---
 

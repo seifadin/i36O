@@ -57,7 +57,7 @@ cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fas
 
 ## Commits
 
-`type(scope): label`, in English ([Conventional Commits](https://www.conventionalcommits.org/)). The allowed types and scopes are in `hub/.commitlintrc.json`; the commit-msg hook checks every message against it.
+`type(scope): label`, in English (Conventional Commits: Documentation, below). The allowed types and scopes are in `hub/.commitlintrc.json`; the commit-msg hook checks every message against it.
 
 - **Scope:** the subject the change belongs to ([ARCHITECTURE.md](ARCHITECTURE.md#subjects), Subjects); left out when the change has none.
 - **`feat` and `fix` are written for users:** what they will notice, with Arabic interface text quoted as shown (e.g. `fix(quran): «تفسير» says when the browser blocks the new tab`). These subjects become the release notes. The other types are written for developers, and a change users can't notice is never `feat` or `fix`.
@@ -68,14 +68,30 @@ cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fas
 
 Each question has one place; everywhere else points to it (file and section), never copies it.
 
-| Question | Its one place |
-|---|---|
-| What the system is and how it works, including accepted limitations | [ARCHITECTURE.md](ARCHITECTURE.md), edited in the same commit as the code it describes |
-| Why it is this way: decisions, the alternatives rejected, things decided against | `docs/adr/`: one decision per file; its index, [adr/README.md](adr/README.md), is generated |
-| How to do it: setup, commits, test builds, releasing | this file |
-| What's live where | git tags: `released/<target>`, moved by the push hook ([ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)); `vX.Y.Z` on the commit each store version was built from, never moved |
-| What users got | the top of [CHANGELOG.md](../CHANGELOG.md), generated from the `feat` and `fix` subjects by every commit (a commit's entry appears with the next one); below it, the hand-written record up to 2026-12-02 |
-| How it got here | git history |
+| Question | Its one place | Standard |
+|---|---|---|
+| What i360إ is, and where to find it | [README.md](../README.md) | — |
+| What the system is and how it works, including accepted limitations | [ARCHITECTURE.md](ARCHITECTURE.md), edited in the same commit as the code it describes | arc42; C4 levels 1–2, drawn in Mermaid |
+| The data: tables, fields, book format | [ARCHITECTURE.md §5](ARCHITECTURE.md#data) (Data), [§8](ARCHITECTURE.md#book-format) (Book format) | — |
+| Why it is this way: decisions, the alternatives rejected, things decided against | `docs/adr/`: one decision per file; its index, [adr/README.md](adr/README.md), is generated | ADR, in Michael Nygard's format plus Alternatives |
+| How to do it: setup, commits, test builds, releasing | this file | Conventional Commits |
+| Reporting a vulnerability | [SECURITY.md](SECURITY.md) | GitHub's security policy file |
+| Help for users | the support site, linked from [README.md](../README.md) | — |
+| What's live where | git tags: `released/<target>`, moved by the push hook ([ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)); `vX.Y.Z` on the commit each store version was built from, never moved | SemVer, for `vX.Y.Z` |
+| What users got | the top of [CHANGELOG.md](../CHANGELOG.md), generated from the `feat` and `fix` subjects by every commit (a commit's entry appears with the next one); below it, the hand-written record up to 2026-12-02 | Keep a Changelog; SemVer |
+| How it got here | git history | — |
+
+Not kept as documents, for a one-person project: requirements, user stories and acceptance criteria (planning is kept outside the repo), API specifications (the Workers answer only i360إ's own pages; their requests: [ARCHITECTURE.md §5](ARCHITECTURE.md#5-building-block-view)), runbooks (the commands are in this file and in [ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)).
+
+The standards, in short:
+
+- **[arc42](https://arc42.org/overview):** a 12-section template for describing a software architecture, from goals and constraints to risks and a glossary. It's usually paired with C4 diagrams.
+- **[C4 model](https://c4model.com/):** architecture diagrams at four zoom levels: system context, containers, components, code.
+- **[Mermaid](https://mermaid.js.org/):** diagrams written as text in Markdown, rendered by GitHub.
+- **[Architecture Decision Records (ADR)](https://adr.github.io/):** one short file per significant decision, recording its context, the decision and its consequences, in Michael Nygard's format.
+- **[Conventional Commits](https://www.conventionalcommits.org/):** commit messages as `type(scope): description`, so tools can read what kind of change each one is.
+- **[Keep a Changelog](https://keepachangelog.com/):** a changelog written for people, newest first, grouped by version under Added, Changed, Removed, Fixed and Security.
+- **[Semantic Versioning (SemVer)](https://semver.org/):** a three-part MAJOR.MINOR.PATCH number that signals breaking changes, new backward-compatible features and bug fixes, respectively; text after a `+` is build metadata and never changes the order.
 
 - **Decision records:** written for a decision that had real alternatives and that a later change might propose again. A record's decision is never changed in place: only its status line moves, and a changed decision gets a new record that supersedes the old one. Its wording may be corrected where it misstates the decision as made. ARCHITECTURE.md links the record at the fact it explains. A new record takes the next number; its format is in the header of `hub/scripts/list-adrs.js`, whose test fails on a record it can't read.
 - **Subjects are the shared key:** the commit scopes, the decision records' topics and the backlog's groups are one set of subject tags, each mapped to its place in [ARCHITECTURE.md](ARCHITECTURE.md#subjects) (Subjects), so one name finds a topic everywhere.
