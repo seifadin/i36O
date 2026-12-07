@@ -33,7 +33,7 @@ const ALLOWED = {
     '1rem': 'page padding (clamp)', '0.9rem': 'bookmark ribbon width', '1.6rem': 'bookmark ribbon height', '8rem': 'figure label narrowest',
     '26rem': 'search pop-up width', '20rem': 'side panel width'
   },
-  'src/cse.src.html': { '2.75rem': 'search box and button height', '1.5rem': 'status line height (one line)' },
+  'src/cse.src.html': { '2.75rem': 'search box and button height', '1.5rem': 'status line height (one line)', '14rem': 'science list narrowest' },
   'src/quran.src.html': { '48rem': 'tanzil\'s banner at most its own width (768 px)' },
   'src/day.src.html': { '11rem': 'language list narrowest' }
 };

@@ -19,7 +19,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const markup = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '');
 
 // Every shared component's own class: only its builder writes it.
-const COMPONENT_CLASS = /(?<![\w-])(toolbar-menu|tb-(?:title|start|main|end|group)|divider|sr-only|i360-(?:chip|field|btn|list-item|card|inset|popup|banner|toast|status|empty|rows|disclosure(?:-[a-z0-9]+)?|result(?:-[a-z0-9]+)?|progress(?:-[a-z0-9]+)?|fab(?:-[a-z0-9-]+)?))(?![\w-])/;
+const COMPONENT_CLASS = /(?<![\w-])(toolbar-menu|tb-(?:title|start|main|end|group)|divider|sr-only|i360-(?:chip|field|btn|list-item(?:-[a-z0-9]+)?|card|inset|popup|banner|toast|status|empty|rows|disclosure(?:-[a-z0-9]+)?|result(?:-[a-z0-9]+)?|progress(?:-[a-z0-9]+)?|fab(?:-[a-z0-9-]+)?))(?![\w-])/;
 // The bar itself, in a page's HTML (in a script, "toolbar" is also the Reader's id for it).
 const BAR_CLASS = /(?<![\w-])toolbar(?![\w-])/;
 
@@ -76,8 +76,13 @@ test('components: every built page\'s toolbar buttons, titles and dividers have 
       if (kind.startsWith('btn')) assert.match(rest, /^ type="(button|submit)"/, where);
       if (kind.startsWith('field') && tag === 'input') assert.match(rest, /^ (type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"|type="text" inputmode="numeric" autocomplete="off")/, `${where} — a field kind's behaviour`);
     }
-    for (const m of html.matchAll(/<button class="i360-chip[^"]*"[^>]*>([\s\S]*?)<\/button>/g)) {
-      assert.match(m[1], /^<span class="i360-chip-box"><\/span><span class="i360-chip-label"(?: data-i18n="[^"]+")?>[^<]*<\/span>$/, `${rel}: a chip in another shape`);
+    for (const m of html.matchAll(/<button class="i360-chip([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)) {
+      if (/(?:^| )i360-chip-menu(?: |$)/.test(m[1])) {
+        // A chip that opens a list: its label, then its icon.
+        assert.match(m[2], /^<span class="i360-chip-label">[^<]*<\/span><span class="i360-chip-icon" aria-hidden="true"><svg [^>]*>[\s\S]*<\/svg><\/span>$/, `${rel}: a list chip in another shape`);
+        continue;
+      }
+      assert.match(m[2], /^<span class="i360-chip-box"><\/span><span class="i360-chip-label"(?: data-i18n="[^"]+")?>[^<]*<\/span>$/, `${rel}: a chip in another shape`);
     }
   }
   assert.ok(buttons >= 30, `the pages' ghost buttons are found (${buttons})`);
@@ -99,6 +104,10 @@ test('components: each builder writes one fixed structure, attributes in one ord
   assert.equal(C.chip({ id: 'c', text: 'كلمة كاملة', title: 'تلميح', 'data-school': '1' }),
     '<button class="i360-chip" type="button" id="c" title="تلميح" aria-pressed="false" data-school="1"><span class="i360-chip-box"></span><span class="i360-chip-label">كلمة كاملة</span></button>');
   assert.equal(C.chip({ id: 'c', 'label-i18n': 'schoolStd' }), '<button class="i360-chip" type="button" id="c" aria-pressed="false"><span class="i360-chip-box"></span><span class="i360-chip-label" data-i18n="schoolStd"></span></button>');
+  assert.equal(C.chip({ id: 'm', text: 'كل العلوم', menu: true, icon: '<svg d></svg>', 'aria-controls': 'l' }),
+    '<button class="i360-chip i360-chip-menu" type="button" id="m" aria-controls="l" aria-haspopup="true" aria-expanded="false"><span class="i360-chip-label">كل العلوم</span><span class="i360-chip-icon" aria-hidden="true"><svg d></svg></span></button>',
+    'a chip that opens a list: no tick box, its label then the dropdown');
+  assert.throws(() => C.chip({ text: 'x', menu: true }), /its icon/);
   assert.equal(C.field({ kind: 'search', id: 'q', name: 'q', 'aria-label': 'نص', class: 'search-input' }),
     '<input class="i360-field i360-field-search search-input" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="q" name="q" aria-label="نص">');
   assert.equal(C.field({ kind: 'number', id: 'p' }), '<input class="i360-field" type="text" inputmode="numeric" autocomplete="off" id="p">');
@@ -108,6 +117,14 @@ test('components: each builder writes one fixed structure, attributes in one ord
   assert.equal(C.button({ small: true, text: '', 'data-retry': true }), '<button class="i360-btn i360-btn-sm" type="button" data-retry></button>');
   assert.equal(C.listItem({ id: 'l', lang: 'ur', 'data-lang': 'ur', text: 'اردو' }), '<button class="i360-list-item" type="button" id="l" lang="ur" data-lang="ur">اردو</button>');
   assert.equal(C.listItem({ href: '/md/?file=x&p=1', class: 'hit' }), '<a class="i360-list-item hit" href="/md/?file=x&amp;p=1"></a>');
+  const ticks = { off: '<svg o></svg>', on: '<svg n></svg>', mixed: '<svg m></svg>' };
+  assert.equal(C.listItem({ id: 's1', text: 'القرآن', check: true, ticks, icon: '<svg i></svg>' }),
+    '<button class="i360-list-item i360-list-item-check" type="button" id="s1" role="checkbox" aria-checked="true">'
+    + '<span class="i360-list-item-tick" aria-hidden="true"><svg data-tick="off" o></svg><svg data-tick="on" n></svg><svg data-tick="mixed" m></svg></span>'
+    + '<span class="i360-list-item-icon" aria-hidden="true"><svg i></svg></span><span>القرآن</span></button>', 'a row that ticks: a checkbox, its three ticks, its icon');
+  assert.match(C.listItem({ text: 'الكل', check: 'mixed', ticks }), /aria-checked="mixed"/);
+  assert.match(C.listItem({ text: 'x', check: 'false', ticks }), /aria-checked="false"/);
+  assert.throws(() => C.listItem({ text: 'x', check: true }), /three ticks/);
   assert.equal(C.box('card', { tag: 'section', class: 'major' }), '<section class="i360-card major"></section>');
   assert.equal(C.box('toast', { id: 't' }), '<div class="i360-toast" id="t" role="status" aria-live="polite"></div>');
   assert.equal(C.box('banner', { html: '<p>x</p>' }), '<div class="i360-banner" role="status"><p>x</p></div>');

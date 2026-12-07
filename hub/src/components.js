@@ -17,7 +17,7 @@ const escapeAttr = (s) => escapeText(s).replace(/"/g, '&quot;');
 // adds a page's own class beside the component's (placement only). true writes a bare attribute.
 const ATTRIBUTE_ORDER = ['id', 'name', 'href', 'target', 'rel', 'lang', 'dir', 'role', 'label', 'title', 'aria-label',
   'placeholder', 'aria-controls', 'aria-labelledby', 'aria-haspopup', 'aria-expanded', 'aria-pressed', 'aria-selected',
-  'aria-live', 'data-i18n'];
+  'aria-checked', 'aria-live', 'data-i18n'];
 
 function attributes(a) {
   let out = '';
@@ -79,9 +79,17 @@ function divider(a = {}) {
 const CLASS_CHIP_LABEL = 'i360-chip-label';
 
 // An option that is on or off (aria-pressed), shown with a tick box: the box, then its label
-// (`text`, or empty for a script to fill; data-i18n names the label's words).
+// (`text`, or empty for a script to fill; data-i18n names the label's words). `menu`: an option that
+// opens a list instead (the CSE's sciences) — no tick box: its label, then `icon` (the dropdown),
+// heard as opening a list (aria-haspopup, aria-expanded: wireMenu() in page-chrome.js); setChipOn()
+// gives it the pressed look while its list narrows something.
 function chip(a = {}) {
   const label = `<span class="${CLASS_CHIP_LABEL}"${a['label-i18n'] ? ` data-i18n="${escapeAttr(a['label-i18n'])}"` : ''}>${escapeText(a.text ?? '')}</span>`;
+  if (a.menu) {
+    if (!a.icon) throw new Error('a chip that opens a list needs its icon');
+    return `<button class="${classes('i360-chip i360-chip-menu', a.class)}" type="button"${attributes({ ...a, 'aria-haspopup': 'true', 'aria-expanded': 'false' })}${flags(a)}>`
+      + `${label}<span class="i360-chip-icon" aria-hidden="true">${a.icon}</span></button>`;
+  }
   return `<button class="${classes('i360-chip', a.class)}" type="button"${attributes({ ...a, 'aria-pressed': a['aria-pressed'] ?? 'false' })}${flags(a)}>`
     + `<span class="i360-chip-box"></span>${label}</button>`;
 }
@@ -115,12 +123,26 @@ function button(a = {}) {
 }
 
 // One row of a list: a button, or a link when it has an href. Its contents are its text, or what
-// its script adds.
+// its script adds. `check` (true, false or 'mixed') makes it a row that ticks: a checkbox for screen
+// readers (role, aria-checked; 'mixed' is heard as partly selected), its tick first — `ticks` holds
+// the three icons ({ off, on, mixed }), the stylesheet shows the one aria-checked names — then `icon`
+// (the row's own: a science's) and the text. setChecked() (page-chrome.js) changes it.
 function listItem(a = {}) {
+  if (a.check !== undefined) return tickRow(a);
   const inner = escapeText(a.text ?? '');
   return a.href !== undefined
     ? `<a class="${classes('i360-list-item', a.class)}"${attributes(a)}>${inner}</a>`
     : `<button class="${classes('i360-list-item', a.class)}" type="button"${attributes(a)}${flags(a)}>${inner}</button>`;
+}
+
+const TICKS = Object.freeze(['off', 'on', 'mixed']);
+function tickRow(a) {
+  if (!a.ticks || TICKS.some((k) => !a.ticks[k])) throw new Error('a list row that ticks needs its three ticks (off, on, mixed)');
+  const checked = a.check === 'mixed' ? 'mixed' : a.check === true || a.check === 'true' ? 'true' : 'false';
+  const tick = TICKS.map((k) => a.ticks[k].replace(/^<svg /, `<svg data-tick="${k}" `)).join('');
+  const icon = a.icon ? `<span class="i360-list-item-icon" aria-hidden="true">${a.icon}</span>` : '';
+  return `<button class="${classes('i360-list-item i360-list-item-check', a.class)}" type="button"${attributes({ ...a, role: 'checkbox', 'aria-checked': checked })}${flags(a)}>`
+    + `<span class="i360-list-item-tick" aria-hidden="true">${tick}</span>${icon}<span>${escapeText(a.text ?? '')}</span></button>`;
 }
 
 // A progress row: its words and a bar, on one line, under a toolbar (the Reader's book downloading,

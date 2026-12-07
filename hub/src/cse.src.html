@@ -55,7 +55,17 @@
     .search-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 var(--i360-space-md); }
     .search-btn { height: 2.75rem; padding: 0 var(--i360-space-md); }
 
-    .options { display: flex; flex-wrap: wrap; gap: var(--i360-space-sm); margin-top: var(--i360-space-sm); }
+    .options { position: relative; display: flex; flex-wrap: wrap; gap: var(--i360-space-sm); margin-top: var(--i360-space-sm); }
+    /* The science filter: a chip that opens its list (its look: .i360-chip-menu, .i360-popup; each
+       science: .i360-list-item-check), «موافق» and «إلغاء» side by side under the list. The list hangs
+       from the options row's start, not from the chip: wherever the row puts the chip (it wraps on a
+       phone), the list stays on the screen. */
+    .sci-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 14rem; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-list[hidden] { display: none; }
+    .sci-rows { display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-hint { margin: 0; color: var(--i360-muted); font-size: var(--i360-text-size-sm); }
+    .sci-actions { display: flex; gap: var(--i360-space-sm); margin-top: var(--i360-space-xs); }
+    .sci-actions > button { flex: 1; }
 
     .status { margin-top: var(--i360-space-md); min-height: 1.5rem; }   /* its look: .i360-status (a notice on failure) */
 
@@ -107,6 +117,16 @@
     <div class="options">
       <!--@@CHIP id="opt-exact" text="مطابقة التشكيل" title="بدون هذا الخيار يُتجاهل التشكيل وتُعامل أ/إ/آ كـ ا، وة كـ ه، وى كـ ي"@@-->
       <!--@@CHIP id="opt-word" text="كلمة كاملة" title="تجاهل النتائج التي تقع داخل كلمة أطول"@@-->
+      <!--@@CHIP id="btn-sciences" menu text="كل العلوم" title="العلوم التي يُبحث فيها" aria-controls="sci-list" disabled@@-->
+      <!--@@POPUP id="sci-list" class="sci-list" role="group" aria-labelledby="btn-sciences" hidden@@-->
+        <!--@@LIST_ITEM id="sci-all" check="true" text="الكل"@@-->
+        <div class="sci-rows" id="sci-rows"></div>
+        <p class="sci-hint" id="sci-hint" role="status" hidden>اختر علمًا واحدًا على الأقل</p>
+        <div class="sci-actions">
+          <!--@@BUTTON id="sci-ok" primary text="موافق"@@-->
+          <!--@@BUTTON id="sci-cancel" text="إلغاء"@@-->
+        </div>
+      <!--@@/POPUP@@-->
     </div>
 
     <div class="results-bar">

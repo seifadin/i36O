@@ -55,6 +55,8 @@ const PAIRED = Object.freeze({
 });
 // A disclosure's two chevrons, by their meanings (src/icons.js).
 const CHEVRONS = (draw) => ({ closed: draw('collapsed'), open: draw('expanded') });
+// A list row's three ticks (listItem's check), by their meanings.
+const TICKS = (draw) => ({ off: draw('tickOff'), on: draw('tickOn'), mixed: draw('tickMixed') });
 // Its contents hold no opening of the same container, so the innermost pair is written first.
 const pairedPattern = (name) => new RegExp(`<!--@@${name}((?:\\s+[a-z0-9-]+(?:="[^"]*")?)*)\\s*@@-->((?:(?!<!--@@${name}[\\s@])[\\s\\S])*?)<!--@@\\/${name}@@-->`, 'g');
 
@@ -68,10 +70,10 @@ const COMPONENTS = Object.freeze({
   GHOST_BUTTON: (a, draw) => C.ghostButton({ ...a, icon: a.icon ? draw(a.icon) : undefined }),
   SETTINGS_BUTTONS: () => C.settingsButtons(),
   DIVIDER: (a) => C.divider(a),
-  CHIP: (a) => C.chip(a),
+  CHIP: (a, draw) => C.chip(a.menu ? { ...a, icon: draw('dropdown') } : a),
   FIELD: (a) => C.field(a),
   BUTTON: (a, draw) => C.button({ ...a, icon: a.icon ? draw(a.icon) : undefined }),
-  LIST_ITEM: (a) => C.listItem(a),
+  LIST_ITEM: (a, draw) => C.listItem(a.check === undefined ? a : { ...a, ticks: TICKS(draw), icon: a.icon ? draw(a.icon) : undefined }),
   CARD_HEADER: (a, draw) => C.cardHeader({ ...a, icon: a.icon ? draw(a.icon) : undefined }),
   CARD_FOOTER: (a, draw) => C.cardFooter({ ...a, chevrons: a.reference === 'details' ? CHEVRONS(draw) : undefined }),
   STATUS_LINE: (a) => C.statusLine(a),

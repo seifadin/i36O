@@ -77,13 +77,52 @@ test('result links', () => {
 
 test('address: shared search, ?data only on this computer', () => {
   const data = encodeURIComponent('http://localhost:8788');
-  assert.deepEqual(CseView.readAddress(`?q=abc&exact=1&data=${data}`, 'localhost', 'http:'), { q: 'abc', exact: true, word: false, data: 'http://localhost:8788/' });
+  assert.deepEqual(CseView.readAddress(`?q=abc&exact=1&data=${data}`, 'localhost', 'http:'), { q: 'abc', exact: true, word: false, sciences: null, data: 'http://localhost:8788/' });
   assert.equal(CseView.readAddress(`?q=abc&data=${data}`, 'i360-hub.web.app', 'https:').data, null);
   assert.equal(CseView.readAddress(`?q=abc&data=${data}`, 'localhost', 'https:').data, null, 'inside the Android app (https://localhost): not a test server');
   assert.equal(CseView.readAddress(`?q=abc&data=${data}`, 'localhost', 'capacitor:').data, null, 'inside the iOS app');
   assert.equal(CseView.readAddress('?data=javascript:alert(1)', 'localhost', 'http:').data, null);
   assert.equal(CseView.writeAddress({ q: 'ab c', exact: true, word: true }), '?q=ab+c&exact=1&word=1');
   assert.equal(CseView.writeAddress({ q: '', exact: true, word: true }), '');
+});
+
+test('address: the chosen sciences (?s=, by ScienceMajorId)', () => {
+  assert.deepEqual(CseView.readAddress('?q=abc&s=1,3', 'i36o.web.app', 'https:').sciences, ['1', '3']);
+  assert.equal(CseView.readAddress('?q=abc', 'i36o.web.app', 'https:').sciences, null);
+  assert.equal(CseView.readAddress('?q=abc&s=', 'i36o.web.app', 'https:').sciences, null);
+  assert.equal(CseView.writeAddress({ q: 'ab', exact: false, word: true, sciences: ['1', '3'] }), '?q=ab&word=1&s=1%2C3');
+  assert.equal(CseView.writeAddress({ q: 'ab', exact: false, word: false, sciences: null }), '?q=ab');
+  assert.equal(CseView.writeAddress({ q: '', exact: false, word: false, sciences: ['1'] }), '', 'no search, no choice in the address');
+});
+
+test('the science filter: the list, a choice against it, its label, the groups kept', () => {
+  const cat = { sources: [
+    { usedBy: [{ majorId: '10', major: 'ثقافة' }, { majorId: '2', major: 'الحديث' }] },
+    { usedBy: [{ majorId: '1', major: 'القرآن' }] },
+    { usedBy: [{ majorId: '2', major: 'الحديث' }, { majorId: '', major: '' }] },
+    { usedBy: [] }
+  ] };
+  const list = CseView.scienceList(cat);
+  assert.deepEqual(list, [{ id: '1', name: 'القرآن' }, { id: '2', name: 'الحديث' }, { id: '10', name: 'ثقافة' }], 'in ID order, as numbers; each science once');
+  assert.deepEqual(CseView.scienceList(null), []);
+
+  assert.equal(CseView.pickSciences(null, list), null);
+  assert.deepEqual(CseView.pickSciences(['10', '1', '1'], list), ['1', '10'], 'sorted, once each');
+  assert.deepEqual(CseView.pickSciences(['2', '99'], list), ['2'], 'a renumbered science is dropped');
+  assert.equal(CseView.pickSciences(['99'], list), null, 'none left: all');
+  assert.equal(CseView.pickSciences(['1', '2', '10'], list), null, 'every science: all');
+
+  assert.equal(CseView.filterLabel(null, list), 'كل العلوم');
+  assert.equal(CseView.filterLabel(['2'], list), 'الحديث');
+  assert.equal(CseView.filterLabel(['1', '2'], list), 'علمان');
+  const ids = (n) => Array.from({ length: n }, (_, i) => String(i + 1));
+  assert.equal(CseView.filterLabel(ids(3), list), '3 علوم');
+  assert.equal(CseView.filterLabel(ids(10), list), '10 علوم');
+  assert.equal(CseView.filterLabel(ids(11), list), '11 علمًا');
+
+  const majors = [{ id: '1', major: 'القرآن' }, { id: 2, major: 'الحديث' }, { id: null, major: '—' }];
+  assert.equal(CseView.keepSciences(majors, null), majors);
+  assert.deepEqual(CseView.keepSciences(majors, ['2']).map((M) => M.major), ['الحديث'], 'IDs compared as text');
 });
 
 test('candidate groups follow the app: majors and units in ID order (as numbers), rows without an intermediate directly under the major', () => {
@@ -117,4 +156,27 @@ test('a science\'s icon comes from the catalog: none when it has none (or an old
   assert.equal(CseView.scienceIconSvg(icons, 'major', '9', 'BAD'), '', 'no icon');
   assert.equal(CseView.scienceIconSvg(icons, 'intermediate', null, 'BAD'), '');
   assert.equal(CseView.scienceIconSvg(undefined, 'major', '1', 'BAD'), '', 'a catalog from before icons');
+});
+
+test('verse results: matched with the books\' rules, named as Daily Reflection names a verse', () => {
+  const verses = Array.from({ length: 6236 }, () => 'نص');
+  verses[0] = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+  verses[261] = 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ';
+  verses[6235] = 'مِنَ الْجِنَّةِ وَالنَّاسِ';
+  const pages = CseView.versePages(verses, false);
+  const [h] = CseView.verseHits(pages, 'الحي القيوم');
+  assert.deepEqual([h.index, h.sura, h.aya, h.count], [261, 2, 255, 1]);
+  assert.equal(CseView.verseWhere(h), 'سورة البقرة (2:255)');
+  assert.equal(h.snippet.hit, 'الْحَيُّ الْقَيُّومُ', 'the marks on the last letter stay inside the marked part');
+  assert.ok(!/^\p{M}/u.test(h.snippet.after));
+  assert.deepEqual(CseView.verseHits(pages, 'الله').map((x) => `${x.sura}:${x.aya}`), ['1:1', '2:255'], 'in the Quran\'s order, a verse once');
+  assert.equal(CseView.verseHits(pages, 'لا', { word: true })[0].count, 2, 'its matches counted (لَا … لَا, not وَلَا)');
+  assert.equal(CseView.verseHits(pages, 'الناس')[0].aya, 6, 'the last verse: 114:6');
+  assert.deepEqual(CseView.verseHits(pages, 'ناس', { word: true }), [], '«كلمة كاملة»');
+  assert.equal(CseView.verseHits(CseView.versePages(verses, true), 'الْحَيُّ', { exact: true }).length, 1, '«مطابقة التشكيل»');
+  assert.equal(CseView.verseHits(CseView.versePages(verses, true), 'الْحَىُّ', { exact: true }).length, 0);
+
+  assert.equal(CseView.showVerses(null), true, 'all sciences');
+  assert.equal(CseView.showVerses(['1', '3']), true, 'the Quran chosen');
+  assert.equal(CseView.showVerses(['2']), false);
 });

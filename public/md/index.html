@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-f4cZVI9jHAmf1gQuhvzmoieRzUUlZ1v01mnHFX5xudA='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-6V1P2B06EfZvOXnm6B1uHIhlohZbdMN6j9grDxdW5LQ='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -459,7 +459,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   font-size: var(--i360-text-size-sm, 0.875rem);
   line-height: var(--i360-line-height-ui, 1.6);
 }
-.i360-chip[aria-pressed="true"] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
+.i360-chip[aria-pressed="true"], .i360-chip-menu[data-on] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
+.i360-chip-icon { display: inline-flex; }
+.i360-chip-icon > svg { width: 1em; height: 1em; }
 .i360-chip-box {
   width: 0.9rem; height: 0.9rem; flex-shrink: 0;
   border: var(--i360-line-width, 1px) solid currentColor; border-radius: var(--i360-radius-sm, 0.25rem);
@@ -500,6 +502,14 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
+.i360-list-item-check { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
+.i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
+.i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
+.i360-list-item-tick > svg { display: none; }
+.i360-list-item-check[aria-checked="false"] [data-tick="off"],
+.i360-list-item-check[aria-checked="true"] [data-tick="on"],
+.i360-list-item-check[aria-checked="mixed"] [data-tick="mixed"] { display: block; }
+.i360-list-item-check:is([aria-checked="true"], [aria-checked="mixed"]) .i360-list-item-tick { color: var(--i360-accent, #0010CF); }
 .i360-progress {
   display: flex;
   align-items: center;
@@ -1557,6 +1567,7 @@ ${body}`;
     "aria-expanded",
     "aria-pressed",
     "aria-selected",
+    "aria-checked",
     "aria-live",
     "data-i18n"
   ];
@@ -1594,6 +1605,7 @@ ${body}`;
     search: ' type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"',
     number: ' type="text" inputmode="numeric" autocomplete="off"'
   });
+  var TICKS = Object.freeze(["off", "on", "mixed"]);
   var FAB_CORNERS = Object.freeze(["top-end", "top-start", "bottom-end", "bottom-start"]);
   var RESULT = "i360-result";
   var RESULT_LAYOUTS = Object.freeze(["stacked", "inline"]);
@@ -3749,7 +3761,8 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   function snippet(m, chars) {
     const p = m.page;
     const a = p.nodeStart[p.oNode[m.s]] + p.oOff[m.s];
-    const b = p.nodeStart[p.oNode[m.e - 1]] + p.oOff[m.e - 1] + 1;
+    let b = p.nodeStart[p.oNode[m.e - 1]] + p.oOff[m.e - 1] + 1;
+    while (b < p.orig.length && new RegExp("\\p{M}", "u").test(p.orig[b])) b++;
     const from = Math.max(0, a - chars);
     const to = Math.min(p.orig.length, b + chars);
     const clean = (s) => s.replace(/\s+/g, " ");
@@ -3759,6 +3772,241 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       after: clean(p.orig.slice(b, to)) + (to < p.orig.length ? "…" : "")
     };
   }
+
+  // src/quran-format.js
+  var QURAN_TYPES = Object.freeze(["simple", "simple-plain", "simple-min", "simple-clean", "uthmani", "uthmani-min"]);
+  var SURAH_NAMES = Object.freeze([
+    "الفاتحة",
+    "البقرة",
+    "آل عمران",
+    "النساء",
+    "المائدة",
+    "الأنعام",
+    "الأعراف",
+    "الأنفال",
+    "التوبة",
+    "يونس",
+    "هود",
+    "يوسف",
+    "الرعد",
+    "إبراهيم",
+    "الحجر",
+    "النحل",
+    "الإسراء",
+    "الكهف",
+    "مريم",
+    "طه",
+    "الأنبياء",
+    "الحج",
+    "المؤمنون",
+    "النور",
+    "الفرقان",
+    "الشعراء",
+    "النمل",
+    "القصص",
+    "العنكبوت",
+    "الروم",
+    "لقمان",
+    "السجدة",
+    "الأحزاب",
+    "سبإ",
+    "فاطر",
+    "يس",
+    "الصافات",
+    "ص",
+    "الزمر",
+    "غافر",
+    "فصلت",
+    "الشورى",
+    "الزخرف",
+    "الدخان",
+    "الجاثية",
+    "الأحقاف",
+    "محمد",
+    "الفتح",
+    "الحجرات",
+    "ق",
+    "الذاريات",
+    "الطور",
+    "النجم",
+    "القمر",
+    "الرحمن",
+    "الواقعة",
+    "الحديد",
+    "المجادلة",
+    "الحشر",
+    "الممتحنة",
+    "الصف",
+    "الجمعة",
+    "المنافقون",
+    "التغابن",
+    "الطلاق",
+    "التحريم",
+    "الملك",
+    "القلم",
+    "الحاقة",
+    "المعارج",
+    "نوح",
+    "الجن",
+    "المزمل",
+    "المدثر",
+    "القيامة",
+    "الإنسان",
+    "المرسلات",
+    "النبإ",
+    "النازعات",
+    "عبس",
+    "التكوير",
+    "الانفطار",
+    "المطففين",
+    "الانشقاق",
+    "البروج",
+    "الطارق",
+    "الأعلى",
+    "الغاشية",
+    "الفجر",
+    "البلد",
+    "الشمس",
+    "الليل",
+    "الضحى",
+    "الشرح",
+    "التين",
+    "العلق",
+    "القدر",
+    "البينة",
+    "الزلزلة",
+    "العاديات",
+    "القارعة",
+    "التكاثر",
+    "العصر",
+    "الهمزة",
+    "الفيل",
+    "قريش",
+    "الماعون",
+    "الكوثر",
+    "الكافرون",
+    "النصر",
+    "المسد",
+    "الإخلاص",
+    "الفلق",
+    "الناس"
+  ]);
+  var SURAH_VERSES = Object.freeze([
+    7,
+    286,
+    200,
+    176,
+    120,
+    165,
+    206,
+    75,
+    129,
+    109,
+    123,
+    111,
+    43,
+    52,
+    99,
+    128,
+    111,
+    110,
+    98,
+    135,
+    112,
+    78,
+    118,
+    64,
+    77,
+    227,
+    93,
+    88,
+    69,
+    60,
+    34,
+    30,
+    73,
+    54,
+    45,
+    83,
+    182,
+    88,
+    75,
+    85,
+    54,
+    53,
+    89,
+    59,
+    37,
+    35,
+    38,
+    29,
+    18,
+    45,
+    60,
+    49,
+    62,
+    55,
+    78,
+    96,
+    29,
+    22,
+    24,
+    13,
+    14,
+    11,
+    11,
+    18,
+    12,
+    12,
+    30,
+    52,
+    52,
+    44,
+    28,
+    28,
+    20,
+    56,
+    40,
+    31,
+    50,
+    40,
+    46,
+    42,
+    29,
+    19,
+    36,
+    25,
+    22,
+    17,
+    19,
+    26,
+    30,
+    20,
+    15,
+    21,
+    11,
+    8,
+    8,
+    19,
+    5,
+    8,
+    8,
+    11,
+    11,
+    8,
+    3,
+    9,
+    5,
+    4,
+    7,
+    3,
+    6,
+    3,
+    5,
+    4,
+    5,
+    6
+  ]);
 
   // src/cse-view.js
   function archiveParts(id) {

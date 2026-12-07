@@ -115,11 +115,13 @@ function findMatches(pages, q, opts) {
   return matches;
 }
 
-// The original text around a match: { before, hit, after }.
+// The original text around a match: { before, hit, after }. The marked part keeps the marks on its
+// last letter (رَسُولُ, not رَسُول + a lone ُ): split from its letter, a mark shows on its own.
 function snippet(m, chars) {
   const p = m.page;
   const a = p.nodeStart[p.oNode[m.s]] + p.oOff[m.s];
-  const b = p.nodeStart[p.oNode[m.e - 1]] + p.oOff[m.e - 1] + 1;
+  let b = p.nodeStart[p.oNode[m.e - 1]] + p.oOff[m.e - 1] + 1;
+  while (b < p.orig.length && /\p{M}/u.test(p.orig[b])) b++;
   const from = Math.max(0, a - chars);
   const to = Math.min(p.orig.length, b + chars);
   const clean = (s) => s.replace(/\s+/g, ' ');

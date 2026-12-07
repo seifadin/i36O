@@ -8,7 +8,9 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ## [Unreleased] (since 0.14.0)
 
-Nothing users notice yet.
+### Added
+
+- «نسخ التوثيق» in the ⋮ menu copies the book name, the page and its link (2026-12-07)
 
 <!-- changelog:record — the hand-written record, up to 2026-12-02, below -->
 

@@ -108,6 +108,17 @@ export function setPressed(control, on) {
   control.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
+// A chip that opens a list (chip's menu in components.js): the pressed look while its list narrows
+// something.
+export function setChipOn(chip, on) {
+  chip.toggleAttribute('data-on', !!on);
+}
+
+// A list row that ticks (listItem's check in components.js): true, false or 'mixed'.
+export function setChecked(row, state) {
+  row.setAttribute('aria-checked', state === 'mixed' ? 'mixed' : state ? 'true' : 'false');
+}
+
 // A progress row (progressRow() in components.js): `percent` (0–100) fills its bar, none shows the
 // moving stripe (the total isn't known yet); `text` its words, `label` its name for screen readers.
 // Shows the row; hide it with row.hidden = true.

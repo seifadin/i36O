@@ -73,7 +73,7 @@ test('positions map back to the original text', () => {
   const a = p.nodeStart[p.oNode[m.s]] + p.oOff[m.s];
   assert.equal(p.orig.slice(a, a + 1), 'ر');
   const sn = SC.snippet(m, 45);
-  assert.equal(sn.hit, 'رَسُول', 'the hit stops at its last letter; the highlight extends over its marks');
+  assert.equal(sn.hit, 'رَسُولُ', 'the hit keeps the marks on its last letter (split from it, a mark shows on its own)');
   assert.equal(SC.isDropChar('ُ'), true);
   assert.equal(sn.before, 'قَالَ ');
 });

@@ -3,7 +3,9 @@
    here, so it can be tested in Node. An ES module (bundled into
    the CSE page). */
 import { LIB_HOST } from './sites.js';
-import { num } from './cse-index.js';
+import { num, searchPage } from './cse-index.js';
+import * as SearchCore from './search-core.js';
+import { SURAH_NAMES, verseRef } from './quran-format.js';
 import { dataIcon } from './components.js';
 // The Reader on the same site as this page (i36o.web.app or the app's own copy).
 // Always /md/index.html: inside the app, Capacitor's server answers /md/ with the app's
@@ -161,6 +163,49 @@ function candidateGroups(searcher, gps) {
   }));
 }
 
+/* ---------------- The science filter ----------------
+   The box under the search field: which sciences a search shows. The choice is a list of
+   ScienceMajorId (as text), or null for all of them. */
+
+// The sciences a search can show: every top-level science a catalog source is used by, in the
+// app's order (IDs as numbers), each { id, name }.
+function scienceList(catalog) {
+  const seen = new Map();
+  for (const s of (catalog && catalog.sources) || []) {
+    for (const u of s.usedBy || []) {
+      if (u.majorId == null || u.majorId === '') continue;
+      const id = String(u.majorId);
+      if (!seen.has(id)) seen.set(id, { id, name: u.major || '—' });
+    }
+  }
+  return [...seen.values()].sort((a, b) => num(a.id) - num(b.id));
+}
+
+// A choice against the list: IDs it no longer has are dropped (a renumbered science); none left, or
+// every science chosen, is null (all).
+function pickSciences(ids, list) {
+  if (!ids) return null;
+  const known = new Set(list.map((s) => s.id));
+  const kept = [...new Set(ids.map(String))].filter((id) => known.has(id));
+  return kept.length === 0 || kept.length === list.length ? null : kept.sort((a, b) => num(a) - num(b));
+}
+
+// The closed box's words: «كل العلوم», the one science's name, «علمان», «3 علوم» (3–10) or
+// «11 علمًا» (11 or more) — Arabic counting; the page writes the digits as its numerals.
+function filterLabel(ids, list) {
+  if (!ids) return 'كل العلوم';
+  if (ids.length === 1) { const s = list.find((x) => x.id === ids[0]); return s ? s.name : 'كل العلوم'; }
+  if (ids.length === 2) return 'علمان';
+  return ids.length <= 10 ? `${ids.length} علوم` : `${ids.length} علمًا`;
+}
+
+// The groups of the chosen sciences only (candidateGroups' majors); all of them when ids is null.
+function keepSciences(majors, ids) {
+  if (!ids) return majors;
+  const chosen = new Set(ids);
+  return majors.filter((M) => M.id != null && chosen.has(String(M.id)));
+}
+
 /* ---------------- Science icons ----------------
    A science's or group's icon, drawn from the catalog (its `icons`, written by the indexer:
    indexer/science-icons.js forCatalog) as the pages draw every Lucide icon. '' when it has none (or
@@ -172,8 +217,38 @@ function scienceIconSvg(icons, level, id, bad) {
   return (key && icons.drawings && dataIcon(key, icons.drawings[key])) || bad;
 }
 
+/* ---------------- Verse results ----------------
+   The Quran's verses that match a search, above the books' results: tanzil's text (its «simple»,
+   standard spelling with diacritics) searched with the books' rules — each verse fed to SearchCore
+   as a page, as the searcher feeds a book's page. */
+
+// The Quran's science (ScienceMajorId): its verses show when it is chosen, or all are.
+const QURAN_SCIENCE = '1';
+const showVerses = (sciences) => !sciences || sciences.includes(QURAN_SCIENCE);
+
+// The verses as SearchCore pages, each knowing its place (built once per «مطابقة التشكيل» setting).
+function versePages(verses, exact) {
+  return verses.map((v, i) => Object.assign(searchPage([String(v).trim()], exact), { verse: i }));
+}
+
+// The matching verses, in the Quran's order: [{ index, sura, aya, count, snippet }].
+function verseHits(pages, raw, { exact = false, word = false, snippetChars = 60 } = {}) {
+  const q = SearchCore.normalizeQuery(raw, exact);
+  const byVerse = new Map();
+  for (const m of SearchCore.findMatches(pages, q, { word })) {
+    const h = byVerse.get(m.page.verse);
+    if (h) h.count++;
+    else byVerse.set(m.page.verse, { index: m.page.verse, ...verseRef(m.page.verse), count: 1, snippet: SearchCore.snippet(m, snippetChars) });
+  }
+  return [...byVerse.values()];
+}
+
+// A verse as Daily Reflection names one: «سورة البقرة (2:255)».
+const verseWhere = (h) => `سورة ${SURAH_NAMES[h.sura - 1]} (${h.sura}:${h.aya})`;
+
 /* ---------------- Address ----------------
-   ?q=…&exact=1&word=1 — a search that can be shared. ?data=… (another
+   ?q=…&exact=1&word=1&s=1,3 — a search that can be shared (s: the chosen sciences, by
+   ScienceMajorId; none for all). ?data=… (another
    data address) is honoured only when the page runs on this computer over
    plain http (a test server) — not inside the app, whose own address is
    https://localhost on Android. */
@@ -187,17 +262,19 @@ function readAddress(search, hostname, protocol) {
       if (u.protocol === 'http:' || u.protocol === 'https:') data = u.href.replace(/\/?$/, '/');
     } catch { data = null; }
   }
-  return { q: p.get('q') || '', exact: p.get('exact') === '1', word: p.get('word') === '1', data };
+  const s = (p.get('s') || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return { q: p.get('q') || '', exact: p.get('exact') === '1', word: p.get('word') === '1', sciences: s.length ? s : null, data };
 }
 
-function writeAddress({ q, exact, word, data }) {
+function writeAddress({ q, exact, word, sciences = null, data }) {
   const p = new URLSearchParams();
   if (q) p.set('q', q);
   if (q && exact) p.set('exact', '1');
   if (q && word) p.set('word', '1');
+  if (q && sciences && sciences.length) p.set('s', sciences.join(','));
   if (data) p.set('data', data);
   const s = p.toString();
   return s ? `?${s}` : '';
 }
 
-export { LIB_HOST, READER, RESULTS_PER_STEP, itemFileCounts, cleanFileName, sourceName, pageLabel, resultLink, bookName, citationText, candidateGroups, scienceIconSvg, readAddress, writeAddress };
+export { LIB_HOST, READER, RESULTS_PER_STEP, itemFileCounts, cleanFileName, sourceName, pageLabel, resultLink, bookName, citationText, candidateGroups, scienceList, pickSciences, filterLabel, keepSciences, QURAN_SCIENCE, showVerses, versePages, verseHits, verseWhere, scienceIconSvg, readAddress, writeAddress };

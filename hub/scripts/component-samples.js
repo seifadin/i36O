@@ -54,6 +54,8 @@ const SAMPLES = Object.freeze({
   chip: [
     { name: 'غير مفعّل', args: { text: 'كلمة كاملة' } },
     { name: 'مفعّل', args: { text: 'كلمة كاملة', 'aria-pressed': 'true' } },
+    { name: 'يفتح قائمة', args: { text: 'كل العلوم', menu: true, icon: icon('dropdown') } },
+    { name: 'يفتح قائمة، مُضيِّق', args: { text: 'علمان', menu: true, icon: icon('dropdown'), 'data-on': true } },
   ],
   field: [
     { name: 'بحث', args: { kind: 'search', 'aria-label': 'بحث', placeholder: 'ابحث…' } },
@@ -75,6 +77,9 @@ const SAMPLES = Object.freeze({
     { name: 'زر', args: { text: 'العربية' } },
     { name: 'محدّد', args: { text: 'English', 'aria-selected': 'true' } },
     { name: 'رابط', args: { text: 'صفحة الكتاب', href: '#' } },
+    { name: 'بعلامة', args: { text: 'القرآن', check: true, ticks: { off: icon('tickOff'), on: icon('tickOn'), mixed: icon('tickMixed') } } },
+    { name: 'بعلامة جزئية', args: { text: 'الكل', check: 'mixed', ticks: { off: icon('tickOff'), on: icon('tickOn'), mixed: icon('tickMixed') } } },
+    { name: 'بلا علامة', args: { text: 'الحديث', check: false, ticks: { off: icon('tickOff'), on: icon('tickOn'), mixed: icon('tickMixed') } } },
   ],
   progressRow: [
     { name: 'بنسبة', args: { id: 'cat-progress' },

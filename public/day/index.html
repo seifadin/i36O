@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-vGnAEI/QU7X4f35ya/vgah49uLY0yNzOepAYXvze4tw='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-13mN1X5dTLTV8NoBvUP6dyA9n3bgAzYJtNxcF70IWOQ='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -445,7 +445,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   font-size: var(--i360-text-size-sm, 0.875rem);
   line-height: var(--i360-line-height-ui, 1.6);
 }
-.i360-chip[aria-pressed="true"] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
+.i360-chip[aria-pressed="true"], .i360-chip-menu[data-on] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
+.i360-chip-icon { display: inline-flex; }
+.i360-chip-icon > svg { width: 1em; height: 1em; }
 .i360-chip-box {
   width: 0.9rem; height: 0.9rem; flex-shrink: 0;
   border: var(--i360-line-width, 1px) solid currentColor; border-radius: var(--i360-radius-sm, 0.25rem);
@@ -486,6 +488,14 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
+.i360-list-item-check { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
+.i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
+.i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
+.i360-list-item-tick > svg { display: none; }
+.i360-list-item-check[aria-checked="false"] [data-tick="off"],
+.i360-list-item-check[aria-checked="true"] [data-tick="on"],
+.i360-list-item-check[aria-checked="mixed"] [data-tick="mixed"] { display: block; }
+.i360-list-item-check:is([aria-checked="true"], [aria-checked="mixed"]) .i360-list-item-tick { color: var(--i360-accent, #0010CF); }
 .i360-popup {
   background: var(--i360-surface, #FAF7F2);
   border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
@@ -2196,6 +2206,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     "aria-expanded",
     "aria-pressed",
     "aria-selected",
+    "aria-checked",
     "aria-live",
     "data-i18n"
   ];
@@ -2220,8 +2231,17 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     number: ' type="text" inputmode="numeric" autocomplete="off"'
   });
   function listItem(a = {}) {
+    if (a.check !== void 0) return tickRow(a);
     const inner = escapeText(a.text ?? "");
     return a.href !== void 0 ? `<a class="${classes("i360-list-item", a.class)}"${attributes(a)}>${inner}</a>` : `<button class="${classes("i360-list-item", a.class)}" type="button"${attributes(a)}${flags(a)}>${inner}</button>`;
+  }
+  var TICKS = Object.freeze(["off", "on", "mixed"]);
+  function tickRow(a) {
+    if (!a.ticks || TICKS.some((k) => !a.ticks[k])) throw new Error("a list row that ticks needs its three ticks (off, on, mixed)");
+    const checked = a.check === "mixed" ? "mixed" : a.check === true || a.check === "true" ? "true" : "false";
+    const tick = TICKS.map((k) => a.ticks[k].replace(/^<svg /, `<svg data-tick="${k}" `)).join("");
+    const icon = a.icon ? `<span class="i360-list-item-icon" aria-hidden="true">${a.icon}</span>` : "";
+    return `<button class="${classes("i360-list-item i360-list-item-check", a.class)}" type="button"${attributes({ ...a, role: "checkbox", "aria-checked": checked })}${flags(a)}><span class="i360-list-item-tick" aria-hidden="true">${tick}</span>${icon}<span>${escapeText(a.text ?? "")}</span></button>`;
   }
   var FAB_CORNERS = Object.freeze(["top-end", "top-start", "bottom-end", "bottom-start"]);
   var RESULT_LAYOUTS = Object.freeze(["stacked", "inline"]);

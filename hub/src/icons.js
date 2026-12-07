@@ -38,7 +38,10 @@ export const ICON_SEMANTICS = Object.freeze({
   expanded: 'chevron-down',
   expandAll: 'list-chevrons-up-down',
   collapseAll: 'list-chevrons-down-up',
-  dropdown: 'chevrons-up-down', // a button that opens a list (Daily Reflection's languages)
+  dropdown: 'chevrons-up-down', // a button that opens a list (Daily Reflection's languages, the CSE's sciences)
+  tickOff: 'square',            // a list row that ticks (listItem's check): not ticked
+  tickOn: 'square-check',       //   ticked
+  tickMixed: 'square-minus',    //   some of the rows it stands for are ticked (the CSE's «الكل»)
 
   // The app's own controls
   web: 'globe',

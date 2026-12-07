@@ -6,21 +6,27 @@ import * as CseIndex from '../cse-index.js';
 import * as CseView from '../cse-view.js';
 import { fetchWithTimeout } from '../net.js';
 import { LIB } from '../sites.js';
-import { $, IN_APP, el, fromMarkup, setPressed, setStatus, setupClose, wireSettingsButtons } from '../page-chrome.js';
-import { CLASS, box as componentBox, button, disclosure, resultRow } from '../components.js';
+import { $, IN_APP, el, fromMarkup, setChecked, setChipOn, setPressed, setStatus, setupClose, wireMenu, wireSettingsButtons } from '../page-chrome.js';
+import { CLASS, box as componentBox, button, disclosure, listItem, resultRow } from '../components.js';
 import * as ICON from 'i360:icons';
 import { CSE as LOCALES } from '../locales.js';
 import { numericDate } from '../dates.js';
+import { MANIFEST_PATH, VERSES } from '../quran-format.js';
+import { exegesisRows, findExegesisUrl } from '../exegesis.js';
+import { APP_KEYS, createStore } from '../storage.js';
 
 const DEFAULT_DATA = LIB;   // src/sites.js
 const BRAND = '\u2066i360\u200Eإ\u2069';   // kept "i360إ" in Arabic text (left-to-right isolate)
 const CONFIRM_BATCH = 8;   // candidate pages checked at once
+const FIRST_VERSES = 3;   // verse results shown before «المزيد»
 
 const form = $('search-form'), input = $('q');
 const btnExact = $('opt-exact'), btnWord = $('opt-word');
 const btnNumerals = $('btn-numerals'), btnTheme = $('btn-theme');
 const statusEl = $('status'), resultsEl = $('results'), aboutEl = $('about');
 const barEl = $('bar-btns');
+const btnSci = $('btn-sciences'), sciList = $('sci-list'), sciAll = $('sci-all'), sciRows = $('sci-rows');
+const sciHint = $('sci-hint'), sciOk = $('sci-ok'), sciCancel = $('sci-cancel');
 
 const T = LOCALES.ar;
 
@@ -32,6 +38,8 @@ const state = {
   catalog: null,
   counts: null,
   searcher: null,
+  scienceList: [],   // the sciences a search can show (CseView.scienceList), once the catalog is in
+  sciences: null,    // the chosen ones (ScienceMajorId), or null for all
   run: 0          // the current search; older ones stop when it changes
 };
 
@@ -67,7 +75,8 @@ class BuildGone extends Error {}
 
 async function fetchData(path, kind) {
   // The limit covers waiting for the answer only (src/net.js), not reading a big part of the index.
-  const res = await fetchWithTimeout(state.dataBase + path, path === 'latest.json' ? { cache: 'no-cache' } : {});
+  const fresh = path === 'latest.json' || path === MANIFEST_PATH;   // the files that name the others
+  const res = await fetchWithTimeout(state.dataBase + path, fresh ? { cache: 'no-cache' } : {});
   if (res.status === 404 && path.startsWith('b/')) throw new BuildGone(path);
   if (!res.ok) throw new Error(`HTTP ${res.status} ${path}`);
   return kind === 'bin' ? res.arrayBuffer() : res.json();
@@ -81,6 +90,7 @@ async function loadCatalog() {
   const catalog = await fetchData(`b/${buildId}/catalog.json`);
   state.catalog = catalog;
   state.counts = CseView.itemFileCounts(catalog);
+  setupSciences();
   aboutEl.textContent = fmt(T.about(fmtNum(catalog.sources.length), fmtNum(catalog.pageCount), buildDate(catalog.builtAt)));
   return true;
 }
@@ -93,6 +103,184 @@ function buildDate(iso) {
   return numericDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
 }
 
+/* ---------------- The science filter ----------------
+   The chip under the search box opens the list of sciences. Ticks wait in the list until «موافق»
+   applies them (and reruns the search on screen, as the two options do); «إلغاء», a tap outside, Esc
+   or Back leave the applied choice as it was — the list is ticked afresh from it each time it opens. */
+const TICKS = { off: ICON.tickOff, on: ICON.tickOn, mixed: ICON.tickMixed };
+const sciRowsTicked = () => [...sciRows.children].filter((r) => r.getAttribute('aria-checked') === 'true');
+
+function setupSciences() {
+  state.scienceList = CseView.scienceList(state.catalog);
+  state.sciences = CseView.pickSciences(state.sciences, state.scienceList);
+  sciRows.textContent = '';
+  for (const s of state.scienceList) {
+    const icon = CseView.scienceIconSvg(state.catalog.icons, 'major', s.id, ICON.badIcon);
+    const row = fromMarkup(listItem({ check: true, ticks: TICKS, icon: icon || undefined, text: s.name, 'data-id': s.id }));
+    row.addEventListener('click', () => { setChecked(row, row.getAttribute('aria-checked') !== 'true'); syncSciAll(); });
+    sciRows.append(row);
+  }
+  btnSci.disabled = state.scienceList.length === 0;
+  showSciences();
+}
+
+// The closed chip: its words (CseView.filterLabel) and, while it narrows the search, the pressed look.
+function showSciences() {
+  btnSci.querySelector(`.${CLASS.chipLabel}`).textContent = fmt(CseView.filterLabel(state.sciences, state.scienceList));
+  setChipOn(btnSci, !!state.sciences);
+}
+
+// «الكل» follows the rows: ticked, a dash (some) or empty; «موافق» needs at least one.
+function syncSciAll() {
+  const n = sciRowsTicked().length, all = sciRows.children.length;
+  setChecked(sciAll, n === all ? true : n === 0 ? false : 'mixed');
+  sciOk.disabled = n === 0;
+  sciHint.hidden = n > 0;
+}
+
+function tickFromChoice() {
+  const chosen = state.sciences && new Set(state.sciences);
+  for (const r of sciRows.children) setChecked(r, !chosen || chosen.has(r.dataset.id));
+  syncSciAll();
+}
+
+const sciMenu = wireMenu(btnSci, sciList, { focus: () => sciAll, onToggle: (open) => { if (open) tickFromChoice(); } });
+// «الكل»: with a dash or empty it ticks every science; ticked, it unticks them all.
+sciAll.addEventListener('click', () => {
+  const on = sciAll.getAttribute('aria-checked') !== 'true';
+  for (const r of sciRows.children) setChecked(r, on);
+  syncSciAll();
+});
+sciOk.addEventListener('click', () => {
+  state.sciences = CseView.pickSciences(sciRowsTicked().map((r) => r.dataset.id), state.scienceList);
+  sciMenu.close(true);
+  showSciences();
+  if (input.value.trim()) search(input.value);
+});
+sciCancel.addEventListener('click', () => sciMenu.close(true));
+// Keys in the list: the arrows move between «الكل» and the sciences, Space ticks (a row is a
+// button), Enter is «موافق»; Esc (wireMenu) is «إلغاء».
+sciList.addEventListener('keydown', (e) => {
+  const rows = [sciAll, ...sciRows.children];
+  const i = rows.indexOf(document.activeElement);
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && i !== -1) {
+    e.preventDefault();
+    rows[(i + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length].focus();
+  } else if (e.key === 'Enter' && i !== -1) {
+    e.preventDefault();
+    if (!sciOk.disabled) sciOk.click();
+  }
+});
+
+/* ---------------- The Quran's verses ----------------
+   tanzil's «simple» text, from lib, once per visit: its file is named by its contents and cached for a
+   year, so a device downloads it again only when tanzil changes it (the manifest, read fresh, names
+   the file). Searched only when the Quran's science is chosen (or all are). */
+const quran = { manifest: null, verses: null, pages: new Map(), rows: null };
+const appStore = createStore();   // the app's own values (no prefix): this page shares its storage
+
+async function quranManifest() {
+  if (!quran.manifest) quran.manifest = await fetchData(MANIFEST_PATH);
+  return quran.manifest;
+}
+
+async function verseMatches(q) {
+  if (!quran.verses) {
+    const m = await quranManifest();
+    const entry = m.tanzil && m.tanzil.texts && m.tanzil.texts.simple;
+    if (!entry) throw new Error('lib manifest: no «simple» text');
+    const { verses } = await fetchData(entry.file);
+    if (!Array.isArray(verses) || verses.length !== VERSES) throw new Error(`lib ${entry.file}: not ${VERSES} verses`);
+    quran.verses = verses;
+  }
+  if (!quran.pages.has(state.exact)) quran.pages.set(state.exact, CseView.versePages(quran.verses, state.exact));
+  return CseView.verseHits(quran.pages.get(state.exact), q, { exact: state.exact, word: state.word });
+}
+
+// Where a verse opens: its exegesis (src/exegesis.js), as the app's search bar and the quran page
+// find it. The index: the app's saved copy (dataCache.tsx keeps it, refreshed with i360dbc's
+// Revision), else lib's — read as soon as verses are shown, so a tap can open its new tab at once.
+let exegesisLoad = null;
+function exegesisIndex() {
+  if (quran.rows) return Promise.resolve(quran.rows);
+  if (!exegesisLoad) {
+    exegesisLoad = (async () => {
+      const saved = appStore.get(APP_KEYS.cacheQuran, null);
+      let rows = Array.isArray(saved) ? exegesisRows(saved) : [];
+      if (!rows.length) {
+        const m = await quranManifest();
+        if (!m.exegesis) throw new Error('lib manifest: no exegesis index');
+        const data = await fetchData(m.exegesis.file);
+        if (!data || !Array.isArray(data.rows)) throw new Error(`lib ${m.exegesis.file}: no rows`);
+        rows = data.rows;
+      }
+      quran.rows = rows;
+      return rows;
+    })().catch((err) => { exegesisLoad = null; throw err; });
+  }
+  return exegesisLoad;
+}
+
+// «القرآن الكريم», open above the books' results: the first verses, then «المزيد».
+function makeVerseGroup(vhits) {
+  const list = el('div'), foot = el('div', 'group-foot'), body = el('div', 'inter-body');
+  body.append(list, foot);
+  const { box, count } = makeDisclosure(1, T.quranGroup, 'major', CseView.QURAN_SCIENCE, body);
+  box.open = true;
+  count.textContent = fmt(fmtNum(vhits.length));
+  count.title = T.versesTitle;
+  let shown = 0;
+  const step = () => {
+    const n = shown === 0 ? FIRST_VERSES : CseView.RESULTS_PER_STEP;
+    for (const h of vhits.slice(shown, shown + n)) list.append(verseRow(h));
+    shown = Math.min(vhits.length, shown + n);
+    foot.textContent = '';
+    if (shown < vhits.length) foot.append(smallButton('', T.more, step));
+    applyNumerals();
+  };
+  step();
+  exegesisIndex().then((rows) => { for (const a of list.querySelectorAll('a[data-aya]')) setVerseLink(a, rows); }).catch(() => { /* a tap tries again */ });
+  return box;
+}
+
+function verseRow(h) {
+  const a = fromMarkup(resultRow({ href: '#', class: 'hit', where: CseView.verseWhere(h), more: h.count > 1 ? T.spots(h.count) : undefined, snippet: h.snippet }));
+  a.dataset.sura = h.sura;
+  a.dataset.aya = h.aya;
+  a.title = T.openExegesis;
+  a.addEventListener('click', (e) => openVerse(e, a));
+  if (quran.rows) setVerseLink(a, quran.rows);
+  return a;
+}
+
+// Opens like the books' outside results: the phone's browser overlay inside the app, a new tab on
+// the web. A verse with no exegesis row stays as text.
+function setVerseLink(a, rows) {
+  const url = findExegesisUrl(rows, Number(a.dataset.sura), Number(a.dataset.aya));
+  if (url) {
+    a.href = url;
+    a.dataset.ready = '1';
+    if (!IN_APP) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  } else {
+    a.removeAttribute('href');
+    a.dataset.ready = 'none';
+    a.title = T.noExegesis;
+  }
+}
+
+function openVerse(e, a) {
+  if (a.dataset.ready === '1') { if (IN_APP) openOutside(e); return; }
+  e.preventDefault();
+  if (a.dataset.ready === 'none') return;
+  // Tapped before the index arrived: open once it does.
+  exegesisIndex().then((rows) => {
+    setVerseLink(a, rows);
+    if (a.dataset.ready !== '1') return;
+    if (IN_APP) window.Capacitor.nativePromise('Browser', 'open', { url: a.href }).catch(() => { window.location.href = a.href; });
+    else if (!window.open(a.href, '_blank', 'noopener')) window.location.href = a.href;
+  }).catch(() => showStatus(T.exegesisError, { error: true }));
+}
+
 function newSearcher() {
   const base = `b/${state.catalog.buildId}/`;
   return CseIndex.createSearcher(state.catalog, (p) => fetchData(base + p, p.endsWith('.bin') ? 'bin' : 'json'));
@@ -100,7 +288,7 @@ function newSearcher() {
 
 /* ---------------- Address ---------------- */
 function syncAddress(q, push) {
-  const s = CseView.writeAddress({ q, exact: state.exact, word: state.word, data: state.dataBase === DEFAULT_DATA ? null : state.dataBase });
+  const s = CseView.writeAddress({ q, exact: state.exact, word: state.word, sciences: state.sciences, data: state.dataBase === DEFAULT_DATA ? null : state.dataBase });
   const url = window.location.pathname + s;
   if (url === window.location.pathname + window.location.search) return;
   // Each entry carries how many searches deep it is in this page, so ✕ can step back
@@ -154,14 +342,26 @@ async function search(raw, { push = false } = {}) {
 async function runSearch(run, q) {
   const searcher = newSearcher();   // one per search, so memory doesn't grow
   const opts = { exact: state.exact, word: state.word, snippetChars: 60, maxSnippets: 1 };
+  // The Quran's verses, alongside: a failure leaves the books' results as they were.
+  const versesFound = CseView.showVerses(state.sciences) ? verseMatches(q).catch(() => []) : Promise.resolve([]);
   const gps = await searcher.candidates(q);
+  const vhits = await versesFound;
   if (run !== state.run) return;
   resultsEl.textContent = '';
-  if (gps.length === 0) { showStatus(T.noResults); return; }
 
   const hits = new Map();   // gp → Promise<hit | null>, shared by groups that list the same source
-  const ctx = { run, q, searcher, opts, hits, majors: [], groups: [] };
-  for (const M of CseView.candidateGroups(searcher, gps)) {
+  const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length };
+  const majors = gps.length ? CseView.keepSciences(CseView.candidateGroups(searcher, gps), state.sciences) : [];
+  if (vhits.length) { resultsEl.append(makeVerseGroup(vhits)); barEl.hidden = false; }
+  if (majors.length === 0) {
+    if (vhits.length) { showStatus(T.verses(fmtNum(vhits.length))); return; }
+    if (gps.length === 0) { showStatus(T.noResults); return; }
+    // Found, but only outside the chosen sciences.
+    showStatus(T.noResultsIn);
+    resultsEl.append(smallButton('search-all', T.searchAll, () => { state.sciences = null; showSciences(); search(input.value); }));
+    return;
+  }
+  for (const M of majors) {
     const m = makeMajor(ctx, M);
     ctx.majors.push(m);
     resultsEl.append(m.el);
@@ -256,8 +456,9 @@ function updateSummary(ctx) {
   if (exact) {
     let n = 0;
     for (const gp of pages) if (ctx.confirmed && ctx.confirmed.has(gp)) n++;
-    showStatus(n ? T.summary(fmtNum(n), fmtNum(ctx.groups.filter((g) => g.shown).length), true) : T.noResults);
-    if (!n) barEl.hidden = true;
+    if (n) showStatus(T.summary(fmtNum(n), fmtNum(ctx.groups.filter((g) => g.shown).length), true));
+    else if (ctx.verses) showStatus(T.verses(fmtNum(ctx.verses)));   // the books had none after all; the verses stay
+    else { showStatus(T.noResults); barEl.hidden = true; }
   } else {
     showStatus(T.summary(fmtNum(pages.size), fmtNum(ctx.groups.length), false));
   }
@@ -397,12 +598,15 @@ $('btn-expand').addEventListener('click', () => {
 $('btn-collapse').addEventListener('click', () => {
   for (const d of resultsEl.querySelectorAll('details')) d.open = false;
 });
-window.addEventListener('popstate', () => fromAddress());
+window.addEventListener('popstate', () => { sciMenu.close(); fromAddress(); });
 
 function fromAddress() {
   const a = CseView.readAddress(window.location.search, window.location.hostname, window.location.protocol);
   state.exact = a.exact; state.word = a.word;
   setPressed(btnExact, a.exact); setPressed(btnWord, a.word);
+  // Checked against the list once the catalog is in (setupSciences); now, if it already is.
+  state.sciences = state.scienceList.length ? CseView.pickSciences(a.sciences, state.scienceList) : a.sciences;
+  if (state.scienceList.length) showSciences();
   input.value = a.q;
   search(a.q);
 }

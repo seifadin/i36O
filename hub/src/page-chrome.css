@@ -273,7 +273,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   font-size: var(--i360-text-size-sm, 0.875rem);
   line-height: var(--i360-line-height-ui, 1.6);
 }
-.i360-chip[aria-pressed="true"] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
+.i360-chip[aria-pressed="true"], .i360-chip-menu[data-on] { background: var(--i360-active, #EEF2FF); border-color: var(--i360-focus, #0010CF); color: var(--i360-heading, #0010CF); }
+.i360-chip-icon { display: inline-flex; }
+.i360-chip-icon > svg { width: 1em; height: 1em; }
 .i360-chip-box {
   width: 0.9rem; height: 0.9rem; flex-shrink: 0;
   border: var(--i360-line-width, 1px) solid currentColor; border-radius: var(--i360-radius-sm, 0.25rem);
@@ -322,6 +324,16 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
+/* A row that ticks (listItem's check): its tick, its own icon, then its words, on one line; the tick
+   shown is the one aria-checked names, in the accent once ticked (fully or partly). */
+.i360-list-item-check { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
+.i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
+.i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
+.i360-list-item-tick > svg { display: none; }
+.i360-list-item-check[aria-checked="false"] [data-tick="off"],
+.i360-list-item-check[aria-checked="true"] [data-tick="on"],
+.i360-list-item-check[aria-checked="mixed"] [data-tick="mixed"] { display: block; }
+.i360-list-item-check:is([aria-checked="true"], [aria-checked="mixed"]) .i360-list-item-tick { color: var(--i360-accent, #0010CF); }
 
 /* A progress row (progressRow(), setProgress() in page-chrome.js): a strip in the bars' colours with
    its words and a bar on one line; numbers in fixed-width digits, so the words never change width.
