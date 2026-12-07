@@ -2,7 +2,7 @@
 // what it imports: the shared Hijri date (hijri/, ARCHITECTURE.md §5), Adhan (adhan-js, MIT,
 // Batoul Apps: prayer times calculated on the device, ARCHITECTURE.md §5) and the default-city
 // table (src/day-cities.json: every time zone's main city; the build keeps only the fields
-// used here).
+// used here), and where the sun and the moon are (sky.js) for the qibla card.
 import * as adhan from 'adhan';
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import * as HijriCalc from '../../hijri/calc.js';
@@ -12,6 +12,7 @@ import { $, drawSettingsButtons, el, fromMarkup, setLabel, setPressed, setStatus
 import { box as componentBox, listItem } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { createStore } from '../storage.js';
+import * as Sky from '../sky.js';
 import { fetchJson } from '../net.js';
 import { gregorianLong, gregorianMonthNames, hijriLong, listSep, numericDate } from '../dates.js';
 import { DAY as LOCALES } from '../locales.js';
@@ -255,6 +256,56 @@ const Prayer = {
   }
 };
 
+/* ---------- The qibla, without compass or GPS: the prayer card's city, read against the sky ----------
+   Its direction from true north (Adhan's great-circle Qibla); by day the sun and your shadow, by night
+   the North Star or the Southern Cross (by the city's hemisphere) and the moon when it is easy to see. */
+const Qibla = {
+  MOON_MIN_ALTITUDE: 10,   // degrees above the horizon
+  MOON_MIN_LIT: 0.15,      // part of the moon lit: a thin crescent near the new moon is left out
+  LOW_STAR_LATITUDE: 10,   // nearer the equator than this, the North Star or the south pole sits low
+  TROPICS: 23.44,          // between the tropics the midday sun is no guide to north or south
+  bearing(c) { return adhan.Qibla(new adhan.Coordinates(c.lat, c.lng)); },
+  // What to face and how far to turn, for the card's lines; the dial's marks with them.
+  now(c, at = new Date()) {
+    const q = this.bearing(c), sun = Sky.sun(at, c.lat, c.lng), out = { q, refs: [], marks: [] };
+    if (sun.altitude > 0) {
+      out.refs.push({ face: 'qFaceSun', turn: Sky.turn(sun.azimuth, q) }, { face: 'qFaceShadow', turn: Sky.turn(sun.azimuth + 180, q) });
+      out.marks.push({ kind: 'sun', at: sun.azimuth });
+    } else {
+      const north = c.lat >= 0, pole = north ? 0 : 180;
+      out.refs.push({ face: north ? 'qFacePolaris' : 'qFaceSouth', turn: Sky.turn(pole, q), how: north ? 'qPolarisHow' : 'qSouthHow',
+        low: Math.abs(c.lat) < this.LOW_STAR_LATITUDE });
+      out.marks.push({ kind: 'star', at: pole });
+      const moon = Sky.moon(at, c.lat, c.lng);
+      if (moon.altitude >= this.MOON_MIN_ALTITUDE && moon.lit >= this.MOON_MIN_LIT) {
+        out.refs.push({ face: 'qFaceMoon', turn: Sky.turn(moon.azimuth, q) });
+        out.marks.push({ kind: 'moon', at: moon.azimuth });
+      }
+    }
+    return out;
+  },
+  // The rough methods, for the city's hemisphere only.
+  rough(c) {
+    const north = c.lat >= 0, keys = [north ? 'qRoughSunN' : 'qRoughSunS'];
+    if (Math.abs(c.lat) < this.TROPICS) keys.push('qRoughTropics');
+    keys.push(north ? 'qWatchN' : 'qWatchS', 'qWatchNote', 'qRoughThen');
+    return keys;
+  },
+  // The coming year's sun-over-the-Kaaba moments where the sun is up then, as event rows: the
+  // city's own day and time.
+  kaabaEvents(c, h) {
+    const year = +h.date.slice(0, 4), out = [];
+    for (const at of [...Sky.kaabaMoments(year), ...Sky.kaabaMoments(year + 1)]) {
+      const ymd = HijriCalc.todayIn(c.tz, at), ahead = HijriCalc.diffDays(h.date, ymd);
+      if (ahead < 0 || ahead > 385 || Sky.sun(at, c.lat, c.lng).altitude <= 0) continue;
+      out.push({ kaaba: true, at, date: HijriCalc.parseYMD(ymd), hijri: HijriCalc.fromCivil(ymd, h.k), isT: ahead === 0 });
+    }
+    return out;
+  }
+};
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
+const deg = (x) => String(Math.round(Math.abs(x)));
+
 /* ---------- App controller ---------- */
 const App = {
   state: { quran: null, hadith: null, prayer: null, hijri: null, err: {} },
@@ -269,7 +320,7 @@ const App = {
     ['quran', 'hadith'].forEach(n => this.run(n));      // only the language-dependent requests are repeated
   },
   setSchool(s) { DataStore.set(CONFIG.S.M, s); UI.renderSchool(); this.run('prayer'); },
-  setCity(c) { City.set(c); this.run('prayer'); },
+  setCity(c) { City.set(c); this.run('prayer'); UI.renderEvents(); },
   loaders: {
     async quran(lang) {
       const day = ymdKey(localYMD());
@@ -660,7 +711,32 @@ const UI = {
     let tzText = tz || '—';
     try { const n = new Intl.DateTimeFormat(lang, { timeZone: tz, timeZoneName: 'long' }).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); if (n) tzText = n.value; } catch (e) { /* localized name only; the raw IANA id stays as the fallback */ }
     this.set('meta-timezone', tzText);
+    this.renderQibla();   // the same city; and the sky moves on with every tick
     Cols.queue();
+  },
+  renderQibla() {
+    const L = this.L, lang = App.lang, c = City.get(), now = Qibla.now(c), q = Math.round(now.q) % 360;
+    const dial = this.targets['qibla-dial']; if (!dial) return;
+    this.set('qibla-deg', fill(L.qiblaDeg, { deg: String(q) }));
+    setLabel(dial, fill(L.qDialLabel, { deg: String(q) }));
+    this.targets['qibla-arm'].style.setProperty('--a', `${q}deg`);
+    this.targets['qibla-sky'].replaceChildren(...now.marks.map(m => {
+      const arm = el('span', 'qibla-arm'), mark = el('span', `qibla-mark qibla-${m.kind}`, m.kind === 'star' ? '★' : '');
+      arm.style.setProperty('--a', `${Math.round(m.at)}deg`);
+      arm.append(mark);
+      return arm;
+    }));
+    const sep = listSep(lang);
+    const turnText = (t) => Math.abs(t) <= 2 ? L.qTurnNone : Math.abs(t) >= 178 ? L.qTurnBack : fill(t > 0 ? L.qTurnRight : L.qTurnLeft, { deg: deg(t) });
+    const lines = [];
+    for (const r of now.refs) {
+      lines.push(el('p', 'font-bold', `${L[r.face]}${sep}${turnText(r.turn)}`));
+      if (r.how) lines.push(el('p', 'text-sm', L[r.how]));
+      if (r.low) lines.push(el('p', 'text-sm', L.qLowStar));
+    }
+    this.targets['qibla-now'].replaceChildren(...lines);
+    this.targets['qibla-rough'].replaceChildren(...Qibla.rough(c).map(k => el('p', '', L[k])));
+    this.set('qibla-citation', fill(L.qiblaFor, { city: cityLabel(c, lang) }));
   },
   renderEvents() {
     const L = this.L, lang = App.lang, h = App.state.hijri, list = this.targets['events-list'];
@@ -671,16 +747,18 @@ const UI = {
       a.href = CONFIG.DAY_NOTE_SOURCE; a.target = '_blank'; a.rel = 'noopener noreferrer';
       note.replaceChildren(`${L.eventsNote} (`, a, ')');
     }
-    list.replaceChildren(...Hijri.events(h).map(e => {
+    const city = City.get(), hm = new Intl.DateTimeFormat('en-GB', { timeZone: city.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
+    list.replaceChildren(...all.map(e => {
       const row = e.isT ? el('div', 'flex justify-between items-center gap-md p-md transition-all border-2 border-event bg-event-bg rounded-lg')
         : fromMarkup(componentBox('inset', { class: 'flex justify-between items-center gap-md p-md transition-all' }));
       const left = el('div', 'flex-1'), title = el('div', 'flex items-center gap-sm');
-      title.append(el('span', 'text-base font-bold text-muted', L.events[e.id]));
+      title.append(el('span', 'text-base font-bold text-muted', e.kaaba ? L.kaabaEvent : L.events[e.id]));
       if (e.isT) title.append(el('span', 'bg-event text-page text-sm font-bold px-sm rounded-full', L.todayLabel));
-      left.append(title, el('span', 'text-sm text-muted font-bold', hijriLong({ y: e.year, m: e.m + 1, d: e.d }, L.months)));
+      left.append(title, el('span', 'text-sm text-muted font-bold', hijriLong(e.kaaba ? e.hijri : { y: e.year, m: e.m + 1, d: e.d }, L.months)));
       const right = el('div', 'text-end');
-      right.append(
-        el('span', 'text-sm uppercase font-bold text-event block', L.expected),
+      right.append(   // a Hijri event's day is expected; the sun's moment is calculated, in the city's time
+        el('span', 'text-sm uppercase font-bold text-event block', e.kaaba ? hm.format(new Date(e.at.getTime() + 30000)) : L.expected),   // the sun's time to the nearest minute
         el('span', 'text-sm font-bold text-muted', gregorianLong(e.date, lang)));
       row.append(left, right);
       return row;

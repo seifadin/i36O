@@ -46,9 +46,9 @@
     /* Its padding: .safe-area .safe-area-top-bar (page-chrome.css). */
     .page { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
     /* The page column (--col) and the cards: where two columns
-       of at least --col-min fit, the verse and hadith on one side, prayer times above the date
-       converter on the other, and the events across both underneath; elsewhere one column in that
-       order. Which one it is follows the space itself (CSS grid, auto-fit; Cols.fit() only notes it).
+       of at least --col-min fit, the verse and hadith on one side, the date converter above prayer
+       times on the other, then the qibla and the events across both underneath; elsewhere one
+       column in that order. Which one it is follows the space itself (CSS grid, auto-fit; Cols.fit() only notes it).
        The events lay out in two columns where two of at least --col-min fit, nearest first, row by row —
        the whole year shown, scrolling with the page (no list scrolling inside a card). */
     :root { --col: var(--i360-content-width); --col-min: calc(var(--i360-content-width) / 2); --col-gap: var(--i360-space-lg);
@@ -63,6 +63,21 @@
     .cards-wide { grid-column: 1 / -1; width: 100%; max-width: var(--col); justify-self: center; min-width: 0; box-sizing: border-box; }
     body.two-cols .cards-wide { max-width: calc(2 * var(--col) + var(--col-gap)); }
     .events-grid { display: grid; gap: var(--i360-space-md); grid-template-columns: var(--two-at-most); }
+    /* The qibla card: the dial (a map seen from above, north up; never mirrored) and its words. Each
+       arm is the dial's full square turned to a direction (--a); what it holds sits at its top. */
+    .qibla-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--i360-space-lg); }
+    .qibla-dial { position: relative; flex: none; width: 12rem; aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-sizing: border-box; }
+    .qibla-text { flex: 1 1 var(--col-min); min-width: 0; }
+    .qibla-north { position: absolute; top: calc(var(--i360-space-md) + var(--i360-space-sm));   /* inside the ring's marks */ left: 50%; transform: translateX(-50%); line-height: 1; }
+    .qibla-arm { position: absolute; inset: 0; transform: rotate(var(--a, 0deg)); }
+    .qibla-needle { position: absolute; left: 50%; top: 22%; bottom: 50%; width: var(--i360-space-xs); transform: translateX(-50%); background: var(--i360-prayer); border-radius: var(--i360-radius-sm); }
+    .qibla-kaaba { position: absolute; left: 50%; top: 12%; width: var(--i360-space-md); aspect-ratio: 1; transform: translateX(-50%) rotate(calc(-1 * var(--a, 0deg))); background: var(--i360-text); border-radius: var(--i360-radius-sm); }
+    .qibla-hub { position: absolute; left: 50%; top: 50%; width: var(--i360-space-sm); aspect-ratio: 1; transform: translate(-50%, -50%); background: var(--i360-prayer); border-radius: 50%; }
+    /* The sky's marks, on the ring: the sun a disc, the moon a crescent, the star ★. */
+    .qibla-mark { position: absolute; left: 50%; top: var(--i360-space-xs); transform: translateX(-50%) rotate(calc(-1 * var(--a, 0deg))); width: var(--i360-space-md); aspect-ratio: 1; border-radius: 50%; line-height: 1; text-align: center; }
+    .qibla-sun { background: var(--i360-event); }
+    .qibla-moon { box-shadow: inset calc(-1 * var(--i360-space-xs)) 0 0 0 var(--i360-muted); }
+    .qibla-star { color: var(--i360-muted); }
     /* The date converter: one direction at a time, swapped by its button; day and
        month lists and a year box; the calendar button (Gregorian only) opens the browser's own date
        picker through a hidden date box, where the browser can (showPicker). */
@@ -136,32 +151,6 @@
 
     </div>
     <div class="cards-col" id="col-b">
-    <!--@@CARD id="prayer-card" class="day-card"@@-->
-      <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="mb-md"@@-->
-      <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
-      <!--@@INSET class="flex flex-wrap gap-md text-sm text-muted p-md"@@-->
-        <div class="flex flex-col gap-xs flex-auto">
-          <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="madhabLabel">Madhab:</span>
-            <!--@@CHIP id="school-0" data-school="0" label-i18n="schoolStd"@@-->
-            <!--@@CHIP id="school-1" data-school="1" label-i18n="schoolHanafi"@@-->
-          </p>
-        </div>
-        <div class="flex flex-col gap-xs flex-auto">
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
-            <!--@@BUTTON id="city-change" small data-i18n="cityChange" aria-controls="city-picker" aria-expanded="false"@@--></p>
-          <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
-        </div>
-      <!--@@/INSET@@-->
-      <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
-      <!--@@INSET id="city-picker" class="hidden mt-md p-md flex-col gap-sm"@@-->
-        <!--@@FIELD kind="search" id="city-search" class="w-full px-md py-sm"@@-->
-        <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
-        <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
-      <!--@@/INSET@@-->
-      <!--@@STATUS_LINE part="prayer" class="mt-md"@@-->
-    <!--@@/CARD@@-->
-
     <!--@@CARD id="converter-card" class="day-card"@@-->
       <!-- The card's name, and the direction switch at the other end of the same row (wraps under it if the row is too narrow). -->
       <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
@@ -195,7 +184,55 @@
       <!--@@/INSET@@-->
       <!--@@CARD_FOOTER tone="converter" part="conv" source="text" class="mt-md"@@-->
     <!--@@/CARD@@-->
+
+    <!--@@CARD id="prayer-card" class="day-card"@@-->
+      <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="mb-md"@@-->
+      <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
+      <!--@@INSET class="flex flex-wrap gap-md text-sm text-muted p-md"@@-->
+        <div class="flex flex-col gap-xs flex-auto">
+          <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
+          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="madhabLabel">Madhab:</span>
+            <!--@@CHIP id="school-0" data-school="0" label-i18n="schoolStd"@@-->
+            <!--@@CHIP id="school-1" data-school="1" label-i18n="schoolHanafi"@@-->
+          </p>
+        </div>
+        <div class="flex flex-col gap-xs flex-auto">
+          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
+            <!--@@BUTTON id="city-change" small data-i18n="cityChange" aria-controls="city-picker" aria-expanded="false"@@--></p>
+          <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
+        </div>
+      <!--@@/INSET@@-->
+      <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
+      <!--@@INSET id="city-picker" class="hidden mt-md p-md flex-col gap-sm"@@-->
+        <!--@@FIELD kind="search" id="city-search" class="w-full px-md py-sm"@@-->
+        <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
+        <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
+      <!--@@/INSET@@-->
+      <!--@@STATUS_LINE part="prayer" class="mt-md"@@-->
+    <!--@@/CARD@@-->
+
     </div>
+    <!-- The qibla: no compass, no GPS — the prayer card's city, and the sun, the moon or a star now
+         (sky.js). The dial on one side, the words on the other; stacked where they don't fit. -->
+    <!--@@CARD id="qibla-card" class="cards-wide day-card"@@-->
+      <!--@@CARD_HEADER tone="prayer" icon="qibla" data-i18n="qiblaLabel" text="Qibla Direction" class="mb-md"@@-->
+      <div class="qibla-body">
+        <div class="qibla-dial border-2 border-rule" data-target="qibla-dial" role="img" dir="ltr">
+          <span class="qibla-north text-sm font-bold text-muted" data-i18n="qNorth">N</span>
+          <span class="qibla-arm" data-target="qibla-sky"></span>
+          <span class="qibla-arm" data-target="qibla-arm"><span class="qibla-needle"></span><span class="qibla-kaaba"></span></span>
+          <span class="qibla-hub"></span>
+        </div>
+        <div class="qibla-text flex flex-col gap-md">
+          <p data-target="qibla-deg" class="text-base font-bold text-prayer"></p>
+          <!--@@INSET class="p-md flex flex-col gap-sm text-base text-muted" data-target="qibla-now"@@--><!--@@/INSET@@-->
+          <!--@@DISCLOSURE inline text-i18n="qRough" class="text-sm text-muted" head-class="text-base font-bold"@@-->
+            <div data-target="qibla-rough" class="mt-sm flex flex-col gap-xs"></div>
+          <!--@@/DISCLOSURE@@-->
+        </div>
+      </div>
+      <!--@@CARD_FOOTER tone="prayer" part="qibla" citation="1" class="mt-md"@@-->
+    <!--@@/CARD@@-->
     <!--@@CARD id="events-card" class="cards-wide day-card"@@-->
       <!--@@CARD_HEADER tone="event" icon="events" data-i18n="eventsLabel" text="Upcoming Events" class="mb-md"@@-->
       <p data-target="events-note" class="text-sm text-muted mb-md"></p>

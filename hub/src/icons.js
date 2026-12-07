@@ -76,6 +76,7 @@ export const ICON_SEMANTICS = Object.freeze({
   prayerTimes: 'clock',
   events: 'calendar-check',
   converter: 'calendar-sync',
+  qibla: 'compass', // the qibla card (a sign for direction; the card itself uses no compass)
   swap: 'arrow-left-right',
   pickDate: 'calendar',
   provisional: 'clock-fading', // a Hijri date awaiting Dar al-Ifta's announcement

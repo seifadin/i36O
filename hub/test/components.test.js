@@ -36,7 +36,7 @@ test('components: Daily Reflection writes no card header or status line itself �
   assert.doesNotMatch(html, /<h2\b/, 'a hand-written card header (<!--@@CARD_HEADER …@@-->)');
   assert.doesNotMatch(html, /data-status="/, 'a hand-written status line (<!--@@STATUS_LINE …@@-->)');
   const built = markup(read('../public/day/index.html'));
-  assert.equal((built.match(/<h2 data-i18n="[a-zA-Z]+" class="text-base font-bold uppercase tracking-widest text-[a-z]+">/g) || []).length, 5, 'five card headers, all one size');
+  assert.equal((built.match(/<h2 data-i18n="[a-zA-Z]+" class="text-base font-bold uppercase tracking-widest text-[a-z]+">/g) || []).length, 6, 'six card headers, all one size');
   assert.equal((built.match(/<div class="i360-status m[tb]-md" role="status" aria-live="polite" data-status="[a-z]+" hidden><span data-status-text><\/span><button class="i360-btn i360-btn-sm" type="button" data-retry hidden><\/button><\/div>/g) || []).length, 3, 'three status lines');
 });
 

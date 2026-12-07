@@ -35,7 +35,7 @@ const ALLOWED = {
   },
   'src/cse.src.html': { '2.75rem': 'search box and button height', '1.5rem': 'status line height (one line)', '14rem': 'science list narrowest' },
   'src/quran.src.html': { '48rem': 'tanzil\'s banner at most its own width (768 px)' },
-  'src/day.src.html': { '11rem': 'language list narrowest' }
+  'src/day.src.html': { '11rem': 'language list narrowest', '12rem': 'the qibla dial' }
 };
 
 // Drop comments, print styles (they keep black on white for paper), and the light values built
