@@ -7,8 +7,10 @@ interface DialogProps {
   open: boolean
   title: string
   // ReactNode, not string, so OSRow's version dialog can size its OTA line
-  // differently; a plain string is still valid.
-  message: ReactNode
+  // differently; a plain string is still valid. Left out when `children` says it all.
+  message?: ReactNode
+  // Content beyond a message — rows to tap (the favourites list) — under it, scrolling when long.
+  children?: ReactNode
   onClose: () => void
   // Optional second button — e.g. "continue anyway" after the reachability check,
   // whose false negatives make a hard block too aggressive.
@@ -18,11 +20,12 @@ interface DialogProps {
   emphasizeSecondary?: boolean
 }
 
-export default function Dialog({ open, title, message, onClose, secondaryAction, emphasizeSecondary = false }: DialogProps) {
+export default function Dialog({ open, title, message, children, onClose, secondaryAction, emphasizeSecondary = false }: DialogProps) {
   // useId(): several dialogs can be mounted at once, each with its own id.
   const id = useId()
   const okButtonRef = useRef<HTMLButtonElement>(null)
   const secondaryButtonRef = useRef<HTMLButtonElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
 
   // Hooks must run unconditionally before the early return below (Rules of
   // Hooks) — this effect itself no-ops via its own `if (!open) return`
@@ -45,17 +48,15 @@ export default function Dialog({ open, title, message, onClose, secondaryAction,
       if (e.key === 'Escape') {
         onClose()
       }
-      // Focus trap: one focusable button (OK), or two with secondaryAction —
-      // Tab/Shift+Tab never leave the dialog.
+      // Focus trap: Tab/Shift+Tab go round the dialog's own controls (its buttons, and any rows in
+      // its body) and never leave it.
       if (e.key === 'Tab') {
         e.preventDefault()
-        if (!secondaryAction) {
-          okButtonRef.current?.focus()
-        } else if (document.activeElement === okButtonRef.current) {
-          secondaryButtonRef.current?.focus()
-        } else {
-          okButtonRef.current?.focus()
-        }
+        const controls = [...(boxRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]') ?? [])]
+        if (controls.length === 0) return
+        const at = controls.indexOf(document.activeElement as HTMLElement)
+        const next = at === -1 ? 0 : (at + (e.shiftKey ? controls.length - 1 : 1)) % controls.length
+        controls[next]?.focus()
       }
     }
 
@@ -69,20 +70,23 @@ export default function Dialog({ open, title, message, onClose, secondaryAction,
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-dialog flex items-center justify-center bg-brand-overlay px-md">
+    <div ref={boxRef} className="fixed inset-0 z-dialog flex items-center justify-center bg-brand-overlay px-md">
       <Popup
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
-        aria-describedby={`${id}-message`}
+        aria-describedby={message ? `${id}-message` : undefined}
         className="w-full max-w-sm p-md text-right"
       >
         <h2 id={`${id}-title`} className="mb-sm text-lg font-bold text-brand-blue">
           {title}
         </h2>
-        <p id={`${id}-message`} className="mb-md whitespace-pre-line text-base text-brand-blue">
-          {message}
-        </p>
+        {message && (
+          <p id={`${id}-message`} className="mb-md whitespace-pre-line text-base text-brand-blue">
+            {message}
+          </p>
+        )}
+        {children && <div className="mb-md max-h-[60vh] overflow-y-auto">{children}</div>}
         {/* The shared buttons (src/page-chrome.css): outlined by default — deliberately less prominent
             than the filled one below. secondaryAction exists for a "proceed despite the warning"
             action, which shouldn't compete with the safer, recommended dismiss; emphasizeSecondary

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useState } from 'react'
 import { AppStateProvider } from '@/store/appState'
 import { DataCacheProvider, useDataCache } from '@/store/dataCache'
+import { FavouritesProvider } from '@/store/favourites'
 import { usePlatform } from '@/hooks/usePlatform'
 import { useOtaHealth } from '@/hooks/useOtaHealth'
 import { deviceStore } from '@/lib/deviceStorage'
@@ -91,7 +92,9 @@ function App() {
   return (
     <AppStateProvider>
       <DataCacheProvider>
-        <AppShell />
+        <FavouritesProvider>
+          <AppShell />
+        </FavouritesProvider>
       </DataCacheProvider>
     </AppStateProvider>
   )

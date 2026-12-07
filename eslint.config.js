@@ -27,7 +27,7 @@ export default tseslint.config(
       ...reactHooks.configs['recommended-latest'].rules,
       // The two providers also export their hooks; fast refresh falls back to
       // a full reload for those two files only, which is acceptable.
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true, allowExportNames: ['useAppState', 'useDataCache'] }],
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true, allowExportNames: ['useAppState', 'useDataCache', 'useFavourites'] }],
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
       // One icon file: components take icons from src/lib/icons.ts, which maps the meanings

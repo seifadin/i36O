@@ -46,6 +46,7 @@ export const ICON_SEMANTICS = Object.freeze({
   // The app's own controls
   web: 'globe',
   attachment: 'paperclip',
+  favourite: 'star',            // a resource among the favourites (the app's rows and its bottom bar)
 
   // The Reader
   openFile: 'folder-open',

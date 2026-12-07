@@ -10,6 +10,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Added
 
+- «كل العلوم» chooses the sciences; matching verses show first in «القرآن الكريم» (2026-12-07)
 - «نسخ التوثيق» in the ⋮ menu copies the book name, the page and its link (2026-12-07)
 
 <!-- changelog:record — the hand-written record, up to 2026-12-02, below -->

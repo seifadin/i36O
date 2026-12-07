@@ -31,6 +31,10 @@ export const APP = {
     keyboardFailed: 'تعذّر فتح لوحة المفاتيح',
     // The science list
     attachment: 'فتح الملحق',
+    favourites: 'المفضلة',
+    addFavourite: 'إضافة إلى المفضلة',
+    removeFavourite: 'إزالة من المفضلة',
+    noFavourites: 'لا توجد مفضلة بعد. اضغط ☆ بجانب أي مورد لإضافته.',
     loading: 'جارٍ التحميل…',
     dataFresh: 'البيانات محدّثة',
     dataSaved: 'نسخة محفوظة — تعذّر التحديث',

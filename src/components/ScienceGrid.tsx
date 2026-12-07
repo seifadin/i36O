@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, Fragment, ReactNode } from 'react
 import { Capacitor } from '@capacitor/core'
 import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
+import { useFavourites } from '@/store/favourites'
 import { Science } from '@/api/dataSource'
 import { computeIsGMSorApple, computeUseHuawei, resolveEffectiveOS } from '@/hooks/usePlatform'
 import { groupSciences } from '@/lib/groupSciences'
@@ -65,13 +66,17 @@ function ScienceRow({ level, label, icon, open, onToggle, children }: {
 function MinorButton({
   science,
   indent,
+  starred,
   onTap,
   onAppendixTap,
+  onStarTap,
 }: {
   science: Science
   indent: 'nested' | 'direct'
+  starred: boolean
   onTap: (science: Science) => void
   onAppendixTap: (science: Science) => void
+  onStarTap: (science: Science) => void
 }) {
   // Hover is the only tap feedback (CSS). It sits on this wrapper so the whole row,
   // paperclip included, keeps it.
@@ -102,6 +107,15 @@ function MinorButton({
           icon={<ICON.attachment />}
         />
       )}
+      {/* ☆ on every row (muted), ★ in the accent once starred: the row's end, after the paperclip. Its
+          label says its state (add / remove), not aria-pressed — never both — so no pressed fill either. */}
+      {science.ScienceMinor_En && (
+        <GhostButton
+          onClick={() => onStarTap(science)}
+          label={starred ? T.removeFavourite : T.addFavourite}
+          icon={<ICON.favourite className={starred ? 'fill-current text-brand-blue' : 'text-brand-muted'} />}
+        />
+      )}
     </div>
   )
 }
@@ -124,6 +138,7 @@ function StatusPill({ busy, text }: { busy?: boolean; text: string }) {
 export default function ScienceGrid() {
   const { state } = useAppState()
   const { sciences, resource: globalResource, loading, isRetrying, lastFailure, usingSavedCopy } = useDataCache()
+  const { favourites, toggle, listOpen, setListOpen } = useFavourites()
   const [openMajorId, setOpenMajorId] = useState<number | null>(null)
   const [openIntermediateId, setOpenIntermediateId] = useState<number | null>(null)
   // Reachability-check UI: checkFlash = the brief "available" pill before opening;
@@ -140,6 +155,11 @@ export default function ScienceGrid() {
   const busyRef = useRef(false)
 
   const groups = useMemo(() => groupSciences(sciences), [sciences])
+  // The favourites, in the science list's own order.
+  const favouriteRows = useMemo(() => groups.flatMap(g => g.children.flatMap(c => (c.kind === 'intermediate' ? c.items.map(i => i.science) : [c.science])))
+    .filter(sc => sc.ScienceMinor_En && favourites.has(sc.ScienceMinor_En)), [groups, favourites])
+  const isStarred = (sc: Science) => !!sc.ScienceMinor_En && favourites.has(sc.ScienceMinor_En)
+  const starTap = (sc: Science) => { if (sc.ScienceMinor_En) toggle(sc.ScienceMinor_En) }
 
   function resolveUrl(science: Science): string {
     if (computeIsGMSorApple(state.useWeb, state.isChina, state.useHMS, state.simIOS)) {
@@ -264,6 +284,25 @@ export default function ScienceGrid() {
           },
         }}
       />
+      {/* The bottom bar's ★ opens it (OSRow.tsx). A tap opens the resource as the grid does and
+          closes the list; a star taken off here only drops its row. */}
+      <Dialog open={listOpen} title={T.favourites} message={favouriteRows.length ? undefined : T.noFavourites} onClose={() => setListOpen(false)}>
+        {favouriteRows.length > 0 && (
+          <Rows>
+            {favouriteRows.map(sc => (
+              <MinorButton
+                key={`fav-${sc.ScienceMinorId}`}
+                science={sc}
+                indent="direct"
+                starred
+                onTap={x => { setListOpen(false); void handleMinorTap(x) }}
+                onAppendixTap={x => { setListOpen(false); void handleAppendixTap(x) }}
+                onStarTap={starTap}
+              />
+            ))}
+          </Rows>
+        )}
+      </Dialog>
       <Rows>
       {groups.map(group => (
         <ScienceRow
@@ -292,8 +331,10 @@ export default function ScienceGrid() {
                     key={science.ScienceMinorId}
                     science={science}
                     indent="nested"
+                    starred={isStarred(science)}
                     onTap={handleMinorTap}
                     onAppendixTap={handleAppendixTap}
+                    onStarTap={starTap}
                   />
                 ))}
               </ScienceRow>
@@ -302,8 +343,10 @@ export default function ScienceGrid() {
                 key={`minor-${child.science.ScienceMinorId}`}
                 science={child.science}
                 indent="direct"
+                starred={isStarred(child.science)}
                 onTap={handleMinorTap}
                 onAppendixTap={handleAppendixTap}
+                onStarTap={starTap}
               />
             )
           )}

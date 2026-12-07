@@ -7,6 +7,7 @@ import { getOtaBuild } from '@/lib/feedbackReport'
 import { i360Theme } from '@/lib/theme'
 import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
+import { useFavourites } from '@/store/favourites'
 import { detectOS, isDesktop, resolveEffectiveOS } from '@/hooks/usePlatform'
 import { useBriefly } from '@/hooks/useBriefly'
 import { AndroidIcon, AppleIcon, GoogleIcon, HuaweiIcon } from './BrandIcons'
@@ -185,6 +186,7 @@ function ToggleItem({
 
 export default function OSRow() {
   const { state, setState } = useAppState()
+  const { setListOpen } = useFavourites()
   const { resource } = useDataCache()
   const [versionOpen, setVersionOpen] = useState(false)
   const { choice, numerals } = useSharedChoices()
@@ -269,6 +271,7 @@ export default function OSRow() {
         <GhostButton className="numerals-btn" label={i360Theme.numeralsLabel(numerals)} data-i360-digits="keep" onClick={() => { i360Theme.cycleNumerals() }}>
           {i360Theme.NUMERALS_SAMPLE[numerals]}
         </GhostButton>
+        <GhostButton icon={<ICON.favourite />} label={T.favourites} onClick={() => setListOpen(true)} />
         <DataSign />
       </ToolbarStart>
 

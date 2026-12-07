@@ -25,7 +25,7 @@ a file = calls in that script or React uses in that app file.
 | `box('toolbarEnd')` | A toolbar's end | `TOOLBAR_END` | `.tb-end` | — | reader page ×1 |
 | `box('toolbarGroup')` | A group of toolbar buttons | `TOOLBAR_GROUP` | `.tb-group` | — | reader page ×7 |
 | `box('toolbarMenu')` | A toolbar's ⋮ menu | `TOOLBAR_MENU` | `.toolbar-menu` | — | reader page ×1 |
-| `box('rows')` | A list of rows, a line between each (the science accordions) | `ROWS` | `.i360-rows` | `Rows` | cse page ×1; hub/src/cse/main.js ×1; src/components/ScienceGrid.tsx ×2 |
+| `box('rows')` | A list of rows, a line between each (the science accordions) | `ROWS` | `.i360-rows` | `Rows` | cse page ×1; hub/src/cse/main.js ×1; src/components/ScienceGrid.tsx ×3 |
 | `button` | A button | `BUTTON` | `.i360-btn` | `Button` | cse page ×5; day page ×3; quran page ×1; reader page ×1; hub/src/cse/main.js ×1; src/components/Dialog.tsx ×2; src/components/ErrorBoundary.tsx ×2 |
 | `cardFooter` | A card's footer | `CARD_FOOTER` | — (Tailwind) | — | day page ×3 |
 | `cardHeader` | A card's header | `CARD_HEADER` | — (Tailwind) | — | day page ×5 |
@@ -35,7 +35,7 @@ a file = calls in that script or React uses in that app file.
 | `emptyState` | A message where there is nothing to show | `EMPTY_STATE` | `.i360-empty` | — | reader page ×1; hub/src/reader/panel.js ×1 |
 | `field` | A field | `FIELD` | `.i360-field` `.i360-field-search` | `SearchField` | cse page ×1; day page ×4; reader page ×3; src/components/SearchBar.tsx ×1 |
 | `floatingButton` | A floating button | `FLOATING_BUTTON` | `.i360-fab` `.i360-fab-top-end` | — | reader page ×1 |
-| `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×23; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×4; src/components/ScienceGrid.tsx ×1; src/components/SearchBar.tsx ×4 |
+| `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×23; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×5; src/components/ScienceGrid.tsx ×2; src/components/SearchBar.tsx ×4 |
 | `listItem` | One row of a list | `LIST_ITEM` | `.i360-list-item` | — | cse page ×1; day page ×5; hub/src/cse/main.js ×1; hub/src/day/main.js ×1 |
 | `progressRow` | A progress row | `PROGRESS_ROW` | `.i360-progress` | — | reader page ×1 |
 | `resultRow` | A result row | — | `.i360-list-item` `.i360-result` `.i360-result-stacked` | — | hub/src/cse/main.js ×2; hub/src/reader/panel.js ×1; hub/src/reader/search.js ×1 |
@@ -71,6 +71,7 @@ React components in the app's `src/` outside the shared ones (file-local ones in
 | `Home` | `src/pages/Home.tsx` | yes | `src/App.tsx` |
 | `AppStateProvider` | `src/store/appState.tsx` | yes | `src/App.tsx` |
 | `DataCacheProvider` | `src/store/dataCache.tsx` | yes | `src/App.tsx` |
+| `FavouritesProvider` | `src/store/favourites.tsx` | yes | `src/App.tsx` |
 
 ## 3. Each hub page's own classes
 

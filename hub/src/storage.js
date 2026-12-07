@@ -45,5 +45,6 @@ export const APP_KEYS = Object.freeze({
   cacheResource: 'i360CacheResource',    // the settings (i360dbc), used only when loading fails (savedData.ts)
   edition: 'i360Edition',                // the last i360dbc Edition, Version and Revision seen
   version: 'i360Version',                // (dataCache.tsx: a change shows its notice)
-  revision: 'i360Revision'
+  revision: 'i360Revision',
+  favourites: 'i360Favourites'           // the starred resources, by ScienceMinor_En (store/favourites.tsx)
 });

@@ -22,6 +22,7 @@ import Paperclip from 'lucide-react/icons/paperclip'
 import PencilSparkles from 'lucide-react/icons/pencil-sparkles'
 import ScrollText from 'lucide-react/icons/scroll-text'
 import Search from 'lucide-react/icons/search'
+import Star from 'lucide-react/icons/star'
 import Sun from 'lucide-react/icons/sun'
 import type { ICON_SEMANTICS } from '@i360/icons'
 
@@ -55,6 +56,7 @@ export const ICON = {
   expanded: ChevronDown,
   web: Globe,
   attachment: Paperclip,
+  favourite: Star,
 } satisfies Partial<Record<Exclude<keyof Semantics, 'theme'>, LucideIcon>>
 
 export const THEME_ICON = {
