@@ -26,7 +26,7 @@ a file = calls in that script or React uses in that app file.
 | `box('toolbarGroup')` | A group of toolbar buttons | `TOOLBAR_GROUP` | `.tb-group` | — | reader page ×7 |
 | `box('toolbarMenu')` | A toolbar's ⋮ menu | `TOOLBAR_MENU` | `.toolbar-menu` | — | reader page ×1 |
 | `box('rows')` | A list of rows, a line between each (the science accordions) | `ROWS` | `.i360-rows` | `Rows` | cse page ×1; hub/src/cse/main.js ×1; src/components/ScienceGrid.tsx ×3 |
-| `button` | A button | `BUTTON` | `.i360-btn` | `Button` | cse page ×5; day page ×3; quran page ×1; reader page ×1; hub/src/cse/main.js ×1; src/components/Dialog.tsx ×2; src/components/ErrorBoundary.tsx ×2 |
+| `button` | A button | `BUTTON` | `.i360-btn` | `Button` | cse page ×4; day page ×3; quran page ×1; reader page ×1; hub/src/cse/main.js ×1; src/components/Dialog.tsx ×2; src/components/ErrorBoundary.tsx ×2 |
 | `cardFooter` | A card's footer | `CARD_FOOTER` | — (Tailwind) | — | day page ×3 |
 | `cardHeader` | A card's header | `CARD_HEADER` | — (Tailwind) | — | day page ×5 |
 | `chip` | An option that is on or off | `CHIP` | `.i360-chip` | — | cse page ×3; day page ×2; reader page ×2 |

@@ -180,3 +180,14 @@ test('verse results: matched with the books\' rules, named as Daily Reflection n
   assert.equal(CseView.showVerses(['1', '3']), true, 'the Quran chosen');
   assert.equal(CseView.showVerses(['2']), false);
 });
+
+test('verses go inside the Quran\'s science, added when only verses matched', () => {
+  const list = [{ id: '1', name: 'القرآن' }, { id: '2', name: 'الحديث' }];
+  const books = [{ id: '1', major: 'القرآن', units: [{ name: null }] }, { id: '2', major: 'الحديث', units: [] }];
+  assert.equal(CseView.withVerses(books, false, list), books, 'no verses: unchanged');
+  const both = CseView.withVerses(books, true, list);
+  assert.deepEqual(both.map((M) => [M.id, !!M.verses, M.units.length]), [['1', true, 1], ['2', false, 0]], 'marked on the Quran\'s group, its books kept');
+  const onlyHadith = CseView.withVerses([books[1]], true, list);
+  assert.deepEqual(onlyHadith.map((M) => [M.id, M.major, !!M.verses]), [['1', 'القرآن', true], ['2', 'الحديث', false]], 'added, named as the filter names it, in ID order');
+  assert.equal(CseView.withVerses([], true, [])[0].major, 'القرآن', 'a name even without the list');
+});

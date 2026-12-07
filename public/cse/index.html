@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-kfG4TIyyjqRFmnrQXUnpXcazjwgx4AVGxmDAu+sptLk='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-PmRgmcEZtz+p0UHOHeFWpiJ5Ut4wECV7ws6yYjccEoo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>البحث في &#x2066;i360إ&#x2069;</title>
   <meta name="description" content="ابحث في نصوص الكتب والمقالات المرتبطة بالموسوعة الإسلامية i360إ، مرتبةً حسب العلوم الشرعية.">
@@ -601,9 +601,15 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     .search-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 var(--i360-space-md); }
     .search-btn { height: 2.75rem; padding: 0 var(--i360-space-md); }
     .options { position: relative; display: flex; flex-wrap: wrap; gap: var(--i360-space-sm); margin-top: var(--i360-space-sm); }
-    .sci-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 14rem; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 14rem; max-height: 70vh; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .sci-list[hidden] { display: none; }
-    .sci-rows { display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-rows {
+      --sci-row: calc(var(--i360-text-size) * var(--i360-line-height-ui) + 2 * var(--i360-space-sm));
+      display: flex; flex-direction: column; gap: var(--i360-space-xs);
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      max-height: calc(10 * var(--sci-row) + 9 * var(--i360-space-xs));
+    }
+    .sci-list > :not(.sci-rows) { flex: none; }
     .sci-hint { margin: 0; color: var(--i360-muted); font-size: var(--i360-text-size-sm); }
     .sci-actions { display: flex; gap: var(--i360-space-sm); margin-top: var(--i360-space-xs); }
     .sci-actions > button { flex: 1; }
@@ -661,8 +667,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     <div class="results-bar">
       <div class="i360-status status" id="status" role="status" aria-live="polite" data-status-keep><span data-status-text></span><button class="i360-btn i360-btn-sm" type="button" data-retry hidden></button></div>
       <div class="bar-btns" id="bar-btns" hidden>
-        <button class="i360-btn i360-btn-sm i360-btn-icon" type="button" id="btn-expand" title="توسيع الكل" aria-label="توسيع الكل"><svg data-icon="expandAll" data-lucide="list-chevrons-up-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8"></path><path d="M3 12h8"></path><path d="M3 19h8"></path><path d="m15 8 3-3 3 3"></path><path d="m15 16 3 3 3-3"></path></svg></button>
-        <button class="i360-btn i360-btn-sm i360-btn-icon" type="button" id="btn-collapse" title="طي الكل" aria-label="طي الكل"><svg data-icon="collapseAll" data-lucide="list-chevrons-down-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8"></path><path d="M3 12h8"></path><path d="M3 19h8"></path><path d="m15 5 3 3 3-3"></path><path d="m15 19 3-3 3 3"></path></svg></button>
+        <button class="i360-btn i360-btn-sm i360-btn-icon" type="button" id="btn-toggle-all" title="توسيع الكل" aria-label="توسيع الكل"><svg data-icon="expandAll" data-lucide="list-chevrons-up-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8"></path><path d="M3 12h8"></path><path d="M3 19h8"></path><path d="m15 8 3-3 3 3"></path><path d="m15 16 3 3 3-3"></path></svg></button>
       </div>
     </div>
     <div class="i360-rows" id="results"></div>
@@ -1839,6 +1844,12 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     }
     return [...byVerse.values()];
   }
+  function withVerses(majors, hasVerses, list) {
+    if (!hasVerses) return majors;
+    if (majors.some((M) => String(M.id) === QURAN_SCIENCE)) return majors.map((M) => String(M.id) === QURAN_SCIENCE ? { ...M, verses: true } : M);
+    const s = list.find((x) => x.id === QURAN_SCIENCE);
+    return [...majors, { major: s ? s.name : "القرآن", id: QURAN_SCIENCE, units: [], verses: true }].sort((a, b) => num(a.id) - num(b.id));
+  }
   var verseWhere = (h) => `سورة ${SURAH_NAMES[h.sura - 1]} (${h.sura}:${h.aya})`;
   function readAddress(search2, hostname, protocol) {
     const p = new URLSearchParams(search2);
@@ -1871,6 +1882,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   var icon_badIcon = '<svg data-icon="badIcon" data-lucide="circle-slash" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="9" x2="15" y1="15" y2="9"></line></svg>';
   var icon_collapsed = '<svg data-icon="collapsed" data-lucide="chevron-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
   var icon_expanded = '<svg data-icon="expanded" data-lucide="chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>';
+  var icon_expandAll = '<svg data-icon="expandAll" data-lucide="list-chevrons-up-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8"></path><path d="M3 12h8"></path><path d="M3 19h8"></path><path d="m15 8 3-3 3 3"></path><path d="m15 16 3 3 3-3"></path></svg>';
+  var icon_collapseAll = '<svg data-icon="collapseAll" data-lucide="list-chevrons-down-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8"></path><path d="M3 12h8"></path><path d="M3 19h8"></path><path d="m15 5 3 3 3-3"></path><path d="m15 19 3-3 3 3"></path></svg>';
   var icon_tickOff = '<svg data-icon="tickOff" data-lucide="square" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect></svg>';
   var icon_tickOn = '<svg data-icon="tickOn" data-lucide="square-check" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="m16 9-5.5 5.5L8 12"></path></svg>';
   var icon_tickMixed = '<svg data-icon="tickMixed" data-lucide="square-minus" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M8 12h8"></path></svg>';
@@ -1979,9 +1992,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       noResultsIn: "لا نتائج في العلوم المختارة.",
       searchAll: "ابحث في كل العلوم",
       noMatches: "لا توجد نتائج مطابقة",
-      quranGroup: "القرآن الكريم",
+      mushaf: "المصحف",
       verses: (n) => `الآيات: ${n}`,
-      versesTitle: "عدد الآيات المطابقة",
       openExegesis: "تفسير الآية",
       noExegesis: "لا يوجد تفسير لهذه الآية",
       exegesisError: "تعذّر فتح التفسير. تحقق من الاتصال ثم أعد المحاولة.",
@@ -1992,6 +2004,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       approxTitle: "عدد تقريبي للصفحات؛ يصبح دقيقًا بعد فحص المجموعة",
       exactTitle: "عدد الصفحات المطابقة",
       more: "المزيد",
+      expandAll: "توسيع الكل",
+      collapseAll: "طي الكل",
       checking: "جارٍ الفحص…",
       spots: (n) => `مواضع: ${n}`,
       openTitle: "فتح في المصدر",
@@ -2201,13 +2215,12 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     }
     return exegesisLoad;
   }
-  function makeVerseGroup(vhits) {
-    const list = el("div"), foot = el("div", "group-foot"), body = el("div", "inter-body");
-    body.append(list, foot);
-    const { box: box2, count } = makeDisclosure(1, T.quranGroup, "major", QURAN_SCIENCE, body);
-    box2.open = true;
-    count.textContent = fmt(fmtNum(vhits.length));
-    count.title = T.versesTitle;
+  function makeVerseBlock(vhits) {
+    const box2 = el("div", "direct"), block = el("div", "source"), head = el("div", "source-name");
+    const list = el("div"), foot = el("div", "group-foot");
+    head.append(el("span", "", `«${T.mushaf}»`));
+    block.append(head, list);
+    box2.append(block, foot);
     let shown = 0;
     const step = () => {
       const n = shown === 0 ? FIRST_VERSES : RESULTS_PER_STEP;
@@ -2339,17 +2352,10 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     if (run !== state.run) return;
     resultsEl.textContent = "";
     const hits = /* @__PURE__ */ new Map();
-    const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length };
-    const majors = gps.length ? keepSciences(candidateGroups(searcher, gps), state.sciences) : [];
-    if (vhits.length) {
-      resultsEl.append(makeVerseGroup(vhits));
-      barEl.hidden = false;
-    }
+    const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length, vhits };
+    const found = gps.length ? keepSciences(candidateGroups(searcher, gps), state.sciences) : [];
+    const majors = withVerses(found, vhits.length > 0, state.scienceList);
     if (majors.length === 0) {
-      if (vhits.length) {
-        showStatus(T.verses(fmtNum(vhits.length)));
-        return;
-      }
       if (gps.length === 0) {
         showStatus(T.noResults);
         return;
@@ -2371,6 +2377,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     updateSummary(ctx);
     applyNumerals2();
     if (ctx.majors.length === 1) ctx.majors[0].el.open = true;
+    syncToggleAll();
   }
   var CHEVRONS = { closed: icon_collapsed, open: icon_expanded };
   function makeDisclosure(level, name, iconLevel, id, body) {
@@ -2382,7 +2389,11 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   function makeMajor(ctx, M) {
     const body = fromMarkup(box("rows", { class: "major-body" }));
     const { box: box2, count } = makeDisclosure(1, M.major, "major", M.id, body);
-    const m = { el: box2, count, groups: [] };
+    const m = { el: box2, count, groups: [], verses: 0 };
+    if (M.verses) {
+      m.verses = ctx.vhits.length;
+      body.append(makeVerseBlock(ctx.vhits));
+    }
     for (const U of M.units) {
       const g = makeGroup(ctx, U, m);
       m.groups.push(g);
@@ -2426,7 +2437,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   }
   function updateMajor(m) {
     const exact = m.groups.every((g) => g.done);
-    const n = m.groups.reduce((a, g) => a + (g.done ? g.shown : g.gps.length), 0);
+    const n = m.verses + m.groups.reduce((a, g) => a + (g.done ? g.shown : g.gps.length), 0);
     m.count.textContent = fmt(exact ? fmtNum(n) : `≈ ${fmtNum(n)}`);
     m.count.title = exact ? T.exactTitle : T.approxTitle;
   }
@@ -2576,12 +2587,22 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     state.numerals = numerals;
     applyNumerals2();
   });
-  $("btn-expand").addEventListener("click", () => {
-    for (const d of resultsEl.querySelectorAll("details")) d.open = true;
+  var btnToggleAll = $("btn-toggle-all");
+  var allOpen = () => {
+    const ds = [...resultsEl.querySelectorAll("details")];
+    return ds.length > 0 && ds.every((d) => d.open);
+  };
+  function syncToggleAll() {
+    const open = allOpen();
+    btnToggleAll.innerHTML = open ? icon_collapseAll : icon_expandAll;
+    setLabel(btnToggleAll, open ? T.collapseAll : T.expandAll);
+  }
+  btnToggleAll.addEventListener("click", () => {
+    const open = !allOpen();
+    for (const d of resultsEl.querySelectorAll("details")) d.open = open;
+    syncToggleAll();
   });
-  $("btn-collapse").addEventListener("click", () => {
-    for (const d of resultsEl.querySelectorAll("details")) d.open = false;
-  });
+  resultsEl.addEventListener("toggle", syncToggleAll, true);
   window.addEventListener("popstate", () => {
     sciMenu.close();
     fromAddress();

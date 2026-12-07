@@ -60,9 +60,17 @@
        science: .i360-list-item-check), «موافق» and «إلغاء» side by side under the list. The list hangs
        from the options row's start, not from the chip: wherever the row puts the chip (it wraps on a
        phone), the list stays on the screen. */
-    .sci-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 14rem; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    /* «الكل» above and the buttons below stay put; only the sciences scroll between them — at most 10
+       rows (a list row's height: its line and its padding), fewer when the screen is shorter. */
+    .sci-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 14rem; max-height: 70vh; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .sci-list[hidden] { display: none; }
-    .sci-rows { display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-rows {
+      --sci-row: calc(var(--i360-text-size) * var(--i360-line-height-ui) + 2 * var(--i360-space-sm));
+      display: flex; flex-direction: column; gap: var(--i360-space-xs);
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      max-height: calc(10 * var(--sci-row) + 9 * var(--i360-space-xs));
+    }
+    .sci-list > :not(.sci-rows) { flex: none; }
     .sci-hint { margin: 0; color: var(--i360-muted); font-size: var(--i360-text-size-sm); }
     .sci-actions { display: flex; gap: var(--i360-space-sm); margin-top: var(--i360-space-xs); }
     .sci-actions > button { flex: 1; }
@@ -132,8 +140,7 @@
     <div class="results-bar">
       <!--@@STATUS_LINE id="status" keep class="status"@@-->
       <div class="bar-btns" id="bar-btns" hidden>
-        <!--@@BUTTON id="btn-expand" icon="expandAll" label="توسيع الكل" small@@-->
-        <!--@@BUTTON id="btn-collapse" icon="collapseAll" label="طي الكل" small@@-->
+        <!--@@BUTTON id="btn-toggle-all" icon="expandAll" label="توسيع الكل" small@@-->
       </div>
     </div>
     <!--@@ROWS id="results"@@--><!--@@/ROWS@@-->

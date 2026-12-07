@@ -243,6 +243,16 @@ function verseHits(pages, raw, { exact = false, word = false, snippetChars = 60 
   return [...byVerse.values()];
 }
 
+// The verses go inside the Quran's science, as its first source («المصحف»): marked `verses` on its
+// group (candidateGroups' majors), which is added — named as the filter names it, in its place by
+// ID — when only verses matched.
+function withVerses(majors, hasVerses, list) {
+  if (!hasVerses) return majors;
+  if (majors.some((M) => String(M.id) === QURAN_SCIENCE)) return majors.map((M) => (String(M.id) === QURAN_SCIENCE ? { ...M, verses: true } : M));
+  const s = list.find((x) => x.id === QURAN_SCIENCE);
+  return [...majors, { major: s ? s.name : 'القرآن', id: QURAN_SCIENCE, units: [], verses: true }].sort((a, b) => num(a.id) - num(b.id));
+}
+
 // A verse as Daily Reflection names one: «سورة البقرة (2:255)».
 const verseWhere = (h) => `سورة ${SURAH_NAMES[h.sura - 1]} (${h.sura}:${h.aya})`;
 
@@ -277,4 +287,4 @@ function writeAddress({ q, exact, word, sciences = null, data }) {
   return s ? `?${s}` : '';
 }
 
-export { LIB_HOST, READER, RESULTS_PER_STEP, itemFileCounts, cleanFileName, sourceName, pageLabel, resultLink, bookName, citationText, candidateGroups, scienceList, pickSciences, filterLabel, keepSciences, QURAN_SCIENCE, showVerses, versePages, verseHits, verseWhere, scienceIconSvg, readAddress, writeAddress };
+export { LIB_HOST, READER, RESULTS_PER_STEP, itemFileCounts, cleanFileName, sourceName, pageLabel, resultLink, bookName, citationText, candidateGroups, scienceList, pickSciences, filterLabel, keepSciences, QURAN_SCIENCE, showVerses, versePages, verseHits, verseWhere, withVerses, scienceIconSvg, readAddress, writeAddress };

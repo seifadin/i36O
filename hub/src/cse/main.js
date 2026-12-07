@@ -6,7 +6,7 @@ import * as CseIndex from '../cse-index.js';
 import * as CseView from '../cse-view.js';
 import { fetchWithTimeout } from '../net.js';
 import { LIB } from '../sites.js';
-import { $, IN_APP, el, fromMarkup, setChecked, setChipOn, setPressed, setStatus, setupClose, wireMenu, wireSettingsButtons } from '../page-chrome.js';
+import { $, IN_APP, el, fromMarkup, setChecked, setChipOn, setLabel, setPressed, setStatus, setupClose, wireMenu, wireSettingsButtons } from '../page-chrome.js';
 import { CLASS, box as componentBox, button, disclosure, listItem, resultRow } from '../components.js';
 import * as ICON from 'i360:icons';
 import { CSE as LOCALES } from '../locales.js';
@@ -221,14 +221,14 @@ function exegesisIndex() {
   return exegesisLoad;
 }
 
-// «القرآن الكريم», open above the books' results: the first verses, then «المزيد».
-function makeVerseGroup(vhits) {
-  const list = el('div'), foot = el('div', 'group-foot'), body = el('div', 'inter-body');
-  body.append(list, foot);
-  const { box, count } = makeDisclosure(1, T.quranGroup, 'major', CseView.QURAN_SCIENCE, body);
-  box.open = true;
-  count.textContent = fmt(fmtNum(vhits.length));
-  count.title = T.versesTitle;
+// The verses inside the Quran's science, laid out as its other sources: «المصحف», the first verses,
+// then «المزيد».
+function makeVerseBlock(vhits) {
+  const box = el('div', 'direct'), block = el('div', 'source'), head = el('div', 'source-name');
+  const list = el('div'), foot = el('div', 'group-foot');
+  head.append(el('span', '', `«${T.mushaf}»`));
+  block.append(head, list);
+  box.append(block, foot);
   let shown = 0;
   const step = () => {
     const n = shown === 0 ? FIRST_VERSES : CseView.RESULTS_PER_STEP;
@@ -350,11 +350,10 @@ async function runSearch(run, q) {
   resultsEl.textContent = '';
 
   const hits = new Map();   // gp → Promise<hit | null>, shared by groups that list the same source
-  const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length };
-  const majors = gps.length ? CseView.keepSciences(CseView.candidateGroups(searcher, gps), state.sciences) : [];
-  if (vhits.length) { resultsEl.append(makeVerseGroup(vhits)); barEl.hidden = false; }
+  const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length, vhits };
+  const found = gps.length ? CseView.keepSciences(CseView.candidateGroups(searcher, gps), state.sciences) : [];
+  const majors = CseView.withVerses(found, vhits.length > 0, state.scienceList);
   if (majors.length === 0) {
-    if (vhits.length) { showStatus(T.verses(fmtNum(vhits.length))); return; }
     if (gps.length === 0) { showStatus(T.noResults); return; }
     // Found, but only outside the chosen sciences.
     showStatus(T.noResultsIn);
@@ -374,6 +373,7 @@ async function runSearch(run, q) {
   // checked only when opened, so its count stays approximate («≈») until then. A science that is
   // the only one opens by itself (and a lone sub-group inside it — see makeMajor).
   if (ctx.majors.length === 1) ctx.majors[0].el.open = true;
+  syncToggleAll();
 }
 
 // A science or a group: a shared disclosure (the app's science rows) — its icon from the catalog,
@@ -390,7 +390,9 @@ function makeMajor(ctx, M) {
   // A science's groups, a line between each, as the app's rows.
   const body = fromMarkup(componentBox('rows', { class: 'major-body' }));
   const { box, count } = makeDisclosure(1, M.major, 'major', M.id, body);
-  const m = { el: box, count, groups: [] };
+  const m = { el: box, count, groups: [], verses: 0 };
+  // The Quran's science: its verses first, as its source «المصحف».
+  if (M.verses) { m.verses = ctx.vhits.length; body.append(makeVerseBlock(ctx.vhits)); }
   for (const U of M.units) {
     const g = makeGroup(ctx, U, m);
     m.groups.push(g);
@@ -440,7 +442,7 @@ function setCount(g) {
 
 function updateMajor(m) {
   const exact = m.groups.every((g) => g.done);
-  const n = m.groups.reduce((a, g) => a + (g.done ? g.shown : g.gps.length), 0);
+  const n = m.verses + m.groups.reduce((a, g) => a + (g.done ? g.shown : g.gps.length), 0);   // a verse counts as a page
   m.count.textContent = fmt(exact ? fmtNum(n) : `≈ ${fmtNum(n)}`);
   m.count.title = exact ? T.exactTitle : T.approxTitle;
 }
@@ -591,13 +593,22 @@ i360Theme.onNumeralsChange(({ numerals }) => {
   state.numerals = numerals;
   applyNumerals();
 });
-// Opening a group loads its first step of results, as a tap does.
-$('btn-expand').addEventListener('click', () => {
-  for (const d of resultsEl.querySelectorAll('details')) d.open = true;
+// One button for both: while any group is closed it offers «توسيع الكل», once all are open «طي الكل»
+// — its icon and label say which, following groups opened or closed by hand too. Opening a group
+// loads its first step of results, as a tap does.
+const btnToggleAll = $('btn-toggle-all');
+const allOpen = () => { const ds = [...resultsEl.querySelectorAll('details')]; return ds.length > 0 && ds.every((d) => d.open); };
+function syncToggleAll() {
+  const open = allOpen();
+  btnToggleAll.innerHTML = open ? ICON.collapseAll : ICON.expandAll;
+  setLabel(btnToggleAll, open ? T.collapseAll : T.expandAll);
+}
+btnToggleAll.addEventListener('click', () => {
+  const open = !allOpen();
+  for (const d of resultsEl.querySelectorAll('details')) d.open = open;
+  syncToggleAll();
 });
-$('btn-collapse').addEventListener('click', () => {
-  for (const d of resultsEl.querySelectorAll('details')) d.open = false;
-});
+resultsEl.addEventListener('toggle', syncToggleAll, true);   // toggle doesn't bubble: caught on its way down
 window.addEventListener('popstate', () => { sciMenu.close(); fromAddress(); });
 
 function fromAddress() {
