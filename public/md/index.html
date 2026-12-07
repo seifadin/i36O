@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-CvaWAsq7B7uv74l7Aj7sbeMVxs3C0KFsfzOd/zE3s8c='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-f4cZVI9jHAmf1gQuhvzmoieRzUUlZ1v01mnHFX5xudA='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -995,6 +995,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       <template data-slot="text"></template>
       <template data-slot="actions"></template>
       <div class="tb-group" id="group-view">
+        <button class="i360-btn-ghost" type="button" id="btn-copy-citation" hidden><svg data-icon="copyCitation" data-lucide="quote" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path></svg></button>
         <button class="i360-btn-ghost" type="button" id="btn-dir-toggle"></button>
       </div>
     </div>
@@ -1876,6 +1877,8 @@ ${body}`;
       closePanel: "إغلاق",
       copyLink: "نسخ رابط هذه الصفحة",
       linkCopied: "نُسخ الرابط",
+      copyCitation: "نسخ التوثيق",
+      citationCopied: "نُسخ التوثيق",
       copyFailed: "تعذّر النسخ",
       volume: "الجزء",
       search: "بحث في المستند (Ctrl+F)",
@@ -1942,6 +1945,8 @@ ${body}`;
       closePanel: "Close",
       copyLink: "Copy link to this page",
       linkCopied: "Link copied",
+      copyCitation: "Copy citation",
+      citationCopied: "Citation copied",
       copyFailed: "Could not copy",
       volume: "Volume",
       search: "Search within document (Ctrl+F)",
@@ -2140,6 +2145,8 @@ ${body}`;
     // how many books its archive.org item holds (for the scan link)
     bookLink: null,
     // the book's own address, for the public link (null for a file from the device)
+    fileName: null,
+    // a file from the device: its name, named in its citation
     built: 0,
     // pages whose text is built so far (buildSheets)
     textScale: 1,
@@ -2201,6 +2208,7 @@ ${body}`;
   var tabContents = $("tab-contents");
   var tabBookmarks = $("tab-bookmarks");
   var btnCopyLink = $("btn-copy-link");
+  var btnCopyCitation = $("btn-copy-citation");
   var btnPanelClose = $("btn-panel-close");
   var panelBody = $("panel-body");
   var toastEl = $("toast");
@@ -3636,32 +3644,6 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     };
   }
 
-  // src/reader/fold.js
-  var READER_FOLD = [
-    { items: ["group-text"], to: "text" },
-    // 1: text size into ⋮
-    { items: ["group-zoom"], to: "zoom" },
-    // 2: zoom into ⋮
-    { items: ["group-mark", "group-acts"], to: "actions", flag: "acts-folded" },
-    // 3: bookmark … reading mode
-    { flag: "notitle" },
-    // 4: the title hidden
-    { items: ["status-icon", "btn-open-file", "btn-search-toggle"], to: "fold-row", flag: "folded" },
-    // 5: ⋮'s first row
-    { flag: "nopos" },
-    // 6: the file position "(12/70)" hidden (still in the box's tooltip)
-    { dense: 1 },
-    // 7: tighter spacing
-    { flag: "no-total" },
-    // 8: the "of N" total hidden
-    { items: ["vol-select"], to: "volume" },
-    // 9: the volume menu into ⋮
-    { dense: 2 },
-    // 10: the narrowest buttons (very narrow screens, large text)
-    { items: ["btn-copy-link"], to: "copy-link" }
-    // 11: last resort, copy link into bookmark's box
-  ];
-
   // src/search-core.js
   var DROP_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F\u061C]/;
   var INVISIBLE_RE = /[\u0640\u200B-\u200F\u061C]/;
@@ -3777,6 +3759,80 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       after: clean(p.orig.slice(b, to)) + (to < p.orig.length ? "…" : "")
     };
   }
+
+  // src/cse-view.js
+  function archiveParts(id) {
+    if (!id || !id.startsWith("archive:")) return null;
+    const rest = id.slice("archive:".length);
+    const slash = rest.indexOf("/");
+    if (slash < 0) return { item: rest, file: "" };
+    return { item: rest.slice(0, slash), file: rest.slice(slash + 1) };
+  }
+  function cleanFileName(file) {
+    return file.replace(/_djvu\.txt$/i, "").replace(/\.(pdf|txt|md|markdown|html?|epub|djvu)$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function sourceName(source, counts) {
+    const a = archiveParts(source.id);
+    if (a) {
+      const title = source.title || a.item;
+      const file = (counts.get(a.item) || 0) > 1 && a.file ? cleanFileName(a.file) : null;
+      return { title, file: file && file !== title ? file : null };
+    }
+    if (source.title) return { title: source.title, file: null };
+    try {
+      const u = new URL(source.url);
+      return { title: decodeURIComponent(u.hostname + u.pathname).replace(/\/$/, ""), file: null };
+    } catch {
+      return { title: source.url, file: null };
+    }
+  }
+  var isLabel = (l3) => l3 != null && l3 !== "" && l3 !== "-" && l3 !== "?";
+  function pageLabel(hit, lang2 = "ar") {
+    const en = lang2 === "en";
+    const p = en ? "p." : "ص";
+    if (isLabel(hit.label)) {
+      if (!hit.vol) return `${p} ${hit.label}`;
+      return en ? `vol. ${hit.vol}, ${p} ${hit.label}` : `ج ${hit.vol} ${p} ${hit.label}`;
+    }
+    return hit.source.pageCount > 1 ? `${p} (${hit.local + 1})` : "";
+  }
+  function bookName2(source, books) {
+    const a = archiveParts(source.id);
+    const nm = sourceName(source, new Map(a ? [[a.item, books]] : []));
+    return nm.file ? `${nm.title} \\ ${nm.file}` : nm.title;
+  }
+  function citationText({ name, hit, lang: lang2 = "ar", link = null, digits = (s) => s }) {
+    const page = pageLabel(hit, lang2);
+    const line = page ? `${name}${lang2 === "en" ? ", " : "، "}${digits(page)}` : name;
+    return link ? `${line}
+${link}` : line;
+  }
+
+  // src/reader/fold.js
+  var READER_FOLD = [
+    { items: ["group-text"], to: "text" },
+    // 1: text size into ⋮
+    { items: ["group-zoom"], to: "zoom" },
+    // 2: zoom into ⋮
+    { items: ["group-mark", "group-acts"], to: "actions", flag: "acts-folded" },
+    // 3: bookmark … reading mode
+    { flag: "notitle" },
+    // 4: the title hidden
+    { items: ["status-icon", "btn-open-file", "btn-search-toggle"], to: "fold-row", flag: "folded" },
+    // 5: ⋮'s first row
+    { flag: "nopos" },
+    // 6: the file position "(12/70)" hidden (still in the box's tooltip)
+    { dense: 1 },
+    // 7: tighter spacing
+    { flag: "no-total" },
+    // 8: the "of N" total hidden
+    { items: ["vol-select"], to: "volume" },
+    // 9: the volume menu into ⋮
+    { dense: 2 },
+    // 10: the narrowest buttons (very narrow screens, large text)
+    { items: ["btn-copy-link"], to: "copy-link" }
+    // 11: last resort, copy link into bookmark's box
+  ];
 
   // src/reader/search.js
   function buildSearchIndex(exact) {
@@ -4139,6 +4195,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       renderPanel();
     });
     btnCopyLink.addEventListener("click", copyPageLink);
+    btnCopyCitation.addEventListener("click", copyCitation);
     btnReading.addEventListener("click", enterReading);
     btnExitReading.addEventListener("click", exitReading);
     document.addEventListener("fullscreenchange", () => {
@@ -4146,7 +4203,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     });
     more = wireMenu(btnMore, moreMenu, { onToggle: (open2) => setPressed(btnMore, open2) });
     moreMenu.addEventListener("click", (e) => {
-      if (e.target.closest("#btn-search-toggle, #btn-open-file")) closeMore();
+      if (e.target.closest("#btn-search-toggle, #btn-open-file, #btn-copy-citation")) closeMore();
     });
     if (typeof ResizeObserver === "function") {
       new ResizeObserver(queueFitToolbar).observe(toolbar);
@@ -4504,6 +4561,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     tabContents.textContent = tr.contentsTab;
     tabBookmarks.textContent = tr.bookmarksTab;
     setLabel(btnCopyLink, tr.copyLink);
+    setLabel(btnCopyCitation, tr.copyCitation);
     setLabel(btnPanelClose, tr.closePanel);
     setLabel(volSelect, tr.volume);
     document.getElementById("open-file-label").textContent = tr.openFile;
@@ -4760,6 +4818,41 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       toast(t().copyFailed);
     }
   }
+  function citationName() {
+    if (state.libSource) return bookName2(state.libSource, state.libBooks);
+    for (const p of state.pages) {
+      const m = /^#[ \t]+(.+?)[ \t#]*$/m.exec(p.md || "");
+      if (m) return m[1].replace(/[*_`]/g, "").trim();
+    }
+    let file = state.fileName || "";
+    if (!file && state.bookLink) {
+      try {
+        file = decodeURIComponent(new URL(state.bookLink).pathname.split("/").pop() || "");
+      } catch {
+      }
+    }
+    return cleanFileName(file);
+  }
+  async function copyCitation() {
+    const idx = findCurrentIdx();
+    const p = state.pages[idx];
+    try {
+      if (!p) throw new Error("no page");
+      updateHash();
+      const hit = {
+        source: { pageCount: state.pages.length },
+        local: idx,
+        label: state.format === "plain" ? "" : p.label,
+        // as hashFor: a plain book has positions only
+        vol: state.multiVolume ? p.vol : null
+      };
+      const link = isLinkable() ? shareLink() : null;
+      await navigator.clipboard.writeText(citationText({ name: citationName(), hit, lang: lang(), link, digits: fmtNum }));
+      toast(t().citationCopied);
+    } catch {
+      toast(t().copyFailed);
+    }
+  }
   function bookmarkList() {
     if (!state.bookKey) return [];
     const all = storeGet("bookmarks", {}) || {};
@@ -4852,6 +4945,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   // src/reader/library.js
   function updateScanButton() {
     updateCopyLink();
+    btnCopyCitation.hidden = !state.bookKey;
     const show = !!(state.libSource && scanLink(state.libSource, 0, state.libBooks));
     if (btnScan.hidden === !show) return;
     btnScan.hidden = !show;
@@ -4872,6 +4966,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     state.bookKey = null;
     state.libSource = null;
     state.bookLink = null;
+    state.fileName = null;
     updateScanButton();
     clearSearch();
     search.indexes = {};
@@ -5474,6 +5569,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       const text = String(reader.result);
       state.libSource = null;
       state.bookLink = null;
+      state.fileName = file.name;
       renderDocument(text, null, `file:${file.name}|${hashText(text.slice(0, 4e3))}`);
     };
     reader.onerror = () => renderEmpty([{ type: "readError" }]);

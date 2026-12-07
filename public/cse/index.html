@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-gKut8iwGwN6jF25IkAzV/j1KrHjVZxwXgPSb/GUUjOg='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-bnTWHJKOubjZKAakz7Z5Bi7ibrRSRQSzoURYibC8oOo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>البحث في &#x2066;i360إ&#x2069;</title>
   <meta name="description" content="ابحث في نصوص الكتب والمقالات المرتبطة بالموسوعة الإسلامية i360إ، مرتبةً حسب العلوم الشرعية.">
@@ -1444,9 +1444,14 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     }
   }
   var isLabel = (l) => l != null && l !== "" && l !== "-" && l !== "?";
-  function pageLabel(hit) {
-    if (isLabel(hit.label)) return hit.vol ? `ج ${hit.vol} ص ${hit.label}` : `ص ${hit.label}`;
-    return hit.source.pageCount > 1 ? `ص (${hit.local + 1})` : "";
+  function pageLabel(hit, lang = "ar") {
+    const en = lang === "en";
+    const p = en ? "p." : "ص";
+    if (isLabel(hit.label)) {
+      if (!hit.vol) return `${p} ${hit.label}`;
+      return en ? `vol. ${hit.vol}, ${p} ${hit.label}` : `ج ${hit.vol} ${p} ${hit.label}`;
+    }
+    return hit.source.pageCount > 1 ? `${p} (${hit.local + 1})` : "";
   }
   var fragment = (s) => encodeURIComponent(s).replace(/-/g, "%2D").replace(/,/g, "%2C");
   function readerLink(link, hit) {

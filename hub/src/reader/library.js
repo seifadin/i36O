@@ -1,7 +1,7 @@
 // The Reader: our copy of a book from the lib site (its scan on archive.org), and the empty page.
 import * as LibCopy from '../lib-copy.js';
 import { openNewTab } from '../platform.js';
-import { btnCopyLink, btnScan, pagesWrapper, search, sidePanel, state } from './state.js';
+import { btnCopyCitation, btnCopyLink, btnScan, pagesWrapper, search, sidePanel, state } from './state.js';
 import { cancelBuild, hideLoadProgress, setSearchReady } from './pages.js';
 import { isLinkable, saveNow, shareLink } from './position.js';
 import { applyLocalization } from './view.js';
@@ -14,6 +14,7 @@ import { clearSearch } from './search.js';
    ================================================================ */
 function updateScanButton() {
   updateCopyLink();
+  btnCopyCitation.hidden = !state.bookKey;   // «نسخ التوثيق» (in ⋮): whenever a book is open
   const show = !!(state.libSource && LibCopy.scanLink(state.libSource, 0, state.libBooks));
   if (btnScan.hidden === !show) return;
   btnScan.hidden = !show;
@@ -37,6 +38,7 @@ function renderEmpty(notices) {
   state.bookKey = null;
   state.libSource = null;
   state.bookLink = null;
+  state.fileName = null;
   updateScanButton();
   clearSearch();
   search.indexes = {};

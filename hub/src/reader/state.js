@@ -28,6 +28,7 @@ const state = {
   libSource: null,        // the catalog entry when the book is our copy from the lib site
   libBooks: 0,            // how many books its archive.org item holds (for the scan link)
   bookLink: null,         // the book's own address, for the public link (null for a file from the device)
+  fileName: null,         // a file from the device: its name, named in its citation
   built: 0,               // pages whose text is built so far (buildSheets)
   textScale: 1,
   bookKey: null,          // identifies the open book (saved position, bookmarks)
@@ -82,6 +83,7 @@ const sidePanel = $('side-panel');
 const tabContents = $('tab-contents');
 const tabBookmarks = $('tab-bookmarks');
 const btnCopyLink = $('btn-copy-link');
+const btnCopyCitation = $('btn-copy-citation');
 const btnPanelClose = $('btn-panel-close');
 const panelBody = $('panel-body');
 const toastEl = $('toast');
@@ -164,4 +166,4 @@ function wireState() {
   setInterval(() => { if (!document.hidden) void checkConnection(); }, CONNECTION_CHECK_MS);
 }
 
-export { btnBookmark, btnClose, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, checkConnection, detectDirection, emptyStateEl, fileInput, fmtNum, hasVisibleContent, lang, lblOf, missingPagesBanner, missingPagesText, moreMenu, nextFrame, optDiacritics, optWord, pageNumInput, pagePos, pagesWrapper, panelBody, parseBook, progressEl, search, searchCount, searchInput, searchPopup, searchResults, sidePanel, splitFootnotes, state, storeGet, storeSet, stripComments, t, tabBookmarks, tabContents, tbEnd, tbTitle, toWestern, toastEl, toolbar, totalPagesLabel, updateConnection, viewerContainer, volSelect, wireState };
+export { btnBookmark, btnClose, btnCopyCitation, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, checkConnection, detectDirection, emptyStateEl, fileInput, fmtNum, hasVisibleContent, lang, lblOf, missingPagesBanner, missingPagesText, moreMenu, nextFrame, optDiacritics, optWord, pageNumInput, pagePos, pagesWrapper, panelBody, parseBook, progressEl, search, searchCount, searchInput, searchPopup, searchResults, sidePanel, splitFootnotes, state, storeGet, storeSet, stripComments, t, tabBookmarks, tabContents, tbEnd, tbTitle, toWestern, toastEl, toolbar, totalPagesLabel, updateConnection, viewerContainer, volSelect, wireState };

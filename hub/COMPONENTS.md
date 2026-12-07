@@ -35,7 +35,7 @@ a file = calls in that script or React uses in that app file.
 | `emptyState` | A message where there is nothing to show | `EMPTY_STATE` | `.i360-empty` | — | reader page ×1; hub/src/reader/panel.js ×1 |
 | `field` | A field | `FIELD` | `.i360-field` `.i360-field-search` | `SearchField` | cse page ×1; day page ×4; reader page ×3; src/components/SearchBar.tsx ×1 |
 | `floatingButton` | A floating button | `FLOATING_BUTTON` | `.i360-fab` `.i360-fab-top-end` | — | reader page ×1 |
-| `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×22; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×4; src/components/ScienceGrid.tsx ×1; src/components/SearchBar.tsx ×4 |
+| `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×23; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×4; src/components/ScienceGrid.tsx ×1; src/components/SearchBar.tsx ×4 |
 | `listItem` | One row of a list | `LIST_ITEM` | `.i360-list-item` | — | day page ×5; hub/src/day/main.js ×1 |
 | `progressRow` | A progress row | `PROGRESS_ROW` | `.i360-progress` | — | reader page ×1 |
 | `resultRow` | A result row | — | `.i360-list-item` `.i360-result` `.i360-result-stacked` | — | hub/src/cse/main.js ×1; hub/src/reader/panel.js ×1; hub/src/reader/search.js ×1 |

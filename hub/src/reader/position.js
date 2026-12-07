@@ -1,9 +1,10 @@
-// The Reader: the toast, the reading position kept per book, links to a page (#p=…), and
-// page bookmarks.
+// The Reader: the toast, the reading position kept per book, links to a page (#p=…), the page's
+// citation, and page bookmarks.
 import { IN_APP, setPressed } from '../page-chrome.js';
 import { MD_READER_KEY, createStore } from '../storage.js';
+import * as CseView from '../cse-view.js';
 import { POSITIONS_MAX, SAVE_DEBOUNCE_MS, TOAST_MS } from './constants.js';
-import { btnBookmark, sidePanel, state, storeGet, storeSet, t, toWestern, toastEl } from './state.js';
+import { btnBookmark, fmtNum, lang, sidePanel, state, storeGet, storeSet, t, toWestern, toastEl } from './state.js';
 import { captureAnchor, restoreAnchor } from './view.js';
 import { findCurrentIdx, findPage, scrollToSheet, updateCounter } from './nav.js';
 import { renderPanel } from './panel.js';
@@ -140,6 +141,42 @@ async function copyPageLink() {
   }
 }
 
+/* «نسخ التوثيق»: the book's name and this page as the CSE names them (CseView.citationText), in the
+   interface's language and the reader's numerals, then the page's public link when the book has
+   one. The name: our copy's catalog name; else the book's first main heading; else its file name. */
+function citationName() {
+  if (state.libSource) return CseView.bookName(state.libSource, state.libBooks);
+  for (const p of state.pages) {
+    const m = /^#[ \t]+(.+?)[ \t#]*$/m.exec(p.md || '');
+    if (m) return m[1].replace(/[*_`]/g, '').trim();
+  }
+  let file = state.fileName || '';
+  if (!file && state.bookLink) {
+    try { file = decodeURIComponent(new URL(state.bookLink).pathname.split('/').pop() || ''); } catch { /* keep '' */ }
+  }
+  return CseView.cleanFileName(file);
+}
+
+async function copyCitation() {
+  const idx = findCurrentIdx();
+  const p = state.pages[idx];
+  try {
+    if (!p) throw new Error('no page');
+    updateHash();
+    const hit = {
+      source: { pageCount: state.pages.length },
+      local: idx,
+      label: state.format === 'plain' ? '' : p.label,   // as hashFor: a plain book has positions only
+      vol: state.multiVolume ? p.vol : null
+    };
+    const link = isLinkable() ? shareLink() : null;
+    await navigator.clipboard.writeText(CseView.citationText({ name: citationName(), hit, lang: lang(), link, digits: fmtNum }));
+    toast(t().citationCopied);
+  } catch {
+    toast(t().copyFailed);
+  }
+}
+
 /* ================================================================
    Page bookmarks, per book on this device. Stored by printed page
    (volume + label) so they survive a re-export; position as fallback.
@@ -224,4 +261,4 @@ function wirePosition() {
   btnBookmark.addEventListener('click', toggleBookmark);
 }
 
-export { applyBookmarkRibbons, bookmarkedSet, copyPageLink, hashNamesPage, hashTargetIdx, isLinkable, queueSave, removeBookmarkAt, restorePosition, saveNow, shareLink, updateBookmarkButton, wirePosition };
+export { applyBookmarkRibbons, bookmarkedSet, copyCitation, copyPageLink, hashNamesPage, hashTargetIdx, isLinkable, queueSave, removeBookmarkAt, restorePosition, saveNow, shareLink, updateBookmarkButton, wirePosition };

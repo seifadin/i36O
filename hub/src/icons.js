@@ -50,6 +50,7 @@ export const ICON_SEMANTICS = Object.freeze({
   bookmark: 'bookmark',
   delete: 'trash',
   copyLink: 'link',
+  copyCitation: 'quote',
   originalPage: 'scan-text',
   readingMode: 'maximize',
   exitReadingMode: 'minimize',

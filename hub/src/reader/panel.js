@@ -6,9 +6,9 @@ import { emptyState, ghostButton, resultRow } from '../components.js';
 import { READER_FOLD } from './fold.js';
 import { PANEL_COVERS, ZOOM_STEP } from './constants.js';
 import * as ICON from 'i360:icons';
-import { btnCopyLink, btnExitReading, btnMore, btnPanel, btnPanelClose, btnReading, fmtNum, moreMenu, nextFrame, panelBody, searchPopup, sidePanel, state, t, tabBookmarks, tabContents, tbEnd, toolbar, viewerContainer } from './state.js';
+import { btnCopyCitation, btnCopyLink, btnExitReading, btnMore, btnPanel, btnPanelClose, btnReading, fmtNum, moreMenu, nextFrame, panelBody, searchPopup, sidePanel, state, t, tabBookmarks, tabContents, tbEnd, toolbar, viewerContainer } from './state.js';
 import { isBuilding, pageLabelText } from './pages.js';
-import { bookmarkedSet, copyPageLink, removeBookmarkAt } from './position.js';
+import { bookmarkedSet, copyCitation, copyPageLink, removeBookmarkAt } from './position.js';
 import { captureAnchor, remPx, restoreAnchor, setZoom } from './view.js';
 import { goEdge, goPage, leftDelta, pinElement, scrollToSheet, updateCounter } from './nav.js';
 import { closeSearch, openSearch } from './search.js';
@@ -162,6 +162,7 @@ function wirePanel() {
   tabContents.addEventListener('click', () => { state.panelTab = 'contents'; renderPanel(); });
   tabBookmarks.addEventListener('click', () => { state.panelTab = 'bookmarks'; renderPanel(); });
   btnCopyLink.addEventListener('click', copyPageLink);
+  btnCopyCitation.addEventListener('click', copyCitation);
 
   btnReading.addEventListener('click', enterReading);
   btnExitReading.addEventListener('click', exitReading);
@@ -170,9 +171,9 @@ function wirePanel() {
   });
 
   more = wireMenu(btnMore, moreMenu, { onToggle: (open) => setPressed(btnMore, open) });
-  // Search and «فتح ملف», when they sit in the menu, close it as they open.
+  // Search, «فتح ملف» and «نسخ التوثيق», when they sit in the menu, close it as they act.
   moreMenu.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-search-toggle, #btn-open-file')) closeMore();
+    if (e.target.closest('#btn-search-toggle, #btn-open-file, #btn-copy-citation')) closeMore();
   });
 
   // Anything that can change the toolbar's width re-checks the fit.

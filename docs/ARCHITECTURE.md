@@ -271,7 +271,7 @@ The containers and how they talk (C4 level 2). The system with everything outsid
 | `components.js` | the shared components' markup | pages; the app's React twins |
 | `locales.js` | every page's words, and the app's | app, pages |
 | `hash.js`, `quran-format.js`, `frame.js` | text fingerprints; the Quran data format; once-per-frame work | Reader, indexer; indexer, quran Worker; pages |
-| `book-format.js`, `search-core.js`, `cse-index.js`, `cse-view.js`, `lib-copy.js` | the book format (§8), the search rules, the index format, the CSE's display, our copies on `lib` | Reader, CSE, indexer |
+| `book-format.js`, `search-core.js`, `cse-index.js`, `cse-view.js`, `lib-copy.js` | the book format (§8), the search rules, the index format, the CSE's display (and the Reader's citation), our copies on `lib` | Reader, CSE, indexer |
 | `page-chrome.css`, `page-chrome.js` | every toolbar, the shared components' look, the safe areas; the page helpers | app, pages |
 
 #### The app's build and tooling
@@ -338,6 +338,7 @@ Reads books in the [book format](#book-format) as A4-style pages, in Arabic or E
 - **Search:** the shared rules (`search-core.js`) — diacritics, tatweel and Quranic marks ignored, letter variants folded, the three digit sets equal; whole-word and exact-diacritics options; results list (first `SEARCH_LIST_MAX`, counted to `SEARCH_MAX_MATCHES`); highlights never change the page's text.
 - **Storage and links:** on the device, through `createStore`: text size, search options, the reading position per book (up to `POSITIONS_MAX`) and bookmarks. A local file is known by its name and a fingerprint of its opening text; a linked book by its own address. `#p=45`, `#p=2:45` or `#n=12` open a book opened by link at a page; the address follows the reading (`SAVE_DEBOUNCE_MS` after scrolling stops) and a link beats the saved place; an address naming a page the book lacks gives way to the page shown. ([ADR 0057](adr/0057-missing-page-gives-way.md))
 - **Copy link** builds the public link from `MdReader` (saved by the app as `MD_READER_KEY`), used only if it is an `https:` prefix ending in `file=`; without one, on the web the page's own address, and inside the app the button hides — the app's internal address is never copied.
+- **Copy citation** («نسخ التوثيق», in ⋮ whenever a book is open): the book's name and the current page as the CSE names them (`citationText` in `cse-view.js`) — our copy's catalog name, else the book's first main heading, else its file name; the page as a CSE result's label — in the interface's language and the reader's numerals, then copy link's public link on a new line when the book has one.
 - **Policy:** only its two inline scripts run (by hash); `connect-src` the theme site and `lib` only.
 
 #### The CSE «البحث في i360إ» (`/cse`)

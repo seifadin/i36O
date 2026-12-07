@@ -123,6 +123,7 @@ fileInput.addEventListener('change', () => {
     // its place, two different books with the same file name don't mix.
     state.libSource = null;
     state.bookLink = null;
+    state.fileName = file.name;
     renderDocument(text, null, `file:${file.name}|${hashText(text.slice(0, 4000))}`);
   };
   reader.onerror = () => renderEmpty([{ type: 'readError' }]);

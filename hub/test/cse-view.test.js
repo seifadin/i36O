@@ -38,6 +38,29 @@ test('page labels: printed, volume, position, one-page source', () => {
   assert.equal(CseView.pageLabel({ source: S('d'), local: 0, label: '', vol: null }), '');
 });
 
+test('page labels in English (the Reader\'s citation of a left-to-right book)', () => {
+  assert.equal(CseView.pageLabel({ source: S('a'), local: 803, label: '804', vol: null }, 'en'), 'p. 804');
+  assert.equal(CseView.pageLabel({ source: S('a'), local: 803, label: '804', vol: '2' }, 'en'), 'vol. 2, p. 804');
+  assert.equal(CseView.pageLabel({ source: S('a'), local: 11, label: '?', vol: null }, 'en'), 'p. (12)');
+  assert.equal(CseView.pageLabel({ source: S('d'), local: 0, label: '', vol: null }, 'en'), '');
+});
+
+test('book names for citations: as the CSE shows them', () => {
+  assert.equal(CseView.bookName(S('a'), 2), '+العقيدة الإسلامية (السنية) \\ عقيدة المسلم');
+  assert.equal(CseView.bookName(S('c'), 1), 'كتاب واحد');
+  assert.equal(CseView.bookName(S('d'), 0), 'مقادير شرعية');
+});
+
+test('citations: name, page, then the link on its own line', () => {
+  const hit = { source: { pageCount: 900 }, local: 803, label: '804', vol: '2' };
+  assert.equal(CseView.citationText({ name: 'كتاب', hit }), 'كتاب، ج 2 ص 804');
+  assert.equal(CseView.citationText({ name: 'كتاب', hit, link: 'https://x/md/?file=y#p=2%3A804' }), 'كتاب، ج 2 ص 804\nhttps://x/md/?file=y#p=2%3A804');
+  assert.equal(CseView.citationText({ name: 'Book', hit, lang: 'en' }), 'Book, vol. 2, p. 804');
+  const arabic = (s) => s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  assert.equal(CseView.citationText({ name: 'كتاب 3', hit, digits: arabic }), 'كتاب 3، ج ٢ ص ٨٠٤', 'only the page part changes digits');
+  assert.equal(CseView.citationText({ name: 'صفحة', hit: { source: { pageCount: 1 }, local: 0, label: '' } }), 'صفحة');
+});
+
 test('result links', () => {
   assert.equal(CseView.resultLink({ source: S('a'), local: 12, label: '' }, 'قواعد الفقه'),
     `/md/index.html?file=${encodeURIComponent(S('a').url)}#n=13`, 'archive.org books open our copy in the Reader');

@@ -65,10 +65,16 @@ function sourceName(source, counts) {
 const isLabel = (l) => l != null && l !== '' && l !== '-' && l !== '?';
 
 // "ص 804" (printed page), "ج 2 ص 804", "ص (804)" (position in the file,
-// as the Reader shows it), or '' for a one-page source.
-function pageLabel(hit) {
-  if (isLabel(hit.label)) return hit.vol ? `ج ${hit.vol} ص ${hit.label}` : `ص ${hit.label}`;
-  return hit.source.pageCount > 1 ? `ص (${hit.local + 1})` : '';
+// as the Reader shows it), or '' for a one-page source. lang 'en' (the Reader's
+// citation of a left-to-right book): "p. 804", "vol. 2, p. 804", "p. (804)".
+function pageLabel(hit, lang = 'ar') {
+  const en = lang === 'en';
+  const p = en ? 'p.' : 'ص';
+  if (isLabel(hit.label)) {
+    if (!hit.vol) return `${p} ${hit.label}`;
+    return en ? `vol. ${hit.vol}, ${p} ${hit.label}` : `ج ${hit.vol} ${p} ${hit.label}`;
+  }
+  return hit.source.pageCount > 1 ? `${p} (${hit.local + 1})` : '';
 }
 
 // Characters a text fragment (#:~:text=) needs escaped.
@@ -94,6 +100,27 @@ function resultLink(hit, query, hitText) {
   if (s.type === 'pdf') return `${s.url.split('#')[0]}#page=${hit.local + 1}`;
   if (hitText && hitText.trim()) return `${s.url.split('#')[0]}#:~:text=${fragment(hitText.trim())}`;
   return s.url;
+}
+
+/* ---------------- Citations ----------------
+   The Reader's «نسخ التوثيق»: a page named as the CSE names it (sourceName, pageLabel), so a
+   citation and a search result always agree. */
+
+// A catalog source's name as the CSE shows it: "title", or "title \ file" when its archive.org
+// item holds several books. books: how many (LibCopy.itemBooks).
+function bookName(source, books) {
+  const a = archiveParts(source.id);
+  const nm = sourceName(source, new Map(a ? [[a.item, books]] : []));
+  return nm.file ? `${nm.title} \\ ${nm.file}` : nm.title;
+}
+
+// "<name>، ج 2 ص 804" ("<name>, vol. 2, p. 804" in English), then the page's public link on a new
+// line when there is one; the name alone for a one-page source. hit: the page, as pageLabel takes
+// it. digits: writes the page part's numbers as the reader shows them.
+function citationText({ name, hit, lang = 'ar', link = null, digits = (s) => s }) {
+  const page = pageLabel(hit, lang);
+  const line = page ? `${name}${lang === 'en' ? ', ' : '، '}${digits(page)}` : name;
+  return link ? `${line}\n${link}` : line;
 }
 
 /* ---------------- Groups ----------------
@@ -173,4 +200,4 @@ function writeAddress({ q, exact, word, data }) {
   return s ? `?${s}` : '';
 }
 
-export { LIB_HOST, READER, RESULTS_PER_STEP, itemFileCounts, sourceName, pageLabel, resultLink, candidateGroups, scienceIconSvg, readAddress, writeAddress };
+export { LIB_HOST, READER, RESULTS_PER_STEP, itemFileCounts, cleanFileName, sourceName, pageLabel, resultLink, bookName, citationText, candidateGroups, scienceIconSvg, readAddress, writeAddress };
