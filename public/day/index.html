@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-WGj7bAtxwMC5xHv1Um5qql5aEvFk+Ac5H20aQQq8uFE='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-qbwExTBb+j0Mo9q8nyaOhV/30vb0vhxgaFXnc5WANX4='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -2623,6 +2623,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       qiblaLabel: "اتجاه القبلة",
       qiblaDeg: "القبلة على {deg}° من الشمال الجغرافي، مع اتجاه عقارب الساعة",
       qiblaFor: "الاتجاه محسوب لـ: {city}",
+      qiblaChange: "يمكنك تغيير الموقع من بطاقة «{card}»",
       qFaceSun: "واجِه الشمس",
       qFaceShadow: "أو اجعل ظلّك أمامك",
       qFaceMoon: "واجِه القمر",
@@ -2726,6 +2727,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       qiblaLabel: "Qibla Direction",
       qiblaDeg: "The qibla is {deg}° from true north, clockwise",
       qiblaFor: "Calculated for: {city}",
+      qiblaChange: "You can change the location in the “{card}” card",
       qFaceSun: "Face the sun",
       qFaceShadow: "Or put your shadow in front of you",
       qFaceMoon: "Face the moon",
@@ -2829,6 +2831,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       qiblaLabel: "Kıble Yönü",
       qiblaDeg: "Kıble, coğrafi kuzeyden saat yönünde {deg}°",
       qiblaFor: "Hesaplandığı yer: {city}",
+      qiblaChange: "Konumu “{card}” kartından değiştirebilirsiniz",
       qFaceSun: "Güneşe dönün",
       qFaceShadow: "Ya da gölgenizi önünüze alın",
       qFaceMoon: "Aya dönün",
@@ -2932,6 +2935,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       qiblaLabel: "Arah Kiblat",
       qiblaDeg: "Kiblat berada {deg}° dari utara sejati, searah jarum jam",
       qiblaFor: "Dihitung untuk: {city}",
+      qiblaChange: "Anda dapat mengubah lokasi di kartu “{card}”",
       qFaceSun: "Hadaplah matahari",
       qFaceShadow: "Atau letakkan bayangan Anda di depan Anda",
       qFaceMoon: "Hadaplah bulan",
@@ -3035,6 +3039,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       qiblaLabel: "سمتِ قبلہ",
       qiblaDeg: "قبلہ جغرافیائی شمال سے گھڑی کی سمت میں {deg}° پر ہے",
       qiblaFor: "اس مقام کے لیے حساب: {city}",
+      qiblaChange: "مقام «{card}» والے کارڈ سے بدلا جا سکتا ہے",
       qFaceSun: "سورج کی طرف رخ کریں",
       qFaceShadow: "یا اپنا سایہ اپنے سامنے رکھیں",
       qFaceMoon: "چاند کی طرف رخ کریں",
@@ -3564,6 +3569,12 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       this.toggle(false);
       App.setCity(c);
     },
+    // From the qibla card's note: the search open, in view, ready to type.
+    reveal() {
+      if (!this.open) this.toggle(true);
+      this.box.scrollIntoView({ block: "center" });
+      this.input.focus({ preventScroll: true });
+    },
     render() {
       const L = UI.L, lang = App.lang, list = UI.targets["city-results"];
       this.input.placeholder = L.citySearch;
@@ -3994,7 +4005,16 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
       }
       this.targets["qibla-now"].replaceChildren(...lines);
       this.targets["qibla-rough"].replaceChildren(...Qibla.rough(c).map((k) => el("p", "", L[k])));
-      this.set("qibla-citation", fill(L.qiblaFor, { city: cityLabel(c, lang) }));
+      const cite = this.targets["qibla-citation"];
+      if (cite) {
+        const go = el("a", "underline", fill(L.qiblaChange, { card: L.prayerLabel }));
+        go.href = "#city-picker";
+        go.addEventListener("click", (e) => {
+          e.preventDefault();
+          Picker.reveal();
+        });
+        cite.replaceChildren(`${fill(L.qiblaFor, { city: cityLabel(c, lang) })} (`, go, ")");
+      }
     },
     renderEvents() {
       const L = this.L, lang = App.lang, h = App.state.hijri, list = this.targets["events-list"];

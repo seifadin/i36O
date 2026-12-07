@@ -10,6 +10,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Added
 
+- qibla card by sun, shadow, stars and moon (no compass/GPS); sun-over-Kaaba events (2026-12-07)
 - verses in «القرآن» as «المصحف»; one expand/collapse button; 10-row list (2026-12-07)
 - ☆ on each resource adds it to «المفضلة», listed from the bottom bar ★ (2026-12-07)
 - «كل العلوم» chooses the sciences; matching verses show first in «القرآن الكريم» (2026-12-07)

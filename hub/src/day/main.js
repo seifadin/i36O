@@ -402,6 +402,12 @@ const Picker = {
     this.render();
   },
   choose(c) { this.toggle(false); App.setCity(c); },
+  // From the qibla card's note: the search open, in view, ready to type.
+  reveal() {
+    if (!this.open) this.toggle(true);
+    this.box.scrollIntoView({ block: 'center' });
+    this.input.focus({ preventScroll: true });
+  },
   render() {
     const L = UI.L, lang = App.lang, list = UI.targets['city-results'];
     this.input.placeholder = L.citySearch; this.input.setAttribute('aria-label', L.citySearch);
@@ -736,7 +742,14 @@ const UI = {
     }
     this.targets['qibla-now'].replaceChildren(...lines);
     this.targets['qibla-rough'].replaceChildren(...Qibla.rough(c).map(k => el('p', '', L[k])));
-    this.set('qibla-citation', fill(L.qiblaFor, { city: cityLabel(c, lang) }));
+    // Where the city comes from, and a way there: the note opens the prayer card's city search.
+    const cite = this.targets['qibla-citation'];
+    if (cite) {
+      const go = el('a', 'underline', fill(L.qiblaChange, { card: L.prayerLabel }));
+      go.href = '#city-picker';
+      go.addEventListener('click', (e) => { e.preventDefault(); Picker.reveal(); });
+      cite.replaceChildren(`${fill(L.qiblaFor, { city: cityLabel(c, lang) })} (`, go, ')');
+    }
   },
   renderEvents() {
     const L = this.L, lang = App.lang, h = App.state.hijri, list = this.targets['events-list'];
