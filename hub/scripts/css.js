@@ -41,7 +41,7 @@ const PLACEMENT_PROPERTY = /^(margin(-[a-z-]+)?|(min-|max-)?(width|height|inline
 
 // Of the shared stylesheet's own custom properties (--toolbar-bg…, a component's settings), the placement
 // amounts a page may set.
-const PLACEMENT_VARS = Object.freeze(['--safe-level', '--fab-start', '--fab-end', '--toolbar-row-w']);
+const PLACEMENT_VARS = Object.freeze(['--safe-level', '--fab-start', '--fab-end', '--toolbar-row-w', '--page-w']);
 
 // The Tailwind utilities among `classes` (a class string) that set a look — padding, text, colour,
 // gradients, borders, corners, shadow, filters, font and number styles, motion — not placement (transforms

@@ -26,10 +26,10 @@
     [dir="rtl"] .tracking-widest { letter-spacing: normal !important; }
     /* Icons: Lucide (lucide.dev, ISC licence), drawn inline; checked by scripts/icons.js. Their
        drawing style and sizes (.icon, .icon-inline): src/page-chrome.css. */
-    /* The cards (their look: .i360-card, the inner boxes .i360-inset, src/page-chrome.css): their padding
-       grows with the screen (twice the shared gap), no width breakpoints. They enter one after another
+    /* The cards (their look and padding: .i360-card, the inner boxes .i360-inset, src/page-chrome.css):
+       no width breakpoints. They enter one after another
        (App.reveal in day/main.js adds .is-shown): from a step below, faded in at the theme's slow speed. */
-    .day-card { padding: calc(2 * var(--i360-gap)); opacity: 0; transform: translateY(var(--i360-space-md)); transition: all var(--i360-speed-slow) ease; }
+    .day-card { opacity: 0; transform: translateY(var(--i360-space-md)); transition: all var(--i360-speed-slow) ease; }
     .day-card.is-shown { opacity: 1; transform: none; }
     .next-prayer-highlight { border: var(--i360-line-width-strong) solid var(--i360-accent) !important; background-color: var(--i360-hover); transform: scale(1.05); box-shadow: var(--i360-popup-shadow); border-radius: var(--i360-radius-lg); }
     /* The top bar (ARCHITECTURE.md §8): fixed at the top, as on every i360 page; in Arabic from
@@ -155,7 +155,7 @@
         <!--@@CARD_HEADER tone="converter" icon="converter" data-i18n="convLabel" text="Date Converter"@@-->
         <!--@@BUTTON id="conv-swap" icon="swap" text-id="conv-dir"@@-->
       </div>
-      <!--@@INSET class="p-md flex flex-col gap-md"@@-->
+      <!--@@INSET class="flex flex-col gap-md"@@-->
         <div class="conv-fields" role="group" id="conv-fields">
           <div class="conv-field">
             <label for="conv-d" data-i18n="convDay" class="text-sm text-muted"></label>
@@ -186,21 +186,21 @@
     <!--@@CARD id="prayer-card" class="day-card"@@-->
       <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="mb-md"@@-->
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
-      <!--@@INSET class="flex flex-wrap gap-md text-sm text-muted p-md"@@-->
-        <div class="flex flex-col gap-xs flex-auto">
+      <!--@@INSET class="flex flex-wrap gap-md"@@-->
+        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
           <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
             <!--@@TOGGLE_SWITCH id="school" states="2" labelledby="madhab-label" side0="Standard" side0-i18n="schoolStd" side1="Hanafi" side1-i18n="schoolHanafi"@@-->
           </p>
         </div>
-        <div class="flex flex-col gap-xs flex-auto">
+        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
           <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
             <!--@@BUTTON id="city-change" small data-i18n="cityChange" aria-controls="city-picker" aria-expanded="false"@@--></p>
           <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
         </div>
       <!--@@/INSET@@-->
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
-      <!--@@INSET id="city-picker" class="hidden mt-md p-md flex-col gap-sm"@@-->
+      <!--@@INSET id="city-picker" class="hidden mt-md flex-col gap-sm"@@-->
         <!--@@FIELD kind="search" id="city-search" class="w-full"@@-->
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
@@ -220,11 +220,11 @@
           <span class="qibla-arm" data-target="qibla-arm"><span class="qibla-needle"></span><span class="qibla-kaaba"></span></span>
           <span class="qibla-hub"></span>
         </div>
-        <div class="qibla-text flex flex-col gap-md">
+        <div class="qibla-text flex flex-col gap-md text-muted">
           <p data-target="qibla-deg" class="text-base font-bold text-prayer"></p>
-          <!--@@INSET class="p-md flex flex-col gap-sm text-base text-muted" data-target="qibla-now"@@--><!--@@/INSET@@-->
-          <!--@@DISCLOSURE inline text-i18n="qRough" class="text-sm text-muted" head-class="text-base font-bold"@@-->
-            <div data-target="qibla-rough" class="mt-sm flex flex-col gap-xs"></div>
+          <!--@@INSET@@--><div data-target="qibla-now" class="flex flex-col gap-sm text-base"></div><!--@@/INSET@@-->
+          <!--@@DISCLOSURE inline text-i18n="qRough"@@-->
+            <div data-target="qibla-rough" class="mt-sm flex flex-col gap-xs text-sm"></div>
           <!--@@/DISCLOSURE@@-->
         </div>
       </div>

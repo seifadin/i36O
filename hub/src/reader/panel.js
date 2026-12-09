@@ -57,7 +57,7 @@ function panelItem(text, pageText, onClick, level) {
 }
 
 function emptyNote(text) {
-  return fromMarkup(emptyState({ class: 'panel-empty', text }));
+  return fromMarkup(emptyState({ text }));
 }
 
 function pageSummary(idx) {

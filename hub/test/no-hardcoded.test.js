@@ -18,21 +18,23 @@ const ALLOWED = {
   'src/page-chrome.css': {
     '2rem': 'a toolbar button\'s height',
     '1.85rem': 'a button\'s narrowest width at the dense step',
-    '1.6rem': 'a button\'s narrowest width at the densest step',
-    '0.9rem': 'the option tick box',
+    '1.6rem': 'a button\'s narrowest width at the densest step; a book page\'s ribbon height',
+    '0.9rem': 'the option tick box; a book page\'s ribbon width',
     '0.7rem': 'the tick inside it',
     '0px': 'no status-bar inset for the bottom bar',
     '1px': 'the screen-reader-only box (.sr-only)',
-    '3rem': 'a progress bar\'s narrowest'
+    '3rem': 'a progress bar\'s narrowest; a book page\'s side margin at most (clamp)',
+    '1.5rem': 'a book page\'s margins (clamp)', '3.5rem': 'a book page\'s top margin at most (clamp)',
+    '1.25rem': 'a book page\'s side margin at least (clamp)', '1rem': 'a book page\'s bottom margin at least (clamp)'
   },
   'theme/site/botpress.css': {},
   'src/reader.src.html': {
     '15rem': 'the narrowest page', '14rem': 'the title\'s widest',
     '3.4rem': 'page box width', '5.5rem': 'volume menu widest', '2rem': 'menu rows and small button heights',
-    '3rem': 'page padding (clamp)', '2.8rem': 'page box when folded', '2.4rem': 'page box when dense',
+    '2.8rem': 'page box when folded', '2.4rem': 'page box when dense',
     '3.6rem': 'volume menu when dense', '22rem': 'empty-state text and search results height',
-    '1.5rem': 'page padding (clamp)', '3.5rem': 'page padding (clamp)', '1.25rem': 'page padding (clamp)',
-    '1rem': 'page padding (clamp)', '0.9rem': 'bookmark ribbon width', '1.6rem': 'bookmark ribbon height', '8rem': 'figure label narrowest',
+    '1.5rem': 'the search pop-up\'s room at the screen\'s sides',
+    '8rem': 'figure label narrowest',
     '26rem': 'search pop-up width', '20rem': 'side panel width'
   },
   'src/cse.src.html': { '1.5rem': 'status line height (one line)', '14rem': 'science list narrowest' },

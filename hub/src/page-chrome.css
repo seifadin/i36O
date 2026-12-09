@@ -95,13 +95,14 @@
 .tb-start, .tb-end { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); flex-shrink: 0; }
 .tb-main { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--i360-space-xs, 0.25rem); }
 .tb-group { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); }
-.tb-main > .tb-group { padding: 0 var(--i360-space-xs, 0.25rem); }
 /* A thin line between two groups side by side in the middle (drawn at the end of the first, in its
    own direction: a group may run left to right in a right-to-left bar, as the Reader's page arrows
-   do), and wherever a page puts .divider. Browsers without :has() (before 2022) draw no line. */
+   do), and wherever a page puts .divider. The groups keep no padding of their own: the room between
+   them is the middle's gap and the line's own margin, the same on both its sides. Browsers without
+   :has() (before 2022) draw no line. */
 .tb-main > .tb-group:has(+ .tb-group)::after,
 .toolbar .divider { content: ''; width: var(--i360-line-width, 1px); height: var(--i360-icon-size, 1.25rem); background-color: var(--toolbar-line); flex-shrink: 0; }
-.tb-main > .tb-group:has(+ .tb-group)::after { margin-inline-start: var(--i360-space-xs, 0.25rem); }
+.tb-main > .tb-group:has(+ .tb-group)::after { margin-inline: var(--i360-space-xs, 0.25rem); }
 .toolbar .divider { margin: 0 var(--i360-space-xs, 0.25rem); }
 /* The title: where it grows (a bar without a middle), it takes the free room and sits at the end. Its
    line is tall enough for Amiri's marks above and below the letters (the hamza of «أ»): the «…» needs
@@ -146,6 +147,12 @@
 .toolbar-menu .i360-btn-ghost { min-width: var(--toolbar-button-min); }
 .i360-btn-ghost:hover:not(:disabled), .i360-btn-ghost[aria-expanded="true"] { background-color: var(--toolbar-hover); color: var(--toolbar-icon-hover); }
 .i360-btn-ghost[aria-pressed="true"] { background-color: var(--toolbar-active); color: var(--toolbar-icon-hover); }
+/* ghostButton's `ribbon`: pressed, its icon also fills in the ribbon's colour (the Reader's bookmark). */
+.i360-btn-ghost-ribbon[aria-pressed="true"] svg { fill: var(--i360-ribbon, #dc2626); stroke: var(--i360-ribbon, #dc2626); }
+/* ghostButton's `letter`: its sign is letters its script draws (the Reader's «أ−» and «أ+»): bold, in
+   the page's font, a <small> mark beside the letter at three quarters of its size. */
+.i360-btn-ghost-letter { font-weight: 700; font-family: var(--i360-font); gap: 0; }
+.i360-btn-ghost-letter small { font-size: 0.75em; font-weight: 700; }
 /* Keyboard focus: one ring, shown only when a control is reached by keyboard — a thin gap in the
    page colour, then the focus colour, so it shows on a filled button too (a ring, not an outline:
    some WebViews draw outlines square on rounded buttons). On every toolbar button, and on every
@@ -414,6 +421,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
    shown is the one aria-checked names, in the accent once ticked (fully or partly). */
 .i360-list-item-check, .i360-list-item-has-icon { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
 .i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
+.i360-list-item-icon { color: var(--i360-link, #2E8B57); }   /* as a disclosure's icon: the sciences' one colour */
 .i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-list-item-tick > svg { display: none; }
 .i360-list-item-check[aria-checked="false"] [data-tick="off"],
@@ -530,8 +538,10 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 .i360-status-icon { display: inline-flex; align-self: center; }
 .i360-status-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 
-/* Where there is nothing to show (emptyState()): muted words, centred; each page places it. */
+/* Where there is nothing to show (emptyState()): muted words, centred, its own room round them; each
+   page places it. */
 .i360-empty {
+  padding: var(--i360-space-md, 1rem);
   color: var(--i360-muted, #5A62C9);
   font-size: var(--i360-text-size, 1rem);
   line-height: var(--i360-line-height-ui, 1.6);
@@ -561,7 +571,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 :where(.i360-disclosure-1) > summary { font-size: var(--i360-text-size-lg, 1.25rem); padding-block: var(--i360-space-sm, 0.5rem); }
 :where(.i360-disclosure-2) > summary { font-size: var(--i360-text-size, 1rem); padding-block: var(--i360-space-xs, 0.25rem); padding-inline-start: calc(var(--safe-gap) * 2); }
 .i360-disclosure-1 > summary:hover, .i360-disclosure-2 > summary:hover { background-color: var(--i360-hover, #EEF2FF); }
-.i360-disclosure-inline > summary { display: inline-flex; gap: var(--i360-space-xs, 0.25rem); color: inherit; font-weight: inherit; }
+.i360-disclosure-inline > summary { display: inline-flex; gap: var(--i360-space-xs, 0.25rem); color: inherit; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); font-weight: inherit; }
 .i360-disclosure-chevron, .i360-disclosure-icon { display: inline-flex; flex-shrink: 0; }
 .i360-disclosure-chevron svg, .i360-disclosure-icon svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-disclosure-inline .i360-disclosure-chevron svg { width: var(--i360-icon-size-inline, 1em); height: var(--i360-icon-size-inline, 1em); }
@@ -593,14 +603,49 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   line-height: var(--i360-line-height-ui, 1.6);
 }
 
-/* A box around a section (.i360-card), and a box inside one (.i360-inset). */
+/* A box around a section (.i360-card), and a box inside one (.i360-inset), each with its own room
+   inside: a card the page's gap twice, an inset one md. */
 .i360-card {
+  padding: calc(2 * var(--i360-gap, clamp(0.75rem, 2vw, 1.5rem)));
   background: var(--i360-bg, #FAF7F2);
   border: var(--i360-line-width, 1px) solid var(--i360-rule, #CBD5E1);
   border-radius: var(--i360-radius-lg, 0.5rem);
   box-shadow: var(--i360-page-shadow, 0 4px 6px -1px rgba(0, 16, 207, 0.08), 0 2px 4px -1px rgba(0, 16, 207, 0.05));
 }
+/* A book's page (box('card', { variant: 'page' }), the Reader): a printed sheet's height for the page's
+   width (--page-w), its reading margins, its text at the reader's text size (--text-scale, set by its
+   script). Far from the screen it is skipped (content-visibility: hidden: neither drawn nor watched);
+   near it (data-near, setSheet in page-chrome.js) it is drawn as it comes into view — Chrome watches
+   every 'auto' page on every frame, which on a 3,000-page book took a third of each frame. Bookmarked
+   (data-bookmarked), a ribbon at its top corner. On paper: plain, one page a sheet. */
+.i360-card-page {
+  position: relative;
+  min-height: calc(var(--page-w) * 1.4142);
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1rem, 2vw, 1.5rem);
+  color: var(--i360-text, #0010CF);
+  font-family: var(--i360-font);
+  font-size: calc(var(--i360-text-size, 1rem) * var(--text-scale, 1));
+  overflow-wrap: break-word;
+  content-visibility: hidden;
+  contain-intrinsic-size: auto var(--page-w) calc(var(--page-w) * 1.4142);
+}
+.i360-card-page[data-near] { content-visibility: auto; }
+.i360-card-page[data-bookmarked]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-end: var(--i360-space-md, 1rem);
+  width: 0.9rem;
+  height: 1.6rem;
+  background: var(--i360-ribbon, #dc2626);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+@media print {
+  .i360-card-page { box-shadow: none; break-after: page; content-visibility: visible; min-height: 0; background: #fff; color: #000; }
+  .i360-card-page[data-bookmarked]::before { display: none; }
+}
 .i360-inset {
+  padding: var(--i360-space-md, 1rem);
   background: var(--i360-quote, #F4F0E8);
   border: var(--i360-line-width, 1px) solid var(--i360-rule, #CBD5E1);
   border-radius: var(--i360-radius-lg, 0.5rem);
@@ -624,6 +669,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 .i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-tabs-tab { padding-block: var(--i360-space-xs, 0.25rem); }
 .i360-field { padding-inline: var(--i360-space-md, 1rem); }
 .i360-list-item { align-content: center; }   /* its words in the middle of a taller row (a block's own centring) */
+.i360-field[inputmode="numeric"] { text-align: center; }   /* the number kind: its digits centred */
 .i360-btn-ghost { height: auto; min-inline-size: var(--i360-tap-min, 2.75rem); }
 /* An icon-only pill stays round: as wide as it is tall. */
 .i360-btn-icon { min-inline-size: var(--i360-tap-min, 2.75rem); }

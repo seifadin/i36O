@@ -8,7 +8,7 @@ import * as espree from 'espree';
 import * as C from '../src/components.js';
 import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, pruneUnused, stripComments } from '../scripts/css.js';
 import { placeholdersIn } from '../scripts/placeholders.js';
-import { MERGED, INSIDE, FADE } from './pending.js';
+import { MERGED, FADE, SHOWN } from './pending.js';
 import { stringsOf } from './helpers.js';
 
 const HUB = path.join(import.meta.dirname, '..');
@@ -85,17 +85,12 @@ test('built pages: no comments in their styles but the licence credits; every co
 const COMPONENT_VARS = new Set([...read('src/page-chrome.css').matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]).filter((v) => !v.startsWith('--i360-')));
 const placement = (prop) => (prop.startsWith('--') ? !COMPONENT_VARS.has(prop) || PLACEMENT_VARS.includes(prop) : PLACEMENT_PROPERTY.test(prop));
 const OWN_LOOK = {
-  cse: { '.hit': ['padding', `a result row's own padding — ${MERGED}`] },
+  cse: {},
   day: {
-    '.day-card': ['padding opacity transition', `the cards' own padding and fade-in — ${MERGED}`], '.day-card.is-shown': ['opacity', `the cards' fade-in — ${MERGED}`]
+    '.day-card': ['opacity transition', `the cards' fade-in — ${SHOWN}`], '.day-card.is-shown': ['opacity', `the cards' fade-in — ${SHOWN}`]
   },
   reader: {
-    '.text-size-btn': ['font-weight font-family', `the text-size buttons' bold «أ» — ${MERGED}`],
-    '.page-input': ['text-align', `the page number centred — ${MERGED}`],
-    '.toast': ['opacity transition white-space', `fade: ${FADE}; one line — ${MERGED}`], '.toast.show': ['opacity', FADE],
-    '#group-nav': ['direction', `the page navigation's left-to-right order — ${MERGED}`], '.tb-main > #group-nav': ['padding', `a toolbar group without its padding — ${MERGED}`],
-    '#btn-bookmark[aria-pressed="true"]': ['background-color', `the bookmark button's own pressed look — ${MERGED}`],
-    '.panel-item': ['padding', `a result row's own padding — ${MERGED}`], '.panel-empty': ['padding', `the empty state's own padding — ${MERGED}`]
+    '.toast': ['opacity transition white-space', `fade: ${FADE}; one line — ${MERGED}`], '.toast.show': ['opacity', FADE]
   },
   quran: {}
 };
@@ -191,10 +186,7 @@ test('page CSS: the placement guard sees a planted look, on a component\'s class
 // utilities. What may stay, each with its reason; a count no longer met fails too.
 const TAILWIND_LOOK = {
   cse: {}, quran: {}, reader: {},
-  day: {
-    'p-md': [5, `the insets' padding — ${MERGED}`], 'p-sm': [1, `an inset's padding — ${MERGED}`], 'transition-all': [2, `the insets' reveal — ${MERGED}`],
-    'text-sm': [2, INSIDE], 'text-muted': [3, INSIDE], 'text-base': [2, `${INSIDE}; the disclosure heading's — ${MERGED}`], 'font-bold': [1, `the disclosure heading's — ${MERGED}`],
-  }
+  day: {}
 };
 // A page that builds with Tailwind (src/<page>.tailwind.js) also styles some utilities in its own rules
 // (Daily Reflection's .tracking-widest): there a look utility is never the page's own.

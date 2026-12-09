@@ -1,6 +1,6 @@
 // The Reader: the toast, the reading position kept per book, links to a page (#p=…), the page's
 // citation, and page bookmarks.
-import { IN_APP, setPressed } from '../page-chrome.js';
+import { IN_APP, setPressed, setSheet } from '../page-chrome.js';
 import { MD_READER_KEY, createStore } from '../storage.js';
 import * as CseView from '../cse-view.js';
 import { POSITIONS_MAX, SAVE_DEBOUNCE_MS, TOAST_MS } from './constants.js';
@@ -208,7 +208,7 @@ function bookmarkedSet() {
 
 function applyBookmarkRibbons() {
   const set = bookmarkedSet();
-  state.sheets.forEach((s, i) => s.classList.toggle('bookmarked', set.has(i)));
+  state.sheets.forEach((s, i) => setSheet(s, { bookmarked: set.has(i) }));
   updateBookmarkButton(set);
 }
 

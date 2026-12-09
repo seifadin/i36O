@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-k/uC8j1GXTlum2PwVu7Dp0OxmTOhl4Wqp1D22vV0Yio='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-ovQWA+rnC5GKfQQPvVm0Y5sIoy67aS6IK+B1NEIvGgk='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -272,7 +272,7 @@ body { font-family: var(--i360-font); background-color: var(--i360-frame); color
     .quran-verse { font-family: var(--i360-font-quran); }
     [dir="ltr"] .quran-verse { direction: rtl; }
     [dir="rtl"] .tracking-widest { letter-spacing: normal !important; }
-    .day-card { padding: calc(2 * var(--i360-gap)); opacity: 0; transform: translateY(var(--i360-space-md)); transition: all var(--i360-speed-slow) ease; }
+    .day-card { opacity: 0; transform: translateY(var(--i360-space-md)); transition: all var(--i360-speed-slow) ease; }
     .day-card.is-shown { opacity: 1; transform: none; }
     .next-prayer-highlight { border: var(--i360-line-width-strong) solid var(--i360-accent) !important; background-color: var(--i360-hover); transform: scale(1.05); box-shadow: var(--i360-popup-shadow); border-radius: var(--i360-radius-lg); }
     :where(.i360-page), :where(.i360-page) * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -328,10 +328,9 @@ body { font-family: var(--i360-font); background-color: var(--i360-frame); color
 .tb-start, .tb-end { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); flex-shrink: 0; }
 .tb-main { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--i360-space-xs, 0.25rem); }
 .tb-group { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); }
-.tb-main > .tb-group { padding: 0 var(--i360-space-xs, 0.25rem); }
 .tb-main > .tb-group:has(+ .tb-group)::after,
 .toolbar .divider { content: ''; width: var(--i360-line-width, 1px); height: var(--i360-icon-size, 1.25rem); background-color: var(--toolbar-line); flex-shrink: 0; }
-.tb-main > .tb-group:has(+ .tb-group)::after { margin-inline-start: var(--i360-space-xs, 0.25rem); }
+.tb-main > .tb-group:has(+ .tb-group)::after { margin-inline: var(--i360-space-xs, 0.25rem); }
 .toolbar .divider { margin: 0 var(--i360-space-xs, 0.25rem); }
 .tb-title { font-weight: 700; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height, 2); color: var(--toolbar-title); padding: 0 var(--i360-space-xs, 0.25rem); min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -363,6 +362,9 @@ body { font-family: var(--i360-font); background-color: var(--i360-frame); color
 .toolbar-menu .i360-btn-ghost { min-width: var(--toolbar-button-min); }
 .i360-btn-ghost:hover:not(:disabled), .i360-btn-ghost[aria-expanded="true"] { background-color: var(--toolbar-hover); color: var(--toolbar-icon-hover); }
 .i360-btn-ghost[aria-pressed="true"] { background-color: var(--toolbar-active); color: var(--toolbar-icon-hover); }
+.i360-btn-ghost-ribbon[aria-pressed="true"] svg { fill: var(--i360-ribbon, #dc2626); stroke: var(--i360-ribbon, #dc2626); }
+.i360-btn-ghost-letter { font-weight: 700; font-family: var(--i360-font); gap: 0; }
+.i360-btn-ghost-letter small { font-size: 0.75em; font-weight: 700; }
 .i360-btn-ghost:focus-visible,
 :is(.i360-btn, .i360-chip, .i360-list-item, .i360-switch-track, .i360-switch-side, .i360-tabs-tab):focus-visible,
 .i360-disclosure > summary:focus-visible,
@@ -523,6 +525,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 .i360-picker { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 .i360-list-item-check, .i360-list-item-has-icon { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
 .i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
+.i360-list-item-icon { color: var(--i360-link, #2E8B57); }
 .i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-list-item-tick > svg { display: none; }
 .i360-list-item-check[aria-checked="false"] [data-tick="off"],
@@ -575,7 +578,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 :where(.i360-disclosure-1) > summary { font-size: var(--i360-text-size-lg, 1.25rem); padding-block: var(--i360-space-sm, 0.5rem); }
 :where(.i360-disclosure-2) > summary { font-size: var(--i360-text-size, 1rem); padding-block: var(--i360-space-xs, 0.25rem); padding-inline-start: calc(var(--safe-gap) * 2); }
 .i360-disclosure-1 > summary:hover, .i360-disclosure-2 > summary:hover { background-color: var(--i360-hover, #EEF2FF); }
-.i360-disclosure-inline > summary { display: inline-flex; gap: var(--i360-space-xs, 0.25rem); color: inherit; font-weight: inherit; }
+.i360-disclosure-inline > summary { display: inline-flex; gap: var(--i360-space-xs, 0.25rem); color: inherit; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); font-weight: inherit; }
 .i360-disclosure-chevron, .i360-disclosure-icon { display: inline-flex; flex-shrink: 0; }
 .i360-disclosure-chevron svg, .i360-disclosure-icon svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-disclosure-inline .i360-disclosure-chevron svg { width: var(--i360-icon-size-inline, 1em); height: var(--i360-icon-size-inline, 1em); }
@@ -597,12 +600,40 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   line-height: var(--i360-line-height-ui, 1.6);
 }
 .i360-card {
+  padding: calc(2 * var(--i360-gap, clamp(0.75rem, 2vw, 1.5rem)));
   background: var(--i360-bg, #FAF7F2);
   border: var(--i360-line-width, 1px) solid var(--i360-rule, #CBD5E1);
   border-radius: var(--i360-radius-lg, 0.5rem);
   box-shadow: var(--i360-page-shadow, 0 4px 6px -1px rgba(0, 16, 207, 0.08), 0 2px 4px -1px rgba(0, 16, 207, 0.05));
 }
+.i360-card-page {
+  position: relative;
+  min-height: calc(var(--page-w) * 1.4142);
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1rem, 2vw, 1.5rem);
+  color: var(--i360-text, #0010CF);
+  font-family: var(--i360-font);
+  font-size: calc(var(--i360-text-size, 1rem) * var(--text-scale, 1));
+  overflow-wrap: break-word;
+  content-visibility: hidden;
+  contain-intrinsic-size: auto var(--page-w) calc(var(--page-w) * 1.4142);
+}
+.i360-card-page[data-near] { content-visibility: auto; }
+.i360-card-page[data-bookmarked]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-end: var(--i360-space-md, 1rem);
+  width: 0.9rem;
+  height: 1.6rem;
+  background: var(--i360-ribbon, #dc2626);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+@media print {
+.i360-card-page { box-shadow: none; break-after: page; content-visibility: visible; min-height: 0; background: #fff; color: #000; }
+.i360-card-page[data-bookmarked]::before { display: none; }
+}
 .i360-inset {
+  padding: var(--i360-space-md, 1rem);
   background: var(--i360-quote, #F4F0E8);
   border: var(--i360-line-width, 1px) solid var(--i360-rule, #CBD5E1);
   border-radius: var(--i360-radius-lg, 0.5rem);
@@ -616,6 +647,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 .i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-tabs-tab { padding-block: var(--i360-space-xs, 0.25rem); }
 .i360-field { padding-inline: var(--i360-space-md, 1rem); }
 .i360-list-item { align-content: center; }
+.i360-field[inputmode="numeric"] { text-align: center; }
 .i360-btn-ghost { height: auto; min-inline-size: var(--i360-tap-min, 2.75rem); }
 .i360-btn-icon { min-inline-size: var(--i360-tap-min, 2.75rem); }
 :is(.toolbar, .toolbar-menu) :is(.i360-btn-ghost, .i360-btn, .i360-field) { min-block-size: 0; block-size: var(--toolbar-button-h); }
@@ -658,7 +690,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .conv-pick { position: relative; flex-shrink: 0; }
     .conv-error { color: var(--i360-danger); }
 </style>
-  <style id="tailwind">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-lg{margin-bottom:var(--i360-space-lg)}.mb-md{margin-bottom:var(--i360-space-md)}.me-xs{margin-inline-end:var(--i360-space-xs)}.ms-sm{margin-inline-start:var(--i360-space-sm)}.mt-lg{margin-top:var(--i360-space-lg)}.mt-md{margin-top:var(--i360-space-md)}.mt-sm{margin-top:var(--i360-space-sm)}.mt-xs{margin-top:var(--i360-space-xs)}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[var\(--col-min\)\]{max-width:var(--col-min)}.flex-1{flex:1 1 0%}.flex-auto{flex:1 1 auto}.flex-shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-md{gap:var(--i360-space-md)}.gap-sm{gap:var(--i360-space-sm)}.gap-xs{gap:var(--i360-space-xs)}.space-y-md>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-md)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-md)*var(--tw-space-y-reverse))}.space-y-sm>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-sm)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-sm)*var(--tw-space-y-reverse))}.space-y-xs>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-xs)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-xs)*var(--tw-space-y-reverse))}.whitespace-pre-line{white-space:pre-line}.rounded-full{border-radius:var(--i360-radius-full)}.rounded-lg{border-radius:var(--i360-radius-lg)}.border{border-width:var(--i360-line-width)}.border-2{border-width:var(--i360-line-width-strong)}.border-t{border-top-width:var(--i360-line-width)}.border-event{border-color:var(--i360-event)}.border-rule{border-color:var(--i360-rule)}.bg-converter-bg{background-color:var(--i360-converter-bg)}.bg-event{background-color:var(--i360-event)}.bg-event-bg{background-color:var(--i360-event-bg)}.bg-hadith-bg{background-color:var(--i360-hadith-bg)}.bg-prayer-bg{background-color:var(--i360-prayer-bg)}.bg-quran-bg{background-color:var(--i360-quran-bg)}.p-md{padding:var(--i360-space-md)}.p-sm{padding:var(--i360-space-sm)}.px-sm{padding-left:var(--i360-space-sm);padding-right:var(--i360-space-sm)}.pb-lg{padding-bottom:var(--i360-space-lg)}.pt-md{padding-top:var(--i360-space-md)}.text-center{text-align:center}.text-justify{text-align:justify}.text-end{text-align:end}.text-base{font-size:var(--i360-text-size)}.text-base,.text-lg{line-height:var(--i360-line-height-ui)}.text-lg{font-size:var(--i360-text-size-lg)}.text-sm{font-size:var(--i360-text-size-sm);line-height:var(--i360-line-height-ui)}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-reading{line-height:var(--i360-line-height)}.tracking-widest{letter-spacing:.1em}.text-accent{color:var(--i360-accent)}.text-converter{color:var(--i360-converter)}.text-event{color:var(--i360-event)}.text-hadith{color:var(--i360-hadith)}.text-muted{color:var(--i360-muted)}.text-page{color:var(--i360-bg)}.text-prayer{color:var(--i360-prayer)}.text-quran{color:var(--i360-quran)}.underline{text-decoration-line:underline}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.empty\:hidden:empty{display:none}.has-\[\>p\:empty\]\:hidden:has(>p:empty){display:none}</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
+  <style id="tailwind">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-lg{margin-bottom:var(--i360-space-lg)}.mb-md{margin-bottom:var(--i360-space-md)}.me-xs{margin-inline-end:var(--i360-space-xs)}.ms-sm{margin-inline-start:var(--i360-space-sm)}.mt-lg{margin-top:var(--i360-space-lg)}.mt-md{margin-top:var(--i360-space-md)}.mt-sm{margin-top:var(--i360-space-sm)}.mt-xs{margin-top:var(--i360-space-xs)}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[var\(--col-min\)\]{max-width:var(--col-min)}.flex-1{flex:1 1 0%}.flex-auto{flex:1 1 auto}.flex-shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-md{gap:var(--i360-space-md)}.gap-sm{gap:var(--i360-space-sm)}.gap-xs{gap:var(--i360-space-xs)}.space-y-md>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-md)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-md)*var(--tw-space-y-reverse))}.space-y-sm>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-sm)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-sm)*var(--tw-space-y-reverse))}.space-y-xs>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-xs)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-xs)*var(--tw-space-y-reverse))}.whitespace-pre-line{white-space:pre-line}.rounded-full{border-radius:var(--i360-radius-full)}.rounded-lg{border-radius:var(--i360-radius-lg)}.border{border-width:var(--i360-line-width)}.border-2{border-width:var(--i360-line-width-strong)}.border-t{border-top-width:var(--i360-line-width)}.border-event{border-color:var(--i360-event)}.border-rule{border-color:var(--i360-rule)}.bg-converter-bg{background-color:var(--i360-converter-bg)}.bg-event{background-color:var(--i360-event)}.bg-event-bg{background-color:var(--i360-event-bg)}.bg-hadith-bg{background-color:var(--i360-hadith-bg)}.bg-prayer-bg{background-color:var(--i360-prayer-bg)}.bg-quran-bg{background-color:var(--i360-quran-bg)}.p-md{padding:var(--i360-space-md)}.p-sm{padding:var(--i360-space-sm)}.px-sm{padding-left:var(--i360-space-sm);padding-right:var(--i360-space-sm)}.pb-lg{padding-bottom:var(--i360-space-lg)}.pt-md{padding-top:var(--i360-space-md)}.text-center{text-align:center}.text-justify{text-align:justify}.text-end{text-align:end}.text-base{font-size:var(--i360-text-size)}.text-base,.text-lg{line-height:var(--i360-line-height-ui)}.text-lg{font-size:var(--i360-text-size-lg)}.text-sm{font-size:var(--i360-text-size-sm);line-height:var(--i360-line-height-ui)}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-reading{line-height:var(--i360-line-height)}.tracking-widest{letter-spacing:.1em}.text-accent{color:var(--i360-accent)}.text-converter{color:var(--i360-converter)}.text-event{color:var(--i360-event)}.text-hadith{color:var(--i360-hadith)}.text-muted{color:var(--i360-muted)}.text-page{color:var(--i360-bg)}.text-prayer{color:var(--i360-prayer)}.text-quran{color:var(--i360-quran)}.underline{text-decoration-line:underline}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.empty\:hidden:empty{display:none}.has-\[\>p\:empty\]\:hidden:has(>p:empty){display:none}</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
 </head>
 <body class="i360-page min-h-screen flex flex-col items-center">
   <header class="toolbar toolbar-sticky">
@@ -722,7 +754,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         <div class="flex items-center gap-sm"><span class="bg-converter-bg text-converter p-sm rounded-lg"><svg class="icon" data-icon="converter" data-lucide="calendar-sync" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10v4h4"></path><path d="m11 14 1.535-1.605a5 5 0 018 1.5"></path><path d="M16 2v3"></path><path d="m21 18-1.535 1.605a5 5 0 01-8-1.5"></path><path d="M21 22v-4h-4"></path><path d="M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517"></path><path d="M3 9h4"></path><path d="M8 2v3"></path></svg></span><h2 data-i18n="convLabel" class="text-base font-bold uppercase tracking-widest text-converter">Date Converter</h2></div>
         <button class="i360-btn" type="button" id="conv-swap"><svg data-icon="swap" data-lucide="arrow-left-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg><span id="conv-dir"></span></button>
       </div>
-      <div class="i360-inset p-md flex flex-col gap-md">
+      <div class="i360-inset flex flex-col gap-md">
         <div class="conv-fields" role="group" id="conv-fields">
           <div class="conv-field">
             <label for="conv-d" data-i18n="convDay" class="text-sm text-muted"></label>
@@ -753,21 +785,21 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     <section class="i360-card day-card" id="prayer-card">
       <div class="flex items-center gap-sm mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="prayerTimes" data-lucide="clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span><h2 data-i18n="prayerLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Prayer Times</h2></div>
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
-      <div class="i360-inset flex flex-wrap gap-md text-sm text-muted p-md">
-        <div class="flex flex-col gap-xs flex-auto">
+      <div class="i360-inset flex flex-wrap gap-md">
+        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
           <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
             <span class="i360-switch" id="school" role="radiogroup" aria-labelledby="madhab-label" data-states="2" data-position="0"><button class="i360-switch-side" type="button" role="radio" aria-checked="true" tabindex="0" data-side="0" data-i18n="schoolStd">Standard</button><button class="i360-switch-track" type="button" tabindex="-1" aria-hidden="true"><span class="i360-switch-knob"></span></button><button class="i360-switch-side" type="button" role="radio" aria-checked="false" tabindex="-1" data-side="1" data-i18n="schoolHanafi">Hanafi</button></span>
           </p>
         </div>
-        <div class="flex flex-col gap-xs flex-auto">
+        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
           <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
             <button class="i360-btn i360-btn-sm" type="button" id="city-change" aria-controls="city-picker" aria-expanded="false" data-i18n="cityChange"></button></p>
           <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
         </div>
       </div>
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
-      <div class="i360-inset hidden mt-md p-md flex-col gap-sm" id="city-picker">
+      <div class="i360-inset hidden mt-md flex-col gap-sm" id="city-picker">
         <input class="i360-field i360-field-search w-full" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="city-search">
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
@@ -787,11 +819,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
           <span class="qibla-arm" data-target="qibla-arm"><span class="qibla-needle"></span><span class="qibla-kaaba"></span></span>
           <span class="qibla-hub"></span>
         </div>
-        <div class="qibla-text flex flex-col gap-md">
+        <div class="qibla-text flex flex-col gap-md text-muted">
           <p data-target="qibla-deg" class="text-base font-bold text-prayer"></p>
-          <div class="i360-inset p-md flex flex-col gap-sm text-base text-muted" data-target="qibla-now"></div>
-          <details class="i360-disclosure i360-disclosure-inline text-sm text-muted"><summary class="i360-disclosure-head text-base font-bold"><span class="i360-disclosure-chevron" aria-hidden="true"><svg data-icon="collapsed" data-lucide="chevron-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><svg data-icon="expanded" data-lucide="chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><span class="i360-disclosure-text" data-i18n="qRough"></span></summary>
-            <div data-target="qibla-rough" class="mt-sm flex flex-col gap-xs"></div>
+          <div class="i360-inset"><div data-target="qibla-now" class="flex flex-col gap-sm text-base"></div></div>
+          <details class="i360-disclosure i360-disclosure-inline"><summary class="i360-disclosure-head"><span class="i360-disclosure-chevron" aria-hidden="true"><svg data-icon="collapsed" data-lucide="chevron-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><svg data-icon="expanded" data-lucide="chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><span class="i360-disclosure-text" data-i18n="qRough"></span></summary>
+            <div data-target="qibla-rough" class="mt-sm flex flex-col gap-xs text-sm"></div>
           </details>
         </div>
       </div>
@@ -2331,7 +2363,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var FAB_CORNERS = Object.freeze(["top-end", "top-start", "bottom-end", "bottom-start"]);
   var RESULT_LAYOUTS = Object.freeze(["stacked", "inline"]);
   var BOXES = Object.freeze({
-    card: { cls: "i360-card", tags: ["section", "article", "div"] },
+    card: { cls: "i360-card", tags: ["section", "article", "div"], variants: ["page"] },
     inset: { cls: "i360-inset", tags: ["div"] },
     popup: { cls: "i360-popup", tags: ["div", "span"] },
     banner: { cls: "i360-banner", tags: ["div", "button"], role: "status" },
@@ -4059,7 +4091,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       if (!next) next = "Fajr";
       grid.replaceChildren(...CONFIG.P_KEYS.map((k, i) => {
         const isNext = k === next, m = /(\d{1,2}):(\d{2})/.exec(t[k] || "");
-        const box2 = isNext ? el("div", "flex flex-col items-center p-sm transition-all next-prayer-highlight") : fromMarkup(box("inset", { class: "flex flex-col items-center p-sm transition-all" }));
+        const box2 = isNext ? el("div", "flex flex-col items-center p-md next-prayer-highlight") : fromMarkup(box("inset", { class: "flex flex-col items-center" }));
         box2.append(
           el("span", `text-sm font-bold ${isNext ? "text-accent" : "text-muted"}`, L.prayers[i]),
           el("span", `text-base font-bold mt-xs ${isNext ? "text-accent" : "text-muted"}`, m ? m[0] : "—")
@@ -4127,7 +4159,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       const city = City.get(), hm = new Intl.DateTimeFormat("en-GB", { timeZone: city.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
       const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
       list.replaceChildren(...all.map((e) => {
-        const row = e.isT ? el("div", "flex justify-between items-center gap-md p-md transition-all border-2 border-event bg-event-bg rounded-lg") : fromMarkup(box("inset", { class: "flex justify-between items-center gap-md p-md transition-all" }));
+        const row = e.isT ? el("div", "flex justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg") : fromMarkup(box("inset", { class: "flex justify-between items-center gap-md" }));
         const left = el("div", "flex-1"), title = el("div", "flex items-center gap-sm");
         title.append(el("span", "text-base font-bold text-muted", e.kaaba ? L.kaabaEvent : L.events[e.id]));
         if (e.isT) title.append(el("span", "bg-event text-page text-sm font-bold px-sm rounded-full", L.todayLabel));

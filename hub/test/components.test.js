@@ -71,6 +71,25 @@ test('components: no page script writes a shared component\'s class itself — i
   assert.deepEqual(Object.keys(HELPER_STATES).filter((f) => !scripts.includes(f)), [], 'HELPER_STATES names a script that isn\'t there');
 });
 
+// A page script (src/<page>/…) finds a component by its class (CLASS in components.js, for
+// querySelector) but never makes one with it: an element given a component class through el(),
+// className, classList or setAttribute('class') is built by hand, out of the guards' sight — a builder
+// makes it (fromMarkup). The page helpers (page-chrome.js and its modules) set a component's states.
+const BUILDS = /\bel\([^)]*\bCLASS\.\w+|\.className\s*=[^;\n]*\bCLASS\.\w+|\.classList\.(?:add|toggle|replace)\([^)]*\bCLASS\.\w+|setAttribute\(\s*['"]class['"][^)]*\bCLASS\.\w+/g;
+const buildsComponent = (code) => [...code.matchAll(BUILDS)].map((m) => m[0]);
+
+test('components: no page script makes a component from its class — a builder does', () => {
+  const scripts = fs.readdirSync(SRC, { recursive: true }).filter((f) => f.endsWith('.js') && f.includes(path.sep));
+  assert.ok(scripts.length >= 10, `the page scripts are read (${scripts.length})`);
+  for (const rel of scripts) assert.deepEqual(buildsComponent(fs.readFileSync(path.join(SRC, rel), 'utf8')), [], `src/${rel}: builds a component by hand — use its builder`);
+});
+
+test('components: the make-by-hand guard catches a planted case of each kind', () => {
+  assert.deepEqual(buildsComponent("const a = el('article', `page-sheet ${CLASS.card}`); b.className = 'x ' + CLASS.banner; c.classList.add(CLASS.card); d.setAttribute('class', CLASS.card);"),
+    ["el('article', `page-sheet ${CLASS.card", ".className = 'x ' + CLASS.banner", '.classList.add(CLASS.card', "setAttribute('class', CLASS.card"]);
+  assert.deepEqual(buildsComponent("x.querySelector(`.${CLASS.chipLabel}`); el('div', 'own');"), [], 'finding one, and a page\'s own element');
+});
+
 test('components: the class guard sees every shared class — a planted one of each kind is caught', () => {
   assert.ok(CLASSES.length >= 60, `the shared classes are read from page-chrome.css (${CLASSES.length})`);
   for (const c of CLASSES.filter((x) => x !== 'toolbar')) assert.deepEqual(handWritten(`el.className = '${c}';`), [c], c);

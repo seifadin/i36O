@@ -50,13 +50,16 @@ function buttonInside(a, what) {
 // any bare button beside a field or in a row. Its icon and/or text (buttonInside, above). `menu`:
 // it opens a list (aria-controls names it) — its text, then the small dropdown icon, which is then
 // its `icon` (Daily Reflection's languages).
+// `ribbon`: pressed, its icon fills in the ribbon's colour too (a bookmark); `letter`: its sign is
+// letters its script draws (bold, the page's font).
 function ghostButton(a = {}) {
   const { icon, span } = buttonInside(a, 'a ghost button');
+  const own = [GHOST_BUTTON, a.ribbon && `${GHOST_BUTTON}-ribbon`, a.letter && `${GHOST_BUTTON}-letter`].filter(Boolean).join(' ');
   if (a.menu) {
     if (!a['aria-controls'] || !span) throw new Error('a menu button needs its text and aria-controls');
     return `<button class="${classes(`${GHOST_BUTTON} ${GHOST_BUTTON}-menu`, a.class)}" type="button"${attributes({ ...a, 'aria-haspopup': 'true', 'aria-expanded': 'false' })}${flags(a)}>${span}${icon}</button>`;
   }
-  return `<button class="${classes(GHOST_BUTTON, a.class)}" type="button"${attributes(a)}${flags(a)}>${icon}${span}</button>`;
+  return `<button class="${classes(own, a.class)}" type="button"${attributes(a)}${flags(a)}>${icon}${span}</button>`;
 }
 
 // The theme and numerals buttons, in the order of every i360 page (drawn by drawSettingsButtons).
@@ -219,7 +222,7 @@ function resultRow(a = {}) {
 //   toolbarMenu   A toolbar's ⋮ menu
 //   rows          A list of rows, a line between each (the science accordions)
 const BOXES = Object.freeze({
-  card: { cls: 'i360-card', tags: ['section', 'article', 'div'] },
+  card: { cls: 'i360-card', tags: ['section', 'article', 'div'], variants: ['page'] },
   inset: { cls: 'i360-inset', tags: ['div'] },
   popup: { cls: 'i360-popup', tags: ['div', 'span'] },
   banner: { cls: 'i360-banner', tags: ['div', 'button'], role: 'status' },

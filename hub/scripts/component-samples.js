@@ -31,6 +31,8 @@ const SAMPLES = Object.freeze({
   ghostButton: [
     { name: 'أيقونة', args: { icon: icon('zoomIn'), label: 'تكبير' }, display: inBar },
     { name: 'مفعّل', args: { icon: icon('bookmark'), label: 'علامة', 'aria-pressed': 'true' }, display: inBar },
+    { name: 'علامة مفعّلة بلون الشريط', args: { icon: icon('bookmark'), label: 'علامة', ribbon: true, 'aria-pressed': 'true' }, display: inBar },
+    { name: 'حروف يرسمها النص', args: { label: 'تكبير النص', letter: true, drawn: true }, display: (html) => inBar(html.replace('></button>', '>أ<small>+</small></button>')) },
     { name: 'معطّل', args: { icon: icon('zoomOut'), label: 'تصغير', disabled: true }, display: inBar },
     { name: 'أيقونة ونص', args: { icon: icon('openFile'), text: 'فتح ملف' }, display: inBar },
     { name: 'يفتح قائمة', args: { menu: true, icon: icon('dropdown'), 'text-id': 'cat-lang-short', 'aria-controls': 'cat-lang-list', label: 'اللغة' },

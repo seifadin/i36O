@@ -1,7 +1,7 @@
 // The Reader: from book text to pages — Markdown rendering (src/book-format.js), the integrity
 // check, footnotes, text maps, building the pages in slices, and rendering a book.
-import { el, setLabel, setProgress } from '../page-chrome.js';
-import { CLASS } from '../components.js';
+import { el, fromMarkup, setLabel, setProgress, setSheet } from '../page-chrome.js';
+import { box } from '../components.js';
 import { wait } from '../net.js';
 import * as BookFormat from '../book-format.js';
 import * as marked from 'marked';
@@ -289,9 +289,9 @@ function enhanceBody(root) {
 }
 
 // An empty page, sized like a printed sheet until fillSheet() gives it its text.
-// Its page number shows until its text arrives. Its look is a card's (box('card')).
+// Its page number shows until its text arrives. Its look is a book page's card (box('card', 'page')).
 function sheetShell(idx) {
-  const sheet = el('article', `page-sheet ${CLASS.card}`);
+  const sheet = fromMarkup(box('card', { tag: 'article', variant: 'page', class: 'page-sheet' }));
   sheet.id = `page-${idx}`;
   sheet.dataset.idx = String(idx);
   sheet.dir = state.dir;
@@ -412,7 +412,7 @@ function sheetAtTop() { return sheetEndingBelow(viewerContainer.getBoundingClien
 function sheetAtBottom() { return sheetStartingAbove(viewerContainer.getBoundingClientRect().bottom); }
 
 /* Pages near the screen — on it and about one screen's height above and below, measured —
-   carry .near (content-visibility: auto); all others stay hidden, which the browser neither
+   are marked near (setSheet; content-visibility: auto); all others stay hidden, which the browser neither
    draws nor watches. Updated at most once a frame: on scroll, resize, a jump and while building. */
 let nearFrom = 0, nearTo = -1;
 const queueNear = oncePerFrame(() => updateNear());
@@ -421,8 +421,8 @@ function updateNear() {
   if (!sheets.length) { nearFrom = 0; nearTo = -1; return; }
   const v = viewerContainer.getBoundingClientRect();
   const from = sheetEndingBelow(v.top - v.height), to = sheetStartingAbove(v.bottom + v.height);
-  for (let i = nearFrom; i <= nearTo; i++) if ((i < from || i > to) && sheets[i]) sheets[i].classList.remove('near');
-  for (let i = from; i <= to; i++) sheets[i].classList.add('near');
+  for (let i = nearFrom; i <= nearTo; i++) if ((i < from || i > to) && sheets[i]) setSheet(sheets[i], { near: false });
+  for (let i = from; i <= to; i++) setSheet(sheets[i], { near: true });
   nearFrom = from; nearTo = to;
 }
 

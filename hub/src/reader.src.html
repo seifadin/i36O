@@ -22,7 +22,6 @@
       --page-w: var(--i360-content-width);   /* set from JS: min(--page-max, available width), in px */
       --page-max: var(--i360-content-width);   /* widest page: about an A4 sheet at the reader's own font size */
       --page-min: 15rem;            /* narrowest page */
-      --text-scale: 1;              /* text size, separate from zoom */
       --container-gap: var(--safe-gap);   /* the shared gap (page-chrome.css), also between pages */
     }
 
@@ -43,22 +42,13 @@
     /* The bar and everything in it: src/page-chrome.css. Here: its place among the Reader's layers,
        and its own content — the page arrows and number, the connection icon, «فتح ملف». */
     .toolbar { z-index: var(--i360-layer-bar); }
-    /* The page arrows: no padding of their own (the page number box has it); they keep their places
-       whatever the language: in an RTL book the left one is "next". */
-    #group-nav { direction: ltr; }
-    .tb-main > #group-nav { padding: 0; }
     /* The line before copy link, while the page actions are on the bar. */
     .tb-main > .divider { margin: 0; }
     .toolbar.acts-folded .tb-main > .divider { display: none; }
     .tb-end > .tb-title { max-width: 14rem; flex-shrink: 0; }
 
     /* Icons: Lucide (lucide.dev, ISC licence), drawn inline; checked by scripts/icons.js. Their
-       drawing style and sizes (.icon): src/page-chrome.css. The bookmark's when on: */
-    #btn-bookmark[aria-pressed="true"] svg { fill: var(--i360-ribbon); stroke: var(--i360-ribbon); }
-    #btn-bookmark[aria-pressed="true"] { background-color: transparent; }
-
-    .text-size-btn { font-weight: 700; font-family: var(--i360-font); gap: 0; }
-    .text-size-btn small { font-size: 0.75em; font-weight: 700; }
+       drawing style and sizes (.icon): src/page-chrome.css. */
 
     .page-counter {
       display: flex;
@@ -70,7 +60,7 @@
       white-space: nowrap;
     }
     /* Their look and size: .i360-field in a bar (src/page-chrome.css); here, their widths. */
-    .page-input { width: 3.4rem; text-align: center; }
+    .page-input { width: 3.4rem; }
     .vol-select { max-width: 5.5rem; }
 
     /* Connection: green online (the theme's Quran green, in every theme), red offline (live). Its words show only inside the ⋮ menu. */
@@ -140,41 +130,15 @@
       margin-inline: auto;
     }
 
-    .page-sheet {   /* its look: .i360-card (a page is a card) */
-      color: var(--i360-text);
+    .page-sheet {   /* its look and states: .i360-card-page (box('card', { variant: 'page' }), setSheet) */
       width: 100%;
-      min-height: calc(var(--page-w) * 1.4142);
-      padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1rem, 2vw, 1.5rem);
-      position: relative;
-      overflow-wrap: break-word;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      font-size: calc(var(--i360-text-size) * var(--text-scale));
-      /* Far pages are skipped and not watched (hidden); pages near the screen are watched by the
-         browser and drawn as they come into view (auto). Chrome watches every 'auto' page on every
-         frame something changes, which on a 3,000-page book took a third of each frame (updateNear). */
-      content-visibility: hidden;
-      contain-intrinsic-size: auto var(--page-w) calc(var(--page-w) * 1.4142);
     }
-    .page-sheet.near { content-visibility: auto; }
-    /* Bookmark ribbon at the page's top corner */
-    .page-sheet.bookmarked::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      inset-inline-end: var(--i360-space-md);
-      width: 0.9rem;
-      height: 1.6rem;
-      background: var(--i360-ribbon);
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
-    }
-
     .page-content { flex: 1; display: flex; flex-direction: column; }
     .markdown-body { flex: 1; }
 
-    .page-sheet[dir="rtl"] { direction: rtl; font-family: var(--i360-font); }
-    .page-sheet[dir="ltr"] { direction: ltr; font-family: var(--i360-font); }
 
     .page-sheet h1, .page-sheet h2, .page-sheet h3, .page-sheet h4, .page-sheet h5, .page-sheet h6 {
       margin-top: 1.1em;
@@ -380,10 +344,8 @@
     /* Its close and remove buttons: ghost buttons (.i360-btn-ghost). */
     .panel-body { flex: 1; overflow-y: auto; padding: var(--i360-space-xs) 0; }
     .panel-list { list-style: none; }
-    .panel-item { padding: var(--i360-space-sm) var(--i360-space-md); }   /* its look: .i360-result (inline) */
     .bm-row { display: flex; align-items: center; }
     .bm-row .panel-item { flex: 1; }
-    .panel-empty { padding: var(--i360-space-md); }   /* its look: .i360-empty */
 
     /* ---------- Reading mode ---------- */
     /* The way out of reading mode: a floating button (.i360-fab), shown only while reading. */
@@ -410,8 +372,6 @@
       .toolbar, .search-popup, .missing-pages-banner, .side-panel, .exit-reading, .toast, .empty-state { display: none !important; }
       .viewer-container { overflow: visible; padding: 0; }
       .pages-wrapper { zoom: 1 !important; width: auto; }
-      .page-sheet, .page-sheet.near { box-shadow: none; break-after: page; content-visibility: visible; min-height: 0; background: #fff; color: #000; }
-      .page-sheet.bookmarked::before { display: none; }
     }
   </style>
 </head>
@@ -434,8 +394,8 @@
 
     <!--@@TOOLBAR_MAIN@@-->
       <!--@@TOOLBAR_GROUP id="group-text"@@-->
-        <!--@@GHOST_BUTTON id="btn-text-smaller" class="text-size-btn" dir="ltr" drawn@@-->
-        <!--@@GHOST_BUTTON id="btn-text-larger" class="text-size-btn" dir="ltr" drawn@@-->
+        <!--@@GHOST_BUTTON id="btn-text-smaller" dir="ltr" letter drawn@@-->
+        <!--@@GHOST_BUTTON id="btn-text-larger" dir="ltr" letter drawn@@-->
       <!--@@/TOOLBAR_GROUP@@-->
       <!--@@TOOLBAR_GROUP id="group-zoom"@@-->
         <!--@@GHOST_BUTTON id="btn-zoom-out" icon="zoomOut"@@-->
@@ -443,7 +403,7 @@
         <!--@@GHOST_BUTTON id="btn-fit-width" icon="fitWidth"@@-->
         <!--@@GHOST_BUTTON id="btn-fit-page" icon="fitPage"@@-->
       <!--@@/TOOLBAR_GROUP@@-->
-      <!--@@TOOLBAR_GROUP id="group-nav"@@-->
+      <!--@@TOOLBAR_GROUP id="group-nav" dir="ltr"@@-->
         <!--@@GHOST_BUTTON id="btn-nav-left" icon="pageLeft"@@-->
         <div class="page-counter">
           <!--@@FIELD kind="select" id="vol-select" class="vol-select" hidden@@-->
@@ -458,7 +418,7 @@
       <!--@@GHOST_BUTTON id="btn-copy-link" icon="copyLink" hidden@@-->
       <!--@@TOOLBAR_GROUP id="group-mark"@@-->
         <template data-slot="copy-link"></template>
-        <!--@@GHOST_BUTTON id="btn-bookmark" icon="bookmark" aria-pressed="false"@@-->
+        <!--@@GHOST_BUTTON id="btn-bookmark" icon="bookmark" ribbon aria-pressed="false"@@-->
       <!--@@/TOOLBAR_GROUP@@-->
       <!--@@TOOLBAR_GROUP id="group-acts"@@-->
         <!--@@GHOST_BUTTON id="btn-scan" icon="originalPage" hidden@@-->

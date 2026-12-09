@@ -86,7 +86,7 @@ function MinorButton({
     <div className="flex w-full items-center safe-sides [--safe-level:0]">
       <ListItem
         onClick={() => onTap(science)}
-        icon={science.ScienceMinorIcon ? <span className="text-brand-green"><DynamicIcon name={science.ScienceMinorIcon} /></span> : undefined}
+        icon={science.ScienceMinorIcon ? <DynamicIcon name={science.ScienceMinorIcon} /> : undefined}
         className={`flex-1 ${indent === 'nested' ? 'ms-[calc(var(--safe-gap)*3-var(--i360-space-sm,0.5rem))]' : 'ms-[calc(var(--safe-gap)*2-var(--i360-space-sm,0.5rem))]'}`}
       >
         {science.ScienceMinor_Ar}

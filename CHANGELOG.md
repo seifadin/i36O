@@ -10,6 +10,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Added
 
+- controls size themselves; one switch, tabs and native pickers; favourites as a menu (2026-12-09)
 - the qibla card notes where to change the city, and opens its search (2026-12-07)
 - qibla card by sun, shadow, stars and moon (no compass/GPS); sun-over-Kaaba events (2026-12-07)
 - verses in «القرآن» as «المصحف»; one expand/collapse button; 10-row list (2026-12-07)

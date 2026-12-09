@@ -704,8 +704,8 @@ const UI = {
     if (!next) next = 'Fajr';                                 // after Isha the next prayer is tomorrow's Fajr
     grid.replaceChildren(...CONFIG.P_KEYS.map((k, i) => {
       const isNext = k === next, m = /(\d{1,2}):(\d{2})/.exec(t[k] || '');
-      const box = isNext ? el('div', 'flex flex-col items-center p-sm transition-all next-prayer-highlight')
-        : fromMarkup(componentBox('inset', { class: 'flex flex-col items-center p-sm transition-all' }));
+      const box = isNext ? el('div', 'flex flex-col items-center p-md next-prayer-highlight')
+        : fromMarkup(componentBox('inset', { class: 'flex flex-col items-center' }));
       box.append(
         el('span', `text-sm font-bold ${isNext ? 'text-accent' : 'text-muted'}`, L.prayers[i]),
         el('span', `text-base font-bold mt-xs ${isNext ? 'text-accent' : 'text-muted'}`, m ? m[0] : '—'));
@@ -763,8 +763,8 @@ const UI = {
     const city = City.get(), hm = new Intl.DateTimeFormat('en-GB', { timeZone: city.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
     list.replaceChildren(...all.map(e => {
-      const row = e.isT ? el('div', 'flex justify-between items-center gap-md p-md transition-all border-2 border-event bg-event-bg rounded-lg')
-        : fromMarkup(componentBox('inset', { class: 'flex justify-between items-center gap-md p-md transition-all' }));
+      const row = e.isT ? el('div', 'flex justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg')
+        : fromMarkup(componentBox('inset', { class: 'flex justify-between items-center gap-md' }));
       const left = el('div', 'flex-1'), title = el('div', 'flex items-center gap-sm');
       title.append(el('span', 'text-base font-bold text-muted', e.kaaba ? L.kaabaEvent : L.events[e.id]));
       if (e.isT) title.append(el('span', 'bg-event text-page text-sm font-bold px-sm rounded-full', L.todayLabel));

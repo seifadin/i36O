@@ -94,6 +94,13 @@ export function setChipOn(chip, on) {
   chip.toggleAttribute('data-on', !!on);
 }
 
+// A book's page (box('card', { variant: 'page' })): `near` — near the screen, drawn as it comes into
+// view (far ones are skipped); `bookmarked` — its ribbon. Each left as it was when not given.
+export function setSheet(sheet, { near, bookmarked } = {}) {
+  if (near !== undefined) sheet.toggleAttribute('data-near', !!near);
+  if (bookmarked !== undefined) sheet.toggleAttribute('data-bookmarked', !!bookmarked);
+}
+
 // A list row that ticks (listItem's check in components.js): true, false or 'mixed'.
 export function setChecked(row, state) {
   row.setAttribute('aria-checked', state === 'mixed' ? 'mixed' : state ? 'true' : 'false');
