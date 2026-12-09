@@ -202,12 +202,13 @@ push_released_tags() {
   echo "  (The ${TAGS_TO_PUSH[*]#refs/tags/} tag(s) will be pushed once this push has finished.)"
 }
 
-# --- Hub tests (ARCHITECTURE.md §7): when hub/ changes (or the list is unknown), `npm test` in hub/ —
+# --- Hub tests (ARCHITECTURE.md §7): when hub/ changes, or one of the app's files its guards read
+# (src/, tailwind.config.ts, the root package.json / lock), or the list is unknown — `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
-# theme, Hijri, built pages parse). A failure stops the push. `npm ci` first if
-# hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
-if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -q '^hub/'; then
-  echo "→ hub/ changed — running the hub's tests..."
+# theme, Hijri, built pages parse, and the shared-look guards over the app). A failure stops the push.
+# `npm ci` first if hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
+if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(hub/|src/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
+  echo "→ hub/ or the app changed — running the hub's tests..."
   if [ ! -d hub/node_modules ] || printf '%s\n' "$CHANGED_FILES" | grep -qx 'hub/package-lock.json'; then
     echo "  Installing the hub's packages (cd hub && npm ci)..."
     if ! (cd hub && npm ci --no-audit --no-fund); then
@@ -231,11 +232,13 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -q '^hub/
   fi
 fi
 
-# --- App tests (ARCHITECTURE.md §7, §5): when src/, vite.config.ts, package*.json or tsconfig*.json
-# change (or the list is unknown), `npm test` (Vitest) — a failure stops the push. `npm ci`
+# --- App tests (ARCHITECTURE.md §7, §5): when src/, vite.config.ts, eslint.config.js, package*.json,
+# tsconfig*.json or the hub files the app imports (hub/src/, hub/theme/: the @i360/… names; hub/scripts/css.js:
+# its tests read the shared classes from it) change
+# (or the list is unknown), `npm run lint` then `npm test` (Vitest) — a failure stops the push. `npm ci`
 # first if package-lock.json changed or Vitest isn't installed.
-if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|vite\.config\.ts$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
-  echo "→ App code changed — running the app's tests..."
+if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|hub/(src|theme)/|hub/scripts/css\.js$|vite\.config\.ts$|eslint\.config\.js$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
+  echo "→ The app (or a hub file it imports) changed — running the app's tests..."
   if [ ! -x node_modules/.bin/vitest ] || printf '%s\n' "$CHANGED_FILES" | grep -qx 'package-lock.json'; then
     echo "  Installing the app's packages (npm ci)..."
     if ! npm ci --no-audit --no-fund; then
@@ -244,13 +247,15 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(sr
     fi
   fi
   APP_TEST_LOG=$(mktemp)
-  if npm test --silent >"$APP_TEST_LOG" 2>&1; then
-    echo "✓ App tests passed."
+  # ESLint first, as the hub's npm test does (its rules guard the shared look and the shared helpers);
+  # run here, not in package.json's test script, since a change there is native (the version question).
+  if { npm run lint --silent && npm test --silent; } >"$APP_TEST_LOG" 2>&1; then
+    echo "✓ App lint and tests passed."
     rm -f "$APP_TEST_LOG"
   else
     tail -40 "$APP_TEST_LOG"
-    echo "✗ App tests failed — push stopped: nothing was pushed, published or released."
-    echo "  Full output: $APP_TEST_LOG   (or: npm test)"
+    echo "✗ App lint or tests failed — push stopped: nothing was pushed, published or released."
+    echo "  Full output: $APP_TEST_LOG   (or: npm run lint && npm test)"
     exit 1
   fi
 fi

@@ -16,6 +16,27 @@ const COMPONENTS = Object.freeze(['i360-btn-ghost', 'i360-btn', 'i360-field', 'i
 
 const componentOf = (cls) => COMPONENTS.filter((c) => cls === c || cls.startsWith(`${c}-`)).sort((a, b) => b.length - a.length)[0] || null;
 
+// The builders' classes that aren't i360-…: the toolbar (its variants and density steps), its parts,
+// the divider, the announcer's.
+const BUILDER_CLASS = /^(toolbar(-[a-z]+)?|tb-[a-z]+|divider|sr-only)$/;
+
+// Every class of a stylesheet (src/page-chrome.css) that is a shared component's — its own, a part's or a
+// modifier's (sharedClasses, below, adds the ones only a builder writes).
+function componentClassesIn(css) {
+  const all = new Set([...stripComments(css).matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  return [...all].filter((c) => componentOf(c) || BUILDER_CLASS.test(c)).sort();
+}
+
+// The one list every guard reads: the shared stylesheet's component classes and the ones only a builder
+// writes (src/components.js, CLASS) — test/components.test.js, test/page-css.test.js, the app's
+// src/components/shared.test.ts.
+function sharedClasses(css, builderClasses) {
+  return [...new Set([...componentClassesIn(css), ...Object.values(builderClasses)])].sort();
+}
+
+// A pattern matching any of `classes` as a whole class name.
+const classPattern = (classes) => new RegExp(`(?<![\\w-])(${classes.join('|')})(?![\\w-])`);
+
 function stripComments(css) {
   return css.replace(/\/\*(?!!)[\s\S]*?\*\//g, '').replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trim();
 }
@@ -60,4 +81,4 @@ function pruneUnused(css, page) {
     .filter((p) => p.trim()).join('\n');
 }
 
-export { COMPONENTS, componentOf, stripComments, pruneUnused };
+export { COMPONENTS, componentOf, componentClassesIn, sharedClasses, classPattern, stripComments, pruneUnused };

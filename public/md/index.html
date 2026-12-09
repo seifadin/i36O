@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-pONYuvJbJyvTqvhzGImXs0CJ4hSvWDP2Aogbpu4cK4Y='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-+Kk8nUWmmK7o5tUdNhxlVvJPyqNdHvmnNN4Ov/oDFMo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -993,7 +993,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     <div class="tb-end">
       <button class="i360-btn-ghost" type="button" id="btn-search-toggle" aria-controls="search-popup" aria-expanded="false"><svg data-icon="search" data-lucide="search" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
       <button class="i360-btn-ghost" type="button" id="btn-panel" aria-controls="side-panel" aria-expanded="false"><svg data-icon="contents" data-lucide="table-of-contents" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5H3"></path><path d="M16 12H3"></path><path d="M16 19H3"></path><path d="M21 5h.01"></path><path d="M21 12h.01"></path><path d="M21 19h.01"></path></svg></button>
-      <h1 class="tb-title" id="tb-title"></h1>
+      <h1 class="tb-title" id="book-title"></h1>
       <button class="i360-btn-ghost" type="button" id="btn-close" hidden><svg data-icon="close" data-lucide="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
     </div>
 
@@ -1602,6 +1602,7 @@ ${body}`;
     }
     return `<button class="${classes(GHOST_BUTTON, a.class)}" type="button"${attributes(a)}${flags(a)}>${icon}${span}</button>`;
   }
+  var NUMERALS2 = "numerals-btn";
   var CLASS_CHIP_LABEL = "i360-chip-label";
   var FIELD_KINDS = Object.freeze({
     search: ' type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"',
@@ -1661,7 +1662,8 @@ ${body}`;
     title: TITLE,
     ghostButton: GHOST_BUTTON,
     toolbarEnd: BOXES.toolbarEnd.cls,
-    toolbarMenu: BOXES.toolbarMenu.cls
+    toolbarMenu: BOXES.toolbarMenu.cls,
+    numerals: NUMERALS2
   });
 
   // i360:icons
@@ -2228,7 +2230,7 @@ ${body}`;
   var toastEl = $("toast");
   var statusIcon = $("status-icon");
   var btnOpenFile = $("btn-open-file");
-  var tbTitle = $("tb-title");
+  var tbTitle = $("book-title");
   var progressEl = $("progress");
   var btnClose = $("btn-close");
   var fileInput = $("file-input");

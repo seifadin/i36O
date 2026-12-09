@@ -60,8 +60,9 @@ function ghostButton(a = {}) {
 }
 
 // The theme and numerals buttons, in the order of every i360 page (drawn by drawSettingsButtons).
+const NUMERALS = 'numerals-btn';
 function settingsButtons() {
-  return ghostButton({ id: 'btn-theme', drawn: true }) + ghostButton({ id: 'btn-numerals', class: 'numerals-btn', drawn: true });
+  return ghostButton({ id: 'btn-theme', drawn: true }) + ghostButton({ id: 'btn-numerals', class: NUMERALS, drawn: true });
 }
 
 // The page's name on its toolbar: its one heading. `html` is the page's own fixed markup (the CSE
@@ -363,7 +364,7 @@ function cardFooter(a = {}) {
 // element made in bulk (the Reader's page sheets, thousands in a big book, are cards) — never
 // written out by hand.
 const CLASS = Object.freeze({ banner: BOXES.banner.cls, card: BOXES.card.cls, progressIndeterminate: 'i360-progress-indeterminate', chipLabel: CLASS_CHIP_LABEL, title: TITLE, ghostButton: GHOST_BUTTON,
-  toolbarEnd: BOXES.toolbarEnd.cls, toolbarMenu: BOXES.toolbarMenu.cls });
+  toolbarEnd: BOXES.toolbarEnd.cls, toolbarMenu: BOXES.toolbarMenu.cls, numerals: NUMERALS });
 
 // BOXES and CARD_TONES are exported for the components' inventory and catalogue
 // (scripts/list-components.js, tools/catalogue/), which list every container and card colour.

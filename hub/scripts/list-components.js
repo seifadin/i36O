@@ -217,7 +217,7 @@ function problems() {
   return out;
 }
 
-export { inventory, problems, ROWS, OUT };
+export { inventory, problems, pageClasses, ROWS, PAGES, OUT };
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
   const text = inventory();

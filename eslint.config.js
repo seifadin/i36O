@@ -9,6 +9,13 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
+// What the app reaches only through a shared helper.
+const BY_HELPER = {
+  fetch: 'Use fetchJson / fetchWithTimeout from @i360/net (timeouts, retries).',
+  localStorage: 'Use @i360/storage (createStore).',
+  sessionStorage: 'Use @i360/storage (createStore).',
+}
+
 export default tseslint.config(
   { ignores: ['dist', 'hub', 'android', 'ios', 'public', 'node_modules'] },
   {
@@ -36,6 +43,17 @@ export default tseslint.config(
     },
   },
   { files: ['src/lib/icons.ts', 'src/lib/iconsLoader.ts'], rules: { 'no-restricted-imports': 'off' } },
+  // The network and the device's storage only through the hub's shared helpers, @i360/net and
+  // @i360/storage (ARCHITECTURE.md §8) — as a global or as window.… / globalThis.…. The tests stand in
+  // for them, so they may.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': ['error', ...Object.entries(BY_HELPER).map(([name, message]) => ({ name, message }))],
+      'no-restricted-properties': ['error', ...Object.entries(BY_HELPER).flatMap(([property, message]) => ['window', 'globalThis', 'self'].map((object) => ({ object, property, message })))],
+    },
+  },
   // The configs read by Vite and Capacitor, type-checked by tsconfig.node.json: the same promise rules.
   {
     files: ['vite.config.ts', 'capacitor.config.ts'],

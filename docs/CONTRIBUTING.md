@@ -10,7 +10,7 @@ Node at the version in `package.json`'s `engines`.
 npm ci                 # the app's packages
 npm run dev            # the app, locally
 npm test               # the app's tests (Vitest)
-npm run lint           # ESLint
+npm run lint           # ESLint (when it runs: ARCHITECTURE.md §7, Tests in the hook)
 npm run build          # type check + production build into dist/
 npm run lucide -- <v>  # Lucide's version, for the app and the hub together
 

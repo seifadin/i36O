@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as Hub from '@i360/components'
+import { sharedClasses, classPattern } from '../../hub/scripts/css.js'
+import ts from 'typescript'
 import { Announcer, Banner, Button, Disclosure, FieldBox, GhostButton, Popup, Rows, SearchField, Toast, Toolbar, ToolbarStart } from './shared'
 
 // The app's shared components (shared.tsx) against the hub builders (hub/src/components.js): the
@@ -60,14 +62,146 @@ describe('the app\'s shared components write the hub builders\' structure', () =
   })
 })
 
-describe('no app component writes a shared component\'s class itself', () => {
-  const COMPONENT_CLASS = /(?<![\w-])(toolbar|toolbar-menu|tb-(?:title|start|main|end|group)|sr-only|i360-(?:chip|field|field-input|btn|btn-ghost|list-item|card|inset|popup|banner|toast|status|empty|rows|disclosure(?:-[a-z0-9]+)?|result(?:-[a-z0-9]+)?|progress(?:-[a-z0-9]+)?|fab(?:-[a-z0-9-]+)?))(?![\w-])/
-  const dir = join(process.cwd(), 'src')
-  const files = (readdirSync(dir, { recursive: true }) as string[])
-    .filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx'))
-  it.each(files)('src/%s', (f) => {
-    const code = readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-    const found = [...code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2] ?? "").filter((s) => COMPONENT_CLASS.test(s))
-    expect(found).toEqual([])
+// The text of every string and template literal in an app file, read by TypeScript's own parser (JSX
+// attribute values included, JSX text and comments not): a regex can't tell a quote in a comment or a
+// template from a string's own, and a stray apostrophe once made it swallow half a file.
+function stringsOf(code: string, file: string): string[] {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const out: string[] = []
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) out.push(node.text)
+    else if (ts.isTemplateExpression(node)) out.push(node.head.text, ...node.templateSpans.map((span) => span.literal.text))
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return out
+}
+
+// Every app source file but the tests (src/…, relative).
+const ROOT = process.cwd()
+const SRC = join(ROOT, 'src')
+const APP_FILES = (readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !f.endsWith('.d.ts'))
+
+describe('no app file writes a shared component\'s class itself', () => {
+  // The one list of shared classes (hub/scripts/css.js): read from the shared stylesheet, plus the ones
+  // only a builder writes. Only shared.tsx, the builders' twins, writes them.
+  const classes = sharedClasses(readFileSync(join(ROOT, 'hub/src/page-chrome.css'), 'utf8'), Hub.CLASS)
+  const pattern = classPattern(classes)
+  // …or builds one from a template (`i360-btn-${kind}`)
+  const prefix = /(?<![\w-])(?:i360-[\w-]*|tb|toolbar)-$/
+  const handWritten = (code: string, file = 'x.tsx') => stringsOf(code, file).filter((s) => pattern.test(s) || prefix.test(s))
+  // What may stay, each with its reason (an entry no longer met fails too).
+  const OWN_CLASSES: Record<string, Record<string, string>> = {
+    'components/OSRow.tsx': { 'numerals-btn': 'the theme and numerals pair built by hand — pending: the SettingsButtons twin' },
+  }
+  it.each(APP_FILES.filter((f) => !f.endsWith('shared.tsx')))('src/%s', (f) => {
+    const allowed = Object.keys(OWN_CLASSES[f] ?? {})
+    const found = handWritten(readFileSync(join(SRC, f), 'utf8'), f)
+    expect(found.filter((s) => !allowed.includes(s))).toEqual([])
+    expect(allowed.filter((c) => !found.includes(c)), 'no longer written — remove from OWN_CLASSES').toEqual([])
+  })
+  it('lists exceptions only for app files that exist', () => {
+    expect(Object.keys(OWN_CLASSES).filter((f) => !APP_FILES.includes(f))).toEqual([])
+  })
+  it('sees every shared class (a planted one of each is caught)', () => {
+    expect(classes.length).toBeGreaterThanOrEqual(60)
+    for (const c of classes) expect(handWritten(`<div className="${c}" />`), c).toEqual([c])
+    expect(handWritten('<div className="i360-btnx flex" />')).toEqual([])
+    expect(handWritten('<div className={`i360-btn-${kind}`} />')).toEqual(['i360-btn-'])
+    expect(handWritten("// don't\nconst a = `${x} it's`; const b = <p>it's</p>; const c = <i className={`i360-chip ${d}`} />")).toEqual(['i360-chip '])
+  })
+})
+
+// Values by name only (ARCHITECTURE.md §8): no app file writes a fixed size or colour as a value — inside
+// any string (a style value, a prop) or as a number React turns into pixels (a style object's number).
+// Tailwind's own [...] classes are checked by hub/test/no-hardcoded.test.js, and a theme value's built-in
+// fallback, var(--i360-…, value), is allowed. What may stay, each with its reason; an unused entry fails too.
+const FIXED_VALUES: Record<string, Record<string, string>> = {
+  'components/OSRow.tsx': {
+    '2px': 'the switch knob\'s stops — pending: the shared switch will take them as theme values',
+    '10px': 'the 3-position switch knob\'s middle stop — pending: the shared switch',
+  },
+}
+// CSS properties React writes without a unit.
+const UNITLESS = new Set(['opacity', 'zIndex', 'flex', 'flexGrow', 'flexShrink', 'order', 'lineHeight', 'fontWeight', 'scale'])
+function fixedValues(code: string, file = 'x.tsx'): string[] {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const found: string[] = []
+  const FIXED = /(?<![\w.-])\d*\.?\d+(?:px|rem)\b|#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(/g
+  const text = (s: string) => s.replace(/var\(--i360-[a-z0-9-]+,\s*(?:[^()]|\([^()]*\))+\)/g, 'var()').replace(/[\w-]+-\[[^\]\s]*\]/g, '')
+  // A style object: inside style={…}, typed CSSProperties, or cast to it.
+  const isStyle = (node: ts.Node): boolean => {
+    for (let n: ts.Node | undefined = node.parent; n; n = n.parent) {
+      if (ts.isJsxAttribute(n)) return n.name.getText(source) === 'style'
+      if ((ts.isVariableDeclaration(n) || ts.isAsExpression(n)) && n.type?.getText(source).includes('CSSProperties')) return true
+      if (ts.isBlock(n) || ts.isSourceFile(n)) return false
+    }
+    return false
+  }
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) found.push(...(text(node.text).match(FIXED) ?? []))
+    else if (ts.isTemplateExpression(node)) for (const piece of [node.head.text, ...node.templateSpans.map((s) => s.literal.text)]) found.push(...(text(piece).match(FIXED) ?? []))
+    else if (ts.isPropertyAssignment(node) && ts.isNumericLiteral(node.initializer) && node.initializer.text !== '0' && isStyle(node)
+      && !UNITLESS.has(node.name.getText(source))) found.push(`${node.name.getText(source)}: ${node.initializer.text}`)
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return [...new Set(found.map((v) => v.replace(/\($/, '(')))]
+}
+describe('no app file writes a fixed size or colour', () => {
+  it.each(APP_FILES)('src/%s', (f) => {
+    const found = fixedValues(readFileSync(join(SRC, f), 'utf8'), f)
+    const allowed = FIXED_VALUES[f] ?? {}
+    expect(found.filter((v) => !(v in allowed)), 'use a theme value (--i360-…), or list it in FIXED_VALUES with why').toEqual([])
+    expect(Object.keys(allowed).filter((v) => !found.includes(v)), 'no longer used — remove from FIXED_VALUES').toEqual([])
+  })
+  it('lists exceptions only for app files that exist', () => {
+    expect(Object.keys(FIXED_VALUES).filter((f) => !APP_FILES.includes(f))).toEqual([])
+  })
+  it('sees a fixed value (planted), whole or inside a value, and a style number', () => {
+    expect(fixedValues("const s = { left: '2px', color: '#fff', top: '1.5rem', bg: 'rgba(0,0,0,.4)' }")).toEqual(['2px', '#fff', '1.5rem', 'rgba('])
+    expect(fixedValues("const s = { margin: '0 3px', border: '1px solid #000', w: 'calc(100% - 8px)', t: 'translateX(10px)' }")).toEqual(['3px', '1px', '#000', '8px', '10px'])
+    expect(fixedValues('const a = <div style={{ width: 12, opacity: 0.5, zIndex: 3, margin: 0 }} />; const b: CSSProperties = { top: 4 }')).toEqual(['width: 12', 'top: 4'])
+    expect(fixedValues("const s = { left: 'var(--i360-space-sm, 0.5rem)', w: '100%', n: '2', c: 'bottom-[calc(1px+2rem)]' }")).toEqual([])
+  })
+})
+
+// A control written outside shared.tsx (the builders' twins), with the few that may stay, each with its
+// reason (an entry no longer met fails too). Adding one is a decision, not a fix (ARCHITECTURE.md §8).
+const CONTROLS = new Set(['button', 'input', 'select', 'textarea', 'dialog', 'details', 'summary'])
+const OWN_CONTROLS: Record<string, Record<string, [number, string]>> = {
+  'components/ScienceGrid.tsx': { button: [2, 'the science row and the loading line — pending: the ListItem and StatusLine twins'] },
+  'components/OSRow.tsx': { button: [1, 'the 2- and 3-position switch — pending: the shared switch'] },
+}
+function ownControls(code: string, file = 'x.tsx'): Record<string, number> {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const found: Record<string, number> = {}
+  const add = (tag: string) => { if (CONTROLS.has(tag)) found[tag] = (found[tag] ?? 0) + 1 }
+  const visit = (node: ts.Node): void => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && ts.isIdentifier(node.tagName)) add(node.tagName.text)
+    // createElement('button') / h('button'), and document.createElement
+    if (ts.isCallExpression(node) && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
+      const callee = node.expression
+      const name = ts.isIdentifier(callee) ? callee.text : ts.isPropertyAccessExpression(callee) ? callee.name.text : ''
+      if (name === 'createElement' || name === 'h') add(node.arguments[0].text)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return found
+}
+describe('every app control comes from a shared component', () => {
+  it.each(APP_FILES.filter((f) => !f.endsWith('shared.tsx')))('src/%s', (f) => {
+    const allowed = Object.fromEntries(Object.entries(OWN_CONTROLS[f] ?? {}).map(([t, [n]]) => [t, n]))
+    expect(ownControls(readFileSync(join(SRC, f), 'utf8'), f), 'use the shared component (shared.tsx), or list it in OWN_CONTROLS with why').toEqual(allowed)
+  })
+  it('lists exceptions only for app files that exist', () => {
+    expect(Object.keys(OWN_CONTROLS).filter((f) => !APP_FILES.includes(f))).toEqual([])
+  })
+  it('sees a planted control of each kind', () => {
+    for (const t of CONTROLS) {
+      expect(ownControls(`const a = <${t} />; const b = <${t}>x</${t}>; const c = h('${t}'); document.createElement('${t}')`), t).toEqual({ [t]: 4 })
+    }
+    expect(ownControls('const a = <Button />; const b = <div role="button" />')).toEqual({})
   })
 })

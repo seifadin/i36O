@@ -7,6 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import * as C from '../src/components.js';
 import { writeComponents } from '../scripts/placeholders.js';
+import { sharedClasses, classPattern } from '../scripts/css.js';
+import { stringsOf } from './helpers.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -18,8 +20,20 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 // Markup outside the page's <style> and <script> (their text may name classes).
 const markup = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '');
 
-// Every shared component's own class: only its builder writes it.
-const COMPONENT_CLASS = /(?<![\w-])(toolbar-menu|tb-(?:title|start|main|end|group)|divider|sr-only|i360-(?:chip|field|btn|list-item(?:-[a-z0-9]+)?|card|inset|popup|banner|toast|status|empty|rows|disclosure(?:-[a-z0-9]+)?|result(?:-[a-z0-9]+)?|progress(?:-[a-z0-9]+)?|fab(?:-[a-z0-9-]+)?))(?![\w-])/;
+// Every shared component's class — its own, a part's, a modifier's: read from the shared stylesheet,
+// plus the ones only a builder writes (CLASS), one list for every guard (scripts/css.js, sharedClasses).
+// Only the builders write them; the page helpers (src/page-chrome.js) set the states listed below.
+const CLASSES = sharedClasses(read('src/page-chrome.css'), C.CLASS);
+const COMPONENT_CLASS = classPattern(CLASSES.filter((c) => c !== 'toolbar'));
+// The states a page helper sets on a built component: fittingToolbar's density steps.
+const HELPER_STATES = { 'page-chrome.js': ['toolbar-dense', 'toolbar-densest'] };
+// A template piece ending in a component class's start, as `i360-btn-${kind}` would be built.
+const CLASS_PREFIX = /(?<![\w-])(?:i360-[\w-]*|tb|toolbar)-$/;
+// The string literals of a script (helpers.js, stringsOf) that name a component class, but `allowed`,
+// or build one from a template.
+function handWritten(code, allowed = []) {
+  return stringsOf(code).filter((s) => CLASS_PREFIX.test(s) || [...s.matchAll(new RegExp(COMPONENT_CLASS.source, 'g'))].some((m) => !allowed.includes(m[1])));
+}
 // The bar itself, in a page's HTML (in a script, "toolbar" is also the Reader's id for it).
 const BAR_CLASS = /(?<![\w-])toolbar(?![\w-])/;
 
@@ -50,10 +64,20 @@ test('components: no page script writes a shared component\'s class itself — i
   // day.tailwind.js names sr-only only to block Tailwind's own copy of it.
   const scripts = fs.readdirSync(SRC, { recursive: true }).filter((f) => f.endsWith('.js') && f !== 'components.js' && f !== 'day.tailwind.js');
   for (const rel of scripts) {
-    const code = fs.readFileSync(path.join(SRC, rel), 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    const literals = [...code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]).filter((s) => COMPONENT_CLASS.test(s));
-    assert.deepEqual(literals, [], `src/${rel}: writes a component class by hand`);
+    const code = fs.readFileSync(path.join(SRC, rel), 'utf8');
+    assert.deepEqual(handWritten(code, HELPER_STATES[rel]), [], `src/${rel}: writes a component class by hand`);
+    for (const state of HELPER_STATES[rel] || []) assert.ok(stringsOf(code).includes(state), `src/${rel}: no longer sets ${state} — remove it from HELPER_STATES`);
   }
+  assert.deepEqual(Object.keys(HELPER_STATES).filter((f) => !scripts.includes(f)), [], 'HELPER_STATES names a script that isn\'t there');
+});
+
+test('components: the class guard sees every shared class — a planted one of each kind is caught', () => {
+  assert.ok(CLASSES.length >= 60, `the shared classes are read from page-chrome.css (${CLASSES.length})`);
+  for (const c of CLASSES.filter((x) => x !== 'toolbar')) assert.deepEqual(handWritten(`el.className = '${c}';`), [c], c);
+  assert.deepEqual(handWritten("el.className = 'i360-btnx search-btn';"), [], 'a longer or a page\'s own name is not a component class');
+  assert.deepEqual(handWritten("// don't\nconst a = `<b>${x}</b>`; el.className = 'i360-chip'; /* it's */"), ['i360-chip'], 'a quote in a comment or a template doesn\'t hide one');
+  assert.deepEqual(handWritten("bar.classList.add('toolbar-dense');", HELPER_STATES['page-chrome.js']), [], 'a helper state, where it is allowed');
+  assert.deepEqual(handWritten('el.className = `i360-btn-${kind}`;'), ['i360-btn-'], 'a class built from a template');
 });
 
 test('components: every built page\'s toolbar buttons, titles and dividers have the builders\' structure', () => {
@@ -232,14 +256,43 @@ test('components: an icon named by data (the sciences\') is drawn from Lucide\'s
   assert.equal(C.dataIcon('x', null), '');
 });
 
-test('components: every row that opens and closes is a disclosure — no page or page script writes <details> or <summary> itself', () => {
-  const OWN = /<(details|summary)\b|\b(?:el|createElement)\(\s*['"](details|summary)['"]|\btag:\s*['"]details['"]/;
+// A control written outside the builders — in a page's markup or a page script's text — with the few
+// that may stay, each with its reason (an entry no longer met fails too). Adding one is a decision,
+// not a fix (ARCHITECTURE.md §8, Components and icons).
+const CONTROL = 'button|input|select|textarea|dialog|details|summary';
+const OWN_CONTROLS = {
+  'day.src.html': { input: [1, 'the converter\'s native date picker: hidden, opened by its builder button'] },
+  'reader.src.html': {
+    input: [1, 'the file picker: hidden, opened by «فتح ملف»'],
+    button: [2, 'the side panel\'s two tabs: one page\'s own piece, promoted to a builder when a second page needs tabs']
+  }
+};
+function ownControls(file, text) {
+  const tags = [];
+  if (file.endsWith('.html')) for (const m of markup(text).replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);
+  else {
+    for (const s of stringsOf(text)) for (const m of s.matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);
+    for (const m of text.matchAll(new RegExp(`\\b(?:el|createElement)\\(\\s*['"](${CONTROL})['"]|\\btag:\\s*['"](${CONTROL})['"]`, 'g'))) tags.push(m[1] || m[2]);
+  }
+  return tags.reduce((n, t) => ({ ...n, [t]: (n[t] || 0) + 1 }), {});
+}
+
+test('components: every control comes from its builder — no page or page script writes a button, field, dialog or disclosure itself', () => {
   const files = fs.readdirSync(SRC, { recursive: true }).filter((f) => /\.(html|js)$/.test(f) && f !== 'components.js');
   for (const f of files) {
-    const text = fs.readFileSync(path.join(SRC, f), 'utf8');
-    assert.doesNotMatch(f.endsWith('.html') ? markup(text) : text, OWN, `${f}: use disclosure() / <!--@@DISCLOSURE@@-->`);
+    const found = ownControls(f, fs.readFileSync(path.join(SRC, f), 'utf8'));
+    const allowed = Object.fromEntries(Object.entries(OWN_CONTROLS[f] || {}).map(([t, [n]]) => [t, n]));
+    assert.deepEqual(found, allowed, `${f}: use the builders (button(), field(), disclosure()… or their placeholders), or list it in OWN_CONTROLS with why`);
   }
+  assert.deepEqual(Object.keys(OWN_CONTROLS).filter((f) => !files.includes(f)), [], 'OWN_CONTROLS names a file that isn\'t there');
   assert.throws(() => C.box('card', { tag: 'details' }), /not a details/);
+});
+
+test('components: the controls guard sees a planted control of each kind', () => {
+  for (const t of CONTROL.split('|')) {
+    assert.deepEqual(ownControls('x.html', `<p><${t} id="a"></p><!-- <${t}> --><!--@@BUTTON id="b"@@-->`), { [t]: 1 }, `${t} in markup`);
+    assert.deepEqual(ownControls('x.js', `// <${t}>\nconst h = \`<${t} class="x">\`; el('${t}');`), { [t]: 2 }, `${t} in a script`);
+  }
 });
 
 test('components: a result row — where it is and what it says, stacked (search results) or inline (contents, bookmarks)', () => {

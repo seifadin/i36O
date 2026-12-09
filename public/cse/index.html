@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-PmRgmcEZtz+p0UHOHeFWpiJ5Ut4wECV7ws6yYjccEoo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-bGwrr6CfnhSZvm0e+ig6lm8MRB86URcTD6n6sCOcEMo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>البحث في &#x2066;i360إ&#x2069;</title>
   <meta name="description" content="ابحث في نصوص الكتب والمقالات المرتبطة بالموسوعة الإسلامية i360إ، مرتبةً حسب العلوم الشرعية.">
@@ -1594,6 +1594,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     const span = words ? `<span${a["text-id"] ? ` id="${escapeAttr(a["text-id"])}"` : ""}>${escapeText(a.text ?? "")}</span>` : "";
     return { icon: a.icon || "", span, iconOnly: !!a.icon && !words };
   }
+  var NUMERALS2 = "numerals-btn";
   var CLASS_CHIP_LABEL = "i360-chip-label";
   var FIELD_KINDS = Object.freeze({
     search: ' type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"',
@@ -1696,7 +1697,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     title: TITLE,
     ghostButton: GHOST_BUTTON,
     toolbarEnd: BOXES.toolbarEnd.cls,
-    toolbarMenu: BOXES.toolbarMenu.cls
+    toolbarMenu: BOXES.toolbarMenu.cls,
+    numerals: NUMERALS2
   });
 
   // src/cse-view.js
