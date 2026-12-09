@@ -4,8 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as Hub from '@i360/components'
-import { sharedClasses, classPattern } from '../../hub/scripts/css.js'
+import { sharedClasses, classPattern, lookUtilities } from '../../hub/scripts/css.js'
 import ts from 'typescript'
+import { MERGED, SIZES, SHOWN } from '../../hub/test/pending.js'
 import { Announcer, Banner, Button, Disclosure, FieldBox, GhostButton, Popup, Rows, SearchField, Toast, Toolbar, ToolbarStart } from './shared'
 
 // The app's shared components (shared.tsx) against the hub builders (hub/src/components.js): the
@@ -204,4 +205,107 @@ describe('every app control comes from a shared component', () => {
     }
     expect(ownControls('const a = <Button />; const b = <div role="button" />')).toEqual({})
   })
+})
+
+// Tailwind looks an app file gives a shared component (an import from shared.tsx) in className or
+// headClassName — counted per utility (hub/scripts/css.js, lookUtilities). On a shared component a file
+// gives only placement. What may stay, each with its reason; a count no longer met fails too.
+const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {
+  'components/Dialog.tsx': { 'p-md': [1, `the dialog's padding — ${MERGED}`], 'text-right': [1, `the dialog's text alignment — ${MERGED}`] },
+  'components/ErrorBoundary.tsx': { 'transition-colors': [1, MERGED], 'border-brand-green': [1, `a green outlined button — ${MERGED}`], 'text-brand-green': [1, MERGED] },
+  'components/OSRow.tsx': {
+    'whitespace-nowrap': [1, `the bar's tooltip look — ${MERGED}`], 'px-sm': [1, MERGED], 'py-xs': [1, MERGED], 'text-base': [1, MERGED], 'text-brand-blue': [1, MERGED],
+    'transition-opacity': [1, `the tooltip's fade — ${SHOWN}`], 'group-hover:opacity-100': [1, SHOWN],
+    'opacity-100': [1, SHOWN], 'opacity-0': [1, SHOWN],
+    'bg-brand-highlight': [1, `the simulator's bar colour — ${MERGED}`],
+  },
+  'components/ScienceGrid.tsx': {
+    'text-center': [1, `the notice's text alignment — ${MERGED}`],
+    'text-list-lg': [1, `the science list's heading sizes — ${MERGED} (each level its size)`], 'text-list': [1, `the science list's heading sizes — ${MERGED}`],
+  },
+  'components/SearchBar.tsx': { 'px-sm': [1, SIZES], 'py-xs': [1, SIZES] },
+}
+// The classes an app file gives its shared components (imported from shared.tsx, by name or as a namespace)
+// in className or headClassName: every string in the value; a name is followed to a const string in the
+// same file. What it can't read — another variable, a call, a spread of props — comes back as `?…`.
+function classesGiven(code: string, file = 'x.tsx'): string[] {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const twins = new Set<string>()
+  const spaces = new Set<string>()
+  for (const st of source.statements) {
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !/(^|\/)shared$|^@i360\/components$/.test(st.moduleSpecifier.text)) continue
+    const bindings = st.importClause?.namedBindings
+    if (bindings && ts.isNamedImports(bindings)) bindings.elements.forEach((e) => twins.add(e.name.text))
+    if (bindings && ts.isNamespaceImport(bindings)) spaces.add(bindings.name.text)
+  }
+  const consts = new Map<string, ts.Expression>()
+  const findConsts = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isVariableDeclarationList(n.parent) && (n.parent.flags & ts.NodeFlags.Const)) consts.set(n.name.text, n.initializer)
+    ts.forEachChild(n, findConsts)
+  }
+  findConsts(source)
+  const isTwin = (tag: ts.JsxTagNameExpression) => (ts.isIdentifier(tag) && twins.has(tag.text))
+    || (ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression) && spaces.has(tag.expression.text))
+  const read = (n: ts.Node, seen = new Set<string>()): string[] => {
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return [n.text]
+    if (ts.isTemplateExpression(n)) return [n.head.text, ...n.templateSpans.flatMap((sp) => [...read(sp.expression, seen), sp.literal.text])]
+    if (ts.isJsxExpression(n) || ts.isParenthesizedExpression(n)) return n.expression ? read(n.expression, seen) : []
+    if (ts.isConditionalExpression(n)) return [...read(n.whenTrue, seen), ...read(n.whenFalse, seen)]
+    if (ts.isBinaryExpression(n)) return [...read(n.left, seen), ...read(n.right, seen)]
+    if (ts.isIdentifier(n)) {
+      if (n.text === 'undefined') return []
+      const init = consts.get(n.text)
+      return init && !seen.has(n.text) ? read(init, new Set([...seen, n.text])) : [`?${n.text}`]
+    }
+    if (n.kind === ts.SyntaxKind.NullKeyword || n.kind === ts.SyntaxKind.FalseKeyword) return []
+    if (ts.isAsExpression(n) || ts.isSatisfiesExpression(n)) return read(n.expression, seen)
+    if (ts.isObjectLiteralExpression(n)) return n.properties.flatMap((p) => (ts.isPropertyAssignment(p) ? read(p.initializer, seen) : [`?${ts.SyntaxKind[p.kind]}`]))
+    // A lookup in a const object (HEAD[level], SIZES.small): every string it holds.
+    if ((ts.isElementAccessExpression(n) || ts.isPropertyAccessExpression(n)) && ts.isIdentifier(n.expression) && consts.has(n.expression.text)) return read(n.expression, seen)
+    return [`?${ts.SyntaxKind[n.kind]}`]
+  }
+  const out: string[] = []
+  const visit = (node: ts.Node): void => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && isTwin(node.tagName)) {
+      for (const attr of node.attributes.properties) {
+        if (ts.isJsxSpreadAttribute(attr)) out.push('?spread')
+        else if (/^(className|headClassName)$/.test(attr.name.getText(source)) && attr.initializer) out.push(...read(attr.initializer))
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return out.flatMap((s) => (s.startsWith('?') ? [s] : s.split(/\s+/))).filter(Boolean)
+}
+const tailwindLooks = (code: string, file = 'x.tsx'): Record<string, number> =>
+  lookUtilities(classesGiven(code, file).filter((c) => !c.startsWith('?')).join(' ')).reduce<Record<string, number>>((n, u) => ({ ...n, [u]: (n[u] ?? 0) + 1 }), {})
+
+describe('an app file gives a shared component only placement utilities, no Tailwind looks', () => {
+  it.each(APP_FILES.filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx')))('src/%s', (f) => {
+    const allowed = Object.fromEntries(Object.entries(TAILWIND_LOOK[f] ?? {}).map(([u, [n]]) => [u, n]))
+    expect(tailwindLooks(readFileSync(join(SRC, f), 'utf8'), f), 'the look belongs in the component (shared.tsx / page-chrome.css), or list it in TAILWIND_LOOK with why').toEqual(allowed)
+  })
+  it('lists exceptions only for app files that exist', () => {
+    expect(Object.keys(TAILWIND_LOOK).filter((f) => !APP_FILES.includes(f))).toEqual([])
+  })
+  it.each(APP_FILES.filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx')))('src/%s gives its classes readably', (f) => {
+    expect(classesGiven(readFileSync(join(SRC, f), 'utf8'), f).filter((c) => c.startsWith('?')), 'give the class as a literal (or a const string in the file)').toEqual([])
+  })
+  it('reads a const, a ternary, a namespace import and a subfolder import; flags what it can\'t read', () => {
+    const code = "import * as S from '../shared'\nimport { Button } from './shared'\nconst P = 'p-md'\nconst a = <S.Popup className={P} />; const b = <Button className={on ? 'text-sm' : undefined} />;"
+      + " const c = <Button className={make()} />; const d = <Button {...props} />; const e = <Button className={other} />; const H = { 1: 'mt-md', 2: 'p-sm' } as const; const f = <Button className={H[x]} />"
+    expect(classesGiven(code)).toEqual(['p-md', 'text-sm', '?CallExpression', '?spread', '?other', 'mt-md', 'p-sm'])
+  })
+  it('sees a planted look on a twin, not on a plain element', () => {
+    const code = "import { Button, Popup } from '@/components/shared'\nconst a = <Button className={`mt-md p-md ${x ? 'text-sm' : ''}`} />; const b = <Popup className=\"w-full hover:bg-x\" />; const c = <div className=\"p-md\" />"
+    expect(tailwindLooks(code)).toEqual({ 'p-md': 1, 'text-sm': 1, 'hover:bg-x': 1 })
+  })
+})
+
+// No reason names a plan's labels (a sprint, a decision number, a person): the repo is public and the plans
+// are private (the hub's tests check theirs).
+it('every allow-list reason here says what replaces it, in public words', () => {
+  const reasons = stringsOf(readFileSync(join(SRC, 'components/shared.test.ts'), 'utf8'), 'shared.test.ts').filter((s) => /\bpending\b/.test(s))
+  expect(reasons.length).toBeGreaterThanOrEqual(5)
+  expect(reasons.filter((r) => /\b[Ss]print\b|\bD\d+\b|\bSeif\b|under review/.test(r))).toEqual([])
 })

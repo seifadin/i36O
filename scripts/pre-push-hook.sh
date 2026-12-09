@@ -233,11 +233,11 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(hu
 fi
 
 # --- App tests (ARCHITECTURE.md §7, §5): when src/, vite.config.ts, eslint.config.js, package*.json,
-# tsconfig*.json or the hub files the app imports (hub/src/, hub/theme/: the @i360/… names; hub/scripts/css.js:
-# its tests read the shared classes from it) change
+# tsconfig*.json or the hub files the app reads (hub/src/, hub/theme/: the @i360/… names; hub/scripts/css.js:
+# its tests' class lists; hub/eslint.config.js: its lint's helper rules) change
 # (or the list is unknown), `npm run lint` then `npm test` (Vitest) — a failure stops the push. `npm ci`
 # first if package-lock.json changed or Vitest isn't installed.
-if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|hub/(src|theme)/|hub/scripts/css\.js$|vite\.config\.ts$|eslint\.config\.js$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
+if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|hub/(src|theme)/|hub/scripts/css\.js$|hub/eslint\.config\.js$|vite\.config\.ts$|eslint\.config\.js$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
   echo "→ The app (or a hub file it imports) changed — running the app's tests..."
   if [ ! -x node_modules/.bin/vitest ] || printf '%s\n' "$CHANGED_FILES" | grep -qx 'package-lock.json'; then
     echo "  Installing the app's packages (npm ci)..."

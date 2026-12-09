@@ -256,15 +256,15 @@ test('components: an icon named by data (the sciences\') is drawn from Lucide\'s
   assert.equal(C.dataIcon('x', null), '');
 });
 
-// A control written outside the builders — in a page's markup or a page script's text — with the few
-// that may stay, each with its reason (an entry no longer met fails too). Adding one is a decision,
-// not a fix (ARCHITECTURE.md §8, Components and icons).
+// A control written outside the builders — in a page's markup or a page script's text — fails, but the
+// listed ones, each with its reason (an entry no longer met fails too). Adding one is a decision, not a
+// fix (ARCHITECTURE.md §8, Components and icons).
 const CONTROL = 'button|input|select|textarea|dialog|details|summary';
 const OWN_CONTROLS = {
-  'day.src.html': { input: [1, 'the converter\'s native date picker: hidden, opened by its builder button'] },
+  'day.src.html': { input: [1, 'the converter\'s hidden native date picker — pending: the nativePicker builder'] },
   'reader.src.html': {
-    input: [1, 'the file picker: hidden, opened by «فتح ملف»'],
-    button: [2, 'the side panel\'s two tabs: one page\'s own piece, promoted to a builder when a second page needs tabs']
+    input: [1, 'the hidden file picker — pending: the nativePicker builder'],
+    button: [2, 'the side panel\'s two tabs — pending: the tabs builder']
   }
 };
 function ownControls(file, text) {

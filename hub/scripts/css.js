@@ -34,6 +34,32 @@ function sharedClasses(css, builderClasses) {
   return [...new Set([...componentClassesIn(css), ...Object.values(builderClasses)])].sort();
 }
 
+// What a page may set on a shared component (ARCHITECTURE.md §8, the principle): where it sits and how
+// the page's own content sits inside it. Read by the page-CSS guard and by lookUtilities (an arbitrary
+// [property:value] utility), so both judge a property alike.
+const PLACEMENT_PROPERTY = /^(margin(-[a-z-]+)?|(min-|max-)?(width|height|inline-size|block-size)|position|inset(-[a-z-]+)?|top|right|bottom|left|z-index|display|order|flex(-grow|-shrink|-basis)?|(align|justify|place)-self|grid-(area|column|row)(-[a-z]+)?|box-sizing|visibility|pointer-events|transform|translate|gap|row-gap|column-gap|align-items|justify-content|place-items|place-content|flex-direction|flex-wrap|flex-flow|overflow(-[xy])?)$/;
+
+// Of the shared stylesheet's own custom properties (--toolbar-bg…, a component's settings), the placement
+// amounts a page may set.
+const PLACEMENT_VARS = Object.freeze(['--safe-level', '--fab-start', '--fab-end', '--toolbar-row-w']);
+
+// The Tailwind utilities among `classes` (a class string) that set a look — padding, text, colour,
+// gradients, borders, corners, shadow, filters, font and number styles, motion — not placement (transforms
+// are placement, as in the CSS guard). Variants (hover:, md:, has-[…]:) and `!` are looked through; an
+// arbitrary [property:value] is judged by its property. `own` (a Set) holds a page's own classes, which
+// aren't utilities. The guards read this one list of looks.
+const LOOK_UTILITY = /^-?(p[xytrblse]?|text|bg|from|via|to|border|divide|rounded|shadow|drop-shadow|font|leading|tracking|indent|opacity|ring|outline|fill|stroke|placeholder|caret|accent|decoration|underline|overline|line-through|no-underline|italic|not-italic|uppercase|lowercase|capitalize|normal-case|antialiased|subpixel-antialiased|ordinal|slashed-zero|(?:lining|oldstyle|proportional|tabular|diagonal|stacked)-(?:nums|fractions)|truncate|whitespace|break-(?:words|all|normal|keep)|line-clamp|blur|brightness|contrast|grayscale|invert|saturate|sepia|hue-rotate|backdrop|animate|transition|duration|delay|ease)(-|$)/;
+const NOT_LOOK = /^(border-(collapse|separate|spacing)|from-\[)/;
+function lookUtilities(classes, own = new Set()) {
+  return String(classes).split(/\s+/).filter((c) => {
+    if (!c || own.has(c)) return false;
+    const u = c.replace(/^(?:[^:[\]]+:|[\w-]*\[[^\]]*\]:)+/, '').replace(/^!|!$/g, '');
+    const arbitrary = /^\[(-?-?[a-z][a-z-]*):[^\]]+\]$/.exec(u);
+    if (arbitrary) return !(PLACEMENT_PROPERTY.test(arbitrary[1]) || PLACEMENT_VARS.includes(arbitrary[1]));
+    return LOOK_UTILITY.test(u) && !NOT_LOOK.test(u);
+  });
+}
+
 // A pattern matching any of `classes` as a whole class name.
 const classPattern = (classes) => new RegExp(`(?<![\\w-])(${classes.join('|')})(?![\\w-])`);
 
@@ -81,4 +107,4 @@ function pruneUnused(css, page) {
     .filter((p) => p.trim()).join('\n');
 }
 
-export { COMPONENTS, componentOf, componentClassesIn, sharedClasses, classPattern, stripComments, pruneUnused };
+export { COMPONENTS, componentOf, componentClassesIn, sharedClasses, classPattern, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, stripComments, pruneUnused };

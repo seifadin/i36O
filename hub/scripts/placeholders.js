@@ -104,4 +104,8 @@ function writeComponents(html, draw = svgFor) {
 // Every placeholder name, for the components' inventory (scripts/list-components.js).
 const PLACEHOLDER_NAMES = Object.freeze([...Object.keys(PAIRED), ...Object.keys(COMPONENTS)]);
 
-export { writeComponents, PLACEHOLDER_NAMES };
+// Every placeholder of a page source with its attributes ({ name, a }), read as the build reads them —
+// for the guards (test/page-css.test.js).
+const placeholdersIn = (text) => [...text.matchAll(PLACEHOLDER)].map((m) => ({ name: m[1], a: parse(m[2]) }));
+
+export { writeComponents, placeholdersIn, PLACEHOLDER_NAMES };

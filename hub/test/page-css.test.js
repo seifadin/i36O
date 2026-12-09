@@ -6,7 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as espree from 'espree';
 import * as C from '../src/components.js';
-import { COMPONENTS, componentOf, sharedClasses, pruneUnused, stripComments } from '../scripts/css.js';
+import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, pruneUnused, stripComments } from '../scripts/css.js';
+import { placeholdersIn } from '../scripts/placeholders.js';
+import { MERGED, SIZES, INSIDE, FADE } from './pending.js';
+import { stringsOf } from './helpers.js';
 
 const HUB = path.join(import.meta.dirname, '..');
 const BUILT = { reader: '../public/md/index.html', cse: '../public/cse/index.html', day: '../public/day/index.html', quran: 'quran/site/i360/index.html' };
@@ -77,28 +80,23 @@ test('built pages: no comments in their styles but the licence credits; every co
 // (ARCHITECTURE.md §8: "a page or component adds only placement … or a state class"); everything else
 // is the component's. What may stay, per page and selector, each with its reason; an entry no longer met
 // fails too. Adding one is a decision, not a fix.
-const PLACEMENT = /^(margin(-[a-z-]+)?|(min-|max-)?(width|height|inline-size|block-size)|position|inset(-[a-z-]+)?|top|right|bottom|left|z-index|display|order|flex(-grow|-shrink|-basis)?|(align|justify|place)-self|grid-(area|column|row)(-[a-z]+)?|box-sizing|visibility|pointer-events|transform|translate|gap|row-gap|column-gap|align-items|justify-content|place-items|place-content|flex-direction|flex-wrap|flex-flow|overflow(-[xy])?)$/;
 // A custom property the shared stylesheet reads is a component's setting (--toolbar-bg…): a page sets only
-// these placement amounts of it. A page's own custom properties are its own.
+// its placement amounts (scripts/css.js, PLACEMENT_VARS). A page's own custom properties are its own.
 const COMPONENT_VARS = new Set([...read('src/page-chrome.css').matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]).filter((v) => !v.startsWith('--i360-')));
-const PLACEMENT_VARS = new Set(['--safe-level', '--fab-start', '--fab-end', '--toolbar-row-w']);
-const placement = (prop) => (prop.startsWith('--') ? !COMPONENT_VARS.has(prop) || PLACEMENT_VARS.has(prop) : PLACEMENT.test(prop));
-const SIZES = 'pending: every control will size itself from its text';
-const FADE = 'pending: the toast component will fade by itself';
-const OPEN = 'under review';
+const placement = (prop) => (prop.startsWith('--') ? !COMPONENT_VARS.has(prop) || PLACEMENT_VARS.includes(prop) : PLACEMENT_PROPERTY.test(prop));
 const OWN_LOOK = {
-  cse: { '.search-input': ['padding', SIZES], '.search-btn': ['padding', SIZES], '.hit': ['padding', `a result row's own padding — ${OPEN}`] },
+  cse: { '.search-input': ['padding', SIZES], '.search-btn': ['padding', SIZES], '.hit': ['padding', `a result row's own padding — ${MERGED}`] },
   day: {
     '.conv-field .i360-field': ['padding line-height', SIZES], '.conv-pick .i360-btn': ['padding line-height', SIZES],
-    '.day-card': ['padding opacity transition', `the cards' own padding and fade-in — ${OPEN}`], '.day-card.is-shown': ['opacity', `the cards' fade-in — ${OPEN}`]
+    '.day-card': ['padding opacity transition', `the cards' own padding and fade-in — ${MERGED}`], '.day-card.is-shown': ['opacity', `the cards' fade-in — ${MERGED}`]
   },
   reader: {
-    '.text-size-btn': ['font-weight font-family', `the text-size buttons' bold «أ» — ${OPEN}`],
-    '.page-input': ['font-size text-align', `size: ${SIZES}; the page number centred — ${OPEN}`], '.vol-select': ['font-size padding', SIZES], '.search-input': ['padding', SIZES],
-    '.toast': ['opacity transition white-space', `fade: ${FADE}; one line — ${OPEN}`], '.toast.show': ['opacity', FADE],
-    '#group-nav': ['direction', `the page navigation's left-to-right order — ${OPEN}`], '.tb-main > #group-nav': ['padding', `a toolbar group without its padding — ${OPEN}`],
-    '#btn-bookmark[aria-pressed="true"]': ['background-color', `the bookmark button's own pressed look — ${OPEN}`],
-    '.panel-item': ['padding', `a result row's own padding — ${OPEN}`], '.panel-empty': ['padding', `the empty state's own padding — ${OPEN}`]
+    '.text-size-btn': ['font-weight font-family', `the text-size buttons' bold «أ» — ${MERGED}`],
+    '.page-input': ['font-size text-align', `size: ${SIZES}; the page number centred — ${MERGED}`], '.vol-select': ['font-size padding', SIZES], '.search-input': ['padding', SIZES],
+    '.toast': ['opacity transition white-space', `fade: ${FADE}; one line — ${MERGED}`], '.toast.show': ['opacity', FADE],
+    '#group-nav': ['direction', `the page navigation's left-to-right order — ${MERGED}`], '.tb-main > #group-nav': ['padding', `a toolbar group without its padding — ${MERGED}`],
+    '#btn-bookmark[aria-pressed="true"]': ['background-color', `the bookmark button's own pressed look — ${MERGED}`],
+    '.panel-item': ['padding', `a result row's own padding — ${MERGED}`], '.panel-empty': ['padding', `the empty state's own padding — ${MERGED}`]
   },
   quran: {}
 };
@@ -114,15 +112,42 @@ function onComponents(page) {
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')) : []) classOptions(fs.readFileSync(path.join(dir, f), 'utf8')).forEach((c) => targets.add(c));
   return targets;
 }
-// The classes a script gives in a { class: '…' } option (the builders'), read by ESLint's parser.
+// The classes a script gives a builder in its { class: … } or { 'head-class': … } option, read by ESLint's
+// parser: every string in the value (a ternary's, a template's pieces); a function's parameter is followed
+// to the strings its callers in the same file pass. A value it can't read (another variable, a call) is
+// returned as `?name`, which the guards fail: give the class as a literal.
+const CLASS_KEYS = new Set(['class', 'head-class']);
 function classOptions(code) {
+  const ast = espree.parse(code, { ecmaVersion: 'latest', sourceType: 'module' });
   const out = [];
-  const walk = (node) => {
-    if (!node || typeof node.type !== 'string') return;
-    if (node.type === 'Property' && (node.key.name === 'class' || node.key.value === 'class') && node.value.type === 'Literal' && typeof node.value.value === 'string') out.push(...node.value.value.split(/\s+/).filter(Boolean));
-    for (const v of Object.values(node)) (Array.isArray(v) ? v : [v]).forEach((x) => x && typeof x === 'object' && walk(x));
+  const children = (n) => Object.entries(n).filter(([k]) => k !== 'parent').flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter((x) => x && typeof x.type === 'string');
+  const link = (n, parent) => { n.parent = parent; children(n).forEach((c) => link(c, n)); };
+  link(ast, null);
+  const all = [];
+  const collect = (n) => { all.push(n); children(n).forEach(collect); };
+  collect(ast);
+  const strings = (n) => (n.type === 'Literal' ? (typeof n.value === 'string' ? [n.value] : [])
+    : n.type === 'TemplateLiteral' ? n.quasis.map((q) => q.value.cooked) : children(n).flatMap(strings));
+  // The strings a parameter receives: each call of its function, in this file, at its position.
+  const fromCallers = (id) => {
+    let fn = id.parent;
+    while (fn && !/Function/.test(fn.type)) fn = fn.parent;
+    const index = fn ? fn.params.findIndex((p) => p.type === 'Identifier' && p.name === id.name) : -1;
+    const name = fn && (fn.id?.name || (fn.parent?.type === 'VariableDeclarator' ? fn.parent.id.name : null));
+    if (index < 0 || !name) return null;
+    return all.filter((c) => c.type === 'CallExpression' && c.callee.type === 'Identifier' && c.callee.name === name && c.arguments[index]).flatMap((c) => strings(c.arguments[index]));
   };
-  walk(espree.parse(code, { ecmaVersion: 'latest', sourceType: 'module' }));
+  const read = (v) => {
+    if (v.type === 'Identifier') return v.name === 'undefined' ? [] : fromCallers(v) ?? [`?${v.name}`];
+    if (v.type === 'ConditionalExpression') return [...read(v.consequent), ...read(v.alternate)];
+    if (v.type === 'LogicalExpression') return [...read(v.left), ...read(v.right)];
+    if (v.type === 'Literal') return typeof v.value === 'string' ? [v.value] : [];
+    if (v.type === 'TemplateLiteral') return [...v.quasis.map((q) => q.value.cooked), ...v.expressions.flatMap(read)];
+    return [`?${v.type}`];
+  };
+  for (const n of all) {
+    if (n.type === 'Property' && CLASS_KEYS.has(n.key.name ?? n.key.value)) out.push(...read(n.value).flatMap((s) => (s.startsWith('?') ? [s] : s.split(/\s+/))).filter(Boolean));
+  }
   return out;
 }
 const ownLook = (page) => looksOn(stylesOf(read(`src/${page}.src.html`)), onComponents(page));
@@ -160,4 +185,125 @@ test('page CSS: the placement guard sees a planted look, on a component\'s class
   assert.deepEqual(looksOn('.i360-btn .label { color: red; } .my-btn { gap: 0; --safe-level: 1; --my-own: 2; }', targets), {}, 'inside the component, or placement only');
   assert.deepEqual(looksOn('.toolbar { --toolbar-bg: red; } #b1 { padding: 0; }', new Set(['toolbar', '#b1'])), { '.toolbar': '--toolbar-bg', '#b1': 'padding' }, 'a component\'s own setting; by its id');
   assert.deepEqual(classOptions("x(resultRow({ class: 'hit two', href: '#' })); y({ 'class': 'z' });"), ['hit', 'two', 'z'], 'a page class given to a builder');
+});
+
+// Tailwind looks a page gives a shared component — in its placeholder's class="…" or a builder's
+// { class: … } — counted per utility (scripts/css.js, lookUtilities); a page's own classes aren't
+// utilities. What may stay, each with its reason; a count no longer met fails too.
+const TAILWIND_LOOK = {
+  cse: {}, quran: {}, reader: {},
+  day: {
+    'p-md': [5, `the insets' padding — ${MERGED}`], 'p-sm': [1, `an inset's padding — ${MERGED}`], 'transition-all': [2, `the insets' reveal — ${MERGED}`],
+    'text-sm': [2, INSIDE], 'text-muted': [3, INSIDE], 'text-base': [2, `${INSIDE}; the disclosure heading's — ${MERGED}`], 'font-bold': [1, `the disclosure heading's — ${MERGED}`],
+    'px-md': [1, SIZES], 'py-sm': [1, SIZES]
+  }
+};
+// A page that builds with Tailwind (src/<page>.tailwind.js) also styles some utilities in its own rules
+// (Daily Reflection's .tracking-widest): there a look utility is never the page's own.
+const TAILWIND_PAGES = new Set(fs.readdirSync(path.join(HUB, 'src')).filter((f) => f.endsWith('.tailwind.js')).map((f) => f.replace('.tailwind.js', '')));
+// The look utilities a page source and its scripts give shared components, counted.
+function looksGiven(src, scripts, tailwind) {
+  let own = new Set([...stylesOf(src).matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  if (tailwind) own = new Set([...own].filter((c) => lookUtilities(c).length === 0));
+  const given = placeholdersIn(src).flatMap(({ a }) => [a.class, a['head-class']]).filter((c) => typeof c === 'string');
+  for (const code of scripts) given.push(classOptions(code).join(' '));
+  return given.flatMap((c) => lookUtilities(c, own)).reduce((n, u) => ({ ...n, [u]: (n[u] || 0) + 1 }), {});
+}
+function tailwindLooks(page) {
+  const dir = path.join(HUB, 'src', page);
+  const scripts = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')) : [];
+  return looksGiven(read(`src/${page}.src.html`), scripts, TAILWIND_PAGES.has(page));
+}
+
+test('page CSS: a page gives a shared component only placement utilities, no Tailwind looks', () => {
+  assert.deepEqual(Object.keys(TAILWIND_LOOK).sort(), Object.keys(BUILT).sort());
+  for (const page of Object.keys(BUILT)) {
+    const allowed = Object.fromEntries(Object.entries(TAILWIND_LOOK[page]).map(([u, [n]]) => [u, n]));
+    assert.deepEqual(tailwindLooks(page), allowed, `${page}: the look belongs in the component; give it only placement (m-, w-, flex, gap…), or list it in TAILWIND_LOOK with why`);
+  }
+});
+
+test('page CSS: every class a page script gives a builder is readable — a literal, or a parameter its callers fill with literals', () => {
+  const scripts = fs.readdirSync(path.join(HUB, 'src'), { recursive: true }).filter((f) => f.endsWith('.js') && f !== 'components.js');
+  for (const f of scripts) assert.deepEqual(classOptions(read(`src/${f}`)).filter((c) => c.startsWith('?')), [], `src/${f}: give the class as a literal`);
+});
+
+test('page CSS: the class reader follows a ternary, a template, a parameter to its callers, and a head class', () => {
+  const code = "function small(cls, t) { return button({ class: cls, text: t }); } small('a b', 1); small(x ? 'c' : '', 2);\n"
+    + "disclosure({ 'head-class': on ? 'd' : `e ${f}` }); listItem({ class: other }); box({ class: make() }); chip({ class: on ? 'g' : undefined });";
+  assert.deepEqual(classOptions(code), ['a', 'b', 'c', 'd', 'e', '?f', '?other', '?CallExpression', 'g']);
+});
+
+test('page CSS: the Tailwind guard reads every placeholder\'s class and head class, and the scripts\' options', () => {
+  const src = '<style>.own-x { a: 1 } .tracking-widest { b: 2 }</style><!--@@CARD class="mt-md p-md own-x"@@--><!--@@DISCLOSURE head-class="font-bold" class="text-sm" source-href="mailto:a@b"@@-->'
+    + '<!--@@CARD class="tracking-widest"@@-->';
+  assert.deepEqual(looksGiven(src, ["box('inset', { class: 'p-sm flex' });"], false), { 'p-md': 1, 'font-bold': 1, 'text-sm': 1, 'p-sm': 1 });
+  assert.deepEqual(looksGiven(src, [], true), { 'p-md': 1, 'font-bold': 1, 'text-sm': 1, 'tracking-widest': 1 }, 'on a Tailwind page a styled utility is still a look');
+});
+
+test('page CSS: the Tailwind guard sees a planted look, through variants, and not placement', () => {
+  assert.deepEqual(lookUtilities('flex mt-md w-full gap-sm items-center p-md hover:bg-x md:text-sm rounded-full own-text', new Set(['own-text'])), ['p-md', 'hover:bg-x', 'md:text-sm', 'rounded-full']);
+  assert.deepEqual(lookUtilities('!p-md hover:!p-md p-md! [padding:4px] [margin:4px] from-red-500 divide-y delay-100 line-through tabular-nums blur-sm placeholder-x'),
+    ['!p-md', 'hover:!p-md', 'p-md!', '[padding:4px]', 'from-red-500', 'divide-y', 'delay-100', 'line-through', 'tabular-nums', 'blur-sm', 'placeholder-x']);
+  assert.deepEqual(lookUtilities('border-collapse flex-wrap -translate-x-1/2 scale-95 overflow-hidden break-inside-avoid [--safe-level:2]'), [], 'placement, table layout and transforms');
+  assert.deepEqual(lookUtilities('[--toolbar-bg:red]'), ['[--toolbar-bg:red]'], 'a component\'s own setting');
+});
+
+// Shown or hidden is the HTML hidden attribute, never a class (ARCHITECTURE.md §8): a page class named
+// for showing or hiding fails, in the page's styles, its markup or a page script (classList, a builder's
+// { class: … }); an animated reveal uses the shared shown state. What may stay, per page, with its reason.
+const SHOWN_CLASS = /^is-|(?:^|-)(?:show|shown|visible|invisible|active|open|opened|closed|hidden|hide|expanded|collapsed)(?:-|$)/;
+const BY_ATTRIBUTE = 'pending: shown and hidden by the hidden attribute (an animated reveal: the shared shown state)';
+const BY_ARIA = 'pending: the list item\'s pressed state through its helper (setPressed, aria-pressed)';
+const SHOWN_CLASSES = {
+  cse: {}, quran: {},
+  day: { hidden: BY_ATTRIBUTE, 'is-shown': BY_ATTRIBUTE, 'active-btn': BY_ARIA },
+  reader: { visible: BY_ATTRIBUTE, active: BY_ATTRIBUTE, open: BY_ATTRIBUTE, show: BY_ATTRIBUTE }
+};
+// The class names a page writes — its styles, its markup, and its scripts: classList's arguments,
+// className = …, setAttribute('class', …), a builder's class option. A classList argument that isn't a
+// literal is returned as `?…` (give the class as a literal, so a guard can read it).
+function pageClassNames(html, scripts) {
+  const found = new Set([...stylesOf(html).matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  for (const m of html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '').matchAll(/\bclass="([^"]*)"/g)) m[1].split(/\s+/).forEach((c) => found.add(c));
+  for (const code of scripts) {
+    for (const m of code.matchAll(/classList\.(?:add|remove|toggle|contains|replace)\(\s*([^,)]*)/g)) {
+      const arg = m[1].trim();
+      if (/^(['"])[\w-]+\1$/.test(arg)) found.add(arg.slice(1, -1)); else if (arg) found.add(`?${arg}`);
+    }
+    for (const m of code.matchAll(/(?:\.className\s*=|setAttribute\(\s*['"]class['"]\s*,)\s*(['"`])([^'"`]*)\1/g)) m[2].split(/\s+/).forEach((c) => found.add(c));
+    classOptions(code).forEach((c) => found.add(c));
+  }
+  return found;
+}
+const shownClasses = (html, scripts) => [...pageClassNames(html, scripts)].filter((c) => SHOWN_CLASS.test(c)).sort();
+const computedClasses = (html, scripts) => [...pageClassNames(html, scripts)].filter((c) => c.startsWith('?')).sort();
+
+test('page CSS: no page shows or hides by a class — the hidden attribute does', () => {
+  assert.deepEqual(Object.keys(SHOWN_CLASSES).sort(), Object.keys(BUILT).sort());
+  for (const page of Object.keys(BUILT)) {
+    const dir = path.join(HUB, 'src', page);
+    const scripts = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')) : [];
+    assert.deepEqual(shownClasses(read(`src/${page}.src.html`), scripts), Object.keys(SHOWN_CLASSES[page]).sort(), `${page}: use the hidden attribute (or the shared shown state), or list it in SHOWN_CLASSES with why`);
+    assert.deepEqual(computedClasses(read(`src/${page}.src.html`), scripts), [], `${page}: give classList its class as a literal`);
+  }
+});
+
+test('page CSS: the shown-state guard sees a planted class in styles, markup and scripts', () => {
+  assert.deepEqual(shownClasses('<style>.panel.open { x: 1 } .menu-visible { y: 1 }</style><p class="a is-shown">',
+    ["el.classList.toggle('visible', on); x({ class: 'hidden mt-md' }); el.classList.add('opened'); el.classList.toggle('active-btn', on); el.className = 'b invisible'; el.setAttribute('class', 'expanded');"]),
+    ['active-btn', 'expanded', 'hidden', 'invisible', 'is-shown', 'menu-visible', 'open', 'opened', 'visible']);
+  assert.deepEqual(shownClasses('<p class="openable showcase reopen">', []), [], 'a state word inside a longer part is not one');
+  assert.deepEqual(computedClasses('', ["el.classList.toggle(C, on); el.classList.add(`is-${s}`); el.classList.add('ok');"]), ['?C', '?`is-${s}`']);
+});
+
+// No reason names a plan's labels (a sprint, a decision number, a person): the repo is public and the
+// plans are private. Every reason the hub's guards hold, read by the parser (the app checks its own).
+const PLAN_LABEL = /\b[Ss]print\b|\bD\d+\b|\bSeif\b|under review/;
+test('guards: every allow-list reason says what replaces it, in public words', () => {
+  const files = ['test/page-css.test.js', 'test/components.test.js', 'test/components-inventory.test.js', 'test/no-hardcoded.test.js', 'test/pending.js'];
+  const reasons = files.flatMap((f) => stringsOf(read(f)).filter((s) => /\bpending\b/.test(s)).map((s) => `${f}: ${s}`));
+  assert.ok(reasons.length >= 8, `the reasons are found (${reasons.length})`);
+  assert.deepEqual(reasons.filter((r) => PLAN_LABEL.test(r)), []);
+  assert.ok(PLAN_LABEL.test('after Sprint 2 (D3)'), 'the check sees a label');
 });
