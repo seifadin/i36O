@@ -23,9 +23,7 @@ test('components catalogue: every shared component is shown, in each of the thre
 
 // A piece one page builds is promoted to a builder when a second page needs it (ARCHITECTURE.md §8,
 // Components and icons): a page class defined by two pages or more fails, but those listed with why.
-const SHARED_OWN = {
-  'search-input': 'the CSE\'s and the Reader\'s search field — pending: one search-box size everywhere'
-};
+const SHARED_OWN = {};
 function sharedOwn(classesByPage) {
   const pagesOf = {};
   for (const [page, classes] of Object.entries(classesByPage)) for (const c of classes) (pagesOf[c] ||= []).push(page);

@@ -31,7 +31,7 @@ export default function Home() {
   // useState + useLayoutEffect: recomputing the size that fits on every mount is idempotent (a
   // remount after a window resize should recompute).
   const [headerStep, setHeaderStep] = useState<HeaderStep>(HEADER_STEPS[0])
-  // The chosen step's size, as drawn — the science list never goes bigger (--app-title-size).
+  // The chosen step's size, as drawn — the science list never goes bigger (--text-cap).
   const [titleSize, setTitleSize] = useState<string>()
   const measureRefs = useRef<(HTMLDivElement | null)[]>([])
   const headerRef = useRef<HTMLDivElement>(null)
@@ -68,7 +68,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="flex flex-col h-dvh bg-brand-ivory safe-edges" style={titleSize ? { '--app-title-size': titleSize } as CSSProperties : undefined}>
+    <div className="flex flex-col h-dvh bg-brand-ivory safe-edges" style={titleSize ? { '--text-cap': titleSize } as CSSProperties : undefined}>
       {/* Top and bottom safe-area padding here (safe-edges, page-chrome.css), not
           on the header/OSRow individually — one place; each full-width row
           clears the sides itself (safe-sides; OSRow's bar does its own). box-sizing:

@@ -12,7 +12,7 @@
 // longest start (i360-btn-ghost-menu → i360-btn-ghost, i360-btn-sm → i360-btn).
 const COMPONENTS = Object.freeze(['i360-btn-ghost', 'i360-btn', 'i360-field', 'i360-chip', 'i360-list-item', 'i360-progress',
   'i360-fab', 'i360-result', 'i360-popup', 'i360-toast', 'i360-status', 'i360-empty', 'i360-disclosure', 'i360-rows',
-  'i360-banner', 'i360-card', 'i360-inset']);
+  'i360-banner', 'i360-card', 'i360-inset', 'i360-switch', 'i360-picker', 'i360-tabs']);
 
 const componentOf = (cls) => COMPONENTS.filter((c) => cls === c || cls.startsWith(`${c}-`)).sort((a, b) => b.length - a.length)[0] || null;
 

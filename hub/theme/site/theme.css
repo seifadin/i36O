@@ -91,6 +91,8 @@
   --i360-space-md: 1rem;
   --i360-space-lg: 2rem;
   --i360-gap: clamp(0.75rem, 2vw, 1.5rem);
+  /* A control's shortest height outside a bar: a tap's (44 px, docs/adr/0075). */
+  --i360-tap-min: 2.75rem;
   --i360-cell-padding: 0.45em 0.7em;
   /* Shapes: corners (tiny marks · everything else · pills), lines (normal · emphasis · bars),
      shadows (bars · anything floating; pages and cards: --i360-page-shadow, per theme). */

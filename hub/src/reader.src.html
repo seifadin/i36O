@@ -69,13 +69,9 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    /* Their look: .i360-field (src/page-chrome.css). */
-    .page-input, .vol-select {
-      height: 1.75rem;
-      font-size: var(--i360-text-size-sm);
-    }
+    /* Their look and size: .i360-field in a bar (src/page-chrome.css); here, their widths. */
     .page-input { width: 3.4rem; text-align: center; }
-    .vol-select { padding: 0 var(--i360-space-xs); max-width: 5.5rem; }
+    .vol-select { max-width: 5.5rem; }
 
     /* Connection: green online (the theme's Quran green, in every theme), red offline (live). Its words show only inside the ⋮ menu. */
     .status-icon { display: flex; align-items: center; gap: var(--i360-space-sm); padding: 0 var(--i360-space-xs); color: var(--i360-quran); font-size: var(--i360-text-size-sm); }
@@ -104,7 +100,7 @@
     /* Position in the file, next to the printed page number (as Acrobat shows page labels) */
     .page-pos { color: var(--i360-muted); font-size: 0.8em; }
     .toolbar.nopos .page-pos { display: none; }
-    .toolbar-menu .vol-select { max-width: none; height: 2rem; }
+    .toolbar-menu .vol-select { max-width: none; }
 
     /* ---------- Notices banner ---------- */
     .missing-pages-banner {
@@ -338,7 +334,6 @@
     }
     .search-popup.active { display: flex; }
     .search-row { display: flex; align-items: center; gap: var(--i360-space-xs); }
-    .search-input { flex: 1; min-width: 0; padding: var(--i360-space-xs) var(--i360-space-md); }   /* its look: .i360-field */
     .search-count { font-size: var(--i360-text-size-sm); color: var(--i360-muted); min-width: 3.6rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
     /* The options: .i360-chip. */
     .search-results {
@@ -381,19 +376,7 @@
       padding: var(--i360-space-sm);
       border-bottom: var(--i360-line-width) solid var(--i360-border);
     }
-    .panel-tab {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--i360-muted);
-      font-family: inherit;
-      font-size: var(--i360-text-size-sm);
-      font-weight: 700;
-      padding: var(--i360-space-sm) var(--i360-space-xs);
-      border-radius: var(--i360-radius-lg);
-      cursor: pointer;
-    }
-    .panel-tab[aria-selected="true"] { background: var(--i360-active); color: var(--i360-heading); }
+    .panel-tabs { flex: 1; }   /* its look: .i360-tabs */
     /* Its close and remove buttons: ghost buttons (.i360-btn-ghost). */
     .panel-body { flex: 1; overflow-y: auto; padding: var(--i360-space-xs) 0; }
     .panel-list { list-style: none; }
@@ -421,7 +404,6 @@
     }
     .toast.show { opacity: 0.95; }
 
-    #file-input { display: none; }
 
     @media print {
       body { height: auto; overflow: visible; background: #fff; }
@@ -492,7 +474,7 @@
     <!--@@/TOOLBAR_END@@-->
 
     <!-- The ⋮ menu: what doesn't fit on the bar folds into its slots (fittingToolbar, src/page-chrome.js). -->
-    <!--@@TOOLBAR_MENU id="more-menu" hidden@@-->
+    <!--@@TOOLBAR_MENU id="more-menu" role="group" aria-labelledby="btn-more" hidden@@-->
       <template data-slot="volume"></template>
       <!--@@TOOLBAR_GROUP id="group-fold"@@--><template data-slot="fold-row"></template><!--@@/TOOLBAR_GROUP@@-->
       <template data-slot="zoom"></template>
@@ -512,7 +494,7 @@
   <!-- Search -->
   <!--@@POPUP id="search-popup" class="search-popup" role="search"@@-->
     <div class="search-row">
-      <!--@@FIELD_BOX class="search-input"@@--><!--@@FIELD kind="search" id="search-input" in-box@@--><!--@@/FIELD_BOX@@-->
+      <!--@@FIELD_BOX@@--><!--@@FIELD kind="search" id="search-input" in-box@@--><!--@@/FIELD_BOX@@-->
       <span class="search-count" id="search-count" aria-live="polite">0 of 0</span>
       <!--@@GHOST_BUTTON id="btn-search-prev" icon="resultPrevious"@@-->
       <!--@@GHOST_BUTTON id="btn-search-next" icon="resultNext"@@-->
@@ -528,9 +510,8 @@
 
   <!-- Contents and bookmarks -->
   <aside class="side-panel" id="side-panel" aria-hidden="true">
-    <div class="panel-head" role="tablist">
-      <button class="panel-tab" id="tab-contents" type="button" role="tab" aria-selected="true"></button>
-      <button class="panel-tab" id="tab-bookmarks" type="button" role="tab" aria-selected="false"></button>
+    <div class="panel-head">
+      <!--@@TABS ids="tab-contents tab-bookmarks" class="panel-tabs"@@-->
       <!--@@GHOST_BUTTON id="btn-panel-close" icon="close"@@-->
     </div>
     <div class="panel-body" id="panel-body"></div>
@@ -540,7 +521,7 @@
 
   <!--@@TOAST id="toast" class="toast"@@--><!--@@/TOAST@@-->
 
-  <input type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain">
+  <!--@@NATIVE_PICKER kind="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain"@@-->
 
   <main class="viewer-container safe-area safe-area-top-bar" id="viewer-container" tabindex="-1">
     <!--@@BANNER id="missing-pages-banner" class="missing-pages-banner"@@-->

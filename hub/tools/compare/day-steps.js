@@ -31,7 +31,14 @@ const state = () => {
     langOpen: !document.getElementById('lang-list').hidden, picker: !document.getElementById('city-picker').classList.contains('hidden'),
     cityResults: document.querySelectorAll('[data-target="city-results"] button').length,
     settings: ['btn-theme', 'btn-numerals'].map((id) => { const b = document.getElementById(id); return [b.querySelector('svg')?.dataset.lucide || b.textContent.trim(), b.title, b.getAttribute('aria-label')]; }),
-    madhab: [0, 1].map((i) => document.getElementById('school-' + i).getAttribute('aria-pressed') === 'true'),
+    // The madhab, read the same way from any version: two chips (#school-0/1, until 2026-12-09), the
+    // switch's track (#school, checked when Hanafi) or the switch's two sides (#school, a radio group).
+    madhab: (() => {
+      const sw = document.getElementById('school');
+      if (!sw) return [0, 1].map((i) => document.getElementById('school-' + i).getAttribute('aria-pressed') === 'true');
+      if (sw.getAttribute('role') === 'radiogroup') return [0, 1].map((i) => sw.querySelector(`[data-side="${i}"]`).getAttribute('aria-checked') === 'true');
+      return [false, true].map((on) => (sw.getAttribute('aria-checked') === 'true') === on);
+    })(),
     conv: {
       dir: document.getElementById('conv-dir')?.textContent.trim() || null, d: document.getElementById('conv-d').value, m: document.getElementById('conv-m').value, y: document.getElementById('conv-y').value,
       days: document.getElementById('conv-d').options.length - 1, alpha: text('conv-alpha'), iso: text('conv-iso'),
@@ -54,8 +61,14 @@ async function run(browser, v) {
     await step('language list open', () => p.click('#btn-lang'));
     await step('English', () => p.click('#lang-en'));
     await step('back to Arabic', async () => { await p.click('#btn-lang'); await p.click('#lang-ar'); });
-    await step('Hanafi', () => p.click('#school-1'));
-    await step('standard', () => p.click('#school-0'));
+    // Choose a madhab in either version: its chip, or a tap on the switch when it shows the other.
+    const school = async (n) => {
+      if (await p.$('#school[role="radiogroup"]')) await p.click(`#school [data-side="${n}"]`);
+      else if (await p.$('#school')) { if ((await p.getAttribute('#school', 'aria-checked') === 'true') !== (n === 1)) await p.click('#school'); }
+      else await p.click(`#school-${n}`);
+    };
+    await step('Hanafi', () => school(1));
+    await step('standard', () => school(0));
     // The converter: the year typed first (its change fires on leaving it; it decides whether
     // 29 February is offered), then the month and the day chosen.
     const convDate = async (d, m, y) => {

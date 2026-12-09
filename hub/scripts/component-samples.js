@@ -77,6 +77,7 @@ const SAMPLES = Object.freeze({
     { name: 'زر', args: { text: 'العربية' } },
     { name: 'محدّد', args: { text: 'English', 'aria-selected': 'true' } },
     { name: 'رابط', args: { text: 'صفحة الكتاب', href: '#' } },
+    { name: 'بأيقونة', args: { text: 'الفقه', icon: icon('search') } },
     { name: 'بعلامة', args: { text: 'القرآن', check: true, ticks: { off: icon('tickOff'), on: icon('tickOn'), mixed: icon('tickMixed') } } },
     { name: 'بعلامة جزئية', args: { text: 'الكل', check: 'mixed', ticks: { off: icon('tickOff'), on: icon('tickOn'), mixed: icon('tickMixed') } } },
     { name: 'بلا علامة', args: { text: 'الحديث', check: false, ticks: { off: icon('tickOff'), on: icon('tickOn'), mixed: icon('tickMixed') } } },
@@ -144,9 +145,17 @@ const SAMPLES = Object.freeze({
   statusLine: [
     { name: 'أثناء التحميل', args: { part: 'cat-status' }, display: (html) => inCard(status(html, 'جارٍ التحميل…')) },
     { name: 'بعد فشل', args: { part: 'cat-status' }, display: (html) => inCard(status(html, 'تعذّر التحميل', 'إعادة المحاولة')) },
+    { name: 'بأيقونة', args: { id: 'cat-loading', keep: true, icon: icon('loading'), text: 'جارٍ التحميل…' }, display: inCard },
   ],
   announcer: [{ name: 'مخفي — للقارئ الصوتي وحده', args: { id: 'cat-announce' }, display: (html) => inCard(`${html}<span class="text-sm">(لا يظهر على الشاشة)</span>`) }],
   emptyState: [{ name: 'لا شيء بعد', args: { text: 'لا علامات بعد' }, display: inCard }],
+  nativePicker: [{ name: 'تاريخ', args: { kind: 'date', id: 'cat-date' }, display: inCard }],
+  tabs: [{ name: 'تبويبان', args: { tabs: [{ id: 'cat-tab-a', text: 'المحتويات', selected: true }, { id: 'cat-tab-b', text: 'العلامات' }] }, display: inCard }],
+  toggleSwitch: [
+    { name: 'خياران، بكلمة على كل جانب', args: { states: 2, position: 1, label: 'المذهب', sides: [{ text: 'الجمهور' }, { text: 'الحنفي' }] }, display: inCard },
+    { name: 'خياران، المختار الأول', args: { states: 2, position: 0, label: 'المذهب', sides: [{ text: 'الجمهور' }, { text: 'الحنفي' }] }, display: inCard },
+    { name: 'ثلاثة، الأوسط', args: { states: 3, position: 1, label: 'المحاكاة', icon: icon('search') }, display: inCard }
+  ],
 });
 
 // The builder's own markup for one example (the inventory reads this).

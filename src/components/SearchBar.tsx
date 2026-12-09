@@ -222,7 +222,7 @@ export default function SearchBar() {
       <Announcer>{liveMessage}</Announcer>
 
       {/* Search input with SearchIcon (right) + Search-execute icon (left) */}
-      <FieldBox className="flex-1 min-w-0 px-sm py-xs gap-sm">
+      <FieldBox className="gap-sm">
         {/* SearchIcon — live 3-state indicator + one-shot override control.
             searchAuto: auto-detect, input doesn't match (resting/default,
             including empty input). Tapping while empty flashes invalid.

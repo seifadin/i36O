@@ -1,7 +1,7 @@
 // The Reader: the side panel (contents, bookmarks), reading mode, the toolbar's layout by
 // measurement, and keyboard shortcuts.
 import { oncePerFrame } from '../frame.js';
-import { el, fittingToolbar, fromMarkup, setLabel, setPressed, wireMenu } from '../page-chrome.js';
+import { el, fittingToolbar, fromMarkup, selectTab, setLabel, setPressed, wireMenu } from '../page-chrome.js';
 import { emptyState, ghostButton, resultRow } from '../components.js';
 import { READER_FOLD } from './fold.js';
 import { PANEL_COVERS, ZOOM_STEP } from './constants.js';
@@ -69,8 +69,7 @@ function pageSummary(idx) {
 
 function renderPanel() {
   const tr = t();
-  tabContents.setAttribute('aria-selected', state.panelTab === 'contents' ? 'true' : 'false');
-  tabBookmarks.setAttribute('aria-selected', state.panelTab === 'bookmarks' ? 'true' : 'false');
+  selectTab(state.panelTab === 'contents' ? tabContents : tabBookmarks);
   panelBody.textContent = '';
 
   if (state.sheets.length === 0) { panelBody.appendChild(emptyNote(tr.emptyHint)); return; }

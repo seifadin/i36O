@@ -15,7 +15,7 @@ a file = calls in that script or React uses in that app file.
 | `announcer` | A hidden announcer | `ANNOUNCER` | `.sr-only` | `Announcer` | quran page ×1; src/components/SearchBar.tsx ×1 |
 | `box('card')` | A box around a section | `CARD` | `.i360-card` | — | day page ×6 |
 | `box('inset')` | A box inside a section | `INSET` | `.i360-inset` | — | day page ×4; hub/src/day/main.js ×2 |
-| `box('popup')` | A pop-up: a list, a dialog or a tooltip | `POPUP` | `.i360-popup` | `Popup` | cse page ×1; day page ×1; reader page ×1; src/components/Dialog.tsx ×1; src/components/OSRow.tsx ×1 |
+| `box('popup')` | A pop-up: a list, a dialog or a tooltip | `POPUP` | `.i360-popup` | `Popup` | cse page ×1; day page ×1; reader page ×1; src/components/Dialog.tsx ×1; src/components/OSRow.tsx ×1; src/components/ScienceGrid.tsx ×1 |
 | `box('banner')` | A notice | `BANNER` | `.i360-banner` | `Banner` | reader page ×1; src/components/ScienceGrid.tsx ×1 |
 | `box('toast')` | A short message that comes and goes | `TOAST` | `.i360-toast` | `Toast` | reader page ×1; src/components/ScienceGrid.tsx ×1 |
 | `box('fieldBox')` | A field's look round a field and its buttons | `FIELD_BOX` | `.i360-field` `.i360-field-search` | `FieldBox` | cse page ×1; reader page ×1; src/components/SearchBar.tsx ×1 |
@@ -29,18 +29,21 @@ a file = calls in that script or React uses in that app file.
 | `button` | A button | `BUTTON` | `.i360-btn` | `Button` | cse page ×4; day page ×3; quran page ×1; reader page ×1; hub/src/cse/main.js ×1; src/components/Dialog.tsx ×2; src/components/ErrorBoundary.tsx ×2 |
 | `cardFooter` | A card's footer | `CARD_FOOTER` | — (Tailwind) | — | day page ×4 |
 | `cardHeader` | A card's header | `CARD_HEADER` | — (Tailwind) | — | day page ×6 |
-| `chip` | An option that is on or off | `CHIP` | `.i360-chip` | — | cse page ×3; day page ×2; reader page ×2 |
+| `chip` | An option that is on or off | `CHIP` | `.i360-chip` | — | cse page ×3; reader page ×2 |
 | `disclosure` | A disclosure | `DISCLOSURE` | `.i360-disclosure` `.i360-disclosure-1` | `Disclosure` | day page ×1; hub/src/cse/main.js ×1; src/components/ScienceGrid.tsx ×1 |
 | `divider` | A thin line between groups of toolbar buttons | `DIVIDER` | `.divider` | — | quran page ×1; reader page ×2 |
-| `emptyState` | A message where there is nothing to show | `EMPTY_STATE` | `.i360-empty` | — | reader page ×1; hub/src/reader/panel.js ×1 |
+| `emptyState` | A message where there is nothing to show | `EMPTY_STATE` | `.i360-empty` | `EmptyState` | reader page ×1; hub/src/reader/panel.js ×1; src/components/ScienceGrid.tsx ×2 |
 | `field` | A field | `FIELD` | `.i360-field` `.i360-field-search` | `SearchField` | cse page ×1; day page ×4; reader page ×3; src/components/SearchBar.tsx ×1 |
 | `floatingButton` | A floating button | `FLOATING_BUTTON` | `.i360-fab` `.i360-fab-top-end` | — | reader page ×1 |
-| `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×23; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×5; src/components/ScienceGrid.tsx ×2; src/components/SearchBar.tsx ×4 |
-| `listItem` | One row of a list | `LIST_ITEM` | `.i360-list-item` | — | cse page ×1; day page ×5; hub/src/cse/main.js ×1; hub/src/day/main.js ×1 |
+| `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×23; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×3; src/components/ScienceGrid.tsx ×2; src/components/SearchBar.tsx ×4 |
+| `listItem` | One row of a list | `LIST_ITEM` | `.i360-list-item` | `ListItem` | cse page ×1; day page ×5; hub/src/cse/main.js ×1; hub/src/day/main.js ×1; src/components/ScienceGrid.tsx ×1 |
+| `nativePicker` | A browser's own picker | `NATIVE_PICKER` | `.i360-picker` | — | day page ×1; reader page ×1 |
 | `progressRow` | A progress row | `PROGRESS_ROW` | `.i360-progress` | — | reader page ×1 |
 | `resultRow` | A result row | — | `.i360-list-item` `.i360-result` `.i360-result-stacked` | — | hub/src/cse/main.js ×2; hub/src/reader/panel.js ×1; hub/src/reader/search.js ×1 |
-| `settingsButtons` | The theme and numerals buttons | `SETTINGS_BUTTONS` | `.i360-btn-ghost` | — | cse page ×1; day page ×1; quran page ×1; reader page ×1 |
-| `statusLine` | A status line | `STATUS_LINE` | `.i360-status` | — | cse page ×1; day page ×3 |
+| `settingsButtons` | The theme and numerals buttons | `SETTINGS_BUTTONS` | `.i360-btn-ghost` | `SettingsButtons` | cse page ×1; day page ×1; quran page ×1; reader page ×1; src/components/OSRow.tsx ×1 |
+| `statusLine` | A status line | `STATUS_LINE` | `.i360-status` | `StatusLine` | cse page ×1; day page ×3; src/components/ScienceGrid.tsx ×2 |
+| `tabs` | Tabs | `TABS` | `.i360-tabs` | — | reader page ×1 |
+| `toggleSwitch` | A switch | `TOGGLE_SWITCH` | `.i360-switch` | `ToggleSwitch` | day page ×1; src/components/OSRow.tsx ×1 |
 | `toolbarTitle` | The page's name on its toolbar | `TOOLBAR_TITLE` | `.tb-title` | — | cse page ×1; day page ×1; quran page ×1; reader page ×1 |
 
 ## 2. The app's own components
@@ -58,7 +61,7 @@ React components in the app's `src/` outside the shared ones (file-local ones in
 | `Dialog` | `src/components/Dialog.tsx` | yes | `src/App.tsx`, `src/components/OSRow.tsx`, `src/components/ReportNotice.tsx`, `src/components/ScienceGrid.tsx` |
 | `BarTooltip` | `src/components/OSRow.tsx` | no | `src/components/OSRow.tsx` |
 | `DataSign` | `src/components/OSRow.tsx` | no | `src/components/OSRow.tsx` |
-| `ToggleItem` | `src/components/OSRow.tsx` | no | `src/components/OSRow.tsx` |
+| `SwitchItem` | `src/components/OSRow.tsx` | no | `src/components/OSRow.tsx` |
 | `OrnamentDivider` | `src/components/OrnamentDivider.tsx` | yes | `src/pages/Home.tsx` |
 | `ReportNotice` | `src/components/ReportNotice.tsx` | yes | `src/App.tsx`, `src/components/ReportNotice.tsx` |
 | `LoadFailureNotice` | `src/components/ReportNotice.tsx` | yes | `src/components/OSRow.tsx`, `src/components/ScienceGrid.tsx` |
@@ -80,7 +83,7 @@ builds by itself. (Daily Reflection's Tailwind utilities and classes added only 
 
 | Page | Own classes |
 |---|---|
-| cse | `.about` `.bar-btns` `.direct` `.file` `.group-foot` `.hit` `.inter-body` `.options` `.results-bar` `.sci-actions` `.sci-hint` `.sci-list` `.sci-rows` `.scroller` `.search-btn` `.search-form` `.search-input` `.sep` `.source` `.source-name` `.status` |
-| day | `.cards` `.cards-col` `.cards-wide` `.conv-error` `.conv-field` `.conv-field-month` `.conv-field-year` `.conv-fields` `.conv-native` `.conv-pick` `.day-card` `.events-grid` `.is-shown` `.lang-list` `.lang-wrap` `.layout-stable` `.next-prayer-highlight` `.page` `.qibla-arm` `.qibla-body` `.qibla-dial` `.qibla-hub` `.qibla-kaaba` `.qibla-mark` `.qibla-moon` `.qibla-needle` `.qibla-north` `.qibla-star` `.qibla-sun` `.qibla-text` `.quran-verse` `.tracking-widest` `.two-cols` |
+| cse | `.about` `.bar-btns` `.direct` `.file` `.group-foot` `.hit` `.inter-body` `.options` `.results-bar` `.sci-actions` `.sci-hint` `.sci-list` `.sci-rows` `.scroller` `.search-form` `.sep` `.source` `.source-name` `.status` |
+| day | `.cards` `.cards-col` `.cards-wide` `.conv-error` `.conv-field` `.conv-field-month` `.conv-field-year` `.conv-fields` `.conv-pick` `.day-card` `.events-grid` `.is-shown` `.lang-list` `.lang-wrap` `.layout-stable` `.next-prayer-highlight` `.page` `.qibla-arm` `.qibla-body` `.qibla-dial` `.qibla-hub` `.qibla-kaaba` `.qibla-mark` `.qibla-moon` `.qibla-needle` `.qibla-north` `.qibla-star` `.qibla-sun` `.qibla-text` `.quran-verse` `.tracking-widest` `.two-cols` |
 | quran | `.banner` `.tanzil` |
-| reader | `.acts-folded` `.bm-row` `.bookmarked` `.empty-state` `.exit-reading` `.figure-label` `.flash` `.fn-back` `.fn-note` `.fn-ref` `.folded` `.footnotes` `.footnotes-list` `.markdown-body` `.missing-pages-banner` `.missing-pages-text` `.near` `.no-head` `.no-total` `.nopos` `.notitle` `.offline` `.open` `.page-content` `.page-counter` `.page-input` `.page-number-footer` `.page-placeholder` `.page-pos` `.page-sheet` `.pages-wrapper` `.panel-body` `.panel-empty` `.panel-head` `.panel-item` `.panel-list` `.panel-tab` `.progress` `.quran` `.reading` `.res-more` `.search-count` `.search-input` `.search-popup` `.search-results` `.search-row` `.show` `.side-panel` `.status-icon` `.status-text` `.sublist` `.table-wrap` `.text-size-btn` `.toast` `.viewer-container` `.visible` `.vol-select` |
+| reader | `.acts-folded` `.bm-row` `.bookmarked` `.empty-state` `.exit-reading` `.figure-label` `.flash` `.fn-back` `.fn-note` `.fn-ref` `.folded` `.footnotes` `.footnotes-list` `.markdown-body` `.missing-pages-banner` `.missing-pages-text` `.near` `.no-head` `.no-total` `.nopos` `.notitle` `.offline` `.open` `.page-content` `.page-counter` `.page-input` `.page-number-footer` `.page-placeholder` `.page-pos` `.page-sheet` `.pages-wrapper` `.panel-body` `.panel-empty` `.panel-head` `.panel-item` `.panel-list` `.panel-tabs` `.progress` `.quran` `.reading` `.res-more` `.search-count` `.search-popup` `.search-results` `.search-row` `.show` `.side-panel` `.status-icon` `.status-text` `.sublist` `.table-wrap` `.text-size-btn` `.toast` `.viewer-container` `.visible` `.vol-select` |

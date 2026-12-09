@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState, CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ICON, THEME_ICON } from '@/lib/icons'
-import { Popup, Toolbar, GhostButton, ToolbarStart } from '@/components/shared'
+import { Popup, Toolbar, GhostButton, ToolbarStart, SettingsButtons, ToggleSwitch } from '@/components/shared'
 import type { Numerals, ThemeChoice } from '@i360/theme-loader'
 import { dayFirstToNumeric } from '@i360/dates'
 import { getOtaBuild } from '@/lib/feedbackReport'
@@ -8,6 +8,7 @@ import { i360Theme } from '@/lib/theme'
 import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
 import { useFavourites } from '@/store/favourites'
+import { useMenu } from '@/hooks/useMenu'
 import { detectOS, isDesktop, resolveEffectiveOS } from '@/hooks/usePlatform'
 import { useBriefly } from '@/hooks/useBriefly'
 import { AndroidIcon, AppleIcon, GoogleIcon, HuaweiIcon } from './BrandIcons'
@@ -95,98 +96,36 @@ function DataSign() {
   )
 }
 
-function ToggleItem({
-  active,
-  icon,
-  ariaLabel,
-  onToggle,
-  tooltipAlign = 'center',
-  triPosition,
-}: {
-  // active drives the binary switch's on/off color — meaningless (and
-  // unused) in tri mode, hence optional.
-  active?: boolean
-  icon: React.ReactNode
-  ariaLabel: string
-  onToggle: () => void
-  tooltipAlign?: 'center' | 'left'
-  // When defined, a THREE-position track (Google → Huawei → Apple; RTL: right, centre, left; each
-  // tap advances and wraps) in the same footprint as the binary switch beside it. The track stays
-  // green: a target is always selected (ARCHITECTURE.md §6). One component for both switches.
-  triPosition?: 0 | 1 | 2
+// One of the bar's switches (the shared ToggleSwitch) with its tooltip: the floating note shows on hover
+// (desktop pointer) or briefly after a tap (mobile has no real :hover, so the tap that switches also
+// shows what it switched to). Above the switch, as the bar sits at the bottom of the screen;
+// tooltipAlign='left' anchors it to the switch's left edge, extending inward — needed for the bar's
+// leftmost item, where a centred tooltip could pass the screen's edge and scroll the page sideways
+// (a real bug, found on a desktop browser). The tooltip names the choice made, for sighted users; the
+// switch carries the accessible name (ToggleSwitch: a two-way one the choice it makes, as «فتح المصادر»;
+// the three-way one the choice made).
+function SwitchItem({ states, position, label, tooltip, sides, sideNames, icon, onToggle, tooltipAlign = 'center' }: {
+  states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; icon?: React.ReactNode
+  onToggle: () => void; tooltipAlign?: 'center' | 'left'
 }) {
-  // Mobile has no real :hover — tapping already toggles the switch, so the
-  // same tap also briefly reveals the tooltip as confirmation of what was
-  // just switched to. Desktop keeps the existing pure-CSS hover, unaffected.
   const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
-
-  function handleToggle() {
-    onToggle()
-    flashTooltip(true)
-  }
-
-  // Knob stop for tri mode: track w-9 (36px), knob w-4 (16px), 2px inset →
-  // center stop = (36-16)/2 = 10px. transition-all animates the slide,
-  // same as the binary knob.
-  const knobStyle: CSSProperties =
-    triPosition === undefined
-      ? ({ [active ? 'left' : 'right']: '2px' } as CSSProperties)
-      : triPosition === 0 ? { right: '2px' }
-      : triPosition === 1 ? { left: '10px' }
-      : { left: '2px' }
-
-  // Toggle switch (rightmost within this item) + icon to its left
   return (
-    <div className="flex items-center gap-xs">
-      <button
-        type="button"
-        onClick={handleToggle}
-        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-          triPosition !== undefined || active ? 'bg-brand-green' : 'bg-brand-disabled'
-        }`}
-        aria-pressed={triPosition === undefined ? active : undefined}
-        // The label lives on the sibling icon, so the button needs its own accessible
-        // name — the same ariaLabel (ARCHITECTURE.md §6).
-        aria-label={ariaLabel}
-      >
-        <span
-          className="absolute top-0.5 h-4 w-4 rounded-full bg-brand-on-accent transition-all"
-          style={knobStyle}
-        />
-      </button>
-      {/* Icon + tooltip: the floating note shows on hover (desktop pointer)
-          OR briefly after a tap (mobile, via showTooltip). Positioned above
-          the icon since OSRow sits at the bottom of the screen — a tooltip
-          below would risk running off-screen. tooltipAlign='left' anchors
-          the tooltip's left edge to the icon (extending rightward, inward
-          from the screen edge) instead of the default symmetric centering —
-          needed for OS_WebToggle specifically, the bar's leftmost item,
-          where a centered tooltip's left half could extend past the
-          physical viewport edge and trigger horizontal scroll (real bug
-          found on a real desktop browser).
-          Both spans below are aria-hidden now that the switch button itself
-          carries the accessible name (aria-label above) — avoids a screen
-          reader hearing the same label announced two or three times in a
-          row. The tooltip specifically: opacity:0 (unlike display:none)
-          does NOT remove an element from the accessibility tree, so its
-          text was being exposed to screen readers regardless of visibility
-          — a second redundant-text source found on closer review, on top
-          of the icon span. Both are inherently sighted-user-only
-          interaction patterns (something that appears near where you just
-          looked or tapped) with zero benefit to a screen reader either way. */}
-      <span className="group relative flex items-center">
-        <span className="text-brand-blue" aria-hidden="true">
-          {icon}
-        </span>
-        <BarTooltip text={ariaLabel} show={showTooltip} align={tooltipAlign} />
-      </span>
-    </div>
+    <span className="group relative flex items-center">
+      <ToggleSwitch states={states} position={position} label={label} sides={sides} sideNames={sideNames} icon={icon} onToggle={() => { onToggle(); flashTooltip(true) }} />
+      <BarTooltip text={tooltip} show={showTooltip} align={tooltipAlign} />
+    </span>
   )
 }
 
 export default function OSRow() {
   const { state, setState } = useAppState()
-  const { setListOpen } = useFavourites()
+  const { setMenuHost, closeList } = useFavourites()
+  // The favourites menu (useMenu: the hub's wireMenu): ★ opens it above itself; the science grid fills
+  // its place (ScienceGrid.tsx), which stays drawn while hidden, so opening moves focus to its first row.
+  const starRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement | null>(null)
+  const menuPlace = useCallback((el: HTMLDivElement | null) => { menuRef.current = el; setMenuHost(el) }, [setMenuHost])
+  useMenu(starRef, menuRef, { closeRef: closeList })
   const { resource } = useDataCache()
   const [versionOpen, setVersionOpen] = useState(false)
   const { choice, numerals } = useSharedChoices()
@@ -223,9 +162,9 @@ export default function OSRow() {
   // unaffected by useWeb/simIOS. Desktop + !useWeb: simulated per the
   // cycle below ('android' or 'ios' via simIOS).
   const effectiveOS = resolveEffectiveOS(state.useWeb, state.simIOS)
-  const osIcon = state.useWeb
-    ? <ICON.web />
-    : effectiveOS === 'ios' ? <AppleIcon /> : <AndroidIcon />
+  // Its sides: the device's own system (as it would be without the web: real or simulated), then the web.
+  const appIos = resolveEffectiveOS(false, state.simIOS) === 'ios'
+  const appIcon = appIos ? <AppleIcon /> : <AndroidIcon />
   const osAriaLabel = state.useWeb ? T.web : effectiveOS === 'ios' ? T.apple : T.android
 
   // Middle slot, two distinct controls (never both):
@@ -234,7 +173,6 @@ export default function OSRow() {
   // nothing (exactly one store, no choice to make).
   const realOS = detectOS()
   const showBinaryServicesToggle = !state.useWeb && realOS === 'android'
-  const hmsIcon = state.useHMS ? <HuaweiIcon /> : <GoogleIcon />
   const hmsAriaLabel = state.useHMS ? T.huawei : T.google
 
   // Desktop simulator — a three-way cycle: Google → Huawei → Apple → … (the first tap does what
@@ -255,84 +193,87 @@ export default function OSRow() {
   }
 
   return (
-    <Toolbar variant="bottom" className={`justify-between${isSimulating ? ' bg-brand-highlight' : ''}`}>
+    // The bar, and the favourites menu's place just above it — outside the bar, so the menu's rows keep
+    // their own look, not the bar's buttons'; from the screen's start edge, so a long list or message
+    // keeps the screen's width and wraps inside it.
+    <div className="relative">
+      <Toolbar variant="bottom" className={`justify-between${isSimulating ? ' bg-brand-highlight' : ''}`}>
 
-      {/* Right group: VersionMenu — rightmost (first in HTML for RTL) — then
-          the shared theme's theme and numerals buttons, the order of every i360
-          page (ARCHITECTURE.md §6, §8). Both buttons'
-          labels show digits on purpose, so they're kept as written
-          (data-i360-digits="keep", lib/theme.ts). The bar and its buttons are
-          every i360 toolbar's (hub/src/page-chrome.css, imported by index.css):
-          height, widths, tap areas, colours, focus ring; the simulator keeps
-          its own highlight. */}
-      <ToolbarStart>
-        <GhostButton icon={<ICON.menu />} label={T.versionInfo} onClick={() => setVersionOpen(true)} />
-        <GhostButton icon={<ThemeIcon />} label={i360Theme.themeLabel(choice)} onClick={() => { i360Theme.cycle() }} />
-        <GhostButton className="numerals-btn" label={i360Theme.numeralsLabel(numerals)} data-i360-digits="keep" onClick={() => { i360Theme.cycleNumerals() }}>
-          {i360Theme.NUMERALS_SAMPLE[numerals]}
-        </GhostButton>
-        <GhostButton icon={<ICON.favourite />} label={T.favourites} onClick={() => setListOpen(true)} />
-        <DataSign />
-      </ToolbarStart>
+        {/* Right group: VersionMenu — rightmost (first in HTML for RTL) — then
+            the shared theme's theme and numerals buttons, the order of every i360
+            page (ARCHITECTURE.md §6, §8). Both buttons'
+            labels show digits on purpose, so they're kept as written
+            (data-i360-digits="keep", lib/theme.ts). The bar and its buttons are
+            every i360 toolbar's (hub/src/page-chrome.css, imported by index.css):
+            height, widths, tap areas, colours, focus ring; the simulator keeps
+            its own highlight. */}
+        <ToolbarStart>
+          <GhostButton icon={<ICON.menu />} label={T.versionInfo} onClick={() => setVersionOpen(true)} />
+          <SettingsButtons
+            themeIcon={<ThemeIcon />} themeLabel={i360Theme.themeLabel(choice)} onTheme={() => { i360Theme.cycle() }}
+            numeralsSample={i360Theme.NUMERALS_SAMPLE[numerals]} numeralsLabel={i360Theme.numeralsLabel(numerals)} onNumerals={() => { i360Theme.cycleNumerals() }}
+          />
+          <GhostButton ref={starRef} icon={<ICON.favourite />} label={T.favourites} aria-haspopup="true" aria-expanded="false" aria-controls="favourites-menu" />
+          <DataSign />
+        </ToolbarStart>
 
-      {/* Middle — real Android: the binary Google/Huawei switch */}
-      {showBinaryServicesToggle && (
-        <ToggleItem
-          active={state.useHMS}
-          icon={hmsIcon}
-          ariaLabel={hmsAriaLabel}
-          onToggle={() => setState({ useHMS: !state.useHMS })}
+        {/* Middle — real Android: the binary Google/Huawei switch */}
+        {showBinaryServicesToggle && (
+          <SwitchItem
+            states={2} position={state.useHMS ? 1 : 0} sides={[<GoogleIcon />, <HuaweiIcon />]} sideNames={[T.google, T.huawei]}
+            label={T.deviceServices} tooltip={hmsAriaLabel}
+            onToggle={() => setState({ useHMS: !state.useHMS })}
+          />
+        )}
+
+        {/* Middle — desktop simulator: three-way store-target cycle rendered
+            as a THREE-position switch (same footprint/knob as the binary
+            toggle beside it; the track shows it can be tapped and where it stands).
+            Simulator-blue bar stays on throughout (isSimulating above),
+            keeping the simulation visually honest regardless of target. */}
+        {isSimulating && (
+          <SwitchItem
+            states={3} position={simPosition} icon={simIcon}
+            label={simAriaLabel} tooltip={simAriaLabel}
+            onToggle={cycleSimTarget}
+          />
+        )}
+
+        {/* OS_WebToggle — leftmost (last in HTML for RTL) — switch + icon, always visible.
+            tooltipAlign="left": this is always the bar's leftmost item, so its
+            tooltip anchors from its own left edge rather than centering
+            symmetrically — see SwitchItem's comment for why. */}
+        <SwitchItem
+          states={2} position={state.useWeb ? 1 : 0} sides={[appIcon, <ICON.web />]} sideNames={[appIos ? T.apple : T.android, T.web]}
+          label={T.openResources} tooltip={osAriaLabel}
+          onToggle={() => setState({ useWeb: !state.useWeb })}
+          tooltipAlign="left"
         />
-      )}
 
-      {/* Middle — desktop simulator: three-way store-target cycle rendered
-          as a THREE-position switch (same footprint/knob as the binary
-          toggle beside it; the track shows it can be tapped and where it stands).
-          Simulator-blue bar stays on throughout (isSimulating above),
-          keeping the simulation visually honest regardless of target. */}
-      {isSimulating && (
-        <ToggleItem
-          icon={simIcon}
-          ariaLabel={simAriaLabel}
-          onToggle={cycleSimTarget}
-          triPosition={simPosition}
+        <Dialog
+          open={versionOpen}
+          title={T.appInfo}
+          message={
+            <>
+              {appVersion}
+              {'\n'}
+              {T.developer}
+              {otaVersion && (
+                <>
+                  {'\n'}
+                  {/* dir="ltr" — this is a technical, Latin-script string
+                      (version, hash, timestamp) embedded in an RTL dialog;
+                      explicit direction avoids relying on the bidi
+                      algorithm's own default handling for mixed content. */}
+                  <span dir="ltr" className="text-sm" data-i360-digits="keep">({otaDisplay})</span>
+                </>
+              )}
+            </>
+          }
+          onClose={handleVersionClose}
         />
-      )}
-
-      {/* OS_WebToggle — leftmost (last in HTML for RTL) — switch + icon, always visible.
-          tooltipAlign="left": this is always the bar's leftmost item, so its
-          tooltip anchors from its own left edge rather than centering
-          symmetrically — see ToggleItem's comment for why. */}
-      <ToggleItem
-        active={state.useWeb}
-        icon={osIcon}
-        ariaLabel={osAriaLabel}
-        onToggle={() => setState({ useWeb: !state.useWeb })}
-        tooltipAlign="left"
-      />
-
-      <Dialog
-        open={versionOpen}
-        title={T.appInfo}
-        message={
-          <>
-            {appVersion}
-            {'\n'}
-            {T.developer}
-            {otaVersion && (
-              <>
-                {'\n'}
-                {/* dir="ltr" — this is a technical, Latin-script string
-                    (version, hash, timestamp) embedded in an RTL dialog;
-                    explicit direction avoids relying on the bidi
-                    algorithm's own default handling for mixed content. */}
-                <span dir="ltr" className="text-sm" data-i360-digits="keep">({otaDisplay})</span>
-              </>
-            )}
-          </>
-        }
-        onClose={handleVersionClose}
-      />
-    </Toolbar>
+      </Toolbar>
+      <div ref={menuPlace} hidden className="absolute bottom-full start-0 z-20 mb-xs" />
+    </div>
   )
 }

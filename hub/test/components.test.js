@@ -260,13 +260,7 @@ test('components: an icon named by data (the sciences\') is drawn from Lucide\'s
 // listed ones, each with its reason (an entry no longer met fails too). Adding one is a decision, not a
 // fix (ARCHITECTURE.md §8, Components and icons).
 const CONTROL = 'button|input|select|textarea|dialog|details|summary';
-const OWN_CONTROLS = {
-  'day.src.html': { input: [1, 'the converter\'s hidden native date picker — pending: the nativePicker builder'] },
-  'reader.src.html': {
-    input: [1, 'the hidden file picker — pending: the nativePicker builder'],
-    button: [2, 'the side panel\'s two tabs — pending: the tabs builder']
-  }
-};
+const OWN_CONTROLS = {};
 function ownControls(file, text) {
   const tags = [];
   if (file.endsWith('.html')) for (const m of markup(text).replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);

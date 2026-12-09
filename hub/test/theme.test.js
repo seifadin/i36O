@@ -23,7 +23,7 @@ test('theme.css: every plain-colour fallback is up to date', () => {
 });
 
 // The values set once, in the light block: fonts, sizes, spacing, shapes, motion, layers (ARCHITECTURE.md §8).
-const SET_ONCE = /^--i360-(font|toolbar-h$|text-size|line-height|line-width|bar-width|space-|gap$|cell-padding$|radius-|toolbar-shadow$|popup-shadow$|icon-size|content-width$|disabled-opacity$|speed|layer-)/;
+const SET_ONCE = /^--i360-(font|toolbar-h$|text-size|line-height|line-width|bar-width|space-|gap$|tap-min$|cell-padding$|radius-|toolbar-shadow$|popup-shadow$|icon-size|content-width$|disabled-opacity$|speed|layer-)/;
 
 test('theme.css: light, sepia and dark set the same colours', () => {
   const blocks = themeBlocks(css);

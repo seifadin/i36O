@@ -152,7 +152,7 @@
    control of the hub pages (<body class="i360-page">) and on the shared components below in the
    app too (text boxes show the field focus instead). */
 .i360-btn-ghost:focus-visible,
-:is(.i360-btn, .i360-chip, .i360-list-item):focus-visible,
+:is(.i360-btn, .i360-chip, .i360-list-item, .i360-switch-track, .i360-switch-side, .i360-tabs-tab):focus-visible,
 .i360-disclosure > summary:focus-visible,
 .i360-page :is(button, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: none;
@@ -249,6 +249,8 @@ svg[data-lucide] {
   outline: none;
 }
 .i360-field-search { border-radius: var(--i360-radius-full, 999px); }
+/* A search box (a field box) fills the row it sits in, as narrow as the row needs. */
+div.i360-field-search { flex: 1 1 auto; min-inline-size: 0; }
 /* A field box (box('fieldBox')): the field's look round a field and its buttons, in one row; the
    field inside (field() in-box) takes the box's look and the room left. */
 div.i360-field { display: flex; align-items: center; }
@@ -319,14 +321,98 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-lg, 0.5rem);
   color: var(--i360-text, #0010CF);
   padding: var(--i360-space-sm, 0.5rem);
-  font-size: var(--i360-text-size, 1rem);
+  /* Never bigger than the page's title where a page sets --text-cap (the app's science list). */
+  font-size: min(var(--i360-text-size, 1rem), var(--text-cap, var(--i360-text-size, 1rem)));
   line-height: var(--i360-line-height-ui, 1.6);
 }
 .i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
 .i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
+/* A switch (toggleSwitch()): its track and knob, sized from the theme's spacing (a knob of --i360-space-md;
+   the track two knobs and a little wide, one knob and a little high); the knob's stop comes from the
+   position, 0 at the start, so it follows the page's direction. Two-way: a line's colour at stop 0,
+   green at stop 1, the chosen side's label in the text's colour and the other muted; three-way: always
+   green, the chosen stop's icon after it. Its tap area reaches a tap's size (--i360-tap-min) round
+   the track, not drawn. Its focus ring: the shared one, above. */
+.i360-switch {
+  --switch-knob: var(--i360-space-md, 1rem);
+  --switch-inset: calc(var(--i360-space-xs, 0.25rem) / 2);
+  --switch-step: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--i360-space-xs, 0.25rem);
+}
+.i360-switch[data-states="2"][data-position="1"], .i360-switch[data-states="3"][data-position="2"] { --switch-step: 1; }
+.i360-switch[data-states="2"][data-position="0"] .i360-switch-track { background: var(--i360-rule, #CBD5E1); }
+.i360-switch[data-states="3"][data-position="1"] { --switch-step: 0.5; }
+.i360-switch-track {
+  position: relative;
+  flex: none;
+  inline-size: calc(2 * var(--switch-knob) + var(--i360-space-xs, 0.25rem));
+  block-size: calc(var(--switch-knob) + var(--i360-space-xs, 0.25rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--i360-radius-full, 999px);
+  background: var(--i360-link, #2E8B57);
+  cursor: pointer;
+  transition: background-color var(--i360-speed, 0.2s);
+}
+.i360-switch-track::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((var(--switch-knob) + var(--i360-space-xs, 0.25rem) - var(--i360-tap-min, 2.75rem)) / 2);
+  inset-inline: calc((2 * var(--switch-knob) + var(--i360-space-xs, 0.25rem) - var(--i360-tap-min, 2.75rem)) / 2);
+}
+.i360-switch-knob {
+  position: absolute;
+  inset-block-start: var(--switch-inset);
+  inset-inline-start: calc(var(--switch-inset) + var(--switch-step) * (var(--switch-knob) + var(--i360-space-xs, 0.25rem) - 2 * var(--switch-inset)));
+  inline-size: var(--switch-knob);
+  block-size: var(--switch-knob);
+  border-radius: var(--i360-radius-full, 999px);
+  background: var(--i360-on-accent, #FAF7F2);
+  transition: inset-inline-start var(--i360-speed, 0.2s);
+}
+.i360-switch-side { display: inline-flex; align-items: center; color: var(--i360-muted, #5A62C9); font-size: var(--i360-text-size-sm, 0.875rem); }
+/* A two-way switch's sides are its options (radios): a tap chooses one. Each reaches the tap height
+   above and below; across, the sides and the track share the switch's width, so the track's own tap
+   area stays its width there. */
+button.i360-switch-side { position: relative; padding: 0; margin: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; border-radius: var(--i360-radius-sm, 0.25rem); }
+button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 0; inset-block: calc((100% - var(--i360-tap-min, 2.75rem)) / 2); }
+.i360-switch[data-states="2"] .i360-switch-track::after { inset-inline: 0; }
+/* In a bar, where every button's width counts, a two-way switch takes no more room than one with an
+   icon on one side did: a smaller knob (so a shorter track), no gap, its side icons the size of a
+   space-md. Each side is then narrower to tap than 24 px across; WCAG 2.5.8 allows it, as the track
+   beside them (wider, and the bar's height) does the same thing: it flips to the side not chosen. */
+.toolbar .i360-switch[data-states="2"] { --switch-knob: calc((var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2); gap: 0; }
+.toolbar .i360-switch[data-states="2"] .i360-switch-side > svg { width: var(--i360-space-md, 1rem); height: var(--i360-space-md, 1rem); }
+.i360-switch-side > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
+.i360-switch[data-states="3"] .i360-switch-side,
+.i360-switch[data-position="0"] [data-side="0"], .i360-switch[data-position="1"] [data-side="1"] { color: var(--i360-text, #0010CF); }
+@media (prefers-reduced-motion: reduce) { .i360-switch-track, .i360-switch-knob { transition: none; } }
+
+/* A browser's own picker (nativePicker()): over its positioned parent, never seen or tapped — its button
+   opens it, and a date's calendar opens there. */
+.i360-picker { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+
+/* Tabs (tabs()): a row of tabs sharing its width, the chosen one filled; the words small and bold. */
+.i360-tabs { display: flex; gap: var(--i360-space-xs, 0.25rem); }
+.i360-tabs-tab {
+  flex: 1;
+  border: none;
+  border-radius: var(--i360-radius-lg, 0.5rem);
+  background: transparent;
+  color: var(--i360-muted, #5A62C9);
+  font-family: inherit;
+  font-size: var(--i360-text-size-sm, 0.875rem);
+  font-weight: 700;
+  padding-inline: var(--i360-space-xs, 0.25rem);
+  cursor: pointer;
+}
+.i360-tabs-tab[aria-selected="true"] { background: var(--i360-active, #EEF2FF); color: var(--i360-heading, #0010CF); }
+
 /* A row that ticks (listItem's check): its tick, its own icon, then its words, on one line; the tick
    shown is the one aria-checked names, in the accent once ticked (fully or partly). */
-.i360-list-item-check { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
+.i360-list-item-check, .i360-list-item-has-icon { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
 .i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
 .i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-list-item-tick > svg { display: none; }
@@ -441,6 +527,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   line-height: var(--i360-line-height-ui, 1.6);
   color: var(--i360-muted, #5A62C9);
 }
+.i360-status-icon { display: inline-flex; align-self: center; }
+.i360-status-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 
 /* Where there is nothing to show (emptyState()): muted words, centred; each page places it. */
 .i360-empty {
@@ -520,3 +608,26 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 
 /* Search matches. */
 .i360-page mark { background: var(--i360-highlight, #fef08a); color: inherit; border-radius: var(--i360-radius-sm, 0.25rem); }
+
+/* ---------- Every control's size (docs/adr/0075) ----------
+   A control sizes itself: its words at the interface line-height, never shorter than a tap
+   (--i360-tap-min), so it grows with the text size — fields, buttons, chips, rows and tabs with one
+   shared padding above and below (--i360-space-xs), a disclosure heading with its level's own;
+   its width follows the layout. In a bar or its ⋮ menu it takes the bar's control height instead
+   (docs/adr/0048), with the bar's smaller words for a field; inside a field box, a ghost button
+   takes the box's line. An inline disclosure flows with its text, as a link in a sentence does. */
+.i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-btn-ghost, .i360-tabs-tab, :where(.i360-disclosure-1, .i360-disclosure-2) > summary {
+  box-sizing: border-box;
+  min-block-size: var(--i360-tap-min, 2.75rem);
+}
+.i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-tabs-tab { line-height: var(--i360-line-height-ui, 1.6); }
+.i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-tabs-tab { padding-block: var(--i360-space-xs, 0.25rem); }
+.i360-field { padding-inline: var(--i360-space-md, 1rem); }
+.i360-list-item { align-content: center; }   /* its words in the middle of a taller row (a block's own centring) */
+.i360-btn-ghost { height: auto; min-inline-size: var(--i360-tap-min, 2.75rem); }
+/* An icon-only pill stays round: as wide as it is tall. */
+.i360-btn-icon { min-inline-size: var(--i360-tap-min, 2.75rem); }
+:is(.toolbar, .toolbar-menu) :is(.i360-btn-ghost, .i360-btn, .i360-field) { min-block-size: 0; block-size: var(--toolbar-button-h); }
+:is(.toolbar, .toolbar-menu) .i360-btn-icon { min-inline-size: var(--toolbar-button-h); }
+:is(.toolbar, .toolbar-menu) .i360-field { padding-block: 0; padding-inline: var(--i360-space-xs, 0.25rem); font-size: var(--i360-text-size-sm, 0.875rem); }
+div.i360-field > .i360-btn-ghost { min-block-size: 0; }

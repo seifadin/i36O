@@ -53,6 +53,9 @@
       ],
       "@i360/locales": [
         "./hub/src/locales.js"
+      ],
+      "@i360/menu": [
+        "./hub/src/menu.js"
       ]
     },
     "noImplicitReturns": true,

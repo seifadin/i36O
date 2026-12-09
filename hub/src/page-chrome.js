@@ -67,40 +67,20 @@ export function wireSettingsButtons(themeBtn, numeralsBtn, { lang = () => undefi
   draw();
 }
 
-// A button's pop-up menu (button({ menu }) in components.js: the bar's ⋮, Daily Reflection's
-// languages). The button opens and closes it; a tap outside both closes it, and so does Escape,
-// before anything else Escape does on the page (one press, one thing). Opening moves keyboard
-// focus into it — to `focus()`'s answer, else its first visible control; closing by Escape or by
-// the button puts focus back on the button. `onToggle(open)`: the page's own work as it opens or
-// closes. Returns close(focusButton) for the page's other reasons to close it (a choice made).
-export function wireMenu(button, menu, { focus = () => null, onToggle = () => {} } = {}) {
-  const isOpen = () => !menu.hidden;
-  const set = (open, focusButton) => {
-    if (isOpen() === open) return;
-    menu.hidden = !open;
-    button.setAttribute('aria-expanded', open ? 'true' : 'false');
-    onToggle(open);
-    if (open) {
-      const first = [...menu.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]')].find((c) => c.offsetParent);
-      const target = focus() || first;
-      if (target) target.focus();
-    } else if (focusButton) button.focus();
-  };
-  button.addEventListener('click', () => set(!isOpen(), true));
-  document.addEventListener('click', (e) => { if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) set(false, false); });
-  // Capture: ahead of every other Escape on the page, which then doesn't see this one.
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !isOpen()) return;
-    e.stopPropagation();
-    set(false, true);
-  }, true);
-  return { close: (focusButton = false) => set(false, focusButton) };
-}
+// wireMenu (a button's pop-up menu) is its own module, shared with the app: menu.js. The switch's
+// helpers too (switch.js), so their behaviour is tested without a page.
+export { wireMenu } from './menu.js';
+export { setSwitch, wireSwitch } from './switch.js';
 
 // A control's tooltip and its name for screen readers, the same text.
 export function setLabel(control, text) {
   control.title = text;
   control.setAttribute('aria-label', text);
+}
+
+// Tabs (tabs in components.js): `tab` becomes the chosen one of its tab list.
+export function selectTab(tab) {
+  for (const t of tab.parentElement.children) t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
 }
 
 // An on/off control's state (an option chip, a toggle button, the chosen row of a list).

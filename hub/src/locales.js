@@ -78,7 +78,9 @@ export const APP = {
     apple: 'آبل',
     android: 'أندرويد',
     huawei: 'هواوي',
-    google: 'جوجل'
+    google: 'جوجل',
+    openResources: 'فتح المصادر',     // the app/web switch: where a resource opens (its app or its site)
+    deviceServices: 'خدمات الجهاز'    // the Google/Huawei switch: the store, search and bot it uses
   }
 };
 
@@ -410,7 +412,7 @@ export const DAY = {
     qiblaLabel: "Arah Kiblat", qiblaDeg: "Kiblat berada {deg}° dari utara sejati, searah jarum jam", qiblaFor: "Dihitung untuk: {city}", qiblaChange: "Anda dapat mengubah lokasi di kartu “{card}”", qFaceSun: "Hadaplah matahari", qFaceShadow: "Atau letakkan bayangan Anda di depan Anda", qFaceMoon: "Hadaplah bulan", qFacePolaris: "Hadaplah Bintang Utara (Polaris)", qFaceSouth: "Hadaplah ke selatan seperti ditunjukkan rasi Salib Selatan", qTurnRight: "lalu berputarlah {deg}° ke kanan", qTurnLeft: "lalu berputarlah {deg}° ke kiri", qTurnNone: "itulah arah kiblat", qTurnBack: "lalu berbaliklah ke belakang", qPolarisHow: "Untuk menemukannya, perpanjang garis melalui dua bintang di ujung «gayung» Biduk sekitar lima kali jarak keduanya.", qSouthHow: "Perpanjang sumbu panjang Salib Selatan sekitar empat setengah kali panjangnya; titik itu adalah arah selatan.", qLowStar: "Di dekat khatulistiwa titik ini rendah, dekat cakrawala.", qRough: "Cara perkiraan", qRoughSunN: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di selatan.", qRoughSunS: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di utara.", qRoughTropics: "Di antara garis balik, matahari tengah hari bisa berada di utara, di selatan, atau tepat di atas kepala, sehingga tidak dapat diandalkan untuk menentukan arah.", qWatchN: "Dengan jam jarum: arahkan jarum pendek ke matahari; tengah-tengah antara jarum itu dan angka 12 menunjuk ke selatan.", qWatchS: "Dengan jam jarum: arahkan angka 12 ke matahari; tengah-tengah antara angka 12 dan jarum pendek menunjuk ke utara.", qWatchNote: "Gunakan waktu standar, bukan waktu musim panas; ketepatannya berkurang makin dekat ke khatulistiwa.", qRoughThen: "Lalu tentukan kiblat dengan derajat di atas.", qDialLabel: "Kiblat {deg}° dari utara", qNorth: "U", kaabaEvent: "Matahari tepat di atas Ka'bah (Rashdul Kiblat): saat itu bayangan benda menunjuk berlawanan dengan arah kiblat"
   },
   ur: {
-    dir:"rtl",title:"روزانہ کی عکاسی",quranLabel:"قرآني آیت",hadithLabel:"حدیث",prayerLabel:"نماز کے اوقات",eventsLabel:"آنے والے واقعات",methodLabel:"طریقہ",madhabLabel:"مذہب",locLabel:"مقام",tzLabel:"ٹائم زون",expected:"متوقع",next:"اگلی",todayLabel:"آج",months:["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"],
+    dir:"rtl",title:"روزانہ کی عکاسی",quranLabel:"قرآني آیت",hadithLabel:"حدیث",prayerLabel:"نماز کے اوقات",eventsLabel:"آنے والے واقعات",methodLabel:"طریقہ",madhabLabel:"مسلک",locLabel:"مقام",tzLabel:"ٹائم زون",expected:"متوقع",next:"اگلی",todayLabel:"آج",months:["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"],
     events: {
       h_new: "1 محرم: حرمت والا مہینہ · اسلامی نیا سال",
       tasua: "9 محرم: یوم تاسوعاء",

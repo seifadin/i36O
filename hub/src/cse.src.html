@@ -52,8 +52,6 @@
     .search-form { display: flex; gap: var(--i360-space-sm); }
     /* The look of the box, the button, the options, the notice and the results' boxes, rows and
        buttons: the shared components (src/page-chrome.css, .i360-…). Here: their sizes and places. */
-    .search-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 var(--i360-space-md); }
-    .search-btn { height: 2.75rem; padding: 0 var(--i360-space-md); }
 
     .options { position: relative; display: flex; flex-wrap: wrap; gap: var(--i360-space-sm); margin-top: var(--i360-space-sm); }
     /* The science filter: a chip that opens its list (its look: .i360-chip-menu, .i360-popup; each
@@ -119,8 +117,8 @@
   <div class="scroller safe-area safe-area-top-bar" id="scroller" tabindex="-1">
   <main>
     <form class="search-form" id="search-form" role="search" autocomplete="off">
-      <!--@@FIELD_BOX class="search-input"@@--><!--@@FIELD kind="search" id="q" name="q" aria-label="نص البحث" placeholder="ابحث في نصوص الكتب…" in-box@@--><!--@@/FIELD_BOX@@-->
-      <!--@@BUTTON type="submit" primary text="بحث" class="search-btn"@@-->
+      <!--@@FIELD_BOX@@--><!--@@FIELD kind="search" id="q" name="q" aria-label="نص البحث" placeholder="ابحث في نصوص الكتب…" in-box@@--><!--@@/FIELD_BOX@@-->
+      <!--@@BUTTON type="submit" primary text="بحث"@@-->
     </form>
     <div class="options">
       <!--@@CHIP id="opt-exact" text="مطابقة التشكيل" title="بدون هذا الخيار يُتجاهل التشكيل وتُعامل أ/إ/آ كـ ا، وة كـ ه، وى كـ ي"@@-->

@@ -17,7 +17,7 @@ const escapeAttr = (s) => escapeText(s).replace(/"/g, '&quot;');
 // adds a page's own class beside the component's (placement only). true writes a bare attribute.
 const ATTRIBUTE_ORDER = ['id', 'name', 'href', 'target', 'rel', 'lang', 'dir', 'role', 'label', 'title', 'aria-label',
   'placeholder', 'aria-controls', 'aria-labelledby', 'aria-haspopup', 'aria-expanded', 'aria-pressed', 'aria-selected',
-  'aria-checked', 'aria-live', 'data-i18n'];
+  'aria-checked', 'tabindex', 'aria-live', 'data-i18n'];
 
 function attributes(a) {
   let out = '';
@@ -130,10 +130,12 @@ function button(a = {}) {
 // (the row's own: a science's) and the text. setChecked() (page-chrome.js) changes it.
 function listItem(a = {}) {
   if (a.check !== undefined) return tickRow(a);
-  const inner = escapeText(a.text ?? '');
+  // With an icon: the icon, then the words, on one line.
+  const own = a.icon ? 'i360-list-item i360-list-item-has-icon' : 'i360-list-item';
+  const inner = a.icon ? `<span class="i360-list-item-icon" aria-hidden="true">${a.icon}</span><span>${escapeText(a.text ?? '')}</span>` : escapeText(a.text ?? '');
   return a.href !== undefined
-    ? `<a class="${classes('i360-list-item', a.class)}"${attributes(a)}>${inner}</a>`
-    : `<button class="${classes('i360-list-item', a.class)}" type="button"${attributes(a)}${flags(a)}>${inner}</button>`;
+    ? `<a class="${classes(own, a.class)}"${attributes(a)}>${inner}</a>`
+    : `<button class="${classes(own, a.class)}" type="button"${attributes(a)}${flags(a)}>${inner}</button>`;
 }
 
 const TICKS = Object.freeze(['off', 'on', 'mixed']);
@@ -313,14 +315,78 @@ function cardHeader(a = {}) {
 // script (Daily Reflection's three), or `id`; `class` places it.
 function statusLine(a = {}) {
   if (!a.part && !a.id) throw new Error('a status line needs its part or id');
+  // `icon`: before its words (a sign it is still at work, as a spinner).
+  const icon = a.icon ? `<span class="i360-status-icon" aria-hidden="true">${a.icon}</span>` : '';
   return `<div class="${classes('i360-status', a.class)}"${attributes({ id: a.id, role: 'status', 'aria-live': 'polite', 'data-status': a.part, 'data-status-keep': a.keep })}${a.keep ? '' : ' hidden'}>`
-    + `<span data-status-text></span>${button({ small: true, text: '', 'data-retry': true, hidden: true })}</div>`;
+    + `${icon}<span data-status-text>${escapeText(a.text ?? '')}</span>${button({ small: true, text: '', 'data-retry': true, hidden: true })}</div>`;
 }
 
 // A hidden announcer: words for screen readers only, set by its script (the quran page's «تفسير»
 // failures; the app's search states, by its React twin). `id`: how its script finds it.
 function announcer(a = {}) {
   return `<span class="${classes('sr-only', a.class)}"${attributes({ id: a.id, role: 'status', 'aria-live': 'polite' })}></span>`;
+}
+
+// A switch (toggleSwitch): one for every two-way choice, and a three-way one. Its track moves its knob
+// one stop per tap, wrapping round (the caller's handler; wireSwitch in page-chrome.js does it for a
+// page); `position` the stop (0 at the start), `states` 2 or 3.
+// Two-way: `sides`, a label on each side (its words, or its icon and `name`; a side's `i18n` its words'
+// key on a translated page), the chosen one marked; a tap on a side chooses it. For screen readers a
+// radio group named by the choice itself (as «المذهب»): `label`, or `labelledby`, the id of the words
+// already shown beside it (never both, so the name isn't read twice); its two sides the options — so it
+// reads «المذهب, الحنفي, selected»; the arrow keys move between them. The track draws the choice and a
+// tap on it flips it, but it's hidden from screen readers and never focused (the sides are the
+// controls). No `disabled`. `id` and data-… on the
+// whole.
+// Three-way: the track a plain button, its `label` the choice made (its tooltip and name), `icon` the
+// chosen stop's, after the track and hidden from screen readers. `id` and data-… on the track.
+// `class` on the whole either way.
+// The keys that move a two-way switch to its other side: any arrow, as a radio group of two (the
+// page's wireSwitch and the app's ToggleSwitch).
+const SWITCH_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+function toggleSwitch(a = {}) {
+  const states = a.states;
+  if (states !== 2 && states !== 3) throw new Error('a switch has 2 or 3 states');
+  const position = a.position ?? 0;
+  if (!Number.isInteger(position) || position < 0 || position >= states) throw new Error(`a ${states}-state switch's position is 0 to ${states - 1}`);
+  if (states === 2 ? !a.label === !a.labelledby : !a.label) throw new Error(states === 2 ? 'a two-way switch needs its label or labelledby (the choice it makes), one of them' : 'a three-way switch needs its label (the choice made)');
+  if (states === 2 && a.disabled) throw new Error('a two-way switch is never disabled (its sides are the controls)');
+  const { sides, icon } = a;
+  // Its own attributes: its id, data-…; the track's (three-way) or the whole's (two-way).
+  const own = Object.fromEntries(Object.entries(a).filter(([k]) => !['class', 'states', 'position', 'sides', 'icon', 'label', 'labelledby'].includes(k)));
+  const knob = '<span class="i360-switch-knob"></span>';
+  const whole = (inner, attrs = '') => `<span class="${classes('i360-switch', a.class)}"${attrs} data-states="${states}" data-position="${position}">${inner}</span>`;
+  if (states === 2) {
+    if (!Array.isArray(sides) || sides.length !== 2 || sides.some((s) => !s || (!s.icon && !s.text) || (s.icon && !s.name))) throw new Error('a two-way switch needs its two sides, each its words, or its icon and name');
+    const side = (n) => {
+      const s = sides[n], chosen = n === position;
+      return `<button class="i360-switch-side" type="button"${attributes({ role: 'radio', 'aria-checked': String(chosen), tabindex: chosen ? '0' : '-1', 'aria-label': s.icon ? s.name : undefined })} data-side="${n}"${s.i18n ? ` data-i18n="${escapeAttr(s.i18n)}"` : ''}>${s.icon ? s.icon : escapeText(s.text)}</button>`;
+    };
+    const track = `<button class="i360-switch-track" type="button" tabindex="-1" aria-hidden="true">${knob}</button>`;
+    return whole(side(0) + track + side(1), `${attributes({ ...own, role: 'radiogroup', 'aria-label': a.label, 'aria-labelledby': a.labelledby })}${flags(a)}`);
+  }
+  if (!icon) throw new Error('a three-way switch needs the chosen stop\'s icon');
+  const track = `<button class="i360-switch-track" type="button"${attributes({ ...own, label: a.label })}${flags(a)}>${knob}</button>`;
+  return whole(track + `<span class="i360-switch-side" aria-hidden="true">${icon}</span>`);
+}
+
+// A browser's own picker, opened from a builder button beside it (nativePicker): a date's (`kind`
+// 'date': the button calls showPicker(), so the browser's calendar opens by the button) or a file's
+// (`kind` 'file', `accept` its types: the button calls click()). Never seen, tapped, focused or read
+// by screen readers itself: the button is the control. It lies over its positioned parent, or the page.
+function nativePicker(a = {}) {
+  if (a.kind !== 'date' && a.kind !== 'file') throw new Error('a native picker is a date\'s or a file\'s');
+  if (!a.id) throw new Error('a native picker needs its id (its button opens it)');
+  return `<input class="${classes('i360-picker', a.class)}" type="${a.kind}"${attributes({ id: a.id })}${a.accept ? ` accept="${escapeAttr(a.accept)}"` : ''} tabindex="-1" aria-hidden="true">`;
+}
+
+// Tabs (tabs): a row of tabs, one chosen (`selected`), as a tab list for screen readers; each tab's
+// `id`, and its `text` (or a page script writes it). selectTab (page-chrome.js) moves the choice.
+function tabs(a = {}) {
+  if (!Array.isArray(a.tabs) || a.tabs.length < 2) throw new Error('tabs need two tabs or more');
+  if (a.tabs.filter((t) => t.selected).length !== 1) throw new Error('one tab is chosen');
+  const tab = (t) => `<button class="i360-tabs-tab" type="button"${attributes({ id: t.id, role: 'tab', 'aria-selected': t.selected ? 'true' : 'false' })}>${escapeText(t.text ?? '')}</button>`;
+  return `<div class="${classes('i360-tabs', a.class)}" role="tablist"${a.label ? ` aria-label="${escapeAttr(a.label)}"` : ''}>${a.tabs.map(tab).join('')}</div>`;
 }
 
 // A message where there is nothing to show (the Reader's "open a file", an empty list): its text, or
@@ -364,9 +430,9 @@ function cardFooter(a = {}) {
 // element made in bulk (the Reader's page sheets, thousands in a big book, are cards) — never
 // written out by hand.
 const CLASS = Object.freeze({ banner: BOXES.banner.cls, card: BOXES.card.cls, progressIndeterminate: 'i360-progress-indeterminate', chipLabel: CLASS_CHIP_LABEL, title: TITLE, ghostButton: GHOST_BUTTON,
-  toolbarEnd: BOXES.toolbarEnd.cls, toolbarMenu: BOXES.toolbarMenu.cls, numerals: NUMERALS });
+  toolbarEnd: BOXES.toolbarEnd.cls, toolbarMenu: BOXES.toolbarMenu.cls, numerals: NUMERALS, switchTrack: 'i360-switch-track', switchSide: 'i360-switch-side' });
 
 // BOXES and CARD_TONES are exported for the components' inventory and catalogue
 // (scripts/list-components.js, tools/catalogue/), which list every container and card colour.
 export { ghostButton, settingsButtons, toolbarTitle, divider, chip, field, button, listItem, box, disclosure, resultRow, progressRow, floatingButton, dataIcon,
-  cardHeader, cardFooter, statusLine, announcer, emptyState, CLASS, BOXES, CARD_TONES };
+  cardHeader, cardFooter, statusLine, announcer, emptyState, toggleSwitch, SWITCH_KEYS, nativePicker, tabs, CLASS, BOXES, CARD_TONES };

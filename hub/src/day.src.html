@@ -87,10 +87,8 @@
     .conv-field { display: flex; flex-direction: column; gap: var(--i360-space-xs); flex: 1 1 4em; min-width: 0; }
     .conv-field-month { flex: 3 1 10em; }
     .conv-field-year { flex: 1.5 1 5em; }
-    .conv-field .i360-field { width: 100%; box-sizing: border-box; padding: var(--i360-space-sm); line-height: var(--i360-line-height-ui); }
+    .conv-field .i360-field { width: 100%; }
     .conv-pick { position: relative; flex-shrink: 0; }
-    .conv-pick .i360-btn { padding: var(--i360-space-sm); line-height: var(--i360-line-height-ui); }
-    .conv-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
     .conv-error { color: var(--i360-danger); }
   </style>
   <style id="tailwind">/*@@TAILWIND@@*/</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
@@ -103,7 +101,7 @@
       <div class="lang-wrap">
         <!--@@GHOST_BUTTON id="btn-lang" menu icon="dropdown" text-id="lang-short" aria-controls="lang-list"@@-->
         <!-- dir="rtl" keeps the list in a fixed order; each language is written in its own language. -->
-        <!--@@POPUP id="lang-list" class="lang-list" dir="rtl" role="group" aria-labelledby="btn-lang" hidden@@-->
+        <!--@@POPUP id="lang-list" class="lang-list" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden@@-->
           <!--@@LIST_ITEM id="lang-ar" lang="ar" data-lang="ar" text="العربية"@@-->
           <!--@@LIST_ITEM id="lang-ur" lang="ur" data-lang="ur" text="اردو"@@-->
           <!--@@LIST_ITEM id="lang-id" lang="id" dir="ltr" data-lang="id" text="Bahasa Indonesia"@@-->
@@ -173,7 +171,7 @@
           </div>
           <span class="conv-pick" id="conv-pick" hidden>
             <!--@@BUTTON id="conv-pick-btn" icon="pickDate"@@-->
-            <input type="date" id="conv-native" class="conv-native" tabindex="-1" aria-hidden="true">
+            <!--@@NATIVE_PICKER kind="date" id="conv-native"@@-->
           </span>
         </div>
         <div class="border-t border-rule pt-md flex flex-col gap-xs" aria-live="polite">
@@ -191,9 +189,8 @@
       <!--@@INSET class="flex flex-wrap gap-md text-sm text-muted p-md"@@-->
         <div class="flex flex-col gap-xs flex-auto">
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="madhabLabel">Madhab:</span>
-            <!--@@CHIP id="school-0" data-school="0" label-i18n="schoolStd"@@-->
-            <!--@@CHIP id="school-1" data-school="1" label-i18n="schoolHanafi"@@-->
+          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
+            <!--@@TOGGLE_SWITCH id="school" states="2" labelledby="madhab-label" side0="Standard" side0-i18n="schoolStd" side1="Hanafi" side1-i18n="schoolHanafi"@@-->
           </p>
         </div>
         <div class="flex flex-col gap-xs flex-auto">
@@ -204,7 +201,7 @@
       <!--@@/INSET@@-->
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
       <!--@@INSET id="city-picker" class="hidden mt-md p-md flex-col gap-sm"@@-->
-        <!--@@FIELD kind="search" id="city-search" class="w-full px-md py-sm"@@-->
+        <!--@@FIELD kind="search" id="city-search" class="w-full"@@-->
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
       <!--@@/INSET@@-->

@@ -8,7 +8,7 @@ import * as i360Theme from '../../theme/site/theme-loader.js';
 import * as HijriCalc from '../../hijri/calc.js';
 import * as HijriClient from '../../hijri/client.js';
 import DAY_CITIES from '../day-cities.json';
-import { $, drawSettingsButtons, el, fromMarkup, setLabel, setPressed, setStatus, setupClose, wireMenu, wireSettingsButtons } from '../page-chrome.js';
+import { $, drawSettingsButtons, el, fromMarkup, setLabel, setPressed, setStatus, setSwitch, setupClose, wireMenu, wireSettingsButtons, wireSwitch } from '../page-chrome.js';
 import { box as componentBox, listItem } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { createStore } from '../storage.js';
@@ -582,7 +582,7 @@ const UI = {
     document.querySelectorAll('[data-target]').forEach(node => this.targets[node.dataset.target] = node);
     document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { LangMenu.close(true); App.setLang(b.dataset.lang); }));
     LangMenu.init();
-    document.querySelectorAll('[data-school]').forEach(b => b.addEventListener('click', () => App.setSchool(+b.dataset.school)));
+    wireSwitch($('school'), (s) => { App.setSchool(s); });
     Picker.init();
     setupClose($('btn-close'));   // in the installed app, ✕ returns home (src/page-chrome.js)
     wireSettingsButtons($('btn-theme'), $('btn-numerals'), { lang: () => App.lang });   // in the page's language
@@ -638,7 +638,7 @@ const UI = {
       link('Adhan', 'https://github.com/batoulapps/adhan-js'));
   },
   renderSchool() {
-    [0, 1].forEach(s => { const b = $(`school-${s}`); if (!b) return; const on = App.school === s; setPressed(b, on); });
+    setSwitch($('school'), App.school);   // named by the «المذهب» words beside it, translated with them
   },
   renderHijri() {
     const L = this.L, h = App.state.hijri; if (!h) return;

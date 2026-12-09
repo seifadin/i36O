@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-ITTicF/ml7AFfN7zJ5Qou0jUY1vm0Zqwf25rYz7irC0='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-4AhVCYemXorTuoblhppLUTWFXtR8p6WjZc2becY/x2g='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -73,6 +73,7 @@
   --i360-space-md: 1rem;
   --i360-space-lg: 2rem;
   --i360-gap: clamp(0.75rem, 2vw, 1.5rem);
+  --i360-tap-min: 2.75rem;
   --i360-cell-padding: 0.45em 0.7em;
   --i360-radius-sm: 0.25rem;
   --i360-radius-lg: 0.5rem;
@@ -374,7 +375,7 @@ body {
 .i360-btn-ghost:hover:not(:disabled), .i360-btn-ghost[aria-expanded="true"] { background-color: var(--toolbar-hover); color: var(--toolbar-icon-hover); }
 .i360-btn-ghost[aria-pressed="true"] { background-color: var(--toolbar-active); color: var(--toolbar-icon-hover); }
 .i360-btn-ghost:focus-visible,
-:is(.i360-btn, .i360-chip, .i360-list-item):focus-visible,
+:is(.i360-btn, .i360-chip, .i360-list-item, .i360-switch-track, .i360-switch-side, .i360-tabs-tab):focus-visible,
 .i360-disclosure > summary:focus-visible,
 .i360-page :is(button, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: none;
@@ -439,6 +440,7 @@ svg[data-lucide] {
   outline: none;
 }
 .i360-field-search { border-radius: var(--i360-radius-full, 999px); }
+div.i360-field-search { flex: 1 1 auto; min-inline-size: 0; }
 div.i360-field { display: flex; align-items: center; }
 .i360-field-input { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: normal; outline: none; padding: 0; }
 div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i360-space-xs, 0.25rem); }
@@ -507,6 +509,19 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-lg, 0.5rem);
 }
 .i360-page mark { background: var(--i360-highlight, #fef08a); color: inherit; border-radius: var(--i360-radius-sm, 0.25rem); }
+.i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-btn-ghost, .i360-tabs-tab, :where(.i360-disclosure-1, .i360-disclosure-2) > summary {
+  box-sizing: border-box;
+  min-block-size: var(--i360-tap-min, 2.75rem);
+}
+.i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-tabs-tab { line-height: var(--i360-line-height-ui, 1.6); }
+.i360-btn, .i360-chip, .i360-field, .i360-list-item, .i360-tabs-tab { padding-block: var(--i360-space-xs, 0.25rem); }
+.i360-field { padding-inline: var(--i360-space-md, 1rem); }
+.i360-btn-ghost { height: auto; min-inline-size: var(--i360-tap-min, 2.75rem); }
+.i360-btn-icon { min-inline-size: var(--i360-tap-min, 2.75rem); }
+:is(.toolbar, .toolbar-menu) :is(.i360-btn-ghost, .i360-btn, .i360-field) { min-block-size: 0; block-size: var(--toolbar-button-h); }
+:is(.toolbar, .toolbar-menu) .i360-btn-icon { min-inline-size: var(--toolbar-button-h); }
+:is(.toolbar, .toolbar-menu) .i360-field { padding-block: 0; padding-inline: var(--i360-space-xs, 0.25rem); font-size: var(--i360-text-size-sm, 0.875rem); }
+div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .toolbar { flex-shrink: 0; z-index: var(--i360-layer-bar); }
     .banner { flex-shrink: 0; display: block; border-bottom: var(--i360-line-width) solid var(--i360-border); }
     .banner img { display: block; width: 100%; max-width: 48rem; height: auto; margin-inline: auto; }
@@ -848,7 +863,9 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
     ghostButton: GHOST_BUTTON,
     toolbarEnd: BOXES.toolbarEnd.cls,
     toolbarMenu: BOXES.toolbarMenu.cls,
-    numerals: NUMERALS2
+    numerals: NUMERALS2,
+    switchTrack: "i360-switch-track",
+    switchSide: "i360-switch-side"
   });
 
   // i360:icons

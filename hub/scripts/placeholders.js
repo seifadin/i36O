@@ -71,6 +71,14 @@ const COMPONENTS = Object.freeze({
   SETTINGS_BUTTONS: () => C.settingsButtons(),
   DIVIDER: (a) => C.divider(a),
   CHIP: (a, draw) => C.chip(a.menu ? { ...a, icon: draw('dropdown') } : a),
+  NATIVE_PICKER: (a) => C.nativePicker(a),
+  // Its tabs by their ids, the first chosen; their words are written by the page's script.
+  TABS: (a) => C.tabs({ class: a.class, label: a.label, tabs: a.ids.split(/\s+/).map((id, i) => ({ id, selected: i === 0 })) }),
+  TOGGLE_SWITCH: (a, draw) => {
+    const { states, position, side0, side1, 'side0-i18n': i0, 'side1-i18n': i1, icon, ...rest } = a;
+    return C.toggleSwitch({ ...rest, states: Number(states), position: Number(position ?? 0), icon: icon ? draw(icon) : undefined,
+      sides: Number(states) === 2 ? [{ text: side0, i18n: i0 }, { text: side1, i18n: i1 }] : undefined });
+  },
   FIELD: (a) => C.field(a),
   BUTTON: (a, draw) => C.button({ ...a, icon: a.icon ? draw(a.icon) : undefined }),
   LIST_ITEM: (a, draw) => C.listItem(a.check === undefined ? a : { ...a, ticks: TICKS(draw), icon: a.icon ? draw(a.icon) : undefined }),

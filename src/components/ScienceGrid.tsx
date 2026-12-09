@@ -14,7 +14,8 @@ import { fetchIcon, iconLoaded, loadedIcon } from '@/lib/iconsLoader'
 import { APP } from '@i360/locales'
 import Dialog from '@/components/Dialog'
 import { LoadFailureNotice } from '@/components/ReportNotice'
-import { Banner, Disclosure, GhostButton, Rows, Toast } from '@/components/shared'
+import { createPortal } from 'react-dom'
+import { Banner, Disclosure, EmptyState, GhostButton, ListItem, Popup, Rows, StatusLine, Toast } from '@/components/shared'
 
 const T = APP.ar
 
@@ -37,8 +38,8 @@ function DynamicIcon({ name }: { name: string }) {
   return loadedIcon(name) ?? FALLBACK_ICON
 }
 
-// One button for a minor science, under an intermediate or directly under its major (only the
-// indent differs: 3 gaps vs 2). ⚠️ At module scope, onTap as a prop: a component defined inside
+// One row for a minor science, under an intermediate or directly under its major (only the indent
+// differs: its words 3 gaps in vs 2, as before the shared list item, whose own padding is counted). ⚠️ At module scope, onTap as a prop: a component defined inside
 // another's render remounts on every render.
 
 // A science or group row is the shared disclosure (shared.tsx; look: page-chrome.css), as in the
@@ -78,24 +79,18 @@ function MinorButton({
   onAppendixTap: (science: Science) => void
   onStarTap: (science: Science) => void
 }) {
-  // Hover is the only tap feedback (CSS). It sits on this wrapper so the whole row,
-  // paperclip included, keeps it.
   return (
-    // The row clears the screen's edges (safe-sides at level 0: the insets alone), its button
-    // keeps the levels' gaps, so the whole indent stays tappable and the paperclip clears the edge too.
-    <div className="flex w-full items-center hover:bg-brand-highlight safe-sides [--safe-level:0]">
-      <button
-        type="button"
+    // The app's own row, built from shared parts: the list item (the science's icon and name) and its
+    // ghost buttons. The row clears the screen's edges (safe-sides at level 0: the insets alone); a
+    // nested science sits one step further in.
+    <div className="flex w-full items-center safe-sides [--safe-level:0]">
+      <ListItem
         onClick={() => onTap(science)}
-        className={`flex flex-1 items-center gap-sm ${indent === 'nested' ? 'px-[calc(var(--safe-gap)*3)]' : 'px-[calc(var(--safe-gap)*2)]'} py-xs text-right text-list focus:outline-none text-brand-blue`}
+        icon={science.ScienceMinorIcon ? <span className="text-brand-green"><DynamicIcon name={science.ScienceMinorIcon} /></span> : undefined}
+        className={`flex-1 ${indent === 'nested' ? 'ms-[calc(var(--safe-gap)*3-var(--i360-space-sm,0.5rem))]' : 'ms-[calc(var(--safe-gap)*2-var(--i360-space-sm,0.5rem))]'}`}
       >
-        {science.ScienceMinorIcon && (
-          <span className="text-brand-green">
-            <DynamicIcon name={science.ScienceMinorIcon} />
-          </span>
-        )}
-        <span className="flex-1">{science.ScienceMinor_Ar}</span>
-      </button>
+        {science.ScienceMinor_Ar}
+      </ListItem>
       {science.WebAppendix && (
         <GhostButton
           // stopPropagation isn't actually needed here — this is a sibling
@@ -138,7 +133,7 @@ function StatusPill({ busy, text }: { busy?: boolean; text: string }) {
 export default function ScienceGrid() {
   const { state } = useAppState()
   const { sciences, resource: globalResource, loading, isRetrying, lastFailure, usingSavedCopy } = useDataCache()
-  const { favourites, toggle, listOpen, setListOpen } = useFavourites()
+  const { favourites, toggle, menuHost, closeList } = useFavourites()
   const [openMajorId, setOpenMajorId] = useState<number | null>(null)
   const [openIntermediateId, setOpenIntermediateId] = useState<number | null>(null)
   // Reachability-check UI: checkFlash = the brief "available" pill before opening;
@@ -213,13 +208,42 @@ export default function ScienceGrid() {
     if (science.WebAppendix) await openOrOffer(science.WebAppendix)
   }
 
+  // The favourites menu, in its place above the bottom bar's ★ (OSRow.tsx), drawn whatever the grid
+  // shows (still loading, it says so; failed with nothing saved, it says why), so ★ never opens an empty
+  // one. A row opens the resource as the grid does and closes the menu (focus back on ★); a star taken
+  // off here only drops its row.
+  const favouritesMenu = menuHost && createPortal(
+    <Popup id="favourites-menu" role="group" aria-label={T.favourites} className="max-h-[60vh] w-max max-w-[calc(100vw-2*var(--safe-gap))] overflow-y-auto">
+      {groups.length === 0
+        ? (loading
+          ? <StatusLine id="favourites-loading" keep icon={<ICON.loading className="animate-spin" />}>{T.loading}</StatusLine>
+          : <EmptyState>{lastFailure?.message ?? T.noFavourites}</EmptyState>)
+        : favouriteRows.length > 0 ? (
+          <Rows>
+            {favouriteRows.map(sc => (
+              <MinorButton
+                key={`fav-${sc.ScienceMinorId}`}
+                science={sc}
+                indent="direct"
+                starred
+                onTap={x => { closeList.current?.(); void handleMinorTap(x) }}
+                onAppendixTap={x => { closeList.current?.(); void handleAppendixTap(x) }}
+                onStarTap={starTap}
+              />
+            ))}
+          </Rows>
+        ) : <EmptyState>{T.noFavourites}</EmptyState>}
+    </Popup>,
+    menuHost,
+  )
+
   if (loading && !lastFailure) {
-    // First load, no failure yet: plain status text, not a button (nothing to report).
+    // First load, no failure yet: the shared status line, not a button (nothing to report).
     return (
-      <div className="flex items-center justify-center gap-sm p-md text-base text-brand-muted">
-        <ICON.loading className="animate-spin" />
-        <span>{T.loading}</span>
-      </div>
+      <>
+        <StatusLine id="grid-loading" keep icon={<ICON.loading className="animate-spin" />} className="m-md justify-center">{T.loading}</StatusLine>
+        {favouritesMenu}
+      </>
     )
   }
   // With the saved copy shown, the grid is drawn as usual; the bottom bar's data sign says it
@@ -230,19 +254,14 @@ export default function ScienceGrid() {
     // closed at once after reporting.
     return (
       <>
-        {/* Retrying: plain status text; failed: the shared notice, as the hub pages' errors — here a
-            button, as tapping it opens the details. */}
-        {loading ? (
-          <button type="button" onClick={() => setErrorDialogOpen(true)} className="flex w-full items-center justify-center gap-sm p-md text-center text-base">
-            <ICON.loading className="animate-spin text-brand-muted" />
-            <span className="text-brand-muted">{isRetrying ? T.retrying : T.loading}</span>
-          </button>
-        ) : (
-          <Banner onClick={() => setErrorDialogOpen(true)} className="m-md flex w-[calc(100%-2*var(--i360-space-md,1rem))] items-center justify-center gap-sm text-center">
-            <span>{lastFailure.message}</span>
-          </Banner>
-        )}
+        {/* Retrying and failed: the shared notice, as the hub pages' errors — a button, as tapping it
+            opens the details; while retrying, its spinner and words. */}
+        <Banner onClick={() => setErrorDialogOpen(true)} className="m-md flex w-[calc(100%-2*var(--i360-space-md,1rem))] items-center justify-center gap-sm text-center">
+          {loading && <ICON.loading className="animate-spin" />}
+          <span>{loading ? (isRetrying ? T.retrying : T.loading) : lastFailure.message}</span>
+        </Banner>
         <LoadFailureNotice failure={lastFailure} open={errorDialogOpen} onClose={() => setErrorDialogOpen(false)} />
+        {favouritesMenu}
       </>
     )
   }
@@ -284,25 +303,7 @@ export default function ScienceGrid() {
           },
         }}
       />
-      {/* The bottom bar's ★ opens it (OSRow.tsx). A tap opens the resource as the grid does and
-          closes the list; a star taken off here only drops its row. */}
-      <Dialog open={listOpen} title={T.favourites} message={favouriteRows.length ? undefined : T.noFavourites} onClose={() => setListOpen(false)}>
-        {favouriteRows.length > 0 && (
-          <Rows>
-            {favouriteRows.map(sc => (
-              <MinorButton
-                key={`fav-${sc.ScienceMinorId}`}
-                science={sc}
-                indent="direct"
-                starred
-                onTap={x => { setListOpen(false); void handleMinorTap(x) }}
-                onAppendixTap={x => { setListOpen(false); void handleAppendixTap(x) }}
-                onStarTap={starTap}
-              />
-            ))}
-          </Rows>
-        )}
-      </Dialog>
+      {favouritesMenu}
       <Rows>
       {groups.map(group => (
         <ScienceRow

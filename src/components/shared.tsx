@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { ICON } from '@/lib/icons'
+import { SWITCH_KEYS } from '@i360/components'
 
 // The app's shared components (their look: hub/src/page-chrome.css). Each writes exactly the
 // structure of its hub builder in hub/src/components.js — the same element, own classes and fixed
@@ -15,15 +16,15 @@ type ButtonBase = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 't
 // A ghost button (hub: ghostButton): no pill and no outline, a fill when hovered or on — the bottom
 // bar's buttons and the search bar's. Its icon and/or its `text`, icon first; or its own content
 // (the numerals sample). `label` names it — the tooltip and the screen readers' name.
-export function GhostButton({ icon, text, label, className, children, ...rest }: ButtonBase & {
+export const GhostButton = forwardRef<HTMLButtonElement, ButtonBase & {
   icon?: ReactNode; text?: string; label?: string; className?: string; children?: ReactNode
-}) {
+}>(function GhostButton({ icon, text, label, className, children, ...rest }, ref) {
   return (
-    <button className={cx('i360-btn-ghost', className)} type="button" title={label} aria-label={label} {...rest}>
+    <button ref={ref} className={cx('i360-btn-ghost', className)} type="button" title={label} aria-label={label} {...rest}>
       {icon}{text !== undefined && <span>{text}</span>}{children}
     </button>
   )
-}
+})
 
 // A button (hub: button): its words, its icon alone (icon-only, .i360-btn-icon), or its icon then
 // words. `primary` fills it, `small` makes it smaller.
@@ -113,5 +114,91 @@ export function Disclosure({ level = 1, inline, icon, text, count, open, onToggl
       </summary>
       {open && children}
     </details>
+  )
+}
+
+// A list's row (hub: listItem): a <button> with its words — after its `icon`, on one line, when it has
+// one. (Its link form and its ticking form are the hub's alone so far: the app has none.)
+export function ListItem({ icon, className, children, ...rest }: ButtonBase & { icon?: ReactNode; className?: string; children?: ReactNode }) {
+  return icon
+    ? <button className={cx('i360-list-item i360-list-item-has-icon', className)} type="button" {...rest}><span className="i360-list-item-icon" aria-hidden="true">{icon}</span><span>{children}</span></button>
+    : <button className={cx('i360-list-item', className)} type="button" {...rest}>{children}</button>
+}
+
+// What a list shows with nothing in it (hub: emptyState).
+export function EmptyState({ className, children, ...rest }: BoxProps) {
+  return <div className={cx('i360-empty', className)} {...rest}>{children}</div>
+}
+
+// The theme and numerals buttons, in the order of every i360 page (hub: settingsButtons): the theme's
+// icon, then the numerals sample (its digits kept as written: lib/theme.ts), each named by its label;
+// a tap cycles its choice (the caller's onTheme / onNumerals).
+export function SettingsButtons({ themeIcon, themeLabel, onTheme, numeralsSample, numeralsLabel, onNumerals }: {
+  themeIcon: ReactNode; themeLabel: string; onTheme: () => void; numeralsSample: string; numeralsLabel: string; onNumerals: () => void
+}) {
+  return (
+    <>
+      <GhostButton id="btn-theme" icon={themeIcon} label={themeLabel} onClick={onTheme} />
+      <GhostButton id="btn-numerals" className="numerals-btn" label={numeralsLabel} data-i360-digits="keep" onClick={onNumerals}>{numeralsSample}</GhostButton>
+    </>
+  )
+}
+
+// A switch (hub: toggleSwitch): one for every two-way choice, and a three-way one. Its track moves its
+// knob one stop per tap (the caller's `onToggle`, wrapping round); `position` the stop, 0 at the start.
+// Two-way: `sides`, a label on each side (its words, or an icon with its name in `sideNames`, which
+// icons need), the chosen one marked; a tap on the other side, or an arrow key, toggles it too. For
+// screen readers a radio group named by `label`, the choice itself (as «فتح المصادر»), its sides the
+// options; the track draws the choice and flips it on a tap, never focused or read. `id` on the whole.
+// Three-way: the track a plain button, its `label` the choice made (its tooltip and name), `icon` the
+// chosen stop's, after the track and hidden from screen readers. `id` on the track.
+export function ToggleSwitch({ states, position, label, sides, sideNames, icon, onToggle, id, className }: {
+  states: 2 | 3; position: 0 | 1 | 2; label: string; sides?: [ReactNode, ReactNode]; sideNames?: [string, string]; icon?: ReactNode
+  onToggle: () => void; id?: string; className?: string
+}) {
+  const knob = <span className="i360-switch-knob" />
+  if (states === 3) {
+    return (
+      <span className={cx('i360-switch', className)} data-states={states} data-position={position}>
+        <button className="i360-switch-track" type="button" id={id} title={label} aria-label={label} onClick={onToggle}>{knob}</button>
+        <span className="i360-switch-side" aria-hidden="true">{icon}</span>
+      </span>
+    )
+  }
+  if (sides?.some((s, n) => typeof s !== 'string' && !sideNames?.[n])) throw new Error('a two-way switch\'s icon side needs its name (sideNames)')
+  const side = (n: 0 | 1) => (
+    <button className="i360-switch-side" type="button" role="radio" aria-label={sideNames?.[n]} aria-checked={n === position} tabIndex={n === position ? 0 : -1} data-side={n}
+      onClick={() => { if (n !== position) onToggle() }}
+      onKeyDown={(e) => {
+        if (!SWITCH_KEYS.includes(e.key)) return
+        e.preventDefault()
+        if (1 - n !== position) onToggle()
+        e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-side="${1 - n}"]`)?.focus()
+      }}>
+      {sides?.[n]}
+    </button>
+  )
+  return (
+    <span className={cx('i360-switch', className)} id={id} role="radiogroup" aria-label={label} data-states={states} data-position={position}>
+      {side(0)}
+      <button className="i360-switch-track" type="button" tabIndex={-1} aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={onToggle}>{knob}</button>
+      {side(1)}
+    </span>
+  )
+}
+
+// A status line (hub: statusLine): words for screen readers as they change (role status, polite), its
+// optional `icon` first (a sign it is still at work, as a spinner), and its retry button, hidden till a
+// failure (the hub's setStatus shows it; the app's lines don't use it). Hidden unless `keep`; `part`
+// or `id` names it.
+export function StatusLine({ id, part, keep, icon, className, children }: {
+  id?: string; part?: string; keep?: boolean; icon?: ReactNode; className?: string; children?: ReactNode
+}) {
+  return (
+    <div className={cx('i360-status', className)} id={id} role="status" aria-live="polite" data-status={part} data-status-keep={keep ? '' : undefined} hidden={!keep}>
+      {icon && <span className="i360-status-icon" aria-hidden="true">{icon}</span>}
+      <span data-status-text="">{children}</span>
+      <button className="i360-btn i360-btn-sm" type="button" data-retry="" hidden />
+    </div>
   )
 }

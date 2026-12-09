@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import * as Hub from '@i360/components'
 import { sharedClasses, classPattern, lookUtilities } from '../../hub/scripts/css.js'
 import ts from 'typescript'
-import { MERGED, SIZES, SHOWN } from '../../hub/test/pending.js'
-import { Announcer, Banner, Button, Disclosure, FieldBox, GhostButton, Popup, Rows, SearchField, Toast, Toolbar, ToolbarStart } from './shared'
+import { MERGED, SHOWN } from '../../hub/test/pending.js'
+import { Announcer, Banner, Button, Disclosure, EmptyState, FieldBox, GhostButton, ListItem, Popup, Rows, SearchField, SettingsButtons, StatusLine, Toast, ToggleSwitch, Toolbar, ToolbarStart } from './shared'
 
 // The app's shared components (shared.tsx) against the hub builders (hub/src/components.js): the
 // same element, classes and attributes for the same inputs. An icon's drawing is left out (each
@@ -23,8 +23,8 @@ function normal(html: string): string {
     .replace(/<svg\b[\s\S]*?<\/svg>/g, '<svg/>')
     // Attribute names compared lower-case, as HTML reads them (React writes enterKeyHint), and an
     // empty element's "/>" as ">".
-    .replace(/<([a-z0-9]+)((?:\s+[a-zA-Z-]+(?:="[^"]*")?)*)\s*\/?>/g, (_, tag: string, attrs: string) => {
-      const list = [...attrs.matchAll(/([a-zA-Z-]+)(?:="([^"]*)")?/g)].map((m) => { const name = m[1]!.toLowerCase(); return m[2] === undefined || m[2] === '' ? name : `${name}="${m[2]}"` })
+    .replace(/<([a-z0-9]+)((?:\s+[a-zA-Z][a-zA-Z0-9-]*(?:="[^"]*")?)*)\s*\/?>/g, (_, tag: string, attrs: string) => {
+      const list = [...attrs.matchAll(/([a-zA-Z][a-zA-Z0-9-]*)(?:="([^"]*)")?/g)].map((m) => { const name = m[1]!.toLowerCase(); return m[2] === undefined || m[2] === '' ? name : `${name}="${m[2]}"` })
       return `<${tag}${list.sort().map((a) => ` ${a}`).join('')}>`
     })
 }
@@ -53,6 +53,23 @@ describe('the app\'s shared components write the hub builders\' structure', () =
     ['a group, open, with its icon, placed', h(Disclosure, { level: 2, icon, text: 'أصول الدين', open: true, onToggle: () => {}, headClassName: 'safe-sides', className: 'inter' }, h('p', null, 'x')),
       Hub.disclosure({ level: 2, icon: ICON, text: 'أصول الدين', open: true, 'head-class': 'safe-sides', class: 'inter', chevrons: CHEVRONS, html: '<p>x</p>' })],
     ['inline, with a count', h(Disclosure, { inline: true, text: 'المراجع', count: '', open: false, onToggle: () => {} }), Hub.disclosure({ inline: true, text: 'المراجع', count: true, chevrons: CHEVRONS })],
+    ['list item, words', h(ListItem, null, 'الفقه'), Hub.listItem({ text: 'الفقه' })],
+    ['list item, placement', h(ListItem, { className: 'w-full' }, 'الفقه'), Hub.listItem({ class: 'w-full', text: 'الفقه' })],
+    ['list item, with an icon', h(ListItem, { icon }, 'الفقه'), Hub.listItem({ icon: ICON, text: 'الفقه' })],
+    ['empty state', h(EmptyState, null, 'لا مفضلة بعد'), Hub.emptyState({ text: 'لا مفضلة بعد' })],
+    ['status line, kept, with its icon and words', h(StatusLine, { id: 'grid-loading', keep: true, icon }, 'جارٍ التحميل…'), Hub.statusLine({ id: 'grid-loading', keep: true, icon: ICON, text: 'جارٍ التحميل…' })],
+    ['status line, a part, hidden', h(StatusLine, { part: 'cat-status' }), Hub.statusLine({ part: 'cat-status' })],
+    ['switch, two-way, words on each side', h(ToggleSwitch, { states: 2, position: 1, label: 'المذهب', sides: ['الجمهور', 'الحنفي'], onToggle: () => {}, id: 'school' }),
+      Hub.toggleSwitch({ states: 2, position: 1, label: 'المذهب', sides: [{ text: 'الجمهور' }, { text: 'الحنفي' }], id: 'school' })],
+    ['switch, two-way, an icon on each side, placement', h(ToggleSwitch, { states: 2, position: 0, label: 'فتح المصادر', sides: [icon, icon], sideNames: ['أندرويد', 'ويب'], onToggle: () => {}, className: 'ms-xs' }),
+      Hub.toggleSwitch({ states: 2, position: 0, label: 'فتح المصادر', sides: [{ icon: ICON, name: 'أندرويد' }, { icon: ICON, name: 'ويب' }], class: 'ms-xs' })],
+    ['switch, three-way', h(ToggleSwitch, { states: 3, position: 2, label: 'آبل', icon, onToggle: () => {} }), Hub.toggleSwitch({ states: 3, position: 2, label: 'آبل', icon: ICON })],
+    // The hub's pair as drawSettingsButtons draws it (page-chrome.js): the theme's icon, the numerals
+    // sample, each one's label; the app also keeps the sample's digits as written (data-i360-digits).
+    ['settings buttons, drawn', h(SettingsButtons, { themeIcon: icon, themeLabel: 'المظهر', onTheme: () => {}, numeralsSample: '١٢٣', numeralsLabel: 'الأرقام', onNumerals: () => {} }),
+      Hub.settingsButtons()
+        .replace('id="btn-theme">', `id="btn-theme" title="المظهر" aria-label="المظهر">${ICON}`)
+        .replace('id="btn-numerals">', 'id="btn-numerals" title="الأرقام" aria-label="الأرقام" data-i360-digits="keep">١٢٣')],
   ]
   it.each(cases)('%s', (_, el, hub) => {
     expect(app(el)).toBe(normal(hub))
@@ -83,6 +100,46 @@ const ROOT = process.cwd()
 const SRC = join(ROOT, 'src')
 const APP_FILES = (readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !f.endsWith('.d.ts'))
 
+// The two-way switch's handlers, read off the element ToggleSwitch returns (no page needed): a tap on
+// the other side or an arrow key toggles it, focus moving to the side chosen; a tap on the chosen side,
+// or an arrow on the side not chosen (a screen reader can land there), changes nothing; an icon side
+// without its name is refused, as the builder refuses it.
+describe('the two-way switch behaves as the pages\' wireSwitch', () => {
+  type Props = { onClick?: () => void; onKeyDown?: (e: unknown) => void; 'data-side'?: number; children?: unknown }
+  const sidesOf = (position: 0 | 1, onToggle: () => void) => {
+    const whole = ToggleSwitch({ states: 2, position, label: 'المذهب', sides: ['الجمهور', 'الحنفي'], onToggle }) as ReactElement<Props>
+    const [s0, s1] = (whole.props.children as ReactElement<Props>[]).filter((c) => c.props['data-side'] !== undefined)
+    if (!s0 || !s1) throw new Error('two sides')
+    return [s0, s1] as const
+  }
+  const key = (k: string) => {
+    const focused: string[] = []
+    const e = { key: k, preventDefault: () => {}, currentTarget: { parentElement: { querySelector: (sel: string) => ({ focus: () => focused.push(sel) }) } } }
+    return { e, focused }
+  }
+  it('a tap: the other side toggles it, the chosen one does nothing', () => {
+    let toggles = 0
+    const [s0, s1] = sidesOf(0, () => { toggles++ })
+    s0.props.onClick?.()
+    expect(toggles).toBe(0)
+    s1.props.onClick?.()
+    expect(toggles).toBe(1)
+  })
+  it('an arrow: on the chosen side it toggles, focus to the other; on the side not chosen, focus moves only', () => {
+    let toggles = 0
+    const [s0, s1] = sidesOf(0, () => { toggles++ })
+    const a = key('ArrowLeft'); s0.props.onKeyDown?.(a.e)
+    expect([toggles, a.focused]).toEqual([1, ['[data-side="1"]']])
+    const b = key('ArrowRight'); s1.props.onKeyDown?.(b.e)
+    expect([toggles, b.focused]).toEqual([1, ['[data-side="0"]']])
+    const c = key('Enter'); s0.props.onKeyDown?.(c.e)
+    expect([toggles, c.focused]).toEqual([1, []])
+  })
+  it('an icon side needs its name', () => {
+    expect(() => ToggleSwitch({ states: 2, position: 0, label: 'فتح المصادر', sides: [icon, icon], onToggle: () => {} })).toThrow()
+  })
+})
+
 describe('no app file writes a shared component\'s class itself', () => {
   // The one list of shared classes (hub/scripts/css.js): read from the shared stylesheet, plus the ones
   // only a builder writes. Only shared.tsx, the builders' twins, writes them.
@@ -92,9 +149,7 @@ describe('no app file writes a shared component\'s class itself', () => {
   const prefix = /(?<![\w-])(?:i360-[\w-]*|tb|toolbar)-$/
   const handWritten = (code: string, file = 'x.tsx') => stringsOf(code, file).filter((s) => pattern.test(s) || prefix.test(s))
   // What may stay, each with its reason (an entry no longer met fails too).
-  const OWN_CLASSES: Record<string, Record<string, string>> = {
-    'components/OSRow.tsx': { 'numerals-btn': 'the theme and numerals pair built by hand — pending: the SettingsButtons twin' },
-  }
+  const OWN_CLASSES: Record<string, Record<string, string>> = {}
   it.each(APP_FILES.filter((f) => !f.endsWith('shared.tsx')))('src/%s', (f) => {
     const allowed = Object.keys(OWN_CLASSES[f] ?? {})
     const found = handWritten(readFileSync(join(SRC, f), 'utf8'), f)
@@ -117,12 +172,7 @@ describe('no app file writes a shared component\'s class itself', () => {
 // any string (a style value, a prop) or as a number React turns into pixels (a style object's number).
 // Tailwind's own [...] classes are checked by hub/test/no-hardcoded.test.js, and a theme value's built-in
 // fallback, var(--i360-…, value), is allowed. What may stay, each with its reason; an unused entry fails too.
-const FIXED_VALUES: Record<string, Record<string, string>> = {
-  'components/OSRow.tsx': {
-    '2px': 'the switch knob\'s stops — pending: the shared switch will take them as theme values',
-    '10px': 'the 3-position switch knob\'s middle stop — pending: the shared switch',
-  },
-}
+const FIXED_VALUES: Record<string, Record<string, string>> = {}
 // CSS properties React writes without a unit.
 const UNITLESS = new Set(['opacity', 'zIndex', 'flex', 'flexGrow', 'flexShrink', 'order', 'lineHeight', 'fontWeight', 'scale'])
 function fixedValues(code: string, file = 'x.tsx'): string[] {
@@ -171,8 +221,6 @@ describe('no app file writes a fixed size or colour', () => {
 // reason (an entry no longer met fails too). Adding one is a decision, not a fix (ARCHITECTURE.md §8).
 const CONTROLS = new Set(['button', 'input', 'select', 'textarea', 'dialog', 'details', 'summary'])
 const OWN_CONTROLS: Record<string, Record<string, [number, string]>> = {
-  'components/ScienceGrid.tsx': { button: [2, 'the science row and the loading line — pending: the ListItem and StatusLine twins'] },
-  'components/OSRow.tsx': { button: [1, 'the 2- and 3-position switch — pending: the shared switch'] },
 }
 function ownControls(code: string, file = 'x.tsx'): Record<string, number> {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
@@ -223,7 +271,6 @@ const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {
     'text-center': [1, `the notice's text alignment — ${MERGED}`],
     'text-list-lg': [1, `the science list's heading sizes — ${MERGED} (each level its size)`], 'text-list': [1, `the science list's heading sizes — ${MERGED}`],
   },
-  'components/SearchBar.tsx': { 'px-sm': [1, SIZES], 'py-xs': [1, SIZES] },
 }
 // The classes an app file gives its shared components (imported from shared.tsx, by name or as a namespace)
 // in className or headClassName: every string in the value; a name is followed to a const string in the
@@ -305,7 +352,9 @@ describe('an app file gives a shared component only placement utilities, no Tail
 // No reason names a plan's labels (a sprint, a decision number, a person): the repo is public and the plans
 // are private (the hub's tests check theirs).
 it('every allow-list reason here says what replaces it, in public words', () => {
+  const label = /\b[Ss]print\b|\bD\d+\b|\bSeif\b|under review/
   const reasons = stringsOf(readFileSync(join(SRC, 'components/shared.test.ts'), 'utf8'), 'shared.test.ts').filter((s) => /\bpending\b/.test(s))
-  expect(reasons.length).toBeGreaterThanOrEqual(5)
-  expect(reasons.filter((r) => /\b[Ss]print\b|\bD\d+\b|\bSeif\b|under review/.test(r))).toEqual([])
+  expect(reasons.filter((r) => label.test(r))).toEqual([])
+  expect(label.test('after Sprint 2 (D3)')).toBe(true)
+  expect(stringsOf("const R = { a: [1, 'x — pending: merged'] }", 'x.ts').filter((s) => /\bpending\b/.test(s))).toEqual(['x — pending: merged'])
 })
