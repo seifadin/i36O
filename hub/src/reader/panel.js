@@ -172,7 +172,8 @@ function wirePanel() {
     if (!document.fullscreenElement) exitReading();
   });
 
-  more = wireMenu(btnMore, moreMenu, { onToggle: (open) => setPressed(btnMore, open) });
+  // One pop-up at a time: ⋮ closes the search box, as opening search closes ⋮ (search.js).
+  more = wireMenu(btnMore, moreMenu, { onToggle: (open) => { setPressed(btnMore, open); if (open && !searchPopup.hidden) closeSearch(); } });
   // Search, «فتح ملف» and «نسخ التوثيق», when they sit in the menu, close it as they act.
   moreMenu.addEventListener('click', (e) => {
     if (e.target.closest('#btn-search-toggle, #btn-open-file, #btn-copy-citation')) closeMore();

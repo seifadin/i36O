@@ -10,6 +10,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Added
 
+- recent errors under the bar menu, each with its report (2026-12-10)
 - a two-way switch can show only its chosen label (2026-12-10)
 - controls size themselves; one switch, tabs and native pickers; favourites as a menu (2026-12-09)
 - the qibla card notes where to change the city, and opens its search (2026-12-07)

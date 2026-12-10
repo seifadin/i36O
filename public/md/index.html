@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-KOqzgsacPF869zBkrMDDi+qy2JzZH3pYRvLmfYLUOoo='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-IAhyZXOLguM6MuUg/slOerToel82QV1uJcJXxXP9XB0='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -894,7 +894,8 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       z-index: var(--i360-layer-popup);
     }
     .search-row { display: flex; align-items: center; gap: var(--i360-space-xs); }
-    .search-count { font-size: var(--i360-text-size-sm); color: var(--i360-muted); min-width: 3.6rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .search-tools { flex-wrap: wrap; }
+    .search-count { flex: none; font-size: var(--i360-text-size-sm); color: var(--i360-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .search-results {
       list-style: none;
       max-height: min(45vh, 22rem);
@@ -1031,15 +1032,15 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
 
   <!-- Search -->
   <div class="i360-popup search-popup" id="search-popup" role="search" hidden>
+    <!-- The field across the first row, its count inside it; then the moves, the list and the options. -->
     <div class="search-row">
-      <div class="i360-field i360-field-search"><input class="i360-field-input" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="search-input"></div>
-      <span class="search-count" id="search-count" aria-live="polite">0 of 0</span>
+      <div class="i360-field i360-field-search"><input class="i360-field-input" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="search-input"><span class="search-count" id="search-count" aria-live="polite">0 of 0</span></div>
+      <button class="i360-btn-ghost" type="button" id="btn-search-close"><svg data-icon="close" data-lucide="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+    </div>
+    <div class="search-row search-tools">
       <button class="i360-btn-ghost" type="button" id="btn-search-prev"><svg data-icon="resultPrevious" data-lucide="arrow-up" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></button>
       <button class="i360-btn-ghost" type="button" id="btn-search-next"><svg data-icon="resultNext" data-lucide="arrow-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></button>
       <button class="i360-btn-ghost" type="button" id="btn-search-list" aria-controls="search-results" aria-pressed="false"><svg data-icon="searchResults" data-lucide="list" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></button>
-      <button class="i360-btn-ghost" type="button" id="btn-search-close"><svg data-icon="close" data-lucide="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
-    </div>
-    <div class="search-row">
       <button class="i360-chip" type="button" id="opt-diacritics" aria-pressed="false"><span class="i360-chip-box"></span><span class="i360-chip-label"></span></button>
       <button class="i360-chip" type="button" id="opt-word" aria-pressed="false"><span class="i360-chip-box"></span><span class="i360-chip-label"></span></button>
     </div>
@@ -2216,6 +2217,8 @@ ${body}`;
     // { kind, vol, label, num, md }
     sheets: [],
     // matching <article> elements
+    searchReady: true,
+    // false while a book is being prepared (setSearchReady, pages.js)
     volumes: [],
     // distinct volume labels, in book order
     detectedDir: "rtl",
@@ -2359,6 +2362,11 @@ ${body}`;
     setInterval(() => {
       if (!document.hidden) void checkConnection();
     }, CONNECTION_CHECK_MS);
+  }
+  var searchOff = () => !state.searchReady || state.sheets.length === 0;
+  function showWhetherEmpty() {
+    emptyStateEl.hidden = state.sheets.length > 0;
+    btnSearchToggle.disabled = searchOff();
   }
 
   // node_modules/marked/lib/marked.esm.js
@@ -4529,7 +4537,10 @@ ${link}` : line;
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) exitReading();
     });
-    more = wireMenu(btnMore, moreMenu, { onToggle: (open2) => setPressed(btnMore, open2) });
+    more = wireMenu(btnMore, moreMenu, { onToggle: (open2) => {
+      setPressed(btnMore, open2);
+      if (open2 && !searchPopup.hidden) closeSearch();
+    } });
     moreMenu.addEventListener("click", (e) => {
       if (e.target.closest("#btn-search-toggle, #btn-open-file, #btn-copy-citation")) closeMore();
     });
@@ -4877,7 +4888,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     setLabel(btnReading, tr.reading);
     setLabel(btnExitReading, tr.exitReading);
     setLabel(btnMore, tr.more);
-    setLabel(btnSearchToggle, btnSearchToggle.disabled ? tr.searchWait : tr.search);
+    setLabel(btnSearchToggle, state.searchReady ? tr.search : tr.searchWait);
     searchInput.placeholder = tr.searchInput;
     searchInput.setAttribute("aria-label", tr.search);
     setLabel(btnSearchPrev, tr.prevMatch);
@@ -4900,7 +4911,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     setLabel(btnClose, tr.close);
     updateConnection();
     emptyStateEl.textContent = fmtNum(tr.emptyHint);
-    emptyStateEl.hidden = state.sheets.length > 0;
+    showWhetherEmpty();
     renderNotices();
     updateSearchCountDisplay();
     updateBookmarkButton();
@@ -5728,7 +5739,8 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     progressEl.hidden = true;
   }
   function setSearchReady(ready) {
-    btnSearchToggle.disabled = !ready;
+    state.searchReady = ready;
+    btnSearchToggle.disabled = searchOff();
     setLabel(btnSearchToggle, ready ? t().search : t().searchWait);
   }
   async function renderDocument(rawText, extraNotices, key, parsedAlready) {
@@ -5772,7 +5784,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     nearFrom = 0;
     nearTo = -1;
     updateNear();
-    emptyStateEl.hidden = state.sheets.length > 0;
+    showWhetherEmpty();
     buildVolumeSelect();
     viewerContainer.scrollTop = 0;
     viewerContainer.scrollLeft = 0;

@@ -8,7 +8,7 @@ import * as marked from 'marked';
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import { oncePerFrame } from '../frame.js';
 import { BLOCK_SEL, QURAN_CLOSE, QURAN_OPEN } from './constants.js';
-import { btnSearchToggle, detectDirection, emptyStateEl, fmtNum, hasVisibleContent, missingPagesBanner, missingPagesText, nextFrame, pagesWrapper, parseBook, progressEl, search, searchInput, searchPopup, sidePanel, splitFootnotes, state, storeGet, stripComments, t, viewerContainer } from './state.js';
+import { btnSearchToggle, detectDirection, fmtNum, hasVisibleContent, missingPagesBanner, missingPagesText, nextFrame, pagesWrapper, parseBook, progressEl, search, searchInput, searchOff, searchPopup, showWhetherEmpty, sidePanel, splitFootnotes, state, storeGet, stripComments, t, viewerContainer } from './state.js';
 import { applyBookmarkRibbons, hashNamesPage, hashTargetIdx, isLinkable, queueSave, restorePosition, saveNow } from './position.js';
 import { updateScanButton } from './library.js';
 import { applyLocalization } from './view.js';
@@ -512,7 +512,8 @@ function showLoadProgress(phase, done, total) {
 function hideLoadProgress() { progressEl.hidden = true; }
 
 function setSearchReady(ready) {
-  btnSearchToggle.disabled = !ready;
+  state.searchReady = ready;
+  btnSearchToggle.disabled = searchOff();
   setLabel(btnSearchToggle, ready ? t().search : t().searchWait);
 }
 
@@ -563,7 +564,7 @@ async function renderDocument(rawText, extraNotices, key, parsedAlready) {
   state.sheets = sheets;
   nearFrom = 0; nearTo = -1;
   updateNear();
-  emptyStateEl.hidden = state.sheets.length > 0;
+  showWhetherEmpty();
 
   buildVolumeSelect();
   viewerContainer.scrollTop = 0;

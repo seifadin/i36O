@@ -670,8 +670,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .toolbar { --toolbar-row-w: var(--col); z-index: var(--i360-layer-bar); }
     .tb-title { margin: 0; }
     .lang-wrap { position: relative; flex-shrink: 0; }
-    .lang-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .lang-list { position: absolute; top: calc(100% + var(--i360-space-xs)); z-index: var(--i360-layer-menu); min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .lang-list[hidden] { display: none; }
+    html[dir="rtl"] .lang-list { right: 0; }
+    html[dir="ltr"] .lang-list { left: 0; }
     .page { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
     :root { --col: var(--i360-content-width); --col-min: calc(var(--i360-content-width) / 2); --col-gap: var(--i360-space-lg);
       --two-at-most: repeat(auto-fit, minmax(max(min(100%, var(--col-min)), calc((100% - var(--col-gap)) / 2)), 1fr)); }

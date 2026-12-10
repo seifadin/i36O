@@ -6,7 +6,7 @@ import { CLASS } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { TEXT_SCALES, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './constants.js';
 import * as ICON from 'i360:icons';
-import { btnClose, btnCopyCitation, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, emptyStateEl, fmtNum, lang, lblOf, missingPagesBanner, moreMenu, optDiacritics, optWord, pageNumInput, pagesWrapper, search, searchInput, searchPopup, sidePanel, state, storeSet, t, tabBookmarks, tabContents, tbTitle, updateConnection, viewerContainer, volSelect } from './state.js';
+import { btnClose, btnCopyCitation, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, emptyStateEl, fmtNum, lang, lblOf, missingPagesBanner, moreMenu, optDiacritics, optWord, pageNumInput, pagesWrapper, search, searchInput, searchPopup, showWhetherEmpty, sidePanel, state, storeSet, t, tabBookmarks, tabContents, tbTitle, updateConnection, viewerContainer, volSelect } from './state.js';
 import { applyBlockDirs, applyNumerals, pageLabelText, queueNear, renderNotices } from './pages.js';
 import { updateBookmarkButton } from './position.js';
 import { buildVolumeSelect, findCurrentIdx, pinElement, scrollToSheet, updateCounter } from './nav.js';
@@ -46,7 +46,7 @@ function applyLocalization() {
   setLabel(btnReading, tr.reading);
   setLabel(btnExitReading, tr.exitReading);
   setLabel(btnMore, tr.more);
-  setLabel(btnSearchToggle, btnSearchToggle.disabled ? tr.searchWait : tr.search);
+  setLabel(btnSearchToggle, state.searchReady ? tr.search : tr.searchWait);
   searchInput.placeholder = tr.searchInput;
   searchInput.setAttribute('aria-label', tr.search);
   setLabel(btnSearchPrev, tr.prevMatch);
@@ -71,7 +71,7 @@ function applyLocalization() {
   updateConnection();
 
   emptyStateEl.textContent = fmtNum(tr.emptyHint);
-  emptyStateEl.hidden = state.sheets.length > 0;
+  showWhetherEmpty();
 
   renderNotices();
   updateSearchCountDisplay();

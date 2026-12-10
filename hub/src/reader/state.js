@@ -17,6 +17,7 @@ const state = {
   format: 'ocr',          // 'ocr' | 'legacy' | 'plain'
   pages: [],              // { kind, vol, label, num, md }
   sheets: [],             // matching <article> elements
+  searchReady: true,      // false while a book is being prepared (setSearchReady, pages.js)
   volumes: [],            // distinct volume labels, in book order
   detectedDir: 'rtl',
   dir: 'rtl',
@@ -166,4 +167,14 @@ function wireState() {
   setInterval(() => { if (!document.hidden) void checkConnection(); }, CONNECTION_CHECK_MS);
 }
 
-export { btnBookmark, btnClose, btnCopyCitation, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, checkConnection, detectDirection, emptyStateEl, fileInput, fmtNum, hasVisibleContent, lang, lblOf, missingPagesBanner, missingPagesText, moreMenu, nextFrame, optDiacritics, optWord, pageNumInput, pagePos, pagesWrapper, panelBody, parseBook, progressEl, search, searchCount, searchInput, searchPopup, searchResults, sidePanel, splitFootnotes, state, storeGet, storeSet, stripComments, t, tabBookmarks, tabContents, tbEnd, tbTitle, toWestern, toastEl, toolbar, totalPagesLabel, updateConnection, viewerContainer, volSelect, wireState };
+// Search is off while a book is being prepared («please wait»), and with no book open (nothing to
+// search, and its box would cover the empty page's message) — as the page arrows are.
+const searchOff = () => !state.searchReady || state.sheets.length === 0;
+
+// With no book open, the empty page's message shows, and search is off.
+function showWhetherEmpty() {
+  emptyStateEl.hidden = state.sheets.length > 0;
+  btnSearchToggle.disabled = searchOff();
+}
+
+export { btnBookmark, btnClose, btnCopyCitation, btnCopyLink, btnDirToggle, btnExitReading, btnFitPage, btnFitWidth, btnMore, btnNavLeft, btnNavRight, btnNumerals, btnOpenFile, btnPanel, btnPanelClose, btnReading, btnScan, btnSearchClose, btnSearchList, btnSearchNext, btnSearchPrev, btnSearchToggle, btnTextLarger, btnTextSmaller, btnTheme, btnZoomIn, btnZoomOut, checkConnection, detectDirection, emptyStateEl, fileInput, fmtNum, hasVisibleContent, lang, lblOf, missingPagesBanner, missingPagesText, moreMenu, nextFrame, optDiacritics, optWord, pageNumInput, pagePos, pagesWrapper, panelBody, parseBook, progressEl, search, searchCount, searchInput, searchPopup, searchOff, searchResults, showWhetherEmpty, sidePanel, splitFootnotes, state, storeGet, storeSet, stripComments, t, tabBookmarks, tabContents, tbEnd, tbTitle, toWestern, toastEl, toolbar, totalPagesLabel, updateConnection, viewerContainer, volSelect, wireState };
