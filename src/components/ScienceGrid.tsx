@@ -116,15 +116,13 @@ function MinorButton({
   )
 }
 
-// Short status pill above the bottom bar (fixed positioning is viewport-
-// relative, so it works from inside the scrolling grid). The 7rem offset —
-// plus the real safe-area inset — is an estimate of the footer's height
-// (OrnamentDivider + SearchBar + OSRow), not a measured value.
+// Short status pill above the bottom bar (the Toast's place 'above-bar': fixed, so it works from inside
+// the scrolling grid).
 const CHECK_FLASH_MS = 450 // "site available" shows this long before the open
 
 function StatusPill({ busy, text }: { busy?: boolean; text: string }) {
   return (
-    <Toast className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+7rem)] mx-auto w-fit">
+    <Toast place="above-bar">
       {busy ? <ICON.loading className="animate-spin" /> : <ICON.checked />}
       <span>{text}</span>
     </Toast>
@@ -214,7 +212,7 @@ export default function ScienceGrid() {
   // one. A row opens the resource as the grid does and closes the menu (focus back on ★); a star taken
   // off here only drops its row.
   const favouritesMenu = menuHost && createPortal(
-    <Popup id="favourites-menu" role="group" aria-label={T.favourites} className="max-h-[60vh] w-max max-w-[calc(100vw-2*var(--safe-gap))] overflow-y-auto">
+    <Popup id="favourites-menu" place="above" role="group" aria-label={T.favourites} className="max-h-[60vh] w-max max-w-[calc(100vw-2*var(--safe-gap))] overflow-y-auto">
       {groups.length === 0
         ? (loading
           ? <StatusLine id="favourites-loading" keep icon={<ICON.loading className="animate-spin" />}>{T.loading}</StatusLine>

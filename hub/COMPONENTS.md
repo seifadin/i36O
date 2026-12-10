@@ -16,6 +16,7 @@ a file = calls in that script or React uses in that app file.
 | `box('card')` | A box around a section | `CARD` | `.i360-card` | — | day page ×6; hub/src/reader/pages.js ×2 |
 | `box('inset')` | A box inside a section | `INSET` | `.i360-inset` | — | day page ×4; hub/src/day/main.js ×2 |
 | `box('popup')` | A pop-up: a list, a dialog or a tooltip | `POPUP` | `.i360-popup` | `Popup` | cse page ×1; day page ×1; reader page ×1; src/components/Dialog.tsx ×1; src/components/OSRow.tsx ×2; src/components/ScienceGrid.tsx ×1 |
+| `box('backdrop')` | The dim layer behind a dialog, centring it | — | `.i360-backdrop` | `Backdrop` | src/components/Dialog.tsx ×1 |
 | `box('banner')` | A notice | `BANNER` | `.i360-banner` | `Banner` | reader page ×1; src/components/ScienceGrid.tsx ×1 |
 | `box('toast')` | A short message that comes and goes | `TOAST` | `.i360-toast` | `Toast` | reader page ×1; src/components/ScienceGrid.tsx ×1 |
 | `box('fieldBox')` | A field's look round a field and its buttons | `FIELD_BOX` | `.i360-field` `.i360-field-search` | `FieldBox` | cse page ×1; reader page ×1; src/components/SearchBar.tsx ×1 |
@@ -24,7 +25,7 @@ a file = calls in that script or React uses in that app file.
 | `box('toolbarMain')` | A toolbar's middle | `TOOLBAR_MAIN` | `.tb-main` | — | reader page ×1 |
 | `box('toolbarEnd')` | A toolbar's end | `TOOLBAR_END` | `.tb-end` | — | reader page ×1 |
 | `box('toolbarGroup')` | A group of toolbar buttons | `TOOLBAR_GROUP` | `.tb-group` | — | reader page ×7 |
-| `box('toolbarMenu')` | A toolbar's ⋮ menu | `TOOLBAR_MENU` | `.toolbar-menu` | — | reader page ×1 |
+| `box('toolbarMenu')` | A toolbar's ⋮ menu | `TOOLBAR_MENU` | `.i360-popup` `.i360-popup-bar` `.toolbar-menu` | — | reader page ×1 |
 | `box('rows')` | A list of rows, a line between each (the science accordions) | `ROWS` | `.i360-rows` | `Rows` | cse page ×1; hub/src/cse/main.js ×1; src/components/OSRow.tsx ×1; src/components/ScienceGrid.tsx ×3 |
 | `button` | A button | `BUTTON` | `.i360-btn` | `Button` | cse page ×4; day page ×3; quran page ×1; reader page ×1; hub/src/cse/main.js ×1; src/components/Dialog.tsx ×2; src/components/ErrorBoundary.tsx ×2 |
 | `cardFooter` | A card's footer | `CARD_FOOTER` | — (Tailwind) | — | day page ×4 |

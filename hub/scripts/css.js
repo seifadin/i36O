@@ -11,7 +11,7 @@
 // Every shared component's own class (src/components.js): a class is the component whose name is its
 // longest start (i360-btn-ghost-menu → i360-btn-ghost, i360-btn-sm → i360-btn).
 const COMPONENTS = Object.freeze(['i360-btn-ghost', 'i360-btn', 'i360-field', 'i360-chip', 'i360-list-item', 'i360-progress',
-  'i360-fab', 'i360-result', 'i360-popup', 'i360-toast', 'i360-status', 'i360-empty', 'i360-disclosure', 'i360-rows',
+  'i360-fab', 'i360-result', 'i360-popup', 'i360-backdrop', 'i360-toast', 'i360-status', 'i360-empty', 'i360-disclosure', 'i360-rows',
   'i360-banner', 'i360-card', 'i360-inset', 'i360-switch', 'i360-picker', 'i360-tabs']);
 
 const componentOf = (cls) => COMPONENTS.filter((c) => cls === c || cls.startsWith(`${c}-`)).sort((a, b) => b.length - a.length)[0] || null;
@@ -57,6 +57,24 @@ function lookUtilities(classes, own = new Set()) {
     const arbitrary = /^\[(-?-?[a-z][a-z-]*):[^\]]+\]$/.exec(u);
     if (arbitrary) return !(PLACEMENT_PROPERTY.test(arbitrary[1]) || PLACEMENT_VARS.includes(arbitrary[1]));
     return LOOK_UTILITY.test(u) && !NOT_LOOK.test(u);
+  });
+}
+
+// The floating boxes — a pop-up (the toolbar's ⋮ menu is one), a toast and a dialog's backdrop — and what places one: their
+// builder's alone (components.js, box(); ARCHITECTURE.md §8, Floating boxes). A page or app file gives
+// one only its size (§8, Floating boxes); these properties, or the Tailwind utilities that set them, on one
+// fail the guards.
+const FLOATING = Object.freeze(['i360-popup', 'i360-toast', 'i360-backdrop']);
+const FLOAT_PROPERTY = /^(position|inset(-[a-z-]+)?|top|right|bottom|left|z-index|transform|translate|rotate|scale|float|margin(-[a-z-]+)?)$/;
+const FLOAT_UTILITY = /^-?(static|fixed|absolute|relative|sticky|inset(-[xy])?|top|right|bottom|left|start|end|z|translate(-[xy])?|rotate|scale(-[xy])?|skew(-[xy])?|transform|float|m[trblxyse]?)(-|$)/;
+// The utilities among `classes` that place a floating box; variants and `!` looked through, an arbitrary
+// [property:value] judged by its property.
+function placeUtilities(classes) {
+  return String(classes).split(/\s+/).filter((c) => {
+    if (!c) return false;
+    const u = c.replace(/^(?:[^:[\]]+:|[\w-]*\[[^\]]*\]:)+/, '').replace(/^!|!$/g, '');
+    const arbitrary = /^\[(-?-?[a-z][a-z-]*):[^\]]+\]$/.exec(u);
+    return arbitrary ? FLOAT_PROPERTY.test(arbitrary[1]) : FLOAT_UTILITY.test(u);
   });
 }
 
@@ -107,4 +125,4 @@ function pruneUnused(css, page) {
     .filter((p) => p.trim()).join('\n');
 }
 
-export { COMPONENTS, componentOf, componentClassesIn, sharedClasses, classPattern, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, stripComments, pruneUnused };
+export { COMPONENTS, componentOf, componentClassesIn, sharedClasses, classPattern, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, stripComments, pruneUnused };

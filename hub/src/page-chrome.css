@@ -54,7 +54,6 @@
   --toolbar-hover: var(--i360-hover, #EEF2FF);
   --toolbar-active: var(--i360-active, #EEF2FF);
   --toolbar-title: var(--toolbar-icon);   /* one colour for a bar's text and icons, in every theme */
-  --toolbar-menu-bg: var(--i360-surface, #FAF7F2);
   --toolbar-focus: var(--i360-focus, #0010CF);
 
   --toolbar-button-h: 2rem;    /* a button in the bar */
@@ -210,23 +209,12 @@ svg[data-lucide] {
 }
 .toolbar-menu .i360-btn-ghost::after { content: none; }
 
-/* ---------- The ⋮ menu: under the bar, its groups boxed; what folds out of the bar goes here ---------- */
+/* ---------- The ⋮ menu: a pop-up under the bar (.i360-popup-bar), its groups boxed; what folds out of the bar goes here ---------- */
 .toolbar-menu {
-  position: absolute;
-  top: 100%;
-  left: calc(var(--toolbar-pad) + env(safe-area-inset-left));
-  right: calc(var(--toolbar-pad) + env(safe-area-inset-right));
-  margin-top: var(--i360-space-xs, 0.25rem);
-  background: var(--toolbar-menu-bg);
-  border: var(--i360-line-width, 1px) solid var(--toolbar-line);
-  border-radius: var(--i360-radius-lg, 0.5rem);
-  box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
-  padding: var(--i360-space-sm, 0.5rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem);
-  z-index: var(--i360-layer-menu, 20);
 }
 .toolbar-menu[hidden] { display: none; }
 .toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
@@ -510,7 +498,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 .i360-result.i360-result-level-3 { padding-inline-start: calc(2 * var(--i360-space-md, 1rem)); }
 .i360-result.i360-result-level-4 { padding-inline-start: calc(3 * var(--i360-space-md, 1rem)); }
 
-/* Floating surfaces: pop-ups, menus, dialogs, tooltips (the toolbar's ⋮ menu above has the same look). */
+/* Floating surfaces: pop-ups, menus, dialogs, tooltips (the toolbar's ⋮ menu above is one). */
 .i360-popup {
   background: var(--i360-surface, #FAF7F2);
   border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
@@ -519,13 +507,44 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   padding: var(--i360-space-sm, 0.5rem);
 }
 /* A dialog (box('popup', { variant: 'dialog' }), the app's Dialog): more room, its words from the start. */
+/* The dim layer behind it (box('backdrop')): the whole screen, the dialog centred, a gap at its sides. */
+.i360-backdrop { position: fixed; inset: 0; z-index: var(--i360-layer-dialog, 50); display: flex; align-items: center; justify-content: center; background: var(--i360-overlay, rgba(0, 0, 0, 0.4)); padding-inline: var(--i360-space-md, 1rem); }
 .i360-popup-dialog { padding: var(--i360-space-md, 1rem); text-align: start; }
 /* A floating note (variant 'tooltip', the app bar's): one line, small room, the text colour. */
 .i360-popup-tooltip { white-space: nowrap; padding: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem); font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); color: var(--i360-text, #0010CF); }
 
+/* Where a floating box sits (ARCHITECTURE.md §8, Floating boxes): its place class; a side by the
+   page's direction (html[dir]: right to left unless it says ltr), never the box's own dir. */
+/* below / above: from its positioned container's edge on the page's side. */
+.i360-popup-below, .i360-popup-above { position: absolute; z-index: var(--i360-layer-menu, 20); }
+.i360-popup-below { top: calc(100% + var(--i360-space-xs, 0.25rem)); }
+.i360-popup-above { bottom: calc(100% + var(--i360-space-xs, 0.25rem)); }
+html:not([dir="ltr"]) :is(.i360-popup-below, .i360-popup-above) { right: 0; }
+html[dir="ltr"] :is(.i360-popup-below, .i360-popup-above) { left: 0; }
+/* bar: under the top bar, across it. */
+.i360-popup-bar {
+  position: absolute;
+  top: 100%;
+  left: calc(var(--toolbar-pad) + env(safe-area-inset-left));
+  right: calc(var(--toolbar-pad) + env(safe-area-inset-right));
+  margin-top: var(--i360-space-xs, 0.25rem);
+  z-index: var(--i360-layer-menu, 20);
+}
+/* bar-end: under the top bar, at its end. */
+.i360-popup-bar-end { position: absolute; top: calc(var(--toolbar-h) + var(--i360-space-sm, 0.5rem) + env(safe-area-inset-top)); z-index: var(--i360-layer-popup, 40); }
+html:not([dir="ltr"]) .i360-popup-bar-end { left: var(--i360-space-md, 1rem); }
+html[dir="ltr"] .i360-popup-bar-end { right: var(--i360-space-md, 1rem); }
+/* A tooltip: above its item, its lower edge a small step inside the item's box (just over the bar's
+   edge, not above a gap), centred or from the item's end edge (edge 'end': where a centred one could
+   pass the screen's edge); never in the way of a tap (its item carries the same words as its name). */
+.i360-popup-tooltip { position: absolute; bottom: calc(100% - var(--i360-space-sm, 0.5rem)); left: 50%; transform: translateX(-50%); pointer-events: none; }
+html:not([dir="ltr"]) .i360-popup-tooltip.i360-popup-end { left: 0; transform: none; }
+html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; transform: none; }
+
 /* An animated reveal (reveal() in page-chrome.js): an element marked data-reveal is unseen and out of
    reach until shown (data-shown); it fades in at the theme's speed (data-reveal="slow": its slow
-   speed), with whatever motion its page gives it (a transform: placement). No motion under reduced
+   speed), with whatever motion its page gives it (a transform: placement; a floating box's is its
+   builder's, below). No motion under reduced
    motion. A plain show or hide is the hidden attribute. */
 [data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
 [data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
@@ -545,7 +564,20 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   line-height: var(--i360-line-height-ui, 1.6);
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   z-index: var(--i360-layer-toast, 60);
+  /* Its place (§8, Floating boxes): as wide as its words up to the screen less its gaps (then they
+     wrap, never cut); never in the way of a tap. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--i360-space-md, 1rem) + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--i360-space-md, 1rem));
+  pointer-events: none;
 }
+/* above-bar: above the app's bottom bar, its search box and the divider over them — their height as the
+   app measures it (--bottom-bar-h, set by its home screen; until then, the screen's own bottom inset). */
+.i360-toast-above-bar { bottom: calc(var(--bottom-bar-h, env(safe-area-inset-bottom)) + var(--i360-space-sm, 0.5rem)); }
 
 /* A status line (statusLine(), setStatus() in page-chrome.js): small muted words and a retry button;
    on a failure it is also .i360-banner (below), which gives it the notice's colours. */

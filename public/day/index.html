@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-hWDCnJGBJRkG3afAN+5C5iI1MRxxDJv5wyUcBCjzl1g='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-VV7Y1LVk8U/G74W7lZSgmQPHcPm1Ui+S7XpNjZQS9xc='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -296,7 +296,6 @@ body { font-family: var(--i360-font); background-color: var(--i360-frame); color
   --toolbar-hover: var(--i360-hover, #EEF2FF);
   --toolbar-active: var(--i360-active, #EEF2FF);
   --toolbar-title: var(--toolbar-icon);
-  --toolbar-menu-bg: var(--i360-surface, #FAF7F2);
   --toolbar-focus: var(--i360-focus, #0010CF);
   --toolbar-button-h: 2rem;
   --toolbar-text: var(--i360-text-size, 1rem);
@@ -396,21 +395,10 @@ svg[data-lucide] {
 }
 .toolbar-menu .i360-btn-ghost::after { content: none; }
 .toolbar-menu {
-  position: absolute;
-  top: 100%;
-  left: calc(var(--toolbar-pad) + env(safe-area-inset-left));
-  right: calc(var(--toolbar-pad) + env(safe-area-inset-right));
-  margin-top: var(--i360-space-xs, 0.25rem);
-  background: var(--toolbar-menu-bg);
-  border: var(--i360-line-width, 1px) solid var(--toolbar-line);
-  border-radius: var(--i360-radius-lg, 0.5rem);
-  box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
-  padding: var(--i360-space-sm, 0.5rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem);
-  z-index: var(--i360-layer-menu, 20);
 }
 .toolbar-menu[hidden] { display: none; }
 .toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
@@ -544,8 +532,28 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
 }
+.i360-backdrop { position: fixed; inset: 0; z-index: var(--i360-layer-dialog, 50); display: flex; align-items: center; justify-content: center; background: var(--i360-overlay, rgba(0, 0, 0, 0.4)); padding-inline: var(--i360-space-md, 1rem); }
 .i360-popup-dialog { padding: var(--i360-space-md, 1rem); text-align: start; }
 .i360-popup-tooltip { white-space: nowrap; padding: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem); font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); color: var(--i360-text, #0010CF); }
+.i360-popup-below, .i360-popup-above { position: absolute; z-index: var(--i360-layer-menu, 20); }
+.i360-popup-below { top: calc(100% + var(--i360-space-xs, 0.25rem)); }
+.i360-popup-above { bottom: calc(100% + var(--i360-space-xs, 0.25rem)); }
+html:not([dir="ltr"]) :is(.i360-popup-below, .i360-popup-above) { right: 0; }
+html[dir="ltr"] :is(.i360-popup-below, .i360-popup-above) { left: 0; }
+.i360-popup-bar {
+  position: absolute;
+  top: 100%;
+  left: calc(var(--toolbar-pad) + env(safe-area-inset-left));
+  right: calc(var(--toolbar-pad) + env(safe-area-inset-right));
+  margin-top: var(--i360-space-xs, 0.25rem);
+  z-index: var(--i360-layer-menu, 20);
+}
+.i360-popup-bar-end { position: absolute; top: calc(var(--toolbar-h) + var(--i360-space-sm, 0.5rem) + env(safe-area-inset-top)); z-index: var(--i360-layer-popup, 40); }
+html:not([dir="ltr"]) .i360-popup-bar-end { left: var(--i360-space-md, 1rem); }
+html[dir="ltr"] .i360-popup-bar-end { right: var(--i360-space-md, 1rem); }
+.i360-popup-tooltip { position: absolute; bottom: calc(100% - var(--i360-space-sm, 0.5rem)); left: 50%; transform: translateX(-50%); pointer-events: none; }
+html:not([dir="ltr"]) .i360-popup-tooltip.i360-popup-end { left: 0; transform: none; }
+html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; transform: none; }
 [data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
 [data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
 [data-reveal]:not([data-shown]) { opacity: 0; visibility: hidden; }
@@ -564,7 +572,16 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   line-height: var(--i360-line-height-ui, 1.6);
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   z-index: var(--i360-layer-toast, 60);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--i360-space-md, 1rem) + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--i360-space-md, 1rem));
+  pointer-events: none;
 }
+.i360-toast-above-bar { bottom: calc(var(--bottom-bar-h, env(safe-area-inset-bottom)) + var(--i360-space-sm, 0.5rem)); }
 .i360-status {
   display: flex;
   flex-wrap: wrap;
@@ -670,10 +687,8 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .toolbar { --toolbar-row-w: var(--col); z-index: var(--i360-layer-bar); }
     .tb-title { margin: 0; }
     .lang-wrap { position: relative; flex-shrink: 0; }
-    .lang-list { position: absolute; top: calc(100% + var(--i360-space-xs)); z-index: var(--i360-layer-menu); min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .lang-list { min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .lang-list[hidden] { display: none; }
-    html[dir="rtl"] .lang-list { right: 0; }
-    html[dir="ltr"] .lang-list { left: 0; }
     .page { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
     :root { --col: var(--i360-content-width); --col-min: calc(var(--i360-content-width) / 2); --col-gap: var(--i360-space-lg);
       --two-at-most: repeat(auto-fit, minmax(max(min(100%, var(--col-min)), calc((100% - var(--col-gap)) / 2)), 1fr)); }
@@ -715,7 +730,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       <div class="lang-wrap">
         <button class="i360-btn-ghost i360-btn-ghost-menu" type="button" id="btn-lang" aria-controls="lang-list" aria-haspopup="true" aria-expanded="false"><span id="lang-short"></span><svg data-icon="dropdown" data-lucide="chevrons-up-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button>
         <!-- dir="rtl" keeps the list in a fixed order; each language is written in its own language. -->
-        <div class="i360-popup lang-list" id="lang-list" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden>
+        <div class="i360-popup i360-popup-below lang-list" id="lang-list" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden>
           <button class="i360-list-item" type="button" id="lang-ar" lang="ar" role="option" data-lang="ar">العربية</button>
           <button class="i360-list-item" type="button" id="lang-ur" lang="ur" role="option" data-lang="ur">اردو</button>
           <button class="i360-list-item" type="button" id="lang-id" lang="id" dir="ltr" role="option" data-lang="id">Bahasa Indonesia</button>
@@ -2382,9 +2397,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var BOXES = Object.freeze({
     card: { cls: "i360-card", tags: ["section", "article", "div"], variants: ["page"] },
     inset: { cls: "i360-inset", tags: ["div"] },
-    popup: { cls: "i360-popup", tags: ["div", "span"], variants: ["dialog", "tooltip"] },
+    popup: { cls: "i360-popup", tags: ["div", "span"], variants: ["dialog", "tooltip"], places: ["below", "above", "bar", "bar-end"], edges: ["end"] },
+    backdrop: { cls: "i360-backdrop", tags: ["div"] },
     banner: { cls: "i360-banner", tags: ["div", "button"], role: "status" },
-    toast: { cls: "i360-toast", tags: ["div"], role: "status", live: "polite" },
+    toast: { cls: "i360-toast", tags: ["div"], role: "status", live: "polite", places: ["above-bar"] },
     fieldBox: { cls: "i360-field i360-field-search", tags: ["div"] },
     // The toolbar (src/page-chrome.css): the bar, its parts, a group of its buttons and its ⋮ menu.
     // A bar's variant (sticky: stays at the top while the page scrolls; bottom: the app's) is its own
@@ -2394,7 +2410,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     toolbarMain: { cls: "tb-main", tags: ["div"] },
     toolbarEnd: { cls: "tb-end", tags: ["div"] },
     toolbarGroup: { cls: "tb-group", tags: ["div"] },
-    toolbarMenu: { cls: "toolbar-menu", tags: ["div"] },
+    toolbarMenu: { cls: "toolbar-menu", tags: ["div"], popup: "bar" },
     rows: { cls: "i360-rows", tags: ["div"] }
   });
   function box(kind, a = {}) {
@@ -2403,7 +2419,16 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     const tag = a.tag || k.tags[0];
     if (!k.tags.includes(tag)) throw new Error(`a ${kind} is a ${k.tags.join(" or ")}, not a ${tag}`);
     if (a.variant && !(k.variants || []).includes(a.variant)) throw new Error(`a ${kind} has no variant "${a.variant}"`);
-    const own = a.variant ? `${k.cls} ${k.cls}-${a.variant}` : k.cls;
+    if (a.place && !(k.places || []).includes(a.place)) throw new Error(`a ${kind} has no place "${a.place}"`);
+    if (a.edge && !(k.edges || []).includes(a.edge)) throw new Error(`a ${kind} has no edge "${a.edge}"`);
+    if (kind === "popup") {
+      const floats = !a.variant;
+      if (floats && !a.place) throw new Error("a pop-up names its place (below, above, bar or bar-end), unless it is a dialog or a tooltip");
+      if (!floats && a.place) throw new Error(`a ${a.variant} has its own place`);
+      if (a.edge && a.variant !== "tooltip") throw new Error("only a tooltip has an edge");
+    }
+    const base = k.popup ? `${BOXES.popup.cls} ${BOXES.popup.cls}-${k.popup} ` : "";
+    const own = base + [k.cls, a.variant && `${k.cls}-${a.variant}`, a.place && `${k.cls}-${a.place}`, a.edge && `${k.cls}-${a.edge}`].filter(Boolean).join(" ");
     const isButton = tag === "button";
     const all = { ...a, role: a.role ?? (isButton ? void 0 : k.role), "aria-live": a["aria-live"] ?? k.live };
     return `<${tag} class="${classes(own, a.class)}"${isButton ? ' type="button"' : ""}${attributes(all)}${flags(a)}>${a.html ?? ""}</${tag}>`;

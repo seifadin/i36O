@@ -50,12 +50,11 @@ function useSharedChoices() {
 
 // The bar's floating note above an item: while a mouse is over it (desktop) or briefly after a tap
 // (phones have no hover: useMouseHover) — the shared reveal (data-reveal, its fade in page-chrome.css).
-// aria-hidden: the item itself carries the same words as its name. Inside a `relative` parent.
-function BarTooltip({ text, show, align = 'center' }: { text: string; show: boolean; align?: 'center' | 'left' }) {
+// aria-hidden: the item itself carries the same words as its name. Inside a `relative` parent; its place:
+// ARCHITECTURE.md §8, Floating boxes (`edge`).
+function BarTooltip({ text, show, edge }: { text: string; show: boolean; edge?: 'end' }) {
   return (
-    <Popup as="span" variant="tooltip" aria-hidden="true" data-reveal="" data-shown={show ? '' : undefined} className={`pointer-events-none absolute -top-7 ${
-      align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
-    }`}>
+    <Popup as="span" variant="tooltip" edge={edge} aria-hidden="true" data-reveal="" data-shown={show ? '' : undefined}>
       {text}
     </Popup>
   )
@@ -108,22 +107,22 @@ function DataSign() {
 // One of the bar's switches (the shared ToggleSwitch) with its tooltip: the floating note shows on hover
 // (desktop pointer) or briefly after a tap (mobile has no real :hover, so the tap that switches also
 // shows what it switched to). Above the switch, as the bar sits at the bottom of the screen;
-// tooltipAlign='left' anchors it to the switch's left edge, extending inward — needed for the bar's
-// leftmost item, where a centred tooltip could pass the screen's edge and scroll the page sideways
+// tooltipEdge='end' anchors it to the switch's end edge, extending inward — needed for the bar's
+// outermost item, where a centred tooltip could pass the screen's edge and scroll the page sideways
 // (a real bug, found on a desktop browser). The tooltip names the choice made, for sighted users; the
 // switch carries the accessible name (ToggleSwitch: a two-way one the choice it makes, as «فتح المصادر»;
 // the three-way one the choice made). The two-way ones show only the chosen side's icon (labels:
 // 'chosen'), as the three-way one beside them does.
-function SwitchItem({ states, position, label, tooltip, sides, sideNames, labels, icon, onToggle, tooltipAlign = 'center' }: {
+function SwitchItem({ states, position, label, tooltip, sides, sideNames, labels, icon, onToggle, tooltipEdge }: {
   states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; labels?: 'both' | 'chosen'; icon?: React.ReactNode
-  onToggle: () => void; tooltipAlign?: 'center' | 'left'
+  onToggle: () => void; tooltipEdge?: 'end'
 }) {
   const [showTooltip, flashTooltip] = useBriefly(false, BRIEF_MS)
   const [hover, hoverHandlers] = useMouseHover()
   return (
     <span className="relative flex items-center" {...hoverHandlers}>
       <ToggleSwitch states={states} position={position} label={label} sides={sides} sideNames={sideNames} labels={labels} icon={icon} onToggle={() => { onToggle(); flashTooltip(true) }} />
-      <BarTooltip text={tooltip} show={showTooltip || hover} align={tooltipAlign} />
+      <BarTooltip text={tooltip} show={showTooltip || hover} edge={tooltipEdge} />
     </span>
   )
 }
@@ -131,8 +130,9 @@ function SwitchItem({ states, position, label, tooltip, sides, sideNames, labels
 export default function OSRow() {
   const { state, setState } = useAppState()
   const { setMenuHost, closeList } = useFavourites()
-  // The favourites menu (useMenu: the hub's wireMenu): ★ opens it above itself; the science grid fills
-  // its place (ScienceGrid.tsx), which stays drawn while hidden, so opening moves focus to its first row.
+  // The favourites menu (useMenu: the hub's wireMenu): ★ opens it above the bar; the science grid fills
+  // its place (ScienceGrid.tsx) with the menu itself, placed by its Popup, which stays drawn while hidden,
+  // so opening moves focus to its first row.
   const starRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
   const menuPlace = useCallback((el: HTMLDivElement | null) => { menuRef.current = el; setMenuHost(el) }, [setMenuHost])
@@ -141,7 +141,7 @@ export default function OSRow() {
   const [versionOpen, setVersionOpen] = useState(false)
   // ⋮: a menu above it, as ★'s (useMenu) — «الأخطاء الأخيرة» (RecentErrors.tsx), «معلومات التطبيق».
   const moreRef = useRef<HTMLButtonElement>(null)
-  const moreMenuRef = useRef<HTMLDivElement>(null)
+  const moreMenuRef = useRef<HTMLElement>(null)
   const closeMore = useRef<(() => void) | null>(null)
   useMenu(moreRef, moreMenuRef, { closeRef: closeMore })
   const [errorsOpen, setErrorsOpen] = useState(false)
@@ -257,14 +257,14 @@ export default function OSRow() {
         )}
 
         {/* OS_WebToggle — leftmost (last in HTML for RTL) — switch + icon, always visible.
-            tooltipAlign="left": this is always the bar's leftmost item, so its
-            tooltip anchors from its own left edge rather than centering
+            tooltipEdge="end": this is always the bar's outermost item, so its
+            tooltip anchors from its own end edge rather than centering
             symmetrically — see SwitchItem's comment for why. */}
         <SwitchItem
           states={2} position={state.useWeb ? 1 : 0} sides={[appIcon, <ICON.web />]} sideNames={[appIos ? T.apple : T.android, T.web]} labels="chosen"
           label={T.openResources} tooltip={osAriaLabel}
           onToggle={() => setState({ useWeb: !state.useWeb })}
-          tooltipAlign="left"
+          tooltipEdge="end"
         />
 
         <Dialog
@@ -290,15 +290,13 @@ export default function OSRow() {
           onClose={handleVersionClose}
         />
       </Toolbar>
-      <div ref={menuPlace} hidden className="absolute bottom-full start-0 z-20 mb-xs" />
-      <div ref={moreMenuRef} id="more-menu" hidden className="absolute bottom-full start-0 z-20 mb-xs">
-        <Popup role="group" aria-label={T.more} className="w-max">
-          <Rows>
-            <ListItem onClick={() => { closeMore.current?.(); setErrorsOpen(true) }}>{T.recentErrors}</ListItem>
-            <ListItem onClick={() => { closeMore.current?.(); setVersionOpen(true) }}>{T.appInfo}</ListItem>
-          </Rows>
-        </Popup>
-      </div>
+      <div ref={menuPlace} hidden />
+      <Popup ref={moreMenuRef} id="more-menu" place="above" hidden role="group" aria-label={T.more} className="w-max">
+        <Rows>
+          <ListItem onClick={() => { closeMore.current?.(); setErrorsOpen(true) }}>{T.recentErrors}</ListItem>
+          <ListItem onClick={() => { closeMore.current?.(); setVersionOpen(true) }}>{T.appInfo}</ListItem>
+        </Rows>
+      </Popup>
       <RecentErrors open={errorsOpen} onClose={() => setErrorsOpen(false)} />
     </div>
   )

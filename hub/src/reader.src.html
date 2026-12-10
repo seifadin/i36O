@@ -284,14 +284,10 @@
 
     /* ---------- Search popup ---------- */
     .search-popup {
-      position: absolute;
-      top: calc(var(--toolbar-h) + var(--i360-space-sm) + env(safe-area-inset-top));
-      inset-inline-end: var(--i360-space-md);
       width: min(26rem, calc(100vw - 1.5rem));
-      display: flex;   /* its look: .i360-popup; shown and hidden: the hidden attribute */
+      display: flex;   /* its look and place: .i360-popup, under the bar at its end; shown and hidden: the hidden attribute */
       flex-direction: column;
       gap: var(--i360-space-sm);
-      z-index: var(--i360-layer-popup);
     }
     .search-row { display: flex; align-items: center; gap: var(--i360-space-xs); }
     .search-tools { flex-wrap: wrap; }   /* on the narrowest screens the options take a row of their own */
@@ -347,18 +343,6 @@
     .exit-reading { display: none; }
     body.reading .toolbar, body.reading .search-popup, body.reading .side-panel { display: none !important; }
     body.reading .exit-reading { display: flex; }
-
-    /* ---------- Toast ---------- */
-    .toast {   /* its look: .i360-toast */
-      position: fixed;
-      bottom: calc(var(--i360-space-md) + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: max-content;   /* as wide as its words, up to the screen less its gaps; then they wrap, never cut */
-      max-width: calc(100vw - 2 * var(--i360-space-md));
-      pointer-events: none;
-    }
-
 
     @media print {
       body { height: auto; overflow: visible; background: #fff; }
@@ -445,7 +429,7 @@
   <!--@@PROGRESS_ROW id="progress" class="progress safe-sides"@@-->
 
   <!-- Search -->
-  <!--@@POPUP id="search-popup" class="search-popup" role="search" hidden@@-->
+  <!--@@POPUP id="search-popup" class="search-popup" place="bar-end" role="search" hidden@@-->
     <!-- The field across the first row, its count inside it; then the moves, the list and the options. -->
     <div class="search-row">
       <!--@@FIELD_BOX@@--><!--@@FIELD kind="search" id="search-input" in-box@@--><span class="search-count" id="search-count" aria-live="polite">0 of 0</span><!--@@/FIELD_BOX@@-->

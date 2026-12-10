@@ -60,7 +60,7 @@
        phone), the list stays on the screen. */
     /* «الكل» above and the buttons below stay put; only the sciences scroll between them — at most 10
        rows (a list row's height: its line and its padding), fewer when the screen is shorter. */
-    .sci-list { position: absolute; top: calc(100% + var(--i360-space-xs)); inset-inline-start: 0; z-index: var(--i360-layer-menu); min-width: 14rem; max-height: 70vh; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-list { min-width: 14rem; max-height: 70vh; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .sci-list[hidden] { display: none; }
     .sci-rows {
       --sci-row: calc(var(--i360-text-size) * var(--i360-line-height-ui) + 2 * var(--i360-space-sm));
@@ -124,7 +124,7 @@
       <!--@@CHIP id="opt-exact" text="مطابقة التشكيل" title="بدون هذا الخيار يُتجاهل التشكيل وتُعامل أ/إ/آ كـ ا، وة كـ ه، وى كـ ي"@@-->
       <!--@@CHIP id="opt-word" text="كلمة كاملة" title="تجاهل النتائج التي تقع داخل كلمة أطول"@@-->
       <!--@@CHIP id="btn-sciences" menu text="كل العلوم" title="العلوم التي يُبحث فيها" aria-controls="sci-list" disabled@@-->
-      <!--@@POPUP id="sci-list" class="sci-list" role="group" aria-labelledby="btn-sciences" hidden@@-->
+      <!--@@POPUP id="sci-list" class="sci-list" place="below" role="group" aria-labelledby="btn-sciences" hidden@@-->
         <!--@@LIST_ITEM id="sci-all" check="true" text="الكل"@@-->
         <div class="sci-rows" id="sci-rows"></div>
         <p class="sci-hint" id="sci-hint" role="status" hidden>اختر علمًا واحدًا على الأقل</p>

@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useId, useRef } from 'react'
 import { closeOnBack } from '@/lib/backButton'
-import { Button, Popup } from '@/components/shared'
+import { Backdrop, Button, Popup } from '@/components/shared'
 import { APP } from '@i360/locales'
 
 interface DialogProps {
@@ -70,7 +70,7 @@ export default function Dialog({ open, title, message, children, onClose, second
   if (!open) return null
 
   return (
-    <div ref={boxRef} className="fixed inset-0 z-dialog flex items-center justify-center bg-brand-overlay px-md">
+    <Backdrop ref={boxRef}>
       <Popup
         role="dialog"
         aria-modal="true"
@@ -101,6 +101,6 @@ export default function Dialog({ open, title, message, children, onClose, second
           {APP.ar.ok}
         </Button>
       </Popup>
-    </div>
+    </Backdrop>
   )
 }

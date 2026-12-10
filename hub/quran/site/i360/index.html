@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-XvovVlmFnpW7aOCzjd0kblIIZ8s/3iVp1f29Q7KbiqE='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-Ulpkc2AS1PEll+WTSm+TRX6mlTfZ98SIa4CsPBvY+Ic='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -308,7 +308,6 @@ body {
   --toolbar-hover: var(--i360-hover, #EEF2FF);
   --toolbar-active: var(--i360-active, #EEF2FF);
   --toolbar-title: var(--toolbar-icon);
-  --toolbar-menu-bg: var(--i360-surface, #FAF7F2);
   --toolbar-focus: var(--i360-focus, #0010CF);
   --toolbar-button-h: 2rem;
   --toolbar-text: var(--i360-text-size, 1rem);
@@ -408,21 +407,10 @@ svg[data-lucide] {
 }
 .toolbar-menu .i360-btn-ghost::after { content: none; }
 .toolbar-menu {
-  position: absolute;
-  top: 100%;
-  left: calc(var(--toolbar-pad) + env(safe-area-inset-left));
-  right: calc(var(--toolbar-pad) + env(safe-area-inset-right));
-  margin-top: var(--i360-space-xs, 0.25rem);
-  background: var(--toolbar-menu-bg);
-  border: var(--i360-line-width, 1px) solid var(--toolbar-line);
-  border-radius: var(--i360-radius-lg, 0.5rem);
-  box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
-  padding: var(--i360-space-sm, 0.5rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem);
-  z-index: var(--i360-layer-menu, 20);
 }
 .toolbar-menu[hidden] { display: none; }
 .toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
@@ -476,8 +464,28 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
 }
+.i360-backdrop { position: fixed; inset: 0; z-index: var(--i360-layer-dialog, 50); display: flex; align-items: center; justify-content: center; background: var(--i360-overlay, rgba(0, 0, 0, 0.4)); padding-inline: var(--i360-space-md, 1rem); }
 .i360-popup-dialog { padding: var(--i360-space-md, 1rem); text-align: start; }
 .i360-popup-tooltip { white-space: nowrap; padding: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem); font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); color: var(--i360-text, #0010CF); }
+.i360-popup-below, .i360-popup-above { position: absolute; z-index: var(--i360-layer-menu, 20); }
+.i360-popup-below { top: calc(100% + var(--i360-space-xs, 0.25rem)); }
+.i360-popup-above { bottom: calc(100% + var(--i360-space-xs, 0.25rem)); }
+html:not([dir="ltr"]) :is(.i360-popup-below, .i360-popup-above) { right: 0; }
+html[dir="ltr"] :is(.i360-popup-below, .i360-popup-above) { left: 0; }
+.i360-popup-bar {
+  position: absolute;
+  top: 100%;
+  left: calc(var(--toolbar-pad) + env(safe-area-inset-left));
+  right: calc(var(--toolbar-pad) + env(safe-area-inset-right));
+  margin-top: var(--i360-space-xs, 0.25rem);
+  z-index: var(--i360-layer-menu, 20);
+}
+.i360-popup-bar-end { position: absolute; top: calc(var(--toolbar-h) + var(--i360-space-sm, 0.5rem) + env(safe-area-inset-top)); z-index: var(--i360-layer-popup, 40); }
+html:not([dir="ltr"]) .i360-popup-bar-end { left: var(--i360-space-md, 1rem); }
+html[dir="ltr"] .i360-popup-bar-end { right: var(--i360-space-md, 1rem); }
+.i360-popup-tooltip { position: absolute; bottom: calc(100% - var(--i360-space-sm, 0.5rem)); left: 50%; transform: translateX(-50%); pointer-events: none; }
+html:not([dir="ltr"]) .i360-popup-tooltip.i360-popup-end { left: 0; transform: none; }
+html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; transform: none; }
 [data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
 [data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
 [data-reveal]:not([data-shown]) { opacity: 0; visibility: hidden; }
@@ -496,7 +504,16 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   line-height: var(--i360-line-height-ui, 1.6);
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   z-index: var(--i360-layer-toast, 60);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--i360-space-md, 1rem) + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--i360-space-md, 1rem));
+  pointer-events: none;
 }
+.i360-toast-above-bar { bottom: calc(var(--bottom-bar-h, env(safe-area-inset-bottom)) + var(--i360-space-sm, 0.5rem)); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .i360-rows > * + * { border-top: var(--i360-line-width, 1px) solid var(--i360-divider, rgba(203, 213, 225, 0.5)); }
 .i360-banner {
@@ -873,9 +890,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var BOXES = Object.freeze({
     card: { cls: "i360-card", tags: ["section", "article", "div"], variants: ["page"] },
     inset: { cls: "i360-inset", tags: ["div"] },
-    popup: { cls: "i360-popup", tags: ["div", "span"], variants: ["dialog", "tooltip"] },
+    popup: { cls: "i360-popup", tags: ["div", "span"], variants: ["dialog", "tooltip"], places: ["below", "above", "bar", "bar-end"], edges: ["end"] },
+    backdrop: { cls: "i360-backdrop", tags: ["div"] },
     banner: { cls: "i360-banner", tags: ["div", "button"], role: "status" },
-    toast: { cls: "i360-toast", tags: ["div"], role: "status", live: "polite" },
+    toast: { cls: "i360-toast", tags: ["div"], role: "status", live: "polite", places: ["above-bar"] },
     fieldBox: { cls: "i360-field i360-field-search", tags: ["div"] },
     // The toolbar (src/page-chrome.css): the bar, its parts, a group of its buttons and its ⋮ menu.
     // A bar's variant (sticky: stays at the top while the page scrolls; bottom: the app's) is its own
@@ -885,7 +903,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     toolbarMain: { cls: "tb-main", tags: ["div"] },
     toolbarEnd: { cls: "tb-end", tags: ["div"] },
     toolbarGroup: { cls: "tb-group", tags: ["div"] },
-    toolbarMenu: { cls: "toolbar-menu", tags: ["div"] },
+    toolbarMenu: { cls: "toolbar-menu", tags: ["div"], popup: "bar" },
     rows: { cls: "i360-rows", tags: ["div"] }
   });
   var DISCLOSURE_LEVELS = Object.freeze(["1", "2", "inline"]);

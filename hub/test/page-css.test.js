@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as espree from 'espree';
 import * as C from '../src/components.js';
-import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, pruneUnused, stripComments } from '../scripts/css.js';
+import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, pruneUnused, stripComments } from '../scripts/css.js';
 import { placeholdersIn } from '../scripts/placeholders.js';
 import { stringsOf } from './helpers.js';
 
@@ -174,6 +174,113 @@ test('page CSS: the placement guard sees a planted look, on a component\'s class
   assert.deepEqual(looksOn('.i360-btn .label { color: red; } .my-btn { gap: 0; --safe-level: 1; --my-own: 2; }', targets), {}, 'inside the component, or placement only');
   assert.deepEqual(looksOn('.toolbar { --toolbar-bg: red; } #b1 { padding: 0; }', new Set(['toolbar', '#b1'])), { '.toolbar': '--toolbar-bg', '#b1': 'padding' }, 'a component\'s own setting; by its id');
   assert.deepEqual(classOptions("x(resultRow({ class: 'hit two', href: '#' })); y({ 'class': 'z' });"), ['hit', 'two', 'z'], 'a page class given to a builder');
+});
+
+// Where a floating box sits is its builder's (ARCHITECTURE.md §8, Floating boxes): a page's rules on one —
+// through its class, a page class on its element or its id, read from the built page — its inline style,
+// and the Tailwind utilities its placeholder or a script gives it place nothing (scripts/css.js,
+// FLOAT_PROPERTY, placeUtilities). No exceptions.
+function onFloating(page) {
+  const elements = [...read(BUILT[page]).matchAll(/<[a-z][\w-]*\b([^>]*)>/g)].map((m) => ({ cls: (/\bclass="([^"]*)"/.exec(m[1]) || [])[1], id: (/\bid="([^"]*)"/.exec(m[1]) || [])[1] }))
+    .filter((e) => e.cls && e.cls.split(/\s+/).some((c) => FLOATING.includes(c)));
+  return new Set([...elements.flatMap((e) => e.cls.split(/\s+/)), ...elements.filter((e) => e.id).map((e) => `#${e.id}`)]);
+}
+// { selector: 'prop prop' } for each rule of `css` whose subject names one of `targets` and places it.
+function placesOn(css, targets) {
+  const found = {};
+  for (const m of stripComments(css).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+    for (const sel of m[1].split(',').map((x) => x.trim())) {
+      const subject = sel.split(/\s*[\s>+~]\s*/).pop();
+      if (![...subject.matchAll(/([.#])([\w-]+)/g)].some((c) => targets.has(c[1] === '#' ? `#${c[2]}` : c[2]))) continue;
+      const props = m[2].split(';').map((d) => d.split(':')[0].trim()).filter((x) => FLOAT_PROPERTY.test(x));
+      if (props.length) found[sel] = [...new Set([...(found[sel] || '').split(' ').filter(Boolean), ...props])].sort().join(' ');
+    }
+  }
+  return found;
+}
+const FLOATING_PLACEHOLDERS = new Set(['POPUP', 'TOAST', 'TOOLBAR_MENU']);
+// The inline style on a floating box in the built page: { 'id or class': 'prop prop' } of what places it.
+const inlinePlaces = (html) => Object.fromEntries([...html.matchAll(/<[a-z][\w-]*\b([^>]*)>/g)].map((m) => m[1])
+  .filter((a) => ((/\bclass="([^"]*)"/.exec(a) || [])[1] || '').split(/\s+/).some((c) => FLOATING.includes(c)) && /\bstyle="/.test(a))
+  .map((a) => [(/\bid="([^"]*)"/.exec(a) || /\bclass="([^"]*)"/.exec(a))[1], /\bstyle="([^"]*)"/.exec(a)[1].split(';').map((d) => d.split(':')[0].trim()).filter((p) => FLOAT_PROPERTY.test(p)).join(' ')])
+  .filter(([, props]) => props));
+// The classes a page script gives a floating box it builds itself (box('popup' | 'toast' | 'toolbarMenu', { class })).
+const FLOATING_KINDS = new Set(Object.entries(C.BOXES).filter(([, k]) => FLOATING.includes(k.cls) || k.popup).map(([kind]) => kind));
+function floatingClassOptions(code) {
+  const out = [];
+  const visit = (n) => {
+    if (!n || typeof n.type !== 'string') return;
+    if (n.type === 'CallExpression' && (n.callee.name === 'box' || n.callee.property?.name === 'box')
+      && n.arguments[0]?.type === 'Literal' && FLOATING_KINDS.has(n.arguments[0].value) && n.arguments[1]) out.push(...classOptions(`x(${code.slice(n.arguments[1].start, n.arguments[1].end)})`));
+    for (const [k, v] of Object.entries(n)) if (k !== 'parent') (Array.isArray(v) ? v : [v]).forEach((c) => c && typeof c === 'object' && visit(c));
+  };
+  visit(espree.parse(code, { ecmaVersion: 'latest', sourceType: 'module' }));
+  return out;
+}
+// The element holding a floating box decides nothing of its place either: a page's own element around
+// one (no shared class: a component around one is placed as itself) sets no position but relative (the
+// box's positioned container), no side, inset, layer or transform. Read from the built page.
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+function floatingHolders(html, shared) {
+  const holders = new Set();
+  const stack = [];
+  const body = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  for (const m of body.matchAll(/<(\/?)([a-z][\w-]*)\b([^>]*?)(\/?)>/g)) {
+    const [, close, tag, attrs] = m;
+    if (close) { const i = stack.map((e) => e.tag).lastIndexOf(tag); if (i >= 0) stack.length = i; continue; }
+    const cls = (/\bclass="([^"]*)"/.exec(attrs) || [])[1] || '', id = (/\bid="([^"]*)"/.exec(attrs) || [])[1];
+    if (cls.split(/\s+/).some((c) => FLOATING.includes(c))) {
+      const parent = stack[stack.length - 1];
+      if (parent && !parent.cls.split(/\s+/).some((c) => shared.has(c))) {
+        parent.cls.split(/\s+/).filter(Boolean).forEach((c) => holders.add(c));
+        if (parent.id) holders.add(`#${parent.id}`);
+      }
+    }
+    if (!VOID.has(tag) && !m[4]) stack.push({ tag, cls, id });
+  }
+  return holders;
+}
+const HOLDER_PROPERTY = /^(position|inset(-[a-z-]+)?|top|right|bottom|left|z-index|transform|translate|rotate|scale)$/;
+function holderPlaces(css, targets) {
+  const found = {};
+  for (const m of stripComments(css).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+    for (const sel of m[1].split(',').map((x) => x.trim())) {
+      const subject = sel.split(/\s*[\s>+~]\s*/).pop();
+      if (![...subject.matchAll(/([.#])([\w-]+)/g)].some((c) => targets.has(c[1] === '#' ? `#${c[2]}` : c[2]))) continue;
+      const props = m[2].split(';').map((d) => d.split(':').map((x) => x.trim())).filter(([k, v]) => k && HOLDER_PROPERTY.test(k) && !(k === 'position' && v === 'relative')).map(([k]) => k);
+      if (props.length) found[sel] = [...new Set([...(found[sel] || '').split(' ').filter(Boolean), ...props])].sort().join(' ');
+    }
+  }
+  return found;
+}
+
+test('page CSS: a page never places a floating box — its builder does', () => {
+  for (const page of Object.keys(BUILT)) {
+    const src = read(`src/${page}.src.html`);
+    assert.deepEqual(placesOn(stylesOf(src), onFloating(page)), {}, `${page}: name the box's place on its builder (place, edge), not in the page's CSS`);
+    const given = placeholdersIn(src).filter((p) => FLOATING_PLACEHOLDERS.has(p.name)).flatMap((p) => placeUtilities(p.a.class || ''));
+    const dir = path.join(HUB, 'src', page);
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')) : []) given.push(...placeUtilities(floatingClassOptions(fs.readFileSync(path.join(dir, f), 'utf8')).join(' ')));
+    assert.deepEqual(given, [], `${page}: name the box's place on its builder, not with Tailwind`);
+    assert.deepEqual(holderPlaces(stylesOf(src), floatingHolders(read(BUILT[page]), SHARED_CLASSES)), {}, `${page}: the element around a floating box may only be its positioned container (position: relative)`);
+    assert.deepEqual(inlinePlaces(read(BUILT[page])), {}, `${page}: name the box's place on its builder, not in a style attribute`);
+  }
+});
+
+test('page CSS: the floating guard sees a planted place, on its class, a page class on its element and its id', () => {
+  const targets = new Set(['i360-popup', 'my-menu', '#m1']);
+  assert.deepEqual(placesOn('.my-menu { position: absolute; min-width: 1rem; } html[dir="ltr"] .my-menu { left: 0; } #m1 { z-index: 2; inset-inline-start: 0; } .other { top: 0; } .my-menu .row { top: 0; }', targets),
+    { '.my-menu': 'position', 'html[dir="ltr"] .my-menu': 'left', '#m1': 'inset-inline-start z-index' });
+  assert.deepEqual(placesOn('.my-menu[hidden] { display: none; } .my-menu { width: 2rem; max-height: 70vh; gap: 0; }', targets), {}, 'its size and how its rows sit');
+  assert.deepEqual(placeUtilities('absolute -top-7 left-1/2 -translate-x-1/2 start-0 z-20 md:fixed inset-x-0 bottom-[calc(1px)] [top:1px] w-max max-h-[60vh] mb-xs mx-auto overflow-y-auto [width:2px] [margin-top:1px]'),
+    ['absolute', '-top-7', 'left-1/2', '-translate-x-1/2', 'start-0', 'z-20', 'md:fixed', 'inset-x-0', 'bottom-[calc(1px)]', '[top:1px]', 'mb-xs', 'mx-auto', '[margin-top:1px]']);
+  assert.deepEqual(floatingClassOptions("x(C.box('popup', { place: 'below', class: 'absolute top-0' })); box('toast', { class: `m-sm ${a ? 'w-1' : ''}` }); box('card', { class: 'absolute' });"), ['absolute', 'top-0', 'm-sm', 'w-1'], 'a box a script builds');
+  const built = '<div class="wrap" id="w"><div class="i360-popup i360-popup-below"></div></div><div class="toolbar"><div class="i360-popup i360-popup-bar toolbar-menu"></div></div><body><div class="i360-toast"></div>';
+  const holders = floatingHolders(built, new Set(['toolbar', 'i360-popup', 'i360-toast']));
+  assert.deepEqual([...holders].sort(), ['#w', 'wrap'], 'a page element around one, not a component');
+  assert.deepEqual(holderPlaces('.wrap { position: relative; margin: 0; } #w { position: absolute; bottom: 100%; } .wrap > p { top: 0; }', holders), { '#w': 'bottom position' });
+  assert.deepEqual([...FLOATING_KINDS].sort(), ['backdrop', 'popup', 'toast', 'toolbarMenu'], 'every floating kind, read from the builders');
+  assert.deepEqual(inlinePlaces('<div class="i360-popup i360-popup-below" id="m" style="top: 0; width: 2rem; rotate: 1deg"></div><div class="x" style="top:0"></div><div class="i360-toast" style="max-width: 1rem"></div>'), { m: 'top rotate' }, 'an inline style on one');
 });
 
 // Tailwind looks a page gives a shared component — in its placeholder's class="…" or a builder's

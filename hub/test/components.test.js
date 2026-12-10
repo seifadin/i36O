@@ -214,6 +214,23 @@ test('components: each builder writes one fixed structure, attributes in one ord
   assert.throws(() => C.box('sidebar'), /no container/);
 });
 
+test('components: a floating box\'s place is its builder\'s — a pop-up names it, unless a dialog or a tooltip; a toast may rise above the bar', () => {
+  assert.equal(C.box('popup', { place: 'below', id: 'l', class: 'lang-list', hidden: true }), '<div class="i360-popup i360-popup-below lang-list" id="l" hidden></div>');
+  assert.equal(C.box('popup', { place: 'bar-end', role: 'search' }), '<div class="i360-popup i360-popup-bar-end" role="search"></div>');
+  assert.equal(C.box('popup', { variant: 'dialog' }), '<div class="i360-popup i360-popup-dialog"></div>');
+  assert.equal(C.box('popup', { tag: 'span', variant: 'tooltip', edge: 'end' }), '<span class="i360-popup i360-popup-tooltip i360-popup-end"></span>');
+  assert.equal(C.box('toast', { place: 'above-bar' }), '<div class="i360-toast i360-toast-above-bar" role="status" aria-live="polite"></div>');
+  assert.equal(C.box('toast'), '<div class="i360-toast" role="status" aria-live="polite"></div>');
+  assert.throws(() => C.box('popup'), /names its place/);
+  assert.throws(() => C.box('popup', { place: 'beside' }), /no place "beside"/);
+  assert.throws(() => C.box('popup', { variant: 'dialog', place: 'below' }), /has its own place/);
+  assert.throws(() => C.box('popup', { place: 'below', edge: 'end' }), /only a tooltip has an edge/);
+  assert.throws(() => C.box('popup', { variant: 'tooltip', edge: 'start' }), /no edge "start"/);
+  assert.throws(() => C.box('toast', { place: 'below' }), /no place "below"/);
+  assert.throws(() => C.box('card', { place: 'below' }), /no place/);
+  assert.doesNotMatch(C.box('popup', { place: 'above' }), /\bplace=/, 'the place is a class, not an attribute');
+});
+
 test('components: the toolbar and its parts — a header (the app\'s: a div), its variant its own modifier class', () => {
   assert.equal(C.box('toolbar', { variant: 'sticky', html: 'x' }), '<header class="toolbar toolbar-sticky">x</header>');
   assert.equal(C.box('toolbar', { id: 'toolbar' }), '<header class="toolbar" id="toolbar"></header>');
@@ -224,9 +241,9 @@ test('components: the toolbar and its parts — a header (the app\'s: a div), it
   assert.equal(C.box('toolbarMain'), '<div class="tb-main"></div>');
   assert.equal(C.box('toolbarEnd'), '<div class="tb-end"></div>');
   assert.equal(C.box('toolbarGroup', { id: 'g' }), '<div class="tb-group" id="g"></div>');
-  assert.equal(C.box('toolbarMenu', { id: 'm', hidden: true }), '<div class="toolbar-menu" id="m" hidden></div>');
+  assert.equal(C.box('toolbarMenu', { id: 'm', hidden: true }), '<div class="i360-popup i360-popup-bar toolbar-menu" id="m" hidden></div>');
   assert.equal(writeComponents('<!--@@TOOLBAR variant="sticky"@@--><!--@@TOOLBAR_START@@-->s<!--@@/TOOLBAR_START@@--><!--@@TOOLBAR_MENU id="m" hidden@@--><!--@@TOOLBAR_GROUP id="g"@@-->x<!--@@/TOOLBAR_GROUP@@--><!--@@/TOOLBAR_MENU@@--><!--@@/TOOLBAR@@-->'),
-    '<header class="toolbar toolbar-sticky"><div class="tb-start">s</div><div class="toolbar-menu" id="m" hidden><div class="tb-group" id="g">x</div></div></header>');
+    '<header class="toolbar toolbar-sticky"><div class="tb-start">s</div><div class="i360-popup i360-popup-bar toolbar-menu" id="m" hidden><div class="tb-group" id="g">x</div></div></header>');
   assert.throws(() => C.ghostButton({ id: 'g' }), /needs an icon, a text or both/);
   assert.throws(() => C.button({ id: 'b' }), /needs an icon, a text or both/);
   assert.throws(() => C.ghostButton({ id: 'm', menu: true, icon: SVG('x') }), /needs its text and aria-controls/);

@@ -115,7 +115,6 @@ test('the Tailwind configs offer only theme values', () => {
 
 test('fixed sizes in class names are only the listed ones', () => {
   const ALLOWED_CLASSES = {
-    'bottom-[calc(env(safe-area-inset-bottom)+7rem)]': 'the status pill above the bottom rows (ScienceGrid)',
     '-top-[9999px]': 'off-screen measuring copies of the title (Home)',
     '-left-[9999px]': 'off-screen measuring copies of the title (Home)',
     'h-[1.33em]': 'the logo, relative to the title', 'w-[1.33em]': 'the logo, relative to the title'

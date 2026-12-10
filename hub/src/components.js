@@ -204,7 +204,8 @@ function resultRow(a = {}) {
 // The containers: their element and class; what is inside is the page's own (`html`, or what its
 // script adds). A card may be a <section> or an <article> (the Reader's page sheets); a popup
 // a <span> when it is a tooltip, its `dialog` and `tooltip` kinds with their own room and words (the
-// app's dialogs, its bar's floating note); a toolbar marked data-highlight takes the highlight's
+// app's dialogs, its bar's floating note); where a floating box sits (`place`, `edge`): ARCHITECTURE.md
+// §8, Floating boxes. A toolbar marked data-highlight takes the highlight's
 // colour (the app's bar while it simulates a phone); a banner a <button> when tapping it opens its details (the app's
 // load error) — then a button, not a status. fieldBox: a field's look round a field and its
 // buttons (the app's search bar). The app's React versions: src/components/shared.tsx, checked
@@ -213,6 +214,7 @@ function resultRow(a = {}) {
 //   card          A box around a section
 //   inset         A box inside a section
 //   popup         A pop-up: a list, a dialog or a tooltip
+//   backdrop      The dim layer behind a dialog, centring it
 //   banner        A notice
 //   toast         A short message that comes and goes
 //   fieldBox      A field's look round a field and its buttons
@@ -226,9 +228,10 @@ function resultRow(a = {}) {
 const BOXES = Object.freeze({
   card: { cls: 'i360-card', tags: ['section', 'article', 'div'], variants: ['page'] },
   inset: { cls: 'i360-inset', tags: ['div'] },
-  popup: { cls: 'i360-popup', tags: ['div', 'span'], variants: ['dialog', 'tooltip'] },
+  popup: { cls: 'i360-popup', tags: ['div', 'span'], variants: ['dialog', 'tooltip'], places: ['below', 'above', 'bar', 'bar-end'], edges: ['end'] },
+  backdrop: { cls: 'i360-backdrop', tags: ['div'] },
   banner: { cls: 'i360-banner', tags: ['div', 'button'], role: 'status' },
-  toast: { cls: 'i360-toast', tags: ['div'], role: 'status', live: 'polite' },
+  toast: { cls: 'i360-toast', tags: ['div'], role: 'status', live: 'polite', places: ['above-bar'] },
   fieldBox: { cls: 'i360-field i360-field-search', tags: ['div'] },
   // The toolbar (src/page-chrome.css): the bar, its parts, a group of its buttons and its ⋮ menu.
   // A bar's variant (sticky: stays at the top while the page scrolls; bottom: the app's) is its own
@@ -238,7 +241,7 @@ const BOXES = Object.freeze({
   toolbarMain: { cls: 'tb-main', tags: ['div'] },
   toolbarEnd: { cls: 'tb-end', tags: ['div'] },
   toolbarGroup: { cls: 'tb-group', tags: ['div'] },
-  toolbarMenu: { cls: 'toolbar-menu', tags: ['div'] },
+  toolbarMenu: { cls: 'toolbar-menu', tags: ['div'], popup: 'bar' },
   rows: { cls: 'i360-rows', tags: ['div'] },
 });
 
@@ -248,7 +251,17 @@ function box(kind, a = {}) {
   const tag = a.tag || k.tags[0];
   if (!k.tags.includes(tag)) throw new Error(`a ${kind} is a ${k.tags.join(' or ')}, not a ${tag}`);
   if (a.variant && !(k.variants || []).includes(a.variant)) throw new Error(`a ${kind} has no variant "${a.variant}"`);
-  const own = a.variant ? `${k.cls} ${k.cls}-${a.variant}` : k.cls;
+  if (a.place && !(k.places || []).includes(a.place)) throw new Error(`a ${kind} has no place "${a.place}"`);
+  if (a.edge && !(k.edges || []).includes(a.edge)) throw new Error(`a ${kind} has no edge "${a.edge}"`);
+  if (kind === 'popup') {
+    const floats = !a.variant;
+    if (floats && !a.place) throw new Error('a pop-up names its place (below, above, bar or bar-end), unless it is a dialog or a tooltip');
+    if (!floats && a.place) throw new Error(`a ${a.variant} has its own place`);
+    if (a.edge && a.variant !== 'tooltip') throw new Error('only a tooltip has an edge');
+  }
+  // A box built on the pop-up (the toolbar's ⋮ menu): the pop-up's classes, placed, then its own.
+  const base = k.popup ? `${BOXES.popup.cls} ${BOXES.popup.cls}-${k.popup} ` : '';
+  const own = base + [k.cls, a.variant && `${k.cls}-${a.variant}`, a.place && `${k.cls}-${a.place}`, a.edge && `${k.cls}-${a.edge}`].filter(Boolean).join(' ');
   const isButton = tag === 'button';
   const all = { ...a, role: a.role ?? (isButton ? undefined : k.role), 'aria-live': a['aria-live'] ?? k.live };
   return `<${tag} class="${classes(own, a.class)}"${isButton ? ' type="button"' : ''}${attributes(all)}${flags(a)}>${a.html ?? ''}</${tag}>`;

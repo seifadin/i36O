@@ -4,9 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as Hub from '@i360/components'
-import { sharedClasses, classPattern, lookUtilities } from '../../hub/scripts/css.js'
+import { sharedClasses, classPattern, lookUtilities, placeUtilities } from '../../hub/scripts/css.js'
 import ts from 'typescript'
-import { Announcer, Banner, Button, Disclosure, EmptyState, FieldBox, GhostButton, ListItem, Popup, Rows, SearchField, SettingsButtons, StatusLine, Toast, ToggleSwitch, Toolbar, ToolbarStart } from './shared'
+import { Announcer, Backdrop, Banner, Button, Disclosure, EmptyState, FieldBox, GhostButton, ListItem, Popup, Rows, SearchField, SettingsButtons, StatusLine, Toast, ToggleSwitch, Toolbar, ToolbarStart } from './shared'
 
 // The app's shared components (shared.tsx) against the hub builders (hub/src/components.js): the
 // same element, classes and attributes for the same inputs. An icon's drawing is left out (each
@@ -37,11 +37,15 @@ describe('the app\'s shared components write the hub builders\' structure', () =
     ['button, primary, words', h(Button, { primary: true }, 'موافق'), Hub.button({ primary: true, text: 'موافق' })],
     ['button, words, placement', h(Button, { className: 'w-full' }, 'إعادة'), Hub.button({ class: 'w-full', text: 'إعادة' })],
     ['button, small, icon only', h(Button, { small: true, icon, label: 'توسيع' }), Hub.button({ small: true, icon: ICON, label: 'توسيع' })],
-    ['pop-up', h(Popup, { className: 'w-full', role: 'dialog' }), Hub.box('popup', { class: 'w-full', role: 'dialog' })],
-    ['pop-up as a tooltip', h(Popup, { as: 'span', 'aria-hidden': 'true' }), Hub.box('popup', { tag: 'span' }).replace('<span ', '<span aria-hidden="true" ')],
+    ['pop-up, a dialog', h(Popup, { variant: 'dialog', className: 'w-full', role: 'dialog' }), Hub.box('popup', { variant: 'dialog', class: 'w-full', role: 'dialog' })],
+    ['pop-up as a tooltip, from its end edge', h(Popup, { as: 'span', variant: 'tooltip', edge: 'end', 'aria-hidden': 'true' }), Hub.box('popup', { tag: 'span', variant: 'tooltip', edge: 'end' }).replace('<span ', '<span aria-hidden="true" ')],
+    ['pop-up, above the box it opens from, hidden', h(Popup, { place: 'above', id: 'more-menu', hidden: true, className: 'w-max' }), Hub.box('popup', { place: 'above', id: 'more-menu', hidden: true, class: 'w-max' })],
+    ['pop-up, under the bar at its end', h(Popup, { place: 'bar-end' }), Hub.box('popup', { place: 'bar-end' })],
+    ['backdrop', h(Backdrop, null), Hub.box('backdrop')],
     ['notice', h(Banner, { className: 'm-md' }), Hub.box('banner', { class: 'm-md' })],
     ['notice as a button', h(Banner, { onClick: () => {} }), Hub.box('banner', { tag: 'button' })],
-    ['toast', h(Toast, { className: 'fixed' }), Hub.box('toast', { class: 'fixed' })],
+    ['toast', h(Toast, null), Hub.box('toast')],
+    ['toast, above the bottom bar', h(Toast, { place: 'above-bar' }), Hub.box('toast', { place: 'above-bar' })],
     ['the bottom toolbar', h(Toolbar, { variant: 'bottom', className: 'justify-between' }), Hub.box('toolbar', { tag: 'div', variant: 'bottom', class: 'justify-between' })],
     ['a toolbar\'s start', h(ToolbarStart), Hub.box('toolbarStart')],
     ['field box', h(FieldBox, { className: 'flex' }), Hub.box('fieldBox', { class: 'flex' })],
@@ -261,7 +265,8 @@ const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {}
 // The classes an app file gives its shared components (imported from shared.tsx, by name or as a namespace)
 // in className or headClassName: every string in the value; a name is followed to a const string in the
 // same file. What it can't read — another variable, a call, a spread of props — comes back as `?…`.
-function classesGiven(code: string, file = 'x.tsx'): string[] {
+// `only`: just these components' (by their name in shared.tsx).
+function classesGiven(code: string, file = 'x.tsx', only?: Set<string>): string[] {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const twins = new Set<string>()
   const spaces = new Set<string>()
@@ -277,8 +282,9 @@ function classesGiven(code: string, file = 'x.tsx'): string[] {
     ts.forEachChild(n, findConsts)
   }
   findConsts(source)
-  const isTwin = (tag: ts.JsxTagNameExpression) => (ts.isIdentifier(tag) && twins.has(tag.text))
-    || (ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression) && spaces.has(tag.expression.text))
+  const isTwin = (tag: ts.JsxTagNameExpression) => ((ts.isIdentifier(tag) && twins.has(tag.text))
+    || (ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression) && spaces.has(tag.expression.text)))
+    && (!only || only.has(ts.isIdentifier(tag) ? tag.text : ts.isPropertyAccessExpression(tag) ? tag.name.text : ''))
   const read = (n: ts.Node, seen = new Set<string>()): string[] => {
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return [n.text]
     if (ts.isTemplateExpression(n)) return [n.head.text, ...n.templateSpans.flatMap((sp) => [...read(sp.expression, seen), sp.literal.text])]
@@ -332,6 +338,57 @@ describe('an app file gives a shared component only placement utilities, no Tail
   it('sees a planted look on a twin, not on a plain element', () => {
     const code = "import { Button, Popup } from '@/components/shared'\nconst a = <Button className={`mt-md p-md ${x ? 'text-sm' : ''}`} />; const b = <Popup className=\"w-full hover:bg-x\" />; const c = <div className=\"p-md\" />"
     expect(tailwindLooks(code)).toEqual({ 'p-md': 1, 'text-sm': 1, 'hover:bg-x': 1 })
+  })
+})
+
+// Where a floating box sits is its component's (ARCHITECTURE.md §8, Floating boxes): an app file gives one
+// only its size — no placing utility (hub/scripts/css.js, placeUtilities) and no inline style. No exceptions.
+const FLOATING_TWINS = new Set(['Popup', 'Toast', 'Backdrop'])
+const placesGiven = (code: string, file = 'x.tsx'): string[] => placeUtilities(classesGiven(code, file, FLOATING_TWINS).filter((c) => !c.startsWith('?')).join(' '))
+// The element holding one (its JSX parent, a plain element) decides nothing of its place either: no
+// position but relative (the box's positioned container), no side, inset, layer or transform.
+const HOLDER_UTILITY = /^-?(static|fixed|absolute|sticky|inset(-[xy])?|top|right|bottom|left|start|end|z|translate(-[xy])?|rotate|scale(-[xy])?|skew(-[xy])?|transform)(-|$)/
+function holderPlaces(code: string, file = 'x.tsx'): string[] {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const out: string[] = []
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = ts.isJsxElement(node) ? node.openingElement.tagName : node.tagName
+      const name = ts.isIdentifier(tag) ? tag.text : ts.isPropertyAccessExpression(tag) ? tag.name.text : ''
+      const attrs = ts.isJsxElement(node) ? node.openingElement.attributes : node.attributes
+      if (FLOATING_TWINS.has(name) && attrs.properties.some((a) => ts.isJsxAttribute(a) && a.name.getText(source) === 'style')) out.push('style')
+      // The first JSX element above it, through a condition, a parenthesis, an expression or a fragment.
+      let parent: ts.Node = node.parent
+      while (parent && (ts.isJsxExpression(parent) || ts.isBinaryExpression(parent) || ts.isConditionalExpression(parent) || ts.isParenthesizedExpression(parent) || ts.isJsxFragment(parent))) parent = parent.parent
+      if (FLOATING_TWINS.has(name) && ts.isJsxElement(parent) && ts.isIdentifier(parent.openingElement.tagName) && /^[a-z]/.test(parent.openingElement.tagName.text)) {
+        for (const attr of parent.openingElement.attributes.properties) {
+          if (ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className' && attr.initializer && ts.isStringLiteral(attr.initializer)) {
+            out.push(...attr.initializer.text.split(/\s+/).filter((c) => HOLDER_UTILITY.test(c.replace(/^(?:[^:[\]]+:)+/, '').replace(/^!|!$/g, ''))))
+          } else if (ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className') out.push('?className')
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return out
+}
+
+describe('an app file never places a floating box — its component does', () => {
+  it.each(APP_FILES.filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx')))('src/%s', (f) => {
+    expect(placesGiven(readFileSync(join(SRC, f), 'utf8'), f), 'name the box\'s place on the component (place, edge), not with Tailwind').toEqual([])
+  })
+  it.each(APP_FILES.filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx')))('src/%s: the element holding one', (f) => {
+    expect(holderPlaces(readFileSync(join(SRC, f), 'utf8'), f), 'the element around a floating box may only be its positioned container (relative)').toEqual([])
+  })
+  it('sees a planted place on a Popup or a Toast, not on another component or its size', () => {
+    const code = "import { Popup, Toast, Button } from '@/components/shared'\nconst a = <Popup place=\"above\" className=\"absolute bottom-full start-0 z-20 mb-xs w-max\" />; const b = <Toast className=\"fixed inset-x-0 bottom-[calc(1px)] mx-auto\" />; const c = <Button className=\"absolute\" />; const d = <Popup variant=\"dialog\" className=\"w-full max-w-sm\" />"
+    expect(placesGiven(code)).toEqual(['absolute', 'bottom-full', 'start-0', 'z-20', 'mb-xs', 'fixed', 'inset-x-0', 'bottom-[calc(1px)]', 'mx-auto'])
+  })
+  it('sees a planted place on the element holding one, not its positioned container', () => {
+    const code = "import { Popup } from '@/components/shared'\nimport * as S from './shared'\nconst a = <div className=\"absolute bottom-full start-0 z-20 mb-xs\"><Popup place=\"above\" /></div>; const b = <span className=\"relative flex\"><Popup variant=\"tooltip\" /></span>; const c = <div className={x}><Popup place=\"below\" /></div>; const d = <div className=\"absolute\"><p /></div>"
+      + "; const e = <div className=\"fixed\">{open && <><S.Popup place=\"above\" /></>}</div>; const f = <section className=\"rotate-1\">{x ? (<Popup place=\"bar\" />) : null}</section>; const g = <Popup place=\"bar\" style={{ top: 0 }} />"
+    expect(holderPlaces(code)).toEqual(['absolute', 'bottom-full', 'start-0', 'z-20', '?className', 'fixed', 'rotate-1', 'style'])
   })
 })
 

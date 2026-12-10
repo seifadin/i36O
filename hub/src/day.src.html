@@ -40,13 +40,9 @@
     .toolbar { --toolbar-row-w: var(--col); z-index: var(--i360-layer-bar); }
     .tb-title { margin: 0; }
     .lang-wrap { position: relative; flex-shrink: 0; }
-    /* The language list (its look: .i360-popup; each language: .i360-list-item). */
-    .lang-list { position: absolute; top: calc(100% + var(--i360-space-xs)); z-index: var(--i360-layer-menu); min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    /* The language list (its look and place: .i360-popup, below its button; each language: .i360-list-item). */
+    .lang-list { min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .lang-list[hidden] { display: none; }
-    /* It hangs from its button's edge on the page's own side — the right in Arabic and Urdu, the left in
-       the others — so it opens onto the screen (its own dir="rtl" keeps its order, not its side). */
-    html[dir="rtl"] .lang-list { right: 0; }
-    html[dir="ltr"] .lang-list { left: 0; }
     /* Its padding: .safe-area .safe-area-top-bar (page-chrome.css). */
     .page { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
     /* The page column (--col) and the cards: where two columns
@@ -105,7 +101,7 @@
       <div class="lang-wrap">
         <!--@@GHOST_BUTTON id="btn-lang" menu icon="dropdown" text-id="lang-short" aria-controls="lang-list"@@-->
         <!-- dir="rtl" keeps the list in a fixed order; each language is written in its own language. -->
-        <!--@@POPUP id="lang-list" class="lang-list" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden@@-->
+        <!--@@POPUP id="lang-list" class="lang-list" place="below" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden@@-->
           <!--@@LIST_ITEM id="lang-ar" lang="ar" role="option" data-lang="ar" text="العربية"@@-->
           <!--@@LIST_ITEM id="lang-ur" lang="ur" role="option" data-lang="ur" text="اردو"@@-->
           <!--@@LIST_ITEM id="lang-id" lang="id" role="option" dir="ltr" data-lang="id" text="Bahasa Indonesia"@@-->

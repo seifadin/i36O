@@ -54,7 +54,7 @@ const CATALOGUE_CSS = `
   .cat-theme-name { font-size: var(--i360-text-size-sm); color: var(--i360-muted); direction: ltr; text-align: end; }
   .cat-example-name { font-size: var(--i360-text-size-sm); color: var(--i360-muted); margin-block-end: var(--i360-space-xs); }
   .cat-example { position: relative; }
-  .cat-example .toolbar, .cat-example .toolbar-menu { position: static; }   /* in place, not floating */
+  .cat-example .toolbar, .cat-example .i360-popup, .cat-example .i360-toast, .cat-example .i360-backdrop { position: static; transform: none; margin-inline: 0; }   /* in place, not floating */
   /* What a page sets for itself, as Daily Reflection (src/day.src.html) does: no letter spacing in Arabic. */
   [dir="rtl"] .tracking-widest { letter-spacing: normal !important; }
 `;

@@ -67,8 +67,24 @@ export default function Home() {
     return () => window.removeEventListener('resize', recalculate)
   }, [])
 
+  // The height of what sits under the science list — the divider, the search box and the bottom bar,
+  // with the screen's bottom inset — measured whenever the list or one of them changes size, for a toast
+  // raised above them (Toast place 'above-bar': --bottom-bar-h, page-chrome.css).
+  const rootRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const [bottomBar, setBottomBar] = useState<string | null>(null)
+  useLayoutEffect(() => {
+    const root = rootRef.current, main = mainRef.current
+    if (!root || !main) return
+    const measure = () => setBottomBar(`${root.getBoundingClientRect().bottom - main.getBoundingClientRect().bottom}px`)
+    measure()
+    const watch = new ResizeObserver(measure)
+    for (const el of [main, ...[...root.children].slice([...root.children].indexOf(main) + 1)]) watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+
   return (
-    <div className="flex flex-col h-dvh bg-brand-ivory safe-edges" style={titleSize ? { '--text-cap': titleSize } as CSSProperties : undefined}>
+    <div ref={rootRef} className="flex flex-col h-dvh bg-brand-ivory safe-edges" style={{ ...(titleSize ? { '--text-cap': titleSize } : {}), ...(bottomBar ? { '--bottom-bar-h': bottomBar } : {}) } as CSSProperties}>
       {/* Top and bottom safe-area padding here (safe-edges, page-chrome.css), not
           on the header/OSRow individually — one place; each full-width row
           clears the sides itself (safe-sides; OSRow's bar does its own). box-sizing:
@@ -125,7 +141,7 @@ export default function Home() {
           OSRow are ordinary siblings below, so this simply ends where they
           begin. No measured/guessed padding needed, unlike the reverted
           fixed-positioning attempt. */}
-      <main className="flex-1 overflow-y-auto">
+      <main ref={mainRef} className="flex-1 overflow-y-auto">
         <ScienceGrid />
       </main>
 

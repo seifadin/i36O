@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { ICON } from '@/lib/icons'
 import { SWITCH_KEYS } from '@i360/components'
 
@@ -42,11 +42,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonBase & {
 
 type BoxProps = Omit<HTMLAttributes<HTMLElement>, 'className'> & { className?: string; children?: ReactNode }
 
-// A pop-up (hub: box('popup')): a <div>, or a <span> when it is a tooltip.
-export function Popup({ as = 'div', variant, className, children, ...rest }: BoxProps & { as?: 'div' | 'span'; variant?: 'dialog' | 'tooltip' }) {
+// Where a pop-up sits (Popup, below): a dialog or a tooltip, or a place named.
+type PopupPlace = { variant: 'dialog'; place?: never; edge?: never } | { variant: 'tooltip'; place?: never; edge?: 'end' }
+  | { variant?: never; place: 'below' | 'above' | 'bar' | 'bar-end'; edge?: never }
+
+// A pop-up (hub: box('popup')): a <div>, or a <span> when it is a tooltip; its `place` or `edge` as the
+// builder's (ARCHITECTURE.md §8, Floating boxes).
+export const Popup = forwardRef<HTMLElement, BoxProps & { as?: 'div' | 'span' } & PopupPlace>(function Popup({ as = 'div', variant, place, edge, className, children, ...rest }, ref) {
   const Tag = as
-  return <Tag className={cx(variant ? `i360-popup i360-popup-${variant}` : 'i360-popup', className)} {...rest}>{children}</Tag>
-}
+  const own = ['i360-popup', variant && `i360-popup-${variant}`, place && `i360-popup-${place}`, edge && `i360-popup-${edge}`].filter(Boolean).join(' ')
+  return <Tag ref={ref as Ref<HTMLDivElement & HTMLSpanElement>} className={cx(own, className)} {...rest}>{children}</Tag>
+})
+
+// The dim layer behind a dialog, centring it (hub: box('backdrop')).
+export const Backdrop = forwardRef<HTMLDivElement, BoxProps>(function Backdrop({ className, children, ...rest }, ref) {
+  return <div ref={ref} className={cx('i360-backdrop', className)} {...rest}>{children}</div>
+})
 
 // A notice (hub: box('banner')): a status <div>, or a <button> when tapping it opens its details.
 export function Banner({ className, children, onClick, ...rest }: BoxProps & { onClick?: () => void }) {
@@ -55,9 +66,9 @@ export function Banner({ className, children, onClick, ...rest }: BoxProps & { o
     : <div className={cx('i360-banner', className)} role="status" {...rest}>{children}</div>
 }
 
-// A short message that comes and goes (hub: box('toast')).
-export function Toast({ className, children, ...rest }: BoxProps) {
-  return <div className={cx('i360-toast', className)} role="status" aria-live="polite" {...rest}>{children}</div>
+// A short message that comes and goes (hub: box('toast')); its `place`: ARCHITECTURE.md §8, Floating boxes.
+export function Toast({ place, className, children, ...rest }: BoxProps & { place?: 'above-bar' }) {
+  return <div className={cx(place ? `i360-toast i360-toast-${place}` : 'i360-toast', className)} role="status" aria-live="polite" {...rest}>{children}</div>
 }
 
 // A search field inside a field box (hub: field) — kind search, in-box: the box gives its look; the
