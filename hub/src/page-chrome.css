@@ -89,6 +89,8 @@
   border-bottom: var(--i360-line-width, 1px) solid var(--toolbar-line);
   box-shadow: var(--i360-toolbar-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
 }
+/* A toolbar marked data-highlight: the highlight's colour (the app's bar while it simulates a phone). */
+.toolbar[data-highlight] { background-color: var(--i360-hover, #EEF2FF); }
 .toolbar-bottom { --toolbar-inset: 0px; }
 .toolbar-sticky { position: sticky; top: 0; }
 
@@ -516,6 +518,10 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
 }
+/* A dialog (box('popup', { variant: 'dialog' }), the app's Dialog): more room, its words from the start. */
+.i360-popup-dialog { padding: var(--i360-space-md, 1rem); text-align: start; }
+/* A floating note (variant 'tooltip', the app bar's): one line, small room, the text colour. */
+.i360-popup-tooltip { white-space: nowrap; padding: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem); font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); color: var(--i360-text, #0010CF); }
 
 /* An animated reveal (reveal() in page-chrome.js): an element marked data-reveal is unseen and out of
    reach until shown (data-shown); it fades in at the theme's speed (data-reveal="slow": its slow
@@ -532,7 +538,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   align-items: center;
   gap: var(--i360-space-sm, 0.5rem);
   padding: var(--i360-space-sm, 0.5rem) var(--i360-space-md, 1rem);
-  border-radius: var(--i360-radius-full, 999px);
+  border-radius: var(--i360-radius-lg, 0.5rem);   /* as every floating box: one shape, one line or two */
   background: var(--i360-accent, #0010CF);
   color: var(--i360-on-accent, #FAF7F2);
   font-size: var(--i360-text-size-sm, 0.875rem);
@@ -585,8 +591,10 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 }
 .i360-disclosure > summary::-webkit-details-marker { display: none; }
 :where(.i360-disclosure-1, .i360-disclosure-2) > summary { line-height: var(--i360-line-height-ui, 1.6); padding-inline: var(--safe-gap); }
-:where(.i360-disclosure-1) > summary { font-size: var(--i360-text-size-lg, 1.25rem); padding-block: var(--i360-space-sm, 0.5rem); }
-:where(.i360-disclosure-2) > summary { font-size: var(--i360-text-size, 1rem); padding-block: var(--i360-space-xs, 0.25rem); padding-inline-start: calc(var(--safe-gap) * 2); }
+/* Each level its heading size, never bigger than the page's title where a page sets --text-cap (the
+   app's science list). */
+:where(.i360-disclosure-1) > summary { font-size: min(var(--i360-text-size-lg, 1.25rem), var(--text-cap, var(--i360-text-size-lg, 1.25rem))); line-height: var(--i360-line-height-ui, 1.6); padding-block: var(--i360-space-sm, 0.5rem); }
+:where(.i360-disclosure-2) > summary { font-size: min(var(--i360-text-size, 1rem), var(--text-cap, var(--i360-text-size, 1rem))); line-height: var(--i360-line-height-ui, 1.6); padding-block: var(--i360-space-xs, 0.25rem); padding-inline-start: calc(var(--safe-gap) * 2); }
 .i360-disclosure-1 > summary:hover, .i360-disclosure-2 > summary:hover { background-color: var(--i360-hover, #EEF2FF); }
 .i360-disclosure-inline > summary { display: inline-flex; gap: var(--i360-space-xs, 0.25rem); color: inherit; font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); font-weight: inherit; }
 .i360-disclosure-chevron, .i360-disclosure-icon { display: inline-flex; flex-shrink: 0; }

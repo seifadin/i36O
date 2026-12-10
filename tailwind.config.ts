@@ -19,9 +19,6 @@ export default {
       lg: ['var(--i360-text-size-lg, 1.25rem)', { lineHeight: 'var(--i360-line-height-ui, 1.6)' }],
       // The app title only (Home.tsx), when it fits.
       xl: ['var(--i360-text-size-xl, 1.5rem)', { lineHeight: 'var(--i360-line-height-ui, 1.6)' }],
-      // The science list: never bigger than the app title (--text-cap, set by Home.tsx; a list item reads it too: page-chrome.css).
-      'list-lg': ['min(var(--i360-text-size-lg, 1.25rem), var(--text-cap, var(--i360-text-size-lg, 1.25rem)))', { lineHeight: 'var(--i360-line-height-ui, 1.6)' }],
-      list: ['min(var(--i360-text-size, 1rem), var(--text-cap, var(--i360-text-size, 1rem)))', { lineHeight: 'var(--i360-line-height-ui, 1.6)' }],
     },
     borderRadius: {
       none: '0',

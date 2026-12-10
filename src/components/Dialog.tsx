@@ -76,7 +76,8 @@ export default function Dialog({ open, title, message, children, onClose, second
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         aria-describedby={message ? `${id}-message` : undefined}
-        className="w-full max-w-sm p-md text-right"
+        variant="dialog"
+        className="w-full max-w-sm"
       >
         <h2 id={`${id}-title`} className="mb-sm text-lg font-bold text-brand-blue">
           {title}

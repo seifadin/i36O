@@ -284,7 +284,7 @@ test('page CSS: the shown-state guard sees a planted class in styles, markup and
 // plans are private. Every reason the hub's guards hold, read by the parser (the app checks its own).
 const PLAN_LABEL = /\b[Ss]print\b|\bD\d+\b|\bSeif\b|under review/;
 test('guards: every allow-list reason says what replaces it, in public words', () => {
-  const files = ['test/page-css.test.js', 'test/components.test.js', 'test/components-inventory.test.js', 'test/no-hardcoded.test.js', 'test/pending.js'];
+  const files = ['test/page-css.test.js', 'test/components.test.js', 'test/components-inventory.test.js', 'test/no-hardcoded.test.js'];
   const reasons = files.flatMap((f) => stringsOf(read(f)).filter((s) => /\bpending\b/.test(s)).map((s) => `${f}: ${s}`));
   assert.deepEqual(reasons.filter((r) => PLAN_LABEL.test(r)), []);
   assert.ok(PLAN_LABEL.test('after Sprint 2 (D3)'), 'the check sees a label');

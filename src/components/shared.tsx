@@ -43,9 +43,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonBase & {
 type BoxProps = Omit<HTMLAttributes<HTMLElement>, 'className'> & { className?: string; children?: ReactNode }
 
 // A pop-up (hub: box('popup')): a <div>, or a <span> when it is a tooltip.
-export function Popup({ as = 'div', className, children, ...rest }: BoxProps & { as?: 'div' | 'span' }) {
+export function Popup({ as = 'div', variant, className, children, ...rest }: BoxProps & { as?: 'div' | 'span'; variant?: 'dialog' | 'tooltip' }) {
   const Tag = as
-  return <Tag className={cx('i360-popup', className)} {...rest}>{children}</Tag>
+  return <Tag className={cx(variant ? `i360-popup i360-popup-${variant}` : 'i360-popup', className)} {...rest}>{children}</Tag>
 }
 
 // A notice (hub: box('banner')): a status <div>, or a <button> when tapping it opens its details.
@@ -73,8 +73,9 @@ export function Announcer({ className, children, ...rest }: BoxProps) {
 }
 
 // A toolbar (hub: box('toolbar')): the app's is the bottom one (variant 'bottom'); its parts below.
-export function Toolbar({ variant, className, children, ...rest }: BoxProps & { variant?: 'sticky' | 'bottom' }) {
-  return <div className={cx(variant ? `toolbar toolbar-${variant}` : 'toolbar', className)} {...rest}>{children}</div>
+// `highlight`: the highlight's colour (data-highlight; the bar while it simulates a phone).
+export function Toolbar({ variant, highlight, className, children, ...rest }: BoxProps & { variant?: 'sticky' | 'bottom'; highlight?: boolean }) {
+  return <div className={cx(variant ? `toolbar toolbar-${variant}` : 'toolbar', className)} data-highlight={highlight ? '' : undefined} {...rest}>{children}</div>
 }
 
 // A toolbar's start (hub: box('toolbarStart')): its settings — ⋮, theme, numerals.

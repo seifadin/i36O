@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-fzR2iiC7I/v3yvyhkYCqpAIoosgIm/FZ/grJmfe4u20='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-ExOUdPSg6gZOkoDxYCBHYFN839Bwm1QtL9dZJLJQzaA='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -336,6 +336,7 @@
   border-bottom: var(--i360-line-width, 1px) solid var(--toolbar-line);
   box-shadow: var(--i360-toolbar-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
 }
+.toolbar[data-highlight] { background-color: var(--i360-hover, #EEF2FF); }
 .toolbar-bottom { --toolbar-inset: 0px; }
 .toolbar-sticky { position: sticky; top: 0; }
 .tb-start, .tb-end { display: flex; align-items: center; gap: var(--i360-space-xs, 0.25rem); flex-shrink: 0; }
@@ -593,6 +594,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
 }
+.i360-popup-dialog { padding: var(--i360-space-md, 1rem); text-align: start; }
+.i360-popup-tooltip { white-space: nowrap; padding: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem); font-size: var(--i360-text-size, 1rem); line-height: var(--i360-line-height-ui, 1.6); color: var(--i360-text, #0010CF); }
 [data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
 [data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
 [data-reveal]:not([data-shown]) { opacity: 0; visibility: hidden; }
@@ -604,7 +607,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   align-items: center;
   gap: var(--i360-space-sm, 0.5rem);
   padding: var(--i360-space-sm, 0.5rem) var(--i360-space-md, 1rem);
-  border-radius: var(--i360-radius-full, 999px);
+  border-radius: var(--i360-radius-lg, 0.5rem);
   background: var(--i360-accent, #0010CF);
   color: var(--i360-on-accent, #FAF7F2);
   font-size: var(--i360-text-size-sm, 0.875rem);
@@ -1640,7 +1643,7 @@ ${body}`;
   var BOXES = Object.freeze({
     card: { cls: "i360-card", tags: ["section", "article", "div"], variants: ["page"] },
     inset: { cls: "i360-inset", tags: ["div"] },
-    popup: { cls: "i360-popup", tags: ["div", "span"] },
+    popup: { cls: "i360-popup", tags: ["div", "span"], variants: ["dialog", "tooltip"] },
     banner: { cls: "i360-banner", tags: ["div", "button"], role: "status" },
     toast: { cls: "i360-toast", tags: ["div"], role: "status", live: "polite" },
     fieldBox: { cls: "i360-field i360-field-search", tags: ["div"] },

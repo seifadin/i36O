@@ -6,7 +6,6 @@ import { join } from 'node:path'
 import * as Hub from '@i360/components'
 import { sharedClasses, classPattern, lookUtilities } from '../../hub/scripts/css.js'
 import ts from 'typescript'
-import { MERGED } from '../../hub/test/pending.js'
 import { Announcer, Banner, Button, Disclosure, EmptyState, FieldBox, GhostButton, ListItem, Popup, Rows, SearchField, SettingsButtons, StatusLine, Toast, ToggleSwitch, Toolbar, ToolbarStart } from './shared'
 
 // The app's shared components (shared.tsx) against the hub builders (hub/src/components.js): the
@@ -258,18 +257,7 @@ describe('every app control comes from a shared component', () => {
 // Tailwind looks an app file gives a shared component (an import from shared.tsx) in className or
 // headClassName — counted per utility (hub/scripts/css.js, lookUtilities). On a shared component a file
 // gives only placement. What may stay, each with its reason; a count no longer met fails too.
-const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {
-  'components/Dialog.tsx': { 'p-md': [1, `the dialog's padding — ${MERGED}`], 'text-right': [1, `the dialog's text alignment — ${MERGED}`] },
-  'components/ErrorBoundary.tsx': { 'transition-colors': [1, MERGED], 'border-brand-green': [1, `a green outlined button — ${MERGED}`], 'text-brand-green': [1, MERGED] },
-  'components/OSRow.tsx': {
-    'whitespace-nowrap': [1, `the bar's tooltip look — ${MERGED}`], 'px-sm': [1, MERGED], 'py-xs': [1, MERGED], 'text-base': [1, MERGED], 'text-brand-blue': [1, MERGED],
-    'bg-brand-highlight': [1, `the simulator's bar colour — ${MERGED}`],
-  },
-  'components/ScienceGrid.tsx': {
-    'text-center': [1, `the notice's text alignment — ${MERGED}`],
-    'text-list-lg': [1, `the science list's heading sizes — ${MERGED} (each level its size)`], 'text-list': [1, `the science list's heading sizes — ${MERGED}`],
-  },
-}
+const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {}
 // The classes an app file gives its shared components (imported from shared.tsx, by name or as a namespace)
 // in className or headClassName: every string in the value; a name is followed to a const string in the
 // same file. What it can't read — another variable, a call, a spread of props — comes back as `?…`.

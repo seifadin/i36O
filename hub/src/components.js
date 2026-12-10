@@ -203,7 +203,9 @@ function resultRow(a = {}) {
 
 // The containers: their element and class; what is inside is the page's own (`html`, or what its
 // script adds). A card may be a <section> or an <article> (the Reader's page sheets); a popup
-// a <span> when it is a tooltip; a banner a <button> when tapping it opens its details (the app's
+// a <span> when it is a tooltip, its `dialog` and `tooltip` kinds with their own room and words (the
+// app's dialogs, its bar's floating note); a toolbar marked data-highlight takes the highlight's
+// colour (the app's bar while it simulates a phone); a banner a <button> when tapping it opens its details (the app's
 // load error) — then a button, not a status. fieldBox: a field's look round a field and its
 // buttons (the app's search bar). The app's React versions: src/components/shared.tsx, checked
 // against these by src/components/shared.test.ts.
@@ -224,7 +226,7 @@ function resultRow(a = {}) {
 const BOXES = Object.freeze({
   card: { cls: 'i360-card', tags: ['section', 'article', 'div'], variants: ['page'] },
   inset: { cls: 'i360-inset', tags: ['div'] },
-  popup: { cls: 'i360-popup', tags: ['div', 'span'] },
+  popup: { cls: 'i360-popup', tags: ['div', 'span'], variants: ['dialog', 'tooltip'] },
   banner: { cls: 'i360-banner', tags: ['div', 'button'], role: 'status' },
   toast: { cls: 'i360-toast', tags: ['div'], role: 'status', live: 'polite' },
   fieldBox: { cls: 'i360-field i360-field-search', tags: ['div'] },

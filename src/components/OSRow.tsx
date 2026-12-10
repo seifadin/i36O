@@ -52,7 +52,7 @@ function useSharedChoices() {
 // aria-hidden: the item itself carries the same words as its name. Inside a `relative` parent.
 function BarTooltip({ text, show, align = 'center' }: { text: string; show: boolean; align?: 'center' | 'left' }) {
   return (
-    <Popup as="span" aria-hidden="true" data-reveal="" data-shown={show ? '' : undefined} className={`pointer-events-none absolute -top-7 whitespace-nowrap px-sm py-xs text-base text-brand-blue ${
+    <Popup as="span" variant="tooltip" aria-hidden="true" data-reveal="" data-shown={show ? '' : undefined} className={`pointer-events-none absolute -top-7 ${
       align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
     }`}>
       {text}
@@ -207,7 +207,7 @@ export default function OSRow() {
     // their own look, not the bar's buttons'; from the screen's start edge, so a long list or message
     // keeps the screen's width and wraps inside it.
     <div className="relative">
-      <Toolbar variant="bottom" className={`justify-between${isSimulating ? ' bg-brand-highlight' : ''}`}>
+      <Toolbar variant="bottom" highlight={isSimulating} className="justify-between">
 
         {/* Right group: VersionMenu — rightmost (first in HTML for RTL) — then
             the shared theme's theme and numerals buttons, the order of every i360

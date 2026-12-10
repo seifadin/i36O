@@ -45,8 +45,9 @@ function DynamicIcon({ name }: { name: string }) {
 // A science or group row is the shared disclosure (shared.tsx; look: page-chrome.css), as in the
 // CSE. Placed here: every row reaches the screen's edges (its highlight and dividers), its content
 // keeping the shared gap from them, clear of any safe-area inset (safe-sides), one gap more per
-// level down; its text never bigger than the app's title (text-list-lg, text-list).
-const HEAD = { 1: 'safe-sides text-list-lg', 2: 'safe-sides [--safe-level:2] text-list' } as const
+// level down; its text each level's size, never bigger than the app's title (the disclosure's own,
+// capped by Home.tsx's --text-cap).
+const HEAD = { 1: 'safe-sides', 2: 'safe-sides [--safe-level:2]' } as const
 
 // One expandable row of the science list: what it holds, a line between each.
 function ScienceRow({ level, label, icon, open, onToggle, children }: {
@@ -256,7 +257,7 @@ export default function ScienceGrid() {
       <>
         {/* Retrying and failed: the shared notice, as the hub pages' errors — a button, as tapping it
             opens the details; while retrying, its spinner and words. */}
-        <Banner onClick={() => setErrorDialogOpen(true)} className="m-md flex w-[calc(100%-2*var(--i360-space-md,1rem))] items-center justify-center gap-sm text-center">
+        <Banner onClick={() => setErrorDialogOpen(true)} className="m-md flex w-[calc(100%-2*var(--i360-space-md,1rem))] items-center justify-center gap-sm">
           {loading && <ICON.loading className="animate-spin" />}
           <span>{loading ? (isRetrying ? T.retrying : T.loading) : lastFailure.message}</span>
         </Banner>

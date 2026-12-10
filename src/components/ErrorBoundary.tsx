@@ -79,7 +79,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           <Button primary onClick={() => window.location.reload()}>
             {T.reload}
           </Button>
-          <Button className={`transition-colors${reported ? ' border-brand-green text-brand-green' : ''}`} onClick={this.handleReport}>
+          <Button onClick={this.handleReport}>
             {/* aria-live on this inner span, not the button itself —
                 screen readers handle a live region more reliably when
                 it's not also the interactive element receiving focus. */}
