@@ -23,7 +23,6 @@ const PIN_MS = 1500;                           // a jump is held in place at lea
 const PIN_SETTLE_MS = 800;                     // …and this long after the fonts finish loading…
 const PIN_MAX_MS = 10000;                      // …but never longer than this
 const POSITIONS_MAX = 100;                     // books remembered; the oldest are dropped
-const TOAST_MS = 1800;
 // Leaf text blocks: places where a paragraph's text lives.
 const BLOCK_SEL = 'p,li,h1,h2,h3,h4,h5,h6,td,th,pre,.fn-note';
-export { BLOCK_SEL, CURRENT_PAGE_LINE, PANEL_COVERS, PIN_MAX_MS, PIN_MS, PIN_SETTLE_MS, POSITIONS_MAX, QURAN_CLOSE, QURAN_OPEN, SAVE_DEBOUNCE_MS, SEARCH_DEBOUNCE_MS, SEARCH_LIST_MAX, SEARCH_MAX_MATCHES, SEARCH_MIN_CHARS, SNIPPET_CHARS, TEXT_SCALES, TOAST_MS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP };
+export { BLOCK_SEL, CURRENT_PAGE_LINE, PANEL_COVERS, PIN_MAX_MS, PIN_MS, PIN_SETTLE_MS, POSITIONS_MAX, QURAN_CLOSE, QURAN_OPEN, SAVE_DEBOUNCE_MS, SEARCH_DEBOUNCE_MS, SEARCH_LIST_MAX, SEARCH_MAX_MATCHES, SEARCH_MIN_CHARS, SNIPPET_CHARS, TEXT_SCALES, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP };

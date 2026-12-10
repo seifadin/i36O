@@ -11,14 +11,13 @@ import { useFavourites } from '@/store/favourites'
 import { useMenu } from '@/hooks/useMenu'
 import { detectOS, isDesktop, resolveEffectiveOS } from '@/hooks/usePlatform'
 import { useBriefly } from '@/hooks/useBriefly'
+import { BRIEF_MS } from '@i360/timing'
 import { AndroidIcon, AppleIcon, GoogleIcon, HuaweiIcon } from './BrandIcons'
 import Dialog from './Dialog'
 import { LoadFailureNotice } from './ReportNotice'
 import { APP } from '@i360/locales'
 
 const T = APP.ar
-
-const TOOLTIP_MS = 1500 // how long a toggle's tooltip stays up
 
 // Layout order: OS_WebToggle (leftmost) → MobileServicesToggle → [NumeralsButton,
 // ThemeButton, VersionMenu] (rightmost group)
@@ -48,19 +47,27 @@ function useSharedChoices() {
 // OS_WebToggle: switch + label, always visible, always interactive (all platforms).
 // MobileServicesToggle: visible only when useWeb === false.
 
-// The bar's floating note above an item: on hover (desktop) or briefly after a tap (phones have
-// no hover). aria-hidden: the item itself carries the same words as its name. Inside a
-// `group relative` parent.
+// The bar's floating note above an item: while a mouse is over it (desktop) or briefly after a tap
+// (phones have no hover: useMouseHover) — the shared reveal (data-reveal, its fade in page-chrome.css).
+// aria-hidden: the item itself carries the same words as its name. Inside a `relative` parent.
 function BarTooltip({ text, show, align = 'center' }: { text: string; show: boolean; align?: 'center' | 'left' }) {
   return (
-    <Popup as="span" aria-hidden="true" className={`pointer-events-none absolute -top-7 whitespace-nowrap px-sm py-xs text-base text-brand-blue transition-opacity group-hover:opacity-100 ${
+    <Popup as="span" aria-hidden="true" data-reveal="" data-shown={show ? '' : undefined} className={`pointer-events-none absolute -top-7 whitespace-nowrap px-sm py-xs text-base text-brand-blue ${
       align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
-    } ${
-      show ? 'opacity-100' : 'opacity-0'
     }`}>
       {text}
     </Popup>
   )
+}
+
+// Whether a mouse is over an element (a finger's tap is not a hover, so phones never set it): spread
+// the handlers on the element.
+function useMouseHover() {
+  const [over, setOver] = useState(false)
+  return [over, {
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === 'mouse') setOver(true) },
+    onPointerLeave: () => setOver(false),
+  }] as const
 }
 
 // The data sign, always on the bar (as the Reader's connection sign): loading, fresh
@@ -70,7 +77,8 @@ function BarTooltip({ text, show, align = 'center' }: { text: string; show: bool
 // A tap shows its note; once loading has failed it opens the failure's details and report instead.
 function DataSign() {
   const { loading, lastFailure, usingSavedCopy } = useDataCache()
-  const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
+  const [showTooltip, flashTooltip] = useBriefly(false, BRIEF_MS)
+  const [hover, hoverHandlers] = useMouseHover()
   const [detailsOpen, setDetailsOpen] = useState(false)
   const failed = usingSavedCopy || lastFailure !== null
   const state = loading ? (failed ? 'retrying' : 'loading') : failed ? 'saved' : 'fresh'
@@ -84,10 +92,10 @@ function DataSign() {
   const Icon = working ? ICON.loading : state === 'saved' ? ICON.unavailable : ICON.available
   const colour = working ? 'text-brand-muted animate-spin' : state === 'saved' ? 'text-brand-danger' : 'text-brand-quran'
   return (
-    <span className="group relative flex items-center">
+    <span className="relative flex items-center" {...hoverHandlers}>
       <GhostButton icon={<Icon className={colour} />} aria-label={text}
         onClick={() => { if (failed) setDetailsOpen(true); else flashTooltip(true) }} />
-      <BarTooltip text={text} show={showTooltip} />
+      <BarTooltip text={text} show={showTooltip || hover} />
       {lastFailure && (
         <LoadFailureNotice failure={usingSavedCopy ? { ...lastFailure, message: T.dataSaved } : lastFailure}
           open={detailsOpen} onClose={() => setDetailsOpen(false)} />
@@ -109,11 +117,12 @@ function SwitchItem({ states, position, label, tooltip, sides, sideNames, labels
   states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; labels?: 'both' | 'chosen'; icon?: React.ReactNode
   onToggle: () => void; tooltipAlign?: 'center' | 'left'
 }) {
-  const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
+  const [showTooltip, flashTooltip] = useBriefly(false, BRIEF_MS)
+  const [hover, hoverHandlers] = useMouseHover()
   return (
-    <span className="group relative flex items-center">
+    <span className="relative flex items-center" {...hoverHandlers}>
       <ToggleSwitch states={states} position={position} label={label} sides={sides} sideNames={sideNames} labels={labels} icon={icon} onToggle={() => { onToggle(); flashTooltip(true) }} />
-      <BarTooltip text={tooltip} show={showTooltip} align={tooltipAlign} />
+      <BarTooltip text={tooltip} show={showTooltip || hover} align={tooltipAlign} />
     </span>
   )
 }

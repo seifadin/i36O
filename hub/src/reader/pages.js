@@ -104,7 +104,7 @@ function renderNotices() {
     line.textContent = fmtNum(line.textContent);
     missingPagesText.appendChild(line);
   }
-  missingPagesBanner.classList.toggle('visible', state.notices.length > 0);
+  missingPagesBanner.hidden = state.notices.length === 0;
 }
 
 /* ================================================================
@@ -491,8 +491,8 @@ async function buildSheets(run, onReady, center) {
   hideLoadProgress();
   setSearchReady(true);
   applyBookmarkRibbons();
-  if (sidePanel.classList.contains('open')) renderPanel();
-  if (searchPopup.classList.contains('active') && searchInput.value) rerunSearch();
+  if (sidePanel.hasAttribute('data-shown')) renderPanel();
+  if (!searchPopup.hidden && searchInput.value) rerunSearch();
 }
 
 /* The progress bar: phase 'downloading' or 'building'; done/total give the percentage
@@ -563,7 +563,7 @@ async function renderDocument(rawText, extraNotices, key, parsedAlready) {
   state.sheets = sheets;
   nearFrom = 0; nearTo = -1;
   updateNear();
-  emptyStateEl.classList.toggle('visible', state.sheets.length === 0);
+  emptyStateEl.hidden = state.sheets.length > 0;
 
   buildVolumeSelect();
   viewerContainer.scrollTop = 0;
@@ -586,7 +586,7 @@ async function renderDocument(rawText, extraNotices, key, parsedAlready) {
       // position has settled (queueSave writes the address after its pause).
       if (isLinkable() && hashNamesPage()) queueSave();
     }
-    if (sidePanel.classList.contains('open')) renderPanel();
+    if (sidePanel.hasAttribute('data-shown')) renderPanel();
   }, center);
 }
 

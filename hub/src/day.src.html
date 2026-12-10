@@ -28,9 +28,9 @@
        drawing style and sizes (.icon, .icon-inline): src/page-chrome.css. */
     /* The cards (their look and padding: .i360-card, the inner boxes .i360-inset, src/page-chrome.css):
        no width breakpoints. They enter one after another
-       (App.reveal in day/main.js adds .is-shown): from a step below, faded in at the theme's slow speed. */
-    .day-card { opacity: 0; transform: translateY(var(--i360-space-md)); transition: all var(--i360-speed-slow) ease; }
-    .day-card.is-shown { opacity: 1; transform: none; }
+       (App.reveal in day/main.js, the shared reveal: data-reveal="slow"): from a step below, faded in at
+       the theme's slow speed. */
+    .day-card:not([data-shown]) { transform: translateY(var(--i360-space-md)); }
     .next-prayer-highlight { border: var(--i360-line-width-strong) solid var(--i360-accent) !important; background-color: var(--i360-hover); transform: scale(1.05); box-shadow: var(--i360-popup-shadow); border-radius: var(--i360-radius-lg); }
     /* The top bar (ARCHITECTURE.md §8): fixed at the top, as on every i360 page; in Arabic from
        the right: theme · numerals · language … title · ✕ (the ✕ in the installed app only); it mirrors in
@@ -102,11 +102,11 @@
         <!--@@GHOST_BUTTON id="btn-lang" menu icon="dropdown" text-id="lang-short" aria-controls="lang-list"@@-->
         <!-- dir="rtl" keeps the list in a fixed order; each language is written in its own language. -->
         <!--@@POPUP id="lang-list" class="lang-list" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden@@-->
-          <!--@@LIST_ITEM id="lang-ar" lang="ar" data-lang="ar" text="العربية"@@-->
-          <!--@@LIST_ITEM id="lang-ur" lang="ur" data-lang="ur" text="اردو"@@-->
-          <!--@@LIST_ITEM id="lang-id" lang="id" dir="ltr" data-lang="id" text="Bahasa Indonesia"@@-->
-          <!--@@LIST_ITEM id="lang-tr" lang="tr" dir="ltr" data-lang="tr" text="Türkçe"@@-->
-          <!--@@LIST_ITEM id="lang-en" lang="en" dir="ltr" data-lang="en" text="English"@@-->
+          <!--@@LIST_ITEM id="lang-ar" lang="ar" role="option" data-lang="ar" text="العربية"@@-->
+          <!--@@LIST_ITEM id="lang-ur" lang="ur" role="option" data-lang="ur" text="اردو"@@-->
+          <!--@@LIST_ITEM id="lang-id" lang="id" role="option" dir="ltr" data-lang="id" text="Bahasa Indonesia"@@-->
+          <!--@@LIST_ITEM id="lang-tr" lang="tr" role="option" dir="ltr" data-lang="tr" text="Türkçe"@@-->
+          <!--@@LIST_ITEM id="lang-en" lang="en" role="option" dir="ltr" data-lang="en" text="English"@@-->
         <!--@@/POPUP@@-->
       </div>
     <!--@@/TOOLBAR_START@@-->
@@ -124,7 +124,7 @@
 
   <main id="cards" class="cards">
     <div class="cards-col" id="col-a">
-    <!--@@CARD id="quran-card" class="day-card"@@-->
+    <!--@@CARD id="quran-card" class="day-card" data-reveal="slow"@@-->
       <!--@@CARD_HEADER tone="quran" icon="verse" data-i18n="quranLabel" text="Quranic Verse" class="mb-md"@@-->
       <div class="space-y-md">
         <p data-target="quran-arabic" class="quran-verse text-lg leading-reading font-bold text-justify mb-md"></p>
@@ -134,12 +134,12 @@
       <!--@@STATUS_LINE part="quran" class="mt-md"@@-->
     <!--@@/CARD@@-->
 
-    <!--@@CARD id="hadith-card" class="day-card"@@-->
+    <!--@@CARD id="hadith-card" class="day-card" data-reveal="slow"@@-->
       <!--@@CARD_HEADER tone="hadith" icon="hadith" data-i18n="hadithLabel" text="Hadith" class="mb-md"@@-->
       <div class="space-y-md">
         <p data-target="hadith-title" class="text-base font-bold text-muted"></p>
         <div class="space-y-sm">
-          <p data-target="hadith-narrator" class="hidden leading-reading text-base text-hadith font-bold"></p>
+          <p data-target="hadith-narrator" class="leading-reading text-base text-hadith font-bold" hidden></p>
           <p data-target="hadith-text" class="leading-reading text-base text-muted font-bold text-justify"></p>
         </div>
       </div>
@@ -149,7 +149,7 @@
 
     </div>
     <div class="cards-col" id="col-b">
-    <!--@@CARD id="converter-card" class="day-card"@@-->
+    <!--@@CARD id="converter-card" class="day-card" data-reveal="slow"@@-->
       <!-- The card's name, and the direction switch at the other end of the same row (wraps under it if the row is too narrow). -->
       <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
         <!--@@CARD_HEADER tone="converter" icon="converter" data-i18n="convLabel" text="Date Converter"@@-->
@@ -183,7 +183,7 @@
       <!--@@CARD_FOOTER tone="converter" part="conv" source="text" class="mt-md"@@-->
     <!--@@/CARD@@-->
 
-    <!--@@CARD id="prayer-card" class="day-card"@@-->
+    <!--@@CARD id="prayer-card" class="day-card" data-reveal="slow"@@-->
       <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="mb-md"@@-->
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
       <!--@@INSET class="flex flex-wrap gap-md"@@-->
@@ -200,7 +200,7 @@
         </div>
       <!--@@/INSET@@-->
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
-      <!--@@INSET id="city-picker" class="hidden mt-md flex-col gap-sm"@@-->
+      <!--@@INSET id="city-picker" class="flex mt-md flex-col gap-sm" hidden@@-->
         <!--@@FIELD kind="search" id="city-search" class="w-full"@@-->
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
@@ -211,7 +211,7 @@
     </div>
     <!-- The qibla: no compass, no GPS — the prayer card's city, and the sun, the moon or a star now
          (sky.js). The dial on one side, the words on the other; stacked where they don't fit. -->
-    <!--@@CARD id="qibla-card" class="cards-wide day-card"@@-->
+    <!--@@CARD id="qibla-card" class="cards-wide day-card" data-reveal="slow"@@-->
       <!--@@CARD_HEADER tone="prayer" icon="qibla" data-i18n="qiblaLabel" text="Qibla Direction" class="mb-md"@@-->
       <div class="qibla-body">
         <div class="qibla-dial border-2 border-rule" data-target="qibla-dial" role="img" dir="ltr">
@@ -230,7 +230,7 @@
       </div>
       <!--@@CARD_FOOTER tone="prayer" part="qibla" citation="1" class="mt-md"@@-->
     <!--@@/CARD@@-->
-    <!--@@CARD id="events-card" class="cards-wide day-card"@@-->
+    <!--@@CARD id="events-card" class="cards-wide day-card" data-reveal="slow"@@-->
       <!--@@CARD_HEADER tone="event" icon="events" data-i18n="eventsLabel" text="Upcoming Events" class="mb-md"@@-->
       <p data-target="events-note" class="text-sm text-muted mb-md"></p>
       <div data-target="events-list" class="events-grid"></div>

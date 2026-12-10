@@ -28,7 +28,7 @@ const state = () => {
     events: ev.children.length, eventsScroll: ev.scrollHeight > ev.clientHeight + 1,
     firstEvents: [...ev.children].slice(0, 3).map((c) => c.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)),
     twoCols: document.body.classList.contains('two-cols'),
-    langOpen: !document.getElementById('lang-list').hidden, picker: !document.getElementById('city-picker').classList.contains('hidden'),
+    langOpen: !document.getElementById('lang-list').hidden, picker: (() => { const c = document.getElementById('city-picker'); return !c.hidden && !c.classList.contains('hidden'); })(),   // the hidden attribute, or (until 2026-12-10) its class
     cityResults: document.querySelectorAll('[data-target="city-results"] button').length,
     settings: ['btn-theme', 'btn-numerals'].map((id) => { const b = document.getElementById(id); return [b.querySelector('svg')?.dataset.lucide || b.textContent.trim(), b.title, b.getAttribute('aria-label')]; }),
     // The madhab, read the same way from any version: two chips (#school-0/1, until 2026-12-09), the

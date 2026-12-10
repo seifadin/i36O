@@ -8,7 +8,7 @@ import * as i360Theme from '../../theme/site/theme-loader.js';
 import * as HijriCalc from '../../hijri/calc.js';
 import * as HijriClient from '../../hijri/client.js';
 import DAY_CITIES from '../day-cities.json';
-import { $, drawSettingsButtons, el, fromMarkup, setLabel, setPressed, setStatus, setSwitch, setupClose, wireMenu, wireSettingsButtons, wireSwitch } from '../page-chrome.js';
+import { $, arrowKeys, drawSettingsButtons, el, fromMarkup, reveal, selectOne, setLabel, setStatus, setSwitch, setupClose, wireMenu, wireSettingsButtons, wireSwitch } from '../page-chrome.js';
 import { box as componentBox, listItem } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { createStore } from '../storage.js';
@@ -378,12 +378,13 @@ const Picker = {
     this.input = $('city-search');
     this.btn = $('city-change');
     this.btn.addEventListener('click', () => this.toggle());
+    arrowKeys(document.querySelector('[data-target="city-results"]'), { vertical: true });   // ↑ ↓ between the cities found
     this.input.addEventListener('input', () => { clearTimeout(this.timer); this.timer = setTimeout(() => this.search(), CONFIG.CITY_SEARCH_DEBOUNCE_MS); });
     this.input.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.toggle(false); });
   },
   toggle(on = !this.open) {
     this.open = on;
-    this.box.classList.toggle('hidden', !on); this.box.classList.toggle('flex', on);
+    this.box.hidden = !on;
     this.btn.setAttribute('aria-expanded', on);
     if (on) { this.input.value = ''; this.results = []; this.state = ''; this.render(); this.input.focus(); }
   },
@@ -413,7 +414,7 @@ const Picker = {
     this.input.placeholder = L.citySearch; this.input.setAttribute('aria-label', L.citySearch);
     UI.set('city-status', { loading: L.loading, none: L.cityNone, error: L.loadError }[this.state] || '');
     const row = (label, sub, on, pick) => {
-      const b = fromMarkup(listItem({ class: on ? 'active-btn' : undefined, role: 'option', 'aria-selected': String(on) }));
+      const b = fromMarkup(listItem({ role: 'option', 'aria-selected': String(on) }));
       b.append(el('span', 'font-bold', label)); if (sub) b.append(el('span', 'text-sm ms-sm', sub));
       b.addEventListener('click', pick);
       return b;
@@ -434,7 +435,7 @@ const LANG_SHORT = { ar: 'ع', ur: 'ار', id: 'ID', tr: 'TR', en: 'EN' };
 const LangMenu = {
   init() {
     const list = $('lang-list');
-    this.menu = wireMenu($('btn-lang'), list, { focus: () => list.querySelector('[aria-pressed="true"]') });
+    this.menu = wireMenu($('btn-lang'), list, { focus: () => list.querySelector('[aria-selected="true"]') });
   },
   close(focusButton) { this.menu.close(focusButton); }
 };
@@ -581,6 +582,7 @@ const UI = {
   init() {
     document.querySelectorAll('[data-target]').forEach(node => this.targets[node.dataset.target] = node);
     document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { LangMenu.close(true); App.setLang(b.dataset.lang); }));
+    arrowKeys($('lang-list'), { vertical: true });   // ↑ ↓ between the languages; Enter or a tap chooses
     LangMenu.init();
     wireSwitch($('school'), (s) => { App.setSchool(s); });
     Picker.init();
@@ -606,13 +608,13 @@ const UI = {
   },
   reveal() {
     if (this.shown) return; this.shown = true;
-    document.querySelectorAll('.day-card').forEach((card, i) => setTimeout(() => card.classList.add('is-shown'), i * CONFIG.REVEAL_STAGGER_MS));
+    document.querySelectorAll('.day-card').forEach((card, i) => setTimeout(() => reveal(card, true), i * CONFIG.REVEAL_STAGGER_MS));
   },
   render() {
     const L = this.L, lang = App.lang;
     document.documentElement.lang = lang; document.documentElement.dir = L.dir;
     document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = L[node.dataset.i18n] || LOCALES.en[node.dataset.i18n]; });
-    document.querySelectorAll('[data-lang]').forEach(node => { const on = node.dataset.lang === lang; node.classList.toggle('active-btn', on); setPressed(node, on); });
+    selectOne($(`lang-${lang}`));   // the chosen language: its option selected (role option, a listbox)
     const lb = $('btn-lang'), cur = $(`lang-${lang}`);
     $('lang-short').textContent = LANG_SHORT[lang];
     setLabel(lb, `${L.language}: ${cur.textContent}`);
@@ -669,7 +671,7 @@ const UI = {
   },
   renderHadith() {
     const h = App.state.hadith, L = this.L, lang = App.lang;
-    const hide = (node, on) => { if (node) node.classList.toggle('hidden', on); };
+    const hide = (node, on) => { if (node) node.hidden = on; };
     if (!h) {
       ['hadith-title', 'hadith-narrator', 'hadith-text', 'hadith-citation', 'hadith-reference'].forEach(t => this.set(t, ''));
       hide(this.targets['hadith-narrator'], true); return;

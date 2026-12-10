@@ -1,23 +1,26 @@
 // The Reader: the toast, the reading position kept per book, links to a page (#p=…), the page's
 // citation, and page bookmarks.
-import { IN_APP, setPressed, setSheet } from '../page-chrome.js';
+import { IN_APP, reveal, setPressed, setSheet } from '../page-chrome.js';
 import { MD_READER_KEY, createStore } from '../storage.js';
 import * as CseView from '../cse-view.js';
-import { POSITIONS_MAX, SAVE_DEBOUNCE_MS, TOAST_MS } from './constants.js';
+import { POSITIONS_MAX, SAVE_DEBOUNCE_MS } from './constants.js';
+import { BRIEF_MS } from '../timing.js';
 import { btnBookmark, fmtNum, lang, sidePanel, state, storeGet, storeSet, t, toWestern, toastEl } from './state.js';
 import { captureAnchor, restoreAnchor } from './view.js';
 import { findCurrentIdx, findPage, scrollToSheet, updateCounter } from './nav.js';
 import { renderPanel } from './panel.js';
 
 /* ================================================================
-   Toast: one short line at the bottom (copy link, bookmarks)
+   Toast: a short message at the bottom (copy link, bookmarks), shown for the shared brief time
    ================================================================ */
 let toastTimer = 0;
 function toast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
+  // Shown first, its words a frame later: a screen reader announces a status that changes while seen,
+  // not always one that appears with its words already in it.
+  reveal(toastEl, true);
+  requestAnimationFrame(() => { toastEl.textContent = msg; });
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), TOAST_MS);
+  toastTimer = setTimeout(() => reveal(toastEl, false), BRIEF_MS);
 }
 
 /* ================================================================
@@ -237,7 +240,7 @@ function toggleBookmark() {
   }
   saveBookmarks(list);
   applyBookmarkRibbons();
-  if (sidePanel.classList.contains('open') && state.panelTab === 'bookmarks') renderPanel();
+  if (sidePanel.hasAttribute('data-shown') && state.panelTab === 'bookmarks') renderPanel();
 }
 
 function removeBookmarkAt(idx) {

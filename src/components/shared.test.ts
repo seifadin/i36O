@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import * as Hub from '@i360/components'
 import { sharedClasses, classPattern, lookUtilities } from '../../hub/scripts/css.js'
 import ts from 'typescript'
-import { MERGED, SHOWN } from '../../hub/test/pending.js'
+import { MERGED } from '../../hub/test/pending.js'
 import { Announcer, Banner, Button, Disclosure, EmptyState, FieldBox, GhostButton, ListItem, Popup, Rows, SearchField, SettingsButtons, StatusLine, Toast, ToggleSwitch, Toolbar, ToolbarStart } from './shared'
 
 // The app's shared components (shared.tsx) against the hub builders (hub/src/components.js): the
@@ -263,8 +263,6 @@ const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {
   'components/ErrorBoundary.tsx': { 'transition-colors': [1, MERGED], 'border-brand-green': [1, `a green outlined button — ${MERGED}`], 'text-brand-green': [1, MERGED] },
   'components/OSRow.tsx': {
     'whitespace-nowrap': [1, `the bar's tooltip look — ${MERGED}`], 'px-sm': [1, MERGED], 'py-xs': [1, MERGED], 'text-base': [1, MERGED], 'text-brand-blue': [1, MERGED],
-    'transition-opacity': [1, `the tooltip's fade — ${SHOWN}`], 'group-hover:opacity-100': [1, SHOWN],
-    'opacity-100': [1, SHOWN], 'opacity-0': [1, SHOWN],
     'bg-brand-highlight': [1, `the simulator's bar colour — ${MERGED}`],
   },
   'components/ScienceGrid.tsx': {

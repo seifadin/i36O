@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-ovQWA+rnC5GKfQQPvVm0Y5sIoy67aS6IK+B1NEIvGgk='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-N7FTEjZAW0A9ju9FhdBvRBevs29R5z+E9StAXWc6T7w='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -272,8 +272,7 @@ body { font-family: var(--i360-font); background-color: var(--i360-frame); color
     .quran-verse { font-family: var(--i360-font-quran); }
     [dir="ltr"] .quran-verse { direction: rtl; }
     [dir="rtl"] .tracking-widest { letter-spacing: normal !important; }
-    .day-card { opacity: 0; transform: translateY(var(--i360-space-md)); transition: all var(--i360-speed-slow) ease; }
-    .day-card.is-shown { opacity: 1; transform: none; }
+    .day-card:not([data-shown]) { transform: translateY(var(--i360-space-md)); }
     .next-prayer-highlight { border: var(--i360-line-width-strong) solid var(--i360-accent) !important; background-color: var(--i360-hover); transform: scale(1.05); box-shadow: var(--i360-popup-shadow); border-radius: var(--i360-radius-lg); }
     :where(.i360-page), :where(.i360-page) * { box-sizing: border-box; margin: 0; padding: 0; }
 :where(.i360-page) [hidden] { display: none !important; }
@@ -469,8 +468,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   font-size: min(var(--i360-text-size, 1rem), var(--text-cap, var(--i360-text-size, 1rem)));
   line-height: var(--i360-line-height-ui, 1.6);
 }
-.i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
-.i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
+.i360-list-item:hover, .i360-list-item[aria-current="true"] { background: var(--i360-hover, #EEF2FF); }
+.i360-list-item[aria-selected="true"] { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
 .i360-switch {
   --switch-knob: var(--i360-space-md, 1rem);
   --switch-inset: calc(var(--i360-space-xs, 0.25rem) / 2);
@@ -543,6 +542,12 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
   border-radius: var(--i360-radius-lg, 0.5rem);
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
+}
+[data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
+[data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
+[data-reveal]:not([data-shown]) { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+[data-reveal] { transition: none; }
 }
 .i360-toast {
   display: flex;
@@ -706,11 +711,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         <button class="i360-btn-ghost i360-btn-ghost-menu" type="button" id="btn-lang" aria-controls="lang-list" aria-haspopup="true" aria-expanded="false"><span id="lang-short"></span><svg data-icon="dropdown" data-lucide="chevrons-up-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button>
         <!-- dir="rtl" keeps the list in a fixed order; each language is written in its own language. -->
         <div class="i360-popup lang-list" id="lang-list" dir="rtl" role="listbox" aria-labelledby="btn-lang" hidden>
-          <button class="i360-list-item" type="button" id="lang-ar" lang="ar" data-lang="ar">العربية</button>
-          <button class="i360-list-item" type="button" id="lang-ur" lang="ur" data-lang="ur">اردو</button>
-          <button class="i360-list-item" type="button" id="lang-id" lang="id" dir="ltr" data-lang="id">Bahasa Indonesia</button>
-          <button class="i360-list-item" type="button" id="lang-tr" lang="tr" dir="ltr" data-lang="tr">Türkçe</button>
-          <button class="i360-list-item" type="button" id="lang-en" lang="en" dir="ltr" data-lang="en">English</button>
+          <button class="i360-list-item" type="button" id="lang-ar" lang="ar" role="option" data-lang="ar">العربية</button>
+          <button class="i360-list-item" type="button" id="lang-ur" lang="ur" role="option" data-lang="ur">اردو</button>
+          <button class="i360-list-item" type="button" id="lang-id" lang="id" dir="ltr" role="option" data-lang="id">Bahasa Indonesia</button>
+          <button class="i360-list-item" type="button" id="lang-tr" lang="tr" dir="ltr" role="option" data-lang="tr">Türkçe</button>
+          <button class="i360-list-item" type="button" id="lang-en" lang="en" dir="ltr" role="option" data-lang="en">English</button>
         </div>
       </div>
     </div>
@@ -728,7 +733,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
 
   <main id="cards" class="cards">
     <div class="cards-col" id="col-a">
-    <section class="i360-card day-card" id="quran-card">
+    <section class="i360-card day-card" id="quran-card" data-reveal="slow">
       <div class="flex items-center gap-sm mb-md"><span class="bg-quran-bg text-quran p-sm rounded-lg"><svg class="icon" data-icon="verse" data-lucide="moon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5h4"></path><path d="M20 3v4"></path><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg></span><h2 data-i18n="quranLabel" class="text-base font-bold uppercase tracking-widest text-quran">Quranic Verse</h2></div>
       <div class="space-y-md">
         <p data-target="quran-arabic" class="quran-verse text-lg leading-reading font-bold text-justify mb-md"></p>
@@ -738,12 +743,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       <div class="i360-status mt-md" role="status" aria-live="polite" data-status="quran" hidden><span data-status-text></span><button class="i360-btn i360-btn-sm" type="button" data-retry hidden></button></div>
     </section>
 
-    <section class="i360-card day-card" id="hadith-card">
+    <section class="i360-card day-card" id="hadith-card" data-reveal="slow">
       <div class="flex items-center gap-sm mb-md"><span class="bg-hadith-bg text-hadith p-sm rounded-lg"><svg class="icon" data-icon="hadith" data-lucide="book-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><h2 data-i18n="hadithLabel" class="text-base font-bold uppercase tracking-widest text-hadith">Hadith</h2></div>
       <div class="space-y-md">
         <p data-target="hadith-title" class="text-base font-bold text-muted"></p>
         <div class="space-y-sm">
-          <p data-target="hadith-narrator" class="hidden leading-reading text-base text-hadith font-bold"></p>
+          <p data-target="hadith-narrator" class="leading-reading text-base text-hadith font-bold" hidden></p>
           <p data-target="hadith-text" class="leading-reading text-base text-muted font-bold text-justify"></p>
         </div>
       </div>
@@ -753,7 +758,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
 
     </div>
     <div class="cards-col" id="col-b">
-    <section class="i360-card day-card" id="converter-card">
+    <section class="i360-card day-card" id="converter-card" data-reveal="slow">
       <!-- The card's name, and the direction switch at the other end of the same row (wraps under it if the row is too narrow). -->
       <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
         <div class="flex items-center gap-sm"><span class="bg-converter-bg text-converter p-sm rounded-lg"><svg class="icon" data-icon="converter" data-lucide="calendar-sync" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10v4h4"></path><path d="m11 14 1.535-1.605a5 5 0 018 1.5"></path><path d="M16 2v3"></path><path d="m21 18-1.535 1.605a5 5 0 01-8-1.5"></path><path d="M21 22v-4h-4"></path><path d="M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517"></path><path d="M3 9h4"></path><path d="M8 2v3"></path></svg></span><h2 data-i18n="convLabel" class="text-base font-bold uppercase tracking-widest text-converter">Date Converter</h2></div>
@@ -787,7 +792,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       <div class="border-t border-rule pt-md space-y-xs font-bold text-converter mt-md"><p data-target="conv-source" class="text-sm empty:hidden"></p></div>
     </section>
 
-    <section class="i360-card day-card" id="prayer-card">
+    <section class="i360-card day-card" id="prayer-card" data-reveal="slow">
       <div class="flex items-center gap-sm mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="prayerTimes" data-lucide="clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span><h2 data-i18n="prayerLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Prayer Times</h2></div>
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
       <div class="i360-inset flex flex-wrap gap-md">
@@ -804,7 +809,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         </div>
       </div>
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
-      <div class="i360-inset hidden mt-md flex-col gap-sm" id="city-picker">
+      <div class="i360-inset flex mt-md flex-col gap-sm" id="city-picker" hidden>
         <input class="i360-field i360-field-search w-full" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="city-search">
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
@@ -815,7 +820,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     </div>
     <!-- The qibla: no compass, no GPS — the prayer card's city, and the sun, the moon or a star now
          (sky.js). The dial on one side, the words on the other; stacked where they don't fit. -->
-    <section class="i360-card cards-wide day-card" id="qibla-card">
+    <section class="i360-card cards-wide day-card" id="qibla-card" data-reveal="slow">
       <div class="flex items-center gap-sm mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="qibla" data-lucide="compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path></svg></span><h2 data-i18n="qiblaLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Qibla Direction</h2></div>
       <div class="qibla-body">
         <div class="qibla-dial border-2 border-rule" data-target="qibla-dial" role="img" dir="ltr">
@@ -834,7 +839,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       </div>
       <div class="border-t border-rule pt-md space-y-xs font-bold text-prayer mt-md"><p data-target="qibla-citation" class="text-base empty:hidden"></p></div>
     </section>
-    <section class="i360-card cards-wide day-card" id="events-card">
+    <section class="i360-card cards-wide day-card" id="events-card" data-reveal="slow">
       <div class="flex items-center gap-sm mb-md"><span class="bg-event-bg text-event p-sm rounded-lg"><svg class="icon" data-icon="events" data-lucide="calendar-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="m9 15 2 2 4-4"></path></svg></span><h2 data-i18n="eventsLabel" class="text-base font-bold uppercase tracking-widest text-event">Upcoming Events</h2></div>
       <p data-target="events-note" class="text-sm text-muted mb-md"></p>
       <div data-target="events-list" class="events-grid"></div>
@@ -2495,6 +2500,32 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     }
   }
 
+  // src/states.js
+  function selectOne(item) {
+    for (const t of item.parentElement.children) {
+      t.setAttribute("aria-selected", t === item ? "true" : "false");
+      t.tabIndex = t === item ? 0 : -1;
+    }
+  }
+  function arrowKeys(list, { vertical = false, select = false } = {}) {
+    list.addEventListener("keydown", (e) => {
+      const items = [...list.children].filter((x) => !x.hidden);
+      const at = items.indexOf(document.activeElement);
+      if (at < 0) return;
+      const rtl = getComputedStyle(list).direction === "rtl";
+      const step = { Home: -Infinity, End: Infinity, ...vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 } }[e.key];
+      if (step === void 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const to = items[Math.max(0, Math.min(items.length - 1, at + step))];
+      to.focus();
+      if (select && to !== items[at]) to.click();
+    });
+  }
+  function reveal(el2, on) {
+    el2.toggleAttribute("data-shown", !!on);
+  }
+
   // src/page-chrome.js
   var $ = (id) => document.getElementById(id);
   function el(tag, cls, text) {
@@ -2544,9 +2575,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   function setLabel(control, text) {
     control.title = text;
     control.setAttribute("aria-label", text);
-  }
-  function setPressed(control, on) {
-    control.setAttribute("aria-pressed", on ? "true" : "false");
   }
   function setStatus(line, { text = "", retry = null, error = false } = {}) {
     const words = line.querySelector("[data-status-text]"), button = line.querySelector("[data-retry]");
@@ -3658,6 +3686,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       this.input = $("city-search");
       this.btn = $("city-change");
       this.btn.addEventListener("click", () => this.toggle());
+      arrowKeys(document.querySelector('[data-target="city-results"]'), { vertical: true });
       this.input.addEventListener("input", () => {
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.search(), CONFIG.CITY_SEARCH_DEBOUNCE_MS);
@@ -3668,8 +3697,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     },
     toggle(on = !this.open) {
       this.open = on;
-      this.box.classList.toggle("hidden", !on);
-      this.box.classList.toggle("flex", on);
+      this.box.hidden = !on;
       this.btn.setAttribute("aria-expanded", on);
       if (on) {
         this.input.value = "";
@@ -3718,7 +3746,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       this.input.setAttribute("aria-label", L.citySearch);
       UI.set("city-status", { loading: L.loading, none: L.cityNone, error: L.loadError }[this.state] || "");
       const row = (label2, sub, on, pick) => {
-        const b = fromMarkup(listItem({ class: on ? "active-btn" : void 0, role: "option", "aria-selected": String(on) }));
+        const b = fromMarkup(listItem({ role: "option", "aria-selected": String(on) }));
         b.append(el("span", "font-bold", label2));
         if (sub) b.append(el("span", "text-sm ms-sm", sub));
         b.addEventListener("click", pick);
@@ -3739,7 +3767,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var LangMenu = {
     init() {
       const list = $("lang-list");
-      this.menu = wireMenu($("btn-lang"), list, { focus: () => list.querySelector('[aria-pressed="true"]') });
+      this.menu = wireMenu($("btn-lang"), list, { focus: () => list.querySelector('[aria-selected="true"]') });
     },
     close(focusButton) {
       this.menu.close(focusButton);
@@ -3925,6 +3953,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         LangMenu.close(true);
         App.setLang(b.dataset.lang);
       }));
+      arrowKeys($("lang-list"), { vertical: true });
       LangMenu.init();
       wireSwitch($("school"), (s) => {
         App.setSchool(s);
@@ -3964,7 +3993,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     reveal() {
       if (this.shown) return;
       this.shown = true;
-      document.querySelectorAll(".day-card").forEach((card, i) => setTimeout(() => card.classList.add("is-shown"), i * CONFIG.REVEAL_STAGGER_MS));
+      document.querySelectorAll(".day-card").forEach((card, i) => setTimeout(() => reveal(card, true), i * CONFIG.REVEAL_STAGGER_MS));
     },
     render() {
       const L = this.L, lang = App.lang;
@@ -3973,11 +4002,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       document.querySelectorAll("[data-i18n]").forEach((node) => {
         node.textContent = L[node.dataset.i18n] || DAY.en[node.dataset.i18n];
       });
-      document.querySelectorAll("[data-lang]").forEach((node) => {
-        const on = node.dataset.lang === lang;
-        node.classList.toggle("active-btn", on);
-        setPressed(node, on);
-      });
+      selectOne($(`lang-${lang}`));
       const lb = $("btn-lang"), cur = $(`lang-${lang}`);
       $("lang-short").textContent = LANG_SHORT[lang];
       setLabel(lb, `${L.language}: ${cur.textContent}`);
@@ -4050,7 +4075,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     renderHadith() {
       const h = App.state.hadith, L = this.L, lang = App.lang;
       const hide = (node, on) => {
-        if (node) node.classList.toggle("hidden", on);
+        if (node) node.hidden = on;
       };
       if (!h) {
         ["hadith-title", "hadith-narrator", "hadith-text", "hadith-citation", "hadith-reference"].forEach((t) => this.set(t, ""));

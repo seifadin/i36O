@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-PGAQv6oq7nJ7/62IktRMI6bm0QOnP4XQVGIn3cG1GlE='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-2o1VY+aYwXYuKp/l8V84lOl2Qo/fP4s0fPIB4eMC+58='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -475,6 +475,12 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
 }
+[data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
+[data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
+[data-reveal]:not([data-shown]) { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+[data-reveal] { transition: none; }
+}
 .i360-toast {
   display: flex;
   align-items: center;
@@ -934,6 +940,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     control.setAttribute("aria-label", text);
   }
 
+  // src/timing.js
+  var BRIEF_MS = 2e3;
+
   // src/exegesis.js
   function findExegesisUrl(rows2, chapter, verse) {
     const match = rows2.find((r) => r.chapter === chapter && verse >= r.verseMin && verse <= r.verseMax);
@@ -1017,7 +1026,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   // src/quran/main.js
   var T = QURAN.ar;
   var EMBED = "/?embed=true&defTrans=ar.jalalayn";
-  var FLASH_MS = 1500;
   var btnTheme = $("btn-theme");
   var btnNumerals = $("btn-numerals");
   var btnExegesis = $("btn-exegesis");
@@ -1039,7 +1047,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     showIcon(name);
     setLabel(btnExegesis, words);
     announce.textContent = words;
-    flashTimer = setTimeout(rest, FLASH_MS);
+    flashTimer = setTimeout(rest, BRIEF_MS);
   }
   function unavailable() {
     rows = null;

@@ -14,7 +14,9 @@ import { oldVsNew } from './lib/report.js';
 const opts = options();
 const URL_PAGE = 'https://quran.i36o.workers.dev/i360/';
 const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36';
-const FLASH_MS = 1500;   // the button's sign, quran/main.js
+// The button's sign stays the longer of the two versions' times (quran/main.js's 1500 ms until
+// 2026-12-10, then the shared BRIEF_MS), so 'after the sign' is after it in both.
+const FLASH_MS = 2000;
 
 // What the page shows: «تفسير» (its state, icon, words, label), what screen readers heard, the
 // frame's address, what was opened, the settings buttons, sideways scrolling.

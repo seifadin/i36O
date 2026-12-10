@@ -10,6 +10,7 @@
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import { $, setLabel, wireSettingsButtons } from '../page-chrome.js';
 import { fetchJson } from '../net.js';
+import { BRIEF_MS } from '../timing.js';
 import { findExegesisUrl } from '../exegesis.js';
 import { isDesktop, openNewTab } from '../platform.js';
 import { TANZIL_ORIGIN } from '../sites.js';
@@ -20,7 +21,6 @@ import * as ICON from 'i360:icons';
 const T = QURAN.ar;
 // Tanzil's embed, Jalalayn as its translation (its one documented option).
 const EMBED = '/?embed=true&defTrans=ar.jalalayn';
-const FLASH_MS = 1500;
 
 const btnTheme = $('btn-theme'), btnNumerals = $('btn-numerals');
 const btnExegesis = $('btn-exegesis');
@@ -48,7 +48,7 @@ function flash(name, words) {
   showIcon(name);
   setLabel(btnExegesis, words);
   announce.textContent = words;
-  flashTimer = setTimeout(rest, FLASH_MS);
+  flashTimer = setTimeout(rest, BRIEF_MS);
 }
 
 // The data can't be served: tanzil from tanzil.net, «تفسير» off with the data-unavailable icon.

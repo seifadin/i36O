@@ -97,20 +97,17 @@
       width: var(--page-w);
       max-width: 100%;
       margin: 0 auto var(--container-gap);
-      display: none;   /* its look: .i360-banner */
+      display: flex;   /* its look: .i360-banner; shown and hidden: the hidden attribute */
       align-items: flex-start;
       gap: var(--i360-space-md);
     }
-    .missing-pages-banner.visible { display: flex; }
     .missing-pages-text { flex: 1; }
     .missing-pages-text div + div { margin-top: var(--i360-space-xs); }
 
-    .empty-state {   /* its look: .i360-empty */
-      display: none;
+    .empty-state {   /* its look: .i360-empty; shown and hidden: the hidden attribute */
       margin: 18vh auto 0;
       max-width: 22rem;
     }
-    .empty-state.visible { display: block; }
 
     /* ---------- Viewer ---------- */
     .viewer-container {
@@ -291,12 +288,11 @@
       top: calc(var(--toolbar-h) + var(--i360-space-sm) + env(safe-area-inset-top));
       inset-inline-end: var(--i360-space-md);
       width: min(26rem, calc(100vw - 1.5rem));
-      display: none;   /* its look: .i360-popup */
+      display: flex;   /* its look: .i360-popup; shown and hidden: the hidden attribute */
       flex-direction: column;
       gap: var(--i360-space-sm);
       z-index: var(--i360-layer-popup);
     }
-    .search-popup.active { display: flex; }
     .search-row { display: flex; align-items: center; gap: var(--i360-space-xs); }
     .search-count { font-size: var(--i360-text-size-sm); color: var(--i360-muted); min-width: 3.6rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
     /* The options: .i360-chip. */
@@ -327,12 +323,10 @@
       z-index: calc(var(--i360-layer-bar) - 1);   /* under the toolbar, as before */
       display: flex;
       flex-direction: column;
-      transform: translateX(105%);
-      transition: transform var(--i360-speed) ease-out, visibility var(--i360-speed);
-      visibility: hidden;
     }
-    body[dir="ltr"] .side-panel { transform: translateX(-105%); }
-    .side-panel.open { transform: none !important; visibility: visible; }
+    /* Closed, off the screen at its side (its reveal: data-reveal, reveal() in page-chrome.js). */
+    .side-panel:not([data-shown]) { transform: translateX(105%); }
+    body[dir="ltr"] .side-panel:not([data-shown]) { transform: translateX(-105%); }
     .panel-head {
       display: flex;
       align-items: center;
@@ -359,12 +353,10 @@
       bottom: calc(var(--i360-space-md) + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      opacity: 0;
+      width: max-content;   /* as wide as its words, up to the screen less its gaps; then they wrap, never cut */
+      max-width: calc(100vw - 2 * var(--i360-space-md));
       pointer-events: none;
-      transition: opacity var(--i360-speed);
-      white-space: nowrap;
     }
-    .toast.show { opacity: 0.95; }
 
 
     @media print {
@@ -452,7 +444,7 @@
   <!--@@PROGRESS_ROW id="progress" class="progress safe-sides"@@-->
 
   <!-- Search -->
-  <!--@@POPUP id="search-popup" class="search-popup" role="search"@@-->
+  <!--@@POPUP id="search-popup" class="search-popup" role="search" hidden@@-->
     <div class="search-row">
       <!--@@FIELD_BOX@@--><!--@@FIELD kind="search" id="search-input" in-box@@--><!--@@/FIELD_BOX@@-->
       <span class="search-count" id="search-count" aria-live="polite">0 of 0</span>
@@ -469,27 +461,27 @@
   <!--@@/POPUP@@-->
 
   <!-- Contents and bookmarks -->
-  <aside class="side-panel" id="side-panel" aria-hidden="true">
+  <aside class="side-panel" id="side-panel" aria-hidden="true" data-reveal>
     <div class="panel-head">
-      <!--@@TABS ids="tab-contents tab-bookmarks" class="panel-tabs"@@-->
+      <!--@@TABS ids="tab-contents tab-bookmarks" class="panel-tabs" controls="panel-body"@@-->
       <!--@@GHOST_BUTTON id="btn-panel-close" icon="close"@@-->
     </div>
-    <div class="panel-body" id="panel-body"></div>
+    <div class="panel-body" id="panel-body" role="tabpanel" aria-labelledby="tab-contents"></div>
   </aside>
 
   <!--@@FLOATING_BUTTON id="btn-exit-reading" icon="exitReadingMode" class="exit-reading"@@-->
 
-  <!--@@TOAST id="toast" class="toast"@@--><!--@@/TOAST@@-->
+  <!--@@TOAST id="toast" class="toast" data-reveal@@--><!--@@/TOAST@@-->
 
   <!--@@NATIVE_PICKER kind="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain"@@-->
 
   <main class="viewer-container safe-area safe-area-top-bar" id="viewer-container" tabindex="-1">
-    <!--@@BANNER id="missing-pages-banner" class="missing-pages-banner"@@-->
+    <!--@@BANNER id="missing-pages-banner" class="missing-pages-banner" hidden@@-->
       <svg class="icon" data-icon="warning" data-lucide="triangle-exclamation-point" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
       <div class="missing-pages-text" id="missing-pages-text"></div>
     <!--@@/BANNER@@-->
 
-    <!--@@EMPTY_STATE id="empty-state" class="empty-state"@@-->
+    <!--@@EMPTY_STATE id="empty-state" class="empty-state" hidden@@-->
 
     <div class="pages-wrapper" id="pages-wrapper"></div>
   </main>

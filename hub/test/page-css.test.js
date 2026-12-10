@@ -8,7 +8,6 @@ import * as espree from 'espree';
 import * as C from '../src/components.js';
 import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, pruneUnused, stripComments } from '../scripts/css.js';
 import { placeholdersIn } from '../scripts/placeholders.js';
-import { MERGED, FADE, SHOWN } from './pending.js';
 import { stringsOf } from './helpers.js';
 
 const HUB = path.join(import.meta.dirname, '..');
@@ -86,12 +85,8 @@ const COMPONENT_VARS = new Set([...read('src/page-chrome.css').matchAll(/var\((-
 const placement = (prop) => (prop.startsWith('--') ? !COMPONENT_VARS.has(prop) || PLACEMENT_VARS.includes(prop) : PLACEMENT_PROPERTY.test(prop));
 const OWN_LOOK = {
   cse: {},
-  day: {
-    '.day-card': ['opacity transition', `the cards' fade-in — ${SHOWN}`], '.day-card.is-shown': ['opacity', `the cards' fade-in — ${SHOWN}`]
-  },
-  reader: {
-    '.toast': ['opacity transition white-space', `fade: ${FADE}; one line — ${MERGED}`], '.toast.show': ['opacity', FADE]
-  },
+  day: {},
+  reader: {},
   quran: {}
 };
 const SHARED_CLASSES = new Set(sharedClasses(read('src/page-chrome.css'), C.CLASS));
@@ -243,12 +238,10 @@ test('page CSS: the Tailwind guard sees a planted look, through variants, and no
 // for showing or hiding fails, in the page's styles, its markup or a page script (classList, a builder's
 // { class: … }); an animated reveal uses the shared shown state. What may stay, per page, with its reason.
 const SHOWN_CLASS = /^is-|(?:^|-)(?:show|shown|visible|invisible|active|open|opened|closed|hidden|hide|expanded|collapsed)(?:-|$)/;
-const BY_ATTRIBUTE = 'pending: shown and hidden by the hidden attribute (an animated reveal: the shared shown state)';
-const BY_ARIA = 'pending: the list item\'s pressed state through its helper (setPressed, aria-pressed)';
 const SHOWN_CLASSES = {
   cse: {}, quran: {},
-  day: { hidden: BY_ATTRIBUTE, 'is-shown': BY_ATTRIBUTE, 'active-btn': BY_ARIA },
-  reader: { visible: BY_ATTRIBUTE, active: BY_ATTRIBUTE, open: BY_ATTRIBUTE, show: BY_ATTRIBUTE }
+  day: {},
+  reader: {}
 };
 // The class names a page writes — its styles, its markup, and its scripts: classList's arguments,
 // className = …, setAttribute('class', …), a builder's class option. A classList argument that isn't a

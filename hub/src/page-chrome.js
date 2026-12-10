@@ -68,9 +68,10 @@ export function wireSettingsButtons(themeBtn, numeralsBtn, { lang = () => undefi
 }
 
 // wireMenu (a button's pop-up menu) is its own module, shared with the app: menu.js. The switch's
-// helpers too (switch.js), so their behaviour is tested without a page.
+// helpers too (switch.js), and the states' (states.js), so their behaviour is tested without a page.
 export { wireMenu } from './menu.js';
 export { setSwitch, wireSwitch } from './switch.js';
+export { arrowKeys, reveal, selectOne } from './states.js';
 
 // A control's tooltip and its name for screen readers, the same text.
 export function setLabel(control, text) {
@@ -78,12 +79,8 @@ export function setLabel(control, text) {
   control.setAttribute('aria-label', text);
 }
 
-// Tabs (tabs in components.js): `tab` becomes the chosen one of its tab list.
-export function selectTab(tab) {
-  for (const t of tab.parentElement.children) t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-}
 
-// An on/off control's state (an option chip, a toggle button, the chosen row of a list).
+// An on/off control's state (an option chip, a toggle button).
 export function setPressed(control, on) {
   control.setAttribute('aria-pressed', on ? 'true' : 'false');
 }

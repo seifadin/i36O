@@ -1,7 +1,7 @@
 // The Reader: the side panel (contents, bookmarks), reading mode, the toolbar's layout by
 // measurement, and keyboard shortcuts.
 import { oncePerFrame } from '../frame.js';
-import { el, fittingToolbar, fromMarkup, selectTab, setLabel, setPressed, wireMenu } from '../page-chrome.js';
+import { arrowKeys, el, fittingToolbar, fromMarkup, reveal, selectOne, setLabel, setPressed, wireMenu } from '../page-chrome.js';
 import { emptyState, ghostButton, resultRow } from '../components.js';
 import { READER_FOLD } from './fold.js';
 import { PANEL_COVERS, ZOOM_STEP } from './constants.js';
@@ -23,7 +23,7 @@ function panelCoversPage() {
 
 function openPanel() {
   closeMore();
-  sidePanel.classList.add('open');
+  reveal(sidePanel, true);
   sidePanel.setAttribute('aria-hidden', 'false');
   btnPanel.setAttribute('aria-expanded', 'true');
   setPressed(btnPanel, true);
@@ -31,7 +31,7 @@ function openPanel() {
 }
 
 function closePanel() {
-  sidePanel.classList.remove('open');
+  reveal(sidePanel, false);
   sidePanel.setAttribute('aria-hidden', 'true');
   btnPanel.setAttribute('aria-expanded', 'false');
   setPressed(btnPanel, false);
@@ -69,7 +69,9 @@ function pageSummary(idx) {
 
 function renderPanel() {
   const tr = t();
-  selectTab(state.panelTab === 'contents' ? tabContents : tabBookmarks);
+  const tab = state.panelTab === 'contents' ? tabContents : tabBookmarks;
+  selectOne(tab);
+  panelBody.setAttribute('aria-labelledby', tab.id);   // the panel named by its chosen tab
   panelBody.textContent = '';
 
   if (state.sheets.length === 0) { panelBody.appendChild(emptyNote(tr.emptyHint)); return; }
@@ -155,10 +157,11 @@ function closeMore() {
 // What this part hooks up as the page loads; main.js calls it, in the page's order.
 function wirePanel() {
   btnPanel.addEventListener('click', () => {
-    if (sidePanel.classList.contains('open')) closePanel(); else openPanel();
+    if (sidePanel.hasAttribute('data-shown')) closePanel(); else openPanel();
   });
   btnPanelClose.addEventListener('click', closePanel);
   tabContents.addEventListener('click', () => { state.panelTab = 'contents'; renderPanel(); });
+  arrowKeys(tabContents.parentElement, { select: true });   // ← → between the tabs, choosing as it goes
   tabBookmarks.addEventListener('click', () => { state.panelTab = 'bookmarks'; renderPanel(); });
   btnCopyLink.addEventListener('click', copyPageLink);
   btnCopyCitation.addEventListener('click', copyCitation);
@@ -196,8 +199,8 @@ function wirePanel() {
     }
 
     if (e.key === 'Escape') {   // an open ⋮ menu has closed already (wireMenu)
-      if (searchPopup.classList.contains('active')) { closeSearch(); return; }
-      if (sidePanel.classList.contains('open')) { closePanel(); return; }
+      if (!searchPopup.hidden) { closeSearch(); return; }
+      if (sidePanel.hasAttribute('data-shown')) { closePanel(); return; }
       exitReading();
       return;
     }

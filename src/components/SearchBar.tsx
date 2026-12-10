@@ -5,6 +5,7 @@ import { useDataCache } from '@/store/dataCache'
 import { isArabic, translateToArabic } from '@/api/translator'
 import { computeUseHuawei } from '@/hooks/usePlatform'
 import { useBriefly } from '@/hooks/useBriefly'
+import { BRIEF_MS } from '@i360/timing'
 import { openNewTab } from '@i360/platform'
 import { openResource } from '@/lib/openResource'
 import { i360Theme } from '@/lib/theme'
@@ -30,8 +31,6 @@ const EXEGESIS_PATTERN = /^\d+\.\d+$/
 type FlashIcon = 'invalid' | 'notfound' | 'openfailed' | null
 type SearchPhase = 'translating' | 'opening' | null
 
-const FLASH_MS = 500 // how long a status icon flashes
-
 export default function SearchBar() {
   const { state } = useAppState()
   const { resource, findExegesisUrl } = useDataCache()
@@ -47,9 +46,9 @@ export default function SearchBar() {
   // Bypasses pattern detection for the NEXT submission only, then reverts.
   const [overrideArmed, setOverrideArmed] = useState(false)
 
-  // Brief post-submit flash (~500ms) — overrides the live icon momentarily
+  // A brief post-submit flash (the shared BRIEF_MS) — overrides the live icon momentarily
   // to signal invalid input or no exegesis match, then reverts automatically.
-  const [flash, flashIconFor] = useBriefly<FlashIcon>(null, FLASH_MS)
+  const [flash, flashIconFor] = useBriefly<FlashIcon>(null, BRIEF_MS)
 
   // Two distinct in-flight phases for the custom-search path:
   // 'translating' (ICON.translating) — only for non-Arabic text, during the MS
@@ -71,8 +70,8 @@ export default function SearchBar() {
   }
 
   // Bot and keyboard have no other icon states: their usual icon, or briefly the failure icon.
-  const [botFailed, flashBotFailed] = useBriefly(false, FLASH_MS)
-  const [keyboardFailed, flashKeyboardFailed] = useBriefly(false, FLASH_MS)
+  const [botFailed, flashBotFailed] = useBriefly(false, BRIEF_MS)
+  const [keyboardFailed, flashKeyboardFailed] = useBriefly(false, BRIEF_MS)
 
   // Keyboard + Bot URLs — derived from the cached i360dbc record (no fetch here)
   const useHuawei = computeUseHuawei(state.useWeb, state.isChina, state.useHMS)

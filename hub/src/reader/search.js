@@ -186,9 +186,8 @@ function markActiveResult() {
   if (searchResults.hidden) return;
   const items = searchResults.children;
   for (let i = 0; i < items.length; i++) {
-    items[i].classList.toggle('active', i === search.current);
-    const b = items[i].querySelector('button');
-    if (b) b.classList.toggle('active', i === search.current);
+    const b = items[i].querySelector('button') || items[i];
+    if (i === search.current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   }
   const active = items[search.current];
   if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
@@ -196,7 +195,7 @@ function markActiveResult() {
 
 function openSearch() {
   closeMore();
-  searchPopup.classList.add('active');
+  searchPopup.hidden = false;
   btnSearchToggle.setAttribute('aria-expanded', 'true');
   searchInput.focus();
   searchInput.select();
@@ -204,7 +203,7 @@ function openSearch() {
 }
 
 function closeSearch() {
-  searchPopup.classList.remove('active');
+  searchPopup.hidden = true;
   btnSearchToggle.setAttribute('aria-expanded', 'false');
   clearSearch();
 }
@@ -230,7 +229,7 @@ function wireSearch() {
   });
 
   btnSearchToggle.addEventListener('click', () => {
-    if (searchPopup.classList.contains('active')) closeSearch(); else openSearch();
+    if (!searchPopup.hidden) closeSearch(); else openSearch();
   });
   btnSearchClose.addEventListener('click', closeSearch);
   btnSearchNext.addEventListener('click', () => stepMatch(1));

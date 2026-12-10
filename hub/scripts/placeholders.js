@@ -73,7 +73,7 @@ const COMPONENTS = Object.freeze({
   CHIP: (a, draw) => C.chip(a.menu ? { ...a, icon: draw('dropdown') } : a),
   NATIVE_PICKER: (a) => C.nativePicker(a),
   // Its tabs by their ids, the first chosen; their words are written by the page's script.
-  TABS: (a) => C.tabs({ class: a.class, label: a.label, tabs: a.ids.split(/\s+/).map((id, i) => ({ id, selected: i === 0 })) }),
+  TABS: (a) => C.tabs({ class: a.class, label: a.label, controls: a.controls, tabs: a.ids.split(/\s+/).map((id, i) => ({ id, selected: i === 0 })) }),
   TOGGLE_SWITCH: (a, draw) => {
     const { states, position, side0, side1, 'side0-i18n': i0, 'side1-i18n': i1, icon, ...rest } = a;
     return C.toggleSwitch({ ...rest, states: Number(states), position: Number(position ?? 0), icon: icon ? draw(icon) : undefined,

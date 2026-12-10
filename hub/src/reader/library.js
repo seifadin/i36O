@@ -51,7 +51,7 @@ function renderEmpty(notices) {
   buildVolumeSelect();
   applyLocalization();
   updateCounter(true);
-  if (sidePanel.classList.contains('open')) renderPanel();
+  if (sidePanel.hasAttribute('data-shown')) renderPanel();
 }
 
 // What this part hooks up as the page loads; main.js calls it, in the page's order.

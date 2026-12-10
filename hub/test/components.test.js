@@ -78,10 +78,24 @@ test('components: no page script writes a shared component\'s class itself — i
 const BUILDS = /\bel\([^)]*\bCLASS\.\w+|\.className\s*=[^;\n]*\bCLASS\.\w+|\.classList\.(?:add|toggle|replace)\([^)]*\bCLASS\.\w+|setAttribute\(\s*['"]class['"][^)]*\bCLASS\.\w+/g;
 const buildsComponent = (code) => [...code.matchAll(BUILDS)].map((m) => m[0]);
 
+// A page script shows an animated reveal only through reveal() (page-chrome.js): never data-shown itself.
+const SETS_SHOWN = /\b(?:setAttribute|toggleAttribute|removeAttribute)\(\s*['"]data-shown['"]|\bdataset\.shown\b/g;
+const setsShown = (code) => [...code.matchAll(SETS_SHOWN)].map((m) => m[0]);
+
 test('components: no page script makes a component from its class — a builder does', () => {
   const scripts = fs.readdirSync(SRC, { recursive: true }).filter((f) => f.endsWith('.js') && f.includes(path.sep));
   assert.ok(scripts.length >= 10, `the page scripts are read (${scripts.length})`);
-  for (const rel of scripts) assert.deepEqual(buildsComponent(fs.readFileSync(path.join(SRC, rel), 'utf8')), [], `src/${rel}: builds a component by hand — use its builder`);
+  for (const rel of scripts) {
+    const code = fs.readFileSync(path.join(SRC, rel), 'utf8');
+    assert.deepEqual(buildsComponent(code), [], `src/${rel}: builds a component by hand — use its builder`);
+    assert.deepEqual(setsShown(code), [], `src/${rel}: sets a reveal's state itself — use reveal()`);
+  }
+});
+
+test('components: the reveal guard catches a planted case of each kind', () => {
+  assert.deepEqual(setsShown("a.setAttribute('data-shown', ''); b.toggleAttribute(\"data-shown\", on); c.removeAttribute('data-shown'); d.dataset.shown = '';"),
+    ["setAttribute('data-shown'", 'toggleAttribute("data-shown"', "removeAttribute('data-shown'", 'dataset.shown']);
+  assert.deepEqual(setsShown("reveal(a, true); a.hasAttribute('data-shown');"), [], 'reveal(), and reading the state');
 });
 
 test('components: the make-by-hand guard catches a planted case of each kind', () => {

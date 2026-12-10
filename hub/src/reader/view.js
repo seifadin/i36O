@@ -71,7 +71,7 @@ function applyLocalization() {
   updateConnection();
 
   emptyStateEl.textContent = fmtNum(tr.emptyHint);
-  emptyStateEl.classList.toggle('visible', state.sheets.length === 0);
+  emptyStateEl.hidden = state.sheets.length > 0;
 
   renderNotices();
   updateSearchCountDisplay();
@@ -210,7 +210,7 @@ function wireView() {
     }
     buildVolumeSelect();
     updateCounter(true);
-    if (sidePanel.classList.contains('open')) renderPanel();
+    if (sidePanel.hasAttribute('data-shown')) renderPanel();
   });
   // Theme and numerals: the shared i360 choices (the theme loader), saved once for every app on
   // this site and followed live when another i360 app or tab changes them; the buttons redraw
@@ -225,7 +225,7 @@ function wireView() {
     applyLocalization();
     buildVolumeSelect();
     updateCounter(true);
-    if (sidePanel.classList.contains('open')) renderPanel();
+    if (sidePanel.hasAttribute('data-shown')) renderPanel();
     if (search.query) { const q = searchInput.value; search.query = ''; performSearch(q); }
   });
 

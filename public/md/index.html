@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-WoqvbLnojo/m7hPzwGC3z3l8uq5cr7xP3ADjgjBHEBc='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-fzR2iiC7I/v3yvyhkYCqpAIoosgIm/FZ/grJmfe4u20='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -503,8 +503,8 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   font-size: min(var(--i360-text-size, 1rem), var(--text-cap, var(--i360-text-size, 1rem)));
   line-height: var(--i360-line-height-ui, 1.6);
 }
-.i360-list-item:hover, .i360-list-item.active, .i360-list-item.current { background: var(--i360-hover, #EEF2FF); }
-.i360-list-item[aria-selected="true"], .i360-list-item.active-btn { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
+.i360-list-item:hover, .i360-list-item[aria-current="true"] { background: var(--i360-hover, #EEF2FF); }
+.i360-list-item[aria-selected="true"] { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
 .i360-picker { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 .i360-tabs { display: flex; gap: var(--i360-space-xs, 0.25rem); }
 .i360-tabs-tab {
@@ -592,6 +592,12 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   border-radius: var(--i360-radius-lg, 0.5rem);
   box-shadow: var(--i360-popup-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.15));
   padding: var(--i360-space-sm, 0.5rem);
+}
+[data-reveal] { transition: opacity var(--i360-speed, 0.2s) ease, transform var(--i360-speed, 0.2s) ease, visibility var(--i360-speed, 0.2s); }
+[data-reveal="slow"] { transition-duration: var(--i360-speed-slow, 0.5s); }
+[data-reveal]:not([data-shown]) { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+[data-reveal] { transition: none; }
 }
 .i360-toast {
   display: flex;
@@ -716,19 +722,16 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       width: var(--page-w);
       max-width: 100%;
       margin: 0 auto var(--container-gap);
-      display: none;
+      display: flex;
       align-items: flex-start;
       gap: var(--i360-space-md);
     }
-    .missing-pages-banner.visible { display: flex; }
     .missing-pages-text { flex: 1; }
     .missing-pages-text div + div { margin-top: var(--i360-space-xs); }
     .empty-state {
-      display: none;
       margin: 18vh auto 0;
       max-width: 22rem;
     }
-    .empty-state.visible { display: block; }
     .viewer-container {
       flex: 1;
       overflow: auto;
@@ -882,12 +885,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       top: calc(var(--toolbar-h) + var(--i360-space-sm) + env(safe-area-inset-top));
       inset-inline-end: var(--i360-space-md);
       width: min(26rem, calc(100vw - 1.5rem));
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: var(--i360-space-sm);
       z-index: var(--i360-layer-popup);
     }
-    .search-popup.active { display: flex; }
     .search-row { display: flex; align-items: center; gap: var(--i360-space-xs); }
     .search-count { font-size: var(--i360-text-size-sm); color: var(--i360-muted); min-width: 3.6rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .search-results {
@@ -913,12 +915,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       z-index: calc(var(--i360-layer-bar) - 1);
       display: flex;
       flex-direction: column;
-      transform: translateX(105%);
-      transition: transform var(--i360-speed) ease-out, visibility var(--i360-speed);
-      visibility: hidden;
     }
-    body[dir="ltr"] .side-panel { transform: translateX(-105%); }
-    .side-panel.open { transform: none !important; visibility: visible; }
+    .side-panel:not([data-shown]) { transform: translateX(105%); }
+    body[dir="ltr"] .side-panel:not([data-shown]) { transform: translateX(-105%); }
     .panel-head {
       display: flex;
       align-items: center;
@@ -939,12 +938,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       bottom: calc(var(--i360-space-md) + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      opacity: 0;
+      width: max-content;
+      max-width: calc(100vw - 2 * var(--i360-space-md));
       pointer-events: none;
-      transition: opacity var(--i360-speed);
-      white-space: nowrap;
     }
-    .toast.show { opacity: 0.95; }
     @media print {
       body { height: auto; overflow: visible; background: #fff; }
       .toolbar, .search-popup, .missing-pages-banner, .side-panel, .exit-reading, .toast, .empty-state { display: none !important; }
@@ -1030,7 +1027,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   <div class="i360-progress progress safe-sides" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><span class="i360-progress-text" data-progress-text></span><span class="i360-progress-track"><span class="i360-progress-fill" data-progress-fill></span></span></div>
 
   <!-- Search -->
-  <div class="i360-popup search-popup" id="search-popup" role="search">
+  <div class="i360-popup search-popup" id="search-popup" role="search" hidden>
     <div class="search-row">
       <div class="i360-field i360-field-search"><input class="i360-field-input" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="search-input"></div>
       <span class="search-count" id="search-count" aria-live="polite">0 of 0</span>
@@ -1047,27 +1044,27 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   </div>
 
   <!-- Contents and bookmarks -->
-  <aside class="side-panel" id="side-panel" aria-hidden="true">
+  <aside class="side-panel" id="side-panel" aria-hidden="true" data-reveal>
     <div class="panel-head">
-      <div class="i360-tabs panel-tabs" role="tablist"><button class="i360-tabs-tab" type="button" id="tab-contents" role="tab" aria-selected="true"></button><button class="i360-tabs-tab" type="button" id="tab-bookmarks" role="tab" aria-selected="false"></button></div>
+      <div class="i360-tabs panel-tabs" role="tablist"><button class="i360-tabs-tab" type="button" id="tab-contents" role="tab" aria-controls="panel-body" aria-selected="true" tabindex="0"></button><button class="i360-tabs-tab" type="button" id="tab-bookmarks" role="tab" aria-controls="panel-body" aria-selected="false" tabindex="-1"></button></div>
       <button class="i360-btn-ghost" type="button" id="btn-panel-close"><svg data-icon="close" data-lucide="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
     </div>
-    <div class="panel-body" id="panel-body"></div>
+    <div class="panel-body" id="panel-body" role="tabpanel" aria-labelledby="tab-contents"></div>
   </aside>
 
   <button class="i360-fab i360-fab-top-end exit-reading" type="button" id="btn-exit-reading"><svg data-icon="exitReadingMode" data-lucide="minimize" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path></svg></button>
 
-  <div class="i360-toast toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="i360-toast toast" id="toast" role="status" aria-live="polite" data-reveal></div>
 
   <input class="i360-picker" type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain" tabindex="-1" aria-hidden="true">
 
   <main class="viewer-container safe-area safe-area-top-bar" id="viewer-container" tabindex="-1">
-    <div class="i360-banner missing-pages-banner" id="missing-pages-banner" role="status">
+    <div class="i360-banner missing-pages-banner" id="missing-pages-banner" role="status" hidden>
       <svg class="icon" data-icon="warning" data-lucide="triangle-exclamation-point" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
       <div class="missing-pages-text" id="missing-pages-text"></div>
     </div>
 
-    <div class="i360-empty empty-state" id="empty-state"></div>
+    <div class="i360-empty empty-state" id="empty-state" hidden></div>
 
     <div class="pages-wrapper" id="pages-wrapper"></div>
   </main>
@@ -1739,6 +1736,32 @@ ${body}`;
     };
   }
 
+  // src/states.js
+  function selectOne(item) {
+    for (const t2 of item.parentElement.children) {
+      t2.setAttribute("aria-selected", t2 === item ? "true" : "false");
+      t2.tabIndex = t2 === item ? 0 : -1;
+    }
+  }
+  function arrowKeys(list, { vertical = false, select = false } = {}) {
+    list.addEventListener("keydown", (e) => {
+      const items = [...list.children].filter((x2) => !x2.hidden);
+      const at2 = items.indexOf(document.activeElement);
+      if (at2 < 0) return;
+      const rtl = getComputedStyle(list).direction === "rtl";
+      const step = { Home: -Infinity, End: Infinity, ...vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 } }[e.key];
+      if (step === void 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const to = items[Math.max(0, Math.min(items.length - 1, at2 + step))];
+      to.focus();
+      if (select && to !== items[at2]) to.click();
+    });
+  }
+  function reveal(el2, on) {
+    el2.toggleAttribute("data-shown", !!on);
+  }
+
   // src/page-chrome.js
   var $ = (id) => document.getElementById(id);
   function el(tag, cls, text) {
@@ -1788,9 +1811,6 @@ ${body}`;
   function setLabel(control, text) {
     control.title = text;
     control.setAttribute("aria-label", text);
-  }
-  function selectTab(tab) {
-    for (const t2 of tab.parentElement.children) t2.setAttribute("aria-selected", t2 === tab ? "true" : "false");
   }
   function setPressed(control, on) {
     control.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1905,7 +1925,6 @@ ${body}`;
   var PIN_SETTLE_MS = 800;
   var PIN_MAX_MS = 1e4;
   var POSITIONS_MAX = 100;
-  var TOAST_MS = 1800;
   var BLOCK_SEL = "p,li,h1,h2,h3,h4,h5,h6,td,th,pre,.fn-note";
 
   // src/locales.js
@@ -4107,6 +4126,9 @@ Please report this to https://github.com/markedjs/marked.`, e) {
 ${link}` : line;
   }
 
+  // src/timing.js
+  var BRIEF_MS = 2e3;
+
   // src/reader/fold.js
   var READER_FOLD = [
     { items: ["group-text"], to: "text" },
@@ -4291,23 +4313,23 @@ ${link}` : line;
     if (searchResults.hidden) return;
     const items = searchResults.children;
     for (let i = 0; i < items.length; i++) {
-      items[i].classList.toggle("active", i === search.current);
-      const b = items[i].querySelector("button");
-      if (b) b.classList.toggle("active", i === search.current);
+      const b = items[i].querySelector("button") || items[i];
+      if (i === search.current) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
     }
     const active = items[search.current];
     if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest" });
   }
   function openSearch() {
     closeMore();
-    searchPopup.classList.add("active");
+    searchPopup.hidden = false;
     btnSearchToggle.setAttribute("aria-expanded", "true");
     searchInput.focus();
     searchInput.select();
     if (searchInput.value) rerunSearch();
   }
   function closeSearch() {
-    searchPopup.classList.remove("active");
+    searchPopup.hidden = true;
     btnSearchToggle.setAttribute("aria-expanded", "false");
     clearSearch();
   }
@@ -4330,7 +4352,7 @@ ${link}` : line;
       renderResultsList();
     });
     btnSearchToggle.addEventListener("click", () => {
-      if (searchPopup.classList.contains("active")) closeSearch();
+      if (!searchPopup.hidden) closeSearch();
       else openSearch();
     });
     btnSearchClose.addEventListener("click", closeSearch);
@@ -4361,14 +4383,14 @@ ${link}` : line;
   }
   function openPanel() {
     closeMore();
-    sidePanel.classList.add("open");
+    reveal(sidePanel, true);
     sidePanel.setAttribute("aria-hidden", "false");
     btnPanel.setAttribute("aria-expanded", "true");
     setPressed(btnPanel, true);
     renderPanel();
   }
   function closePanel() {
-    sidePanel.classList.remove("open");
+    reveal(sidePanel, false);
     sidePanel.setAttribute("aria-hidden", "true");
     btnPanel.setAttribute("aria-expanded", "false");
     setPressed(btnPanel, false);
@@ -4401,7 +4423,9 @@ ${link}` : line;
   }
   function renderPanel() {
     const tr = t();
-    selectTab(state.panelTab === "contents" ? tabContents : tabBookmarks);
+    const tab = state.panelTab === "contents" ? tabContents : tabBookmarks;
+    selectOne(tab);
+    panelBody.setAttribute("aria-labelledby", tab.id);
     panelBody.textContent = "";
     if (state.sheets.length === 0) {
       panelBody.appendChild(emptyNote(tr.emptyHint));
@@ -4480,7 +4504,7 @@ ${link}` : line;
   }
   function wirePanel() {
     btnPanel.addEventListener("click", () => {
-      if (sidePanel.classList.contains("open")) closePanel();
+      if (sidePanel.hasAttribute("data-shown")) closePanel();
       else openPanel();
     });
     btnPanelClose.addEventListener("click", closePanel);
@@ -4488,6 +4512,7 @@ ${link}` : line;
       state.panelTab = "contents";
       renderPanel();
     });
+    arrowKeys(tabContents.parentElement, { select: true });
     tabBookmarks.addEventListener("click", () => {
       state.panelTab = "bookmarks";
       renderPanel();
@@ -4538,11 +4563,11 @@ ${link}` : line;
         return;
       }
       if (e.key === "Escape") {
-        if (searchPopup.classList.contains("active")) {
+        if (!searchPopup.hidden) {
           closeSearch();
           return;
         }
-        if (sidePanel.classList.contains("open")) {
+        if (sidePanel.hasAttribute("data-shown")) {
           closePanel();
           return;
         }
@@ -4870,7 +4895,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     setLabel(btnClose, tr.close);
     updateConnection();
     emptyStateEl.textContent = fmtNum(tr.emptyHint);
-    emptyStateEl.classList.toggle("visible", state.sheets.length === 0);
+    emptyStateEl.hidden = state.sheets.length > 0;
     renderNotices();
     updateSearchCountDisplay();
     updateBookmarkButton();
@@ -4982,7 +5007,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       }
       buildVolumeSelect();
       updateCounter(true);
-      if (sidePanel.classList.contains("open")) renderPanel();
+      if (sidePanel.hasAttribute("data-shown")) renderPanel();
     });
     wireSettingsButtons(btnTheme, btnNumerals, { lang });
     onNumeralsChange(({ numerals }) => {
@@ -4993,7 +5018,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       applyLocalization();
       buildVolumeSelect();
       updateCounter(true);
-      if (sidePanel.classList.contains("open")) renderPanel();
+      if (sidePanel.hasAttribute("data-shown")) renderPanel();
       if (search.query) {
         const q2 = searchInput.value;
         search.query = "";
@@ -5016,10 +5041,12 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   // src/reader/position.js
   var toastTimer = 0;
   function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
+    reveal(toastEl, true);
+    requestAnimationFrame(() => {
+      toastEl.textContent = msg;
+    });
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), TOAST_MS);
+    toastTimer = setTimeout(() => reveal(toastEl, false), BRIEF_MS);
   }
   var saveTimer = 0;
   function queueSave() {
@@ -5202,7 +5229,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     }
     saveBookmarks(list);
     applyBookmarkRibbons();
-    if (sidePanel.classList.contains("open") && state.panelTab === "bookmarks") renderPanel();
+    if (sidePanel.hasAttribute("data-shown") && state.panelTab === "bookmarks") renderPanel();
   }
   function removeBookmarkAt(idx) {
     saveBookmarks(bookmarkList().filter((b) => resolveBookmark(b) !== idx));
@@ -5277,7 +5304,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     buildVolumeSelect();
     applyLocalization();
     updateCounter(true);
-    if (sidePanel.classList.contains("open")) renderPanel();
+    if (sidePanel.hasAttribute("data-shown")) renderPanel();
   }
   function wireLibrary() {
     btnScan.addEventListener("click", () => {
@@ -5364,7 +5391,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       line.textContent = fmtNum(line.textContent);
       missingPagesText.appendChild(line);
     }
-    missingPagesBanner.classList.toggle("visible", state.notices.length > 0);
+    missingPagesBanner.hidden = state.notices.length === 0;
   }
   function textMap(root2) {
     const walker = document.createTreeWalker(root2, NodeFilter.SHOW_TEXT);
@@ -5676,8 +5703,8 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     hideLoadProgress();
     setSearchReady(true);
     applyBookmarkRibbons();
-    if (sidePanel.classList.contains("open")) renderPanel();
-    if (searchPopup.classList.contains("active") && searchInput.value) rerunSearch();
+    if (sidePanel.hasAttribute("data-shown")) renderPanel();
+    if (!searchPopup.hidden && searchInput.value) rerunSearch();
   }
   var progressShown = "";
   function showLoadProgress(phase, done, total) {
@@ -5740,7 +5767,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     nearFrom = 0;
     nearTo = -1;
     updateNear();
-    emptyStateEl.classList.toggle("visible", state.sheets.length === 0);
+    emptyStateEl.hidden = state.sheets.length > 0;
     buildVolumeSelect();
     viewerContainer.scrollTop = 0;
     viewerContainer.scrollLeft = 0;
@@ -5759,7 +5786,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
         void restorePosition();
         if (isLinkable() && hashNamesPage()) queueSave();
       }
-      if (sidePanel.classList.contains("open")) renderPanel();
+      if (sidePanel.hasAttribute("data-shown")) renderPanel();
     }, center);
   }
   function wirePages() {

@@ -387,11 +387,12 @@ function nativePicker(a = {}) {
 }
 
 // Tabs (tabs): a row of tabs, one chosen (`selected`), as a tab list for screen readers; each tab's
-// `id`, and its `text` (or a page script writes it). selectTab (page-chrome.js) moves the choice.
+// `id`, and its `text` (or a page script writes it); `controls`, the id of the panel they show. Only
+// the chosen tab is in the tab order: selectOne (page-chrome.js) moves the choice, arrowKeys the focus.
 function tabs(a = {}) {
   if (!Array.isArray(a.tabs) || a.tabs.length < 2) throw new Error('tabs need two tabs or more');
   if (a.tabs.filter((t) => t.selected).length !== 1) throw new Error('one tab is chosen');
-  const tab = (t) => `<button class="i360-tabs-tab" type="button"${attributes({ id: t.id, role: 'tab', 'aria-selected': t.selected ? 'true' : 'false' })}>${escapeText(t.text ?? '')}</button>`;
+  const tab = (t) => `<button class="i360-tabs-tab" type="button"${attributes({ id: t.id, role: 'tab', 'aria-controls': a.controls, 'aria-selected': t.selected ? 'true' : 'false', tabindex: t.selected ? '0' : '-1' })}>${escapeText(t.text ?? '')}</button>`;
   return `<div class="${classes('i360-tabs', a.class)}" role="tablist"${a.label ? ` aria-label="${escapeAttr(a.label)}"` : ''}>${a.tabs.map(tab).join('')}</div>`;
 }
 
