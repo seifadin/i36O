@@ -61,8 +61,8 @@ describe('the app\'s shared components write the hub builders\' structure', () =
     ['status line, a part, hidden', h(StatusLine, { part: 'cat-status' }), Hub.statusLine({ part: 'cat-status' })],
     ['switch, two-way, words on each side', h(ToggleSwitch, { states: 2, position: 1, label: 'المذهب', sides: ['الجمهور', 'الحنفي'], onToggle: () => {}, id: 'school' }),
       Hub.toggleSwitch({ states: 2, position: 1, label: 'المذهب', sides: [{ text: 'الجمهور' }, { text: 'الحنفي' }], id: 'school' })],
-    ['switch, two-way, an icon on each side, placement', h(ToggleSwitch, { states: 2, position: 0, label: 'فتح المصادر', sides: [icon, icon], sideNames: ['أندرويد', 'ويب'], onToggle: () => {}, className: 'ms-xs' }),
-      Hub.toggleSwitch({ states: 2, position: 0, label: 'فتح المصادر', sides: [{ icon: ICON, name: 'أندرويد' }, { icon: ICON, name: 'ويب' }], class: 'ms-xs' })],
+    ['switch, two-way, an icon on each side, placement', h(ToggleSwitch, { states: 2, position: 0, label: 'فتح المصادر', sides: [icon, icon], sideNames: ['أندرويد', 'ويب'], labels: 'chosen', onToggle: () => {}, className: 'ms-xs' }),
+      Hub.toggleSwitch({ states: 2, position: 0, label: 'فتح المصادر', sides: [{ icon: ICON, name: 'أندرويد' }, { icon: ICON, name: 'ويب' }], labels: 'chosen', class: 'ms-xs' })],
     ['switch, three-way', h(ToggleSwitch, { states: 3, position: 2, label: 'آبل', icon, onToggle: () => {} }), Hub.toggleSwitch({ states: 3, position: 2, label: 'آبل', icon: ICON })],
     // The hub's pair as drawSettingsButtons draws it (page-chrome.js): the theme's icon, the numerals
     // sample, each one's label; the app also keeps the sample's digits as written (data-i360-digits).

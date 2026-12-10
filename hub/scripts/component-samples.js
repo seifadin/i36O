@@ -156,7 +156,9 @@ const SAMPLES = Object.freeze({
   toggleSwitch: [
     { name: 'خياران، بكلمة على كل جانب', args: { states: 2, position: 1, label: 'المذهب', sides: [{ text: 'الجمهور' }, { text: 'الحنفي' }] }, display: inCard },
     { name: 'خياران، المختار الأول', args: { states: 2, position: 0, label: 'المذهب', sides: [{ text: 'الجمهور' }, { text: 'الحنفي' }] }, display: inCard },
-    { name: 'ثلاثة، الأوسط', args: { states: 3, position: 1, label: 'المحاكاة', icon: icon('search') }, display: inCard }
+    { name: 'ثلاثة، الأوسط', args: { states: 3, position: 1, label: 'المحاكاة', icon: icon('search') }, display: inCard },
+    { name: 'خياران، المختار وحده', args: { states: 2, position: 1, label: 'فتح المصادر', labels: 'chosen', sides: [{ icon: icon('search'), name: 'تطبيق' }, { icon: icon('web'), name: 'ويب' }] }, display: inBar },
+    { name: 'خياران بأيقونتين في شريط (يضيق مع الشاشة)', args: { states: 2, position: 0, label: 'خدمات الجهاز', sides: [{ icon: icon('search'), name: 'جوجل' }, { icon: icon('web'), name: 'هواوي' }] }, display: inBar }
   ],
 });
 

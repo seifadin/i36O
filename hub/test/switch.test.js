@@ -88,6 +88,13 @@ test('switch: the builder writes what the helpers read — a radio group of two 
   assert.match(toggleSwitch({ states: 2, label: 'فتح المصادر', sides: [{ icon: '<svg></svg>', name: 'أندرويد' }, { icon: '<svg></svg>', name: 'ويب' }] }), /role="radio" aria-label="أندرويد"/);
 });
 
+test('switch: labels \'chosen\' marks the whole; both sides stay radios (the unseen one for screen readers and the keyboard)', () => {
+  const html = toggleSwitch({ states: 2, position: 0, label: 'فتح المصادر', labels: 'chosen', sides: [{ icon: '<svg></svg>', name: 'أندرويد' }, { icon: '<svg></svg>', name: 'ويب' }] });
+  assert.match(html, /^<span class="i360-switch" role="radiogroup" aria-label="فتح المصادر" data-states="2" data-labels="chosen" data-position="0">/);
+  assert.equal((html.match(/role="radio"/g) || []).length, 2);
+  assert.doesNotMatch(toggleSwitch({ states: 2, label: 'x', labels: 'both', sides: [{ text: 'أ' }, { text: 'ب' }] }), /data-labels/, 'both: the default, unmarked');
+});
+
 test('switch: the builder refuses what can\'t work', () => {
   const sides = [{ text: 'أ' }, { text: 'ب' }];
   const refuses = (a, why) => assert.throws(() => toggleSwitch(a), undefined, why);
@@ -99,4 +106,6 @@ test('switch: the builder refuses what can\'t work', () => {
   refuses({ states: 2, label: 'x', sides: [{ icon: '<svg></svg>' }, { text: 'ب' }] }, 'an icon side without its name');
   refuses({ states: 2, label: 'x', sides, disabled: true }, 'disabled');
   refuses({ states: 3, label: 'x' }, 'a three-way switch without its icon');
+  refuses({ states: 2, label: 'x', sides, labels: 'one' }, 'labels: both or chosen');
+  refuses({ states: 3, label: 'x', icon: '<svg></svg>', labels: 'chosen' }, 'labels is a two-way switch\'s');
 });

@@ -339,7 +339,9 @@ function announcer(a = {}) {
 // already shown beside it (never both, so the name isn't read twice); its two sides the options — so it
 // reads «المذهب, الحنفي, selected»; the arrow keys move between them. The track draws the choice and a
 // tap on it flips it, but it's hidden from screen readers and never focused (the sides are the
-// controls). No `disabled`. `id` and data-… on the
+// controls). No `disabled`. `labels: 'chosen'` shows only the chosen side's label, after the track, as
+// a three-way switch shows its one (the other stays a radio for screen readers and the keyboard, but
+// unseen) — a design choice: room, or matching a three-way switch beside it. `id` and data-… on the
 // whole.
 // Three-way: the track a plain button, its `label` the choice made (its tooltip and name), `icon` the
 // chosen stop's, after the track and hidden from screen readers. `id` and data-… on the track.
@@ -356,9 +358,10 @@ function toggleSwitch(a = {}) {
   if (states === 2 && a.disabled) throw new Error('a two-way switch is never disabled (its sides are the controls)');
   const { sides, icon } = a;
   // Its own attributes: its id, data-…; the track's (three-way) or the whole's (two-way).
-  const own = Object.fromEntries(Object.entries(a).filter(([k]) => !['class', 'states', 'position', 'sides', 'icon', 'label', 'labelledby'].includes(k)));
+  if (a.labels !== undefined && (states !== 2 || !['both', 'chosen'].includes(a.labels))) throw new Error("labels is a two-way switch's: 'both' (the default) or 'chosen'");
+  const own = Object.fromEntries(Object.entries(a).filter(([k]) => !['class', 'states', 'position', 'sides', 'icon', 'label', 'labelledby', 'labels'].includes(k)));
   const knob = '<span class="i360-switch-knob"></span>';
-  const whole = (inner, attrs = '') => `<span class="${classes('i360-switch', a.class)}"${attrs} data-states="${states}" data-position="${position}">${inner}</span>`;
+  const whole = (inner, attrs = '') => `<span class="${classes('i360-switch', a.class)}"${attrs} data-states="${states}"${a.labels === 'chosen' ? ' data-labels="chosen"' : ''} data-position="${position}">${inner}</span>`;
   if (states === 2) {
     if (!Array.isArray(sides) || sides.length !== 2 || sides.some((s) => !s || (!s.icon && !s.text) || (s.icon && !s.name))) throw new Error('a two-way switch needs its two sides, each its words, or its icon and name');
     const side = (n) => {

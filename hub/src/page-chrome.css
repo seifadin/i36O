@@ -386,12 +386,20 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 button.i360-switch-side { position: relative; padding: 0; margin: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; border-radius: var(--i360-radius-sm, 0.25rem); }
 button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 0; inset-block: calc((100% - var(--i360-tap-min, 2.75rem)) / 2); }
 .i360-switch[data-states="2"] .i360-switch-track::after { inset-inline: 0; }
-/* In a bar, where every button's width counts, a two-way switch takes no more room than one with an
-   icon on one side did: a smaller knob (so a shorter track), no gap, its side icons the size of a
-   space-md. Each side is then narrower to tap than 24 px across; WCAG 2.5.8 allows it, as the track
-   beside them (wider, and the bar's height) does the same thing: it flips to the side not chosen. */
-.toolbar .i360-switch[data-states="2"] { --switch-knob: calc((var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2); gap: 0; }
-.toolbar .i360-switch[data-states="2"] .i360-switch-side > svg { width: var(--i360-space-md, 1rem); height: var(--i360-space-md, 1rem); }
+/* labels: 'chosen' — only the chosen side's label shows, after the track (as a three-way switch's one);
+   the other stays a radio, unseen (as .sr-only). */
+.i360-switch[data-labels="chosen"] .i360-switch-side { order: 1; }
+.i360-switch[data-labels="chosen"] .i360-switch-side[aria-checked="false"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* In a bar, where every button's width counts, a two-way switch showing both labels tightens with the
+   screen, from full size at 400 px wide to the narrowest at 300 px — its knob 16 → 12 px (so its
+   track shorter), the gap 4 → 0, its side icons 20 → 16 px — taking there the room a switch with one
+   label takes (60 px). Each side is then narrower to tap than 24 px across; WCAG 2.5.8 allows it, as the
+   track beside them (wider, and the bar's height) does the same thing: it flips to the side not chosen. */
+.toolbar .i360-switch[data-states="2"]:not([data-labels="chosen"]) {
+  --switch-knob: clamp(calc((var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2), 4vw, var(--i360-space-md, 1rem));
+  gap: clamp(0px, calc(4vw - (var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2), var(--i360-space-xs, 0.25rem));
+}
+.toolbar .i360-switch[data-states="2"]:not([data-labels="chosen"]) .i360-switch-side > svg { width: clamp(var(--i360-space-md, 1rem), 5vw, var(--i360-icon-size, 1.25rem)); height: clamp(var(--i360-space-md, 1rem), 5vw, var(--i360-icon-size, 1.25rem)); }
 .i360-switch-side > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-switch[data-states="3"] .i360-switch-side,
 .i360-switch[data-position="0"] [data-side="0"], .i360-switch[data-position="1"] [data-side="1"] { color: var(--i360-text, #0010CF); }

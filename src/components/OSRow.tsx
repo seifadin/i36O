@@ -103,15 +103,16 @@ function DataSign() {
 // leftmost item, where a centred tooltip could pass the screen's edge and scroll the page sideways
 // (a real bug, found on a desktop browser). The tooltip names the choice made, for sighted users; the
 // switch carries the accessible name (ToggleSwitch: a two-way one the choice it makes, as «فتح المصادر»;
-// the three-way one the choice made).
-function SwitchItem({ states, position, label, tooltip, sides, sideNames, icon, onToggle, tooltipAlign = 'center' }: {
-  states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; icon?: React.ReactNode
+// the three-way one the choice made). The two-way ones show only the chosen side's icon (labels:
+// 'chosen'), as the three-way one beside them does.
+function SwitchItem({ states, position, label, tooltip, sides, sideNames, labels, icon, onToggle, tooltipAlign = 'center' }: {
+  states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; labels?: 'both' | 'chosen'; icon?: React.ReactNode
   onToggle: () => void; tooltipAlign?: 'center' | 'left'
 }) {
   const [showTooltip, flashTooltip] = useBriefly(false, TOOLTIP_MS)
   return (
     <span className="group relative flex items-center">
-      <ToggleSwitch states={states} position={position} label={label} sides={sides} sideNames={sideNames} icon={icon} onToggle={() => { onToggle(); flashTooltip(true) }} />
+      <ToggleSwitch states={states} position={position} label={label} sides={sides} sideNames={sideNames} labels={labels} icon={icon} onToggle={() => { onToggle(); flashTooltip(true) }} />
       <BarTooltip text={tooltip} show={showTooltip} align={tooltipAlign} />
     </span>
   )
@@ -220,7 +221,7 @@ export default function OSRow() {
         {/* Middle — real Android: the binary Google/Huawei switch */}
         {showBinaryServicesToggle && (
           <SwitchItem
-            states={2} position={state.useHMS ? 1 : 0} sides={[<GoogleIcon />, <HuaweiIcon />]} sideNames={[T.google, T.huawei]}
+            states={2} position={state.useHMS ? 1 : 0} sides={[<GoogleIcon />, <HuaweiIcon />]} sideNames={[T.google, T.huawei]} labels="chosen"
             label={T.deviceServices} tooltip={hmsAriaLabel}
             onToggle={() => setState({ useHMS: !state.useHMS })}
           />
@@ -244,7 +245,7 @@ export default function OSRow() {
             tooltip anchors from its own left edge rather than centering
             symmetrically — see SwitchItem's comment for why. */}
         <SwitchItem
-          states={2} position={state.useWeb ? 1 : 0} sides={[appIcon, <ICON.web />]} sideNames={[appIos ? T.apple : T.android, T.web]}
+          states={2} position={state.useWeb ? 1 : 0} sides={[appIcon, <ICON.web />]} sideNames={[appIos ? T.apple : T.android, T.web]} labels="chosen"
           label={T.openResources} tooltip={osAriaLabel}
           onToggle={() => setState({ useWeb: !state.useWeb })}
           tooltipAlign="left"

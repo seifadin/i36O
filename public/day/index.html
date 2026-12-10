@@ -514,8 +514,13 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 button.i360-switch-side { position: relative; padding: 0; margin: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; border-radius: var(--i360-radius-sm, 0.25rem); }
 button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 0; inset-block: calc((100% - var(--i360-tap-min, 2.75rem)) / 2); }
 .i360-switch[data-states="2"] .i360-switch-track::after { inset-inline: 0; }
-.toolbar .i360-switch[data-states="2"] { --switch-knob: calc((var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2); gap: 0; }
-.toolbar .i360-switch[data-states="2"] .i360-switch-side > svg { width: var(--i360-space-md, 1rem); height: var(--i360-space-md, 1rem); }
+.i360-switch[data-labels="chosen"] .i360-switch-side { order: 1; }
+.i360-switch[data-labels="chosen"] .i360-switch-side[aria-checked="false"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.toolbar .i360-switch[data-states="2"]:not([data-labels="chosen"]) {
+  --switch-knob: clamp(calc((var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2), 4vw, var(--i360-space-md, 1rem));
+  gap: clamp(0px, calc(4vw - (var(--i360-space-sm, 0.5rem) + var(--i360-space-md, 1rem)) / 2), var(--i360-space-xs, 0.25rem));
+}
+.toolbar .i360-switch[data-states="2"]:not([data-labels="chosen"]) .i360-switch-side > svg { width: clamp(var(--i360-space-md, 1rem), 5vw, var(--i360-icon-size, 1.25rem)); height: clamp(var(--i360-space-md, 1rem), 5vw, var(--i360-icon-size, 1.25rem)); }
 .i360-switch-side > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-switch[data-states="3"] .i360-switch-side,
 .i360-switch[data-position="0"] [data-side="0"], .i360-switch[data-position="1"] [data-side="1"] { color: var(--i360-text, #0010CF); }

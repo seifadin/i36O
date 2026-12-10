@@ -149,11 +149,13 @@ export function SettingsButtons({ themeIcon, themeLabel, onTheme, numeralsSample
 // Two-way: `sides`, a label on each side (its words, or an icon with its name in `sideNames`, which
 // icons need), the chosen one marked; a tap on the other side, or an arrow key, toggles it too. For
 // screen readers a radio group named by `label`, the choice itself (as «فتح المصادر»), its sides the
-// options; the track draws the choice and flips it on a tap, never focused or read. `id` on the whole.
+// options; the track draws the choice and flips it on a tap, never focused or read. `labels: 'chosen'`
+// shows only the chosen side's label, after the track, as the three-way one shows its one (the other
+// still a radio, unseen). `id` on the whole.
 // Three-way: the track a plain button, its `label` the choice made (its tooltip and name), `icon` the
 // chosen stop's, after the track and hidden from screen readers. `id` on the track.
-export function ToggleSwitch({ states, position, label, sides, sideNames, icon, onToggle, id, className }: {
-  states: 2 | 3; position: 0 | 1 | 2; label: string; sides?: [ReactNode, ReactNode]; sideNames?: [string, string]; icon?: ReactNode
+export function ToggleSwitch({ states, position, label, sides, sideNames, labels, icon, onToggle, id, className }: {
+  states: 2 | 3; position: 0 | 1 | 2; label: string; sides?: [ReactNode, ReactNode]; sideNames?: [string, string]; labels?: 'both' | 'chosen'; icon?: ReactNode
   onToggle: () => void; id?: string; className?: string
 }) {
   const knob = <span className="i360-switch-knob" />
@@ -179,7 +181,7 @@ export function ToggleSwitch({ states, position, label, sides, sideNames, icon, 
     </button>
   )
   return (
-    <span className={cx('i360-switch', className)} id={id} role="radiogroup" aria-label={label} data-states={states} data-position={position}>
+    <span className={cx('i360-switch', className)} id={id} role="radiogroup" aria-label={label} data-states={states} data-labels={labels === 'chosen' ? 'chosen' : undefined} data-position={position}>
       {side(0)}
       <button className="i360-switch-track" type="button" tabIndex={-1} aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onClick={onToggle}>{knob}</button>
       {side(1)}
