@@ -81,7 +81,8 @@ test('the saved names: the app\'s and the Reader link\'s, as devices hold them',
   assert.deepEqual({ ...APP_KEYS }, {
     privacy: 'i360Privacy', otaFailureSeen: 'i360OtaFailureSeen', feedbackMailto: 'i360FeedbackMailto',
     cacheSciences: 'i360CacheSciences', cacheQuran: 'i360CacheQuran', cacheResource: 'i360CacheResource',
-    edition: 'i360Edition', version: 'i360Version', revision: 'i360Revision', favourites: 'i360Favourites'
+    edition: 'i360Edition', version: 'i360Version', revision: 'i360Revision', favourites: 'i360Favourites',
+    errorLog: 'i360ErrorLog'
   });
   assert.ok(Object.isFrozen(APP_KEYS));
   assert.equal(MD_READER_KEY, 'i360.mdReader');

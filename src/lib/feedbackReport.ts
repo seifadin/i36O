@@ -49,7 +49,7 @@ export function getOtaBuild(): string | null {
   return Capacitor.isNativePlatform() ? cachedOtaBuild : __APP_VERSION__
 }
 
-function buildDiagnosticContext(): string {
+export function buildDiagnosticContext(): string {
   const os = detectOS()
   const isHuawei = /huawei|hmscore|harmony/i.test(navigator.userAgent)
   const platform = os === 'android' && isHuawei ? 'android (Huawei)' : os
@@ -80,8 +80,12 @@ function buildDiagnosticContext(): string {
 // the copy can be the only way out. So the OTA build is read at startup and
 // nothing here awaits.
 export function copyAndEmailReport(subjectAr: string, details: string): void {
-  const fullDetails = `${buildDiagnosticContext()}\n\n${details}`
+  copyAndEmailText(subjectAr, `${buildDiagnosticContext()}\n\n${details}`)
+}
 
+// The same, for a report written earlier with its own context (an error kept in lib/errorLog.ts:
+// its time and version are when it happened, not now). As synchronous.
+export function copyAndEmailText(subjectAr: string, fullDetails: string): void {
   navigator.clipboard?.writeText(fullDetails).catch(() => {})
 
   const feedbackMailto = resolveFeedbackMailto()

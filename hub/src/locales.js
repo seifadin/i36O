@@ -69,8 +69,16 @@ export const APP = {
     reportCrash: 'تقرير خطأ - i360إ',
     reportRollback: 'تقرير تراجع تحديث - i360إ',
     reportDataLoad: 'تقرير تعذّر تحميل البيانات - i360إ',
+    reportUnexpected: 'تقرير خطأ غير متوقع - i360إ',
     // The bottom bar and «معلومات التطبيق»
-    versionInfo: 'معلومات الإصدار',
+    more: 'المزيد',                          // the bar's ⋮: «الأخطاء الأخيرة», «معلومات التطبيق»
+    recentErrors: 'الأخطاء الأخيرة',
+    noRecentErrors: 'لا أخطاء خلال الأيام السبعة الماضية',
+    // An error's first line in «الأخطاء الأخيرة», by its kind (lib/errorLog.ts)
+    errorRollback: 'تم التراجع عن تحديث',
+    errorDataLoad: 'تعذّر تحميل البيانات',
+    errorCrash: 'توقّف التطبيق',
+    errorUnexpected: 'خطأ غير متوقع',
     appInfo: 'معلومات التطبيق',
     versionUnknown: 'إصدار -',
     developer: '© 2013 سيف الدين س. إبراهيم',

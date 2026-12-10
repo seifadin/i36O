@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ICON, THEME_ICON } from '@/lib/icons'
-import { Popup, Toolbar, GhostButton, ToolbarStart, SettingsButtons, ToggleSwitch } from '@/components/shared'
+import { ListItem, Popup, Rows, Toolbar, GhostButton, ToolbarStart, SettingsButtons, ToggleSwitch } from '@/components/shared'
 import type { Numerals, ThemeChoice } from '@i360/theme-loader'
 import { dayFirstToNumeric } from '@i360/dates'
 import { getOtaBuild } from '@/lib/feedbackReport'
@@ -15,15 +15,16 @@ import { BRIEF_MS } from '@i360/timing'
 import { AndroidIcon, AppleIcon, GoogleIcon, HuaweiIcon } from './BrandIcons'
 import Dialog from './Dialog'
 import { LoadFailureNotice } from './ReportNotice'
+import RecentErrors from './RecentErrors'
 import { APP } from '@i360/locales'
 
 const T = APP.ar
 
 // Layout order: OS_WebToggle (leftmost) → MobileServicesToggle → [NumeralsButton,
-// ThemeButton, VersionMenu] (rightmost group)
+// ThemeButton, ⋮] (rightmost group)
 // RTL rule used throughout this project: first item in HTML = rightmost visually,
 // last item in HTML = leftmost visually. So HTML order here is:
-// VersionMenu, ThemeButton, NumeralsButton, MobileServicesToggle, OS_WebToggle.
+// ⋮, ThemeButton, NumeralsButton, MobileServicesToggle, OS_WebToggle.
 // The theme/numerals pair keeps the order of every i360 page (theme to the right
 // of numerals, ARCHITECTURE.md §8) and the hub's Arabic labels and icons.
 
@@ -138,6 +139,12 @@ export default function OSRow() {
   useMenu(starRef, menuRef, { closeRef: closeList })
   const { resource } = useDataCache()
   const [versionOpen, setVersionOpen] = useState(false)
+  // ⋮: a menu above it, as ★'s (useMenu) — «الأخطاء الأخيرة» (RecentErrors.tsx), «معلومات التطبيق».
+  const moreRef = useRef<HTMLButtonElement>(null)
+  const moreMenuRef = useRef<HTMLDivElement>(null)
+  const closeMore = useRef<(() => void) | null>(null)
+  useMenu(moreRef, moreMenuRef, { closeRef: closeMore })
+  const [errorsOpen, setErrorsOpen] = useState(false)
   const { choice, numerals } = useSharedChoices()
   const ThemeIcon = THEME_ICON[choice]
 
@@ -209,7 +216,7 @@ export default function OSRow() {
     <div className="relative">
       <Toolbar variant="bottom" highlight={isSimulating} className="justify-between">
 
-        {/* Right group: VersionMenu — rightmost (first in HTML for RTL) — then
+        {/* Right group: ⋮ — rightmost (first in HTML for RTL) — then
             the shared theme's theme and numerals buttons, the order of every i360
             page (ARCHITECTURE.md §6, §8). Both buttons'
             labels show digits on purpose, so they're kept as written
@@ -218,7 +225,7 @@ export default function OSRow() {
             height, widths, tap areas, colours, focus ring; the simulator keeps
             its own highlight. */}
         <ToolbarStart>
-          <GhostButton icon={<ICON.menu />} label={T.versionInfo} onClick={() => setVersionOpen(true)} />
+          <GhostButton ref={moreRef} icon={<ICON.menu />} label={T.more} aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" />
           <SettingsButtons
             themeIcon={<ThemeIcon />} themeLabel={i360Theme.themeLabel(choice)} onTheme={() => { i360Theme.cycle() }}
             numeralsSample={i360Theme.NUMERALS_SAMPLE[numerals]} numeralsLabel={i360Theme.numeralsLabel(numerals)} onNumerals={() => { i360Theme.cycleNumerals() }}
@@ -284,6 +291,15 @@ export default function OSRow() {
         />
       </Toolbar>
       <div ref={menuPlace} hidden className="absolute bottom-full start-0 z-20 mb-xs" />
+      <div ref={moreMenuRef} id="more-menu" hidden className="absolute bottom-full start-0 z-20 mb-xs">
+        <Popup role="group" aria-label={T.more} className="w-max">
+          <Rows>
+            <ListItem onClick={() => { closeMore.current?.(); setErrorsOpen(true) }}>{T.recentErrors}</ListItem>
+            <ListItem onClick={() => { closeMore.current?.(); setVersionOpen(true) }}>{T.appInfo}</ListItem>
+          </Rows>
+        </Popup>
+      </div>
+      <RecentErrors open={errorsOpen} onClose={() => setErrorsOpen(false)} />
     </div>
   )
 }

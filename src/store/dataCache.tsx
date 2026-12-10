@@ -14,6 +14,7 @@ import { deviceStore } from '@/lib/deviceStorage'
 import { hasChanged, commitBaseline } from '@/lib/changeBaseline'
 import { isNetworkFailure } from '@/lib/startupHealth'
 import { APP } from '@i360/locales'
+import { logError } from '@/lib/errorLog'
 import { loadCached, saveCached, saveResource, savedCopy } from '@/lib/savedData'
 
 
@@ -203,11 +204,14 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
       } catch (err) {
         if (!cancelled) {
           setError(APP.ar.loadError)
+          const detail = `${stage}: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`
           setLastFailure({
             message: APP.ar.loadError,
-            detail: `${stage}: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`,
+            detail,
             network: isNetworkFailure(err),   // for the OTA safety net (useOtaHealth.ts)
           })
+          // Kept for «الأخطاء الأخيرة» as LoadFailureNotice would report it (the retries' repeats once).
+          logError('dataLoad', APP.ar.reportDataLoad, APP.ar.loadError, `${APP.ar.loadError}\n\n${detail}`)
           // The saved copy, if there is one, keeps the app usable meanwhile — no change notices,
           // no new baselines (nothing fresh arrived); the retries go on and a real load replaces it.
           const copy = showingCopy ? null : savedCopy(freshResource)

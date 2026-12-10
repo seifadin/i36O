@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-qjUV5+BYQd/sGhhzTRKZ91VCDK9HqM2y3/s05yxZ45o='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-EIXl2mqoXFsvpzR/n1DFP7wNFpQnfkz8sEt79vyo84o='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>البحث في &#x2066;i360إ&#x2069;</title>
   <meta name="description" content="ابحث في نصوص الكتب والمقالات المرتبطة بالموسوعة الإسلامية i360إ، مرتبةً حسب العلوم الشرعية.">
@@ -818,8 +818,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     version: "i360Version",
     // (dataCache.tsx: a change shows its notice)
     revision: "i360Revision",
-    favourites: "i360Favourites"
+    favourites: "i360Favourites",
     // the starred resources, by ScienceMinor_En (store/favourites.tsx)
+    errorLog: "i360ErrorLog"
+    // the last few errors, for «الأخطاء الأخيرة» (lib/errorLog.ts)
   });
 
   // theme/site/theme-loader.js

@@ -20,7 +20,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 | 0012 | [HarmonyOS NEXT is out of scope](0012-harmonyos-next-out-of-scope.md) | system | 2026-08-19 | Accepted |
 | 0013 | [The live iOS build is always Xcode Cloud's](0013-live-ios-build-from-xcode-cloud.md) | release | 2026-08-19 | Accepted |
 | 0014 | [OTA_CHANNEL is a one-command prefix, never exported](0014-ota-channel-one-command-prefix.md) | ota | ≤ 2026-08-19 (exact day not recorded) | Accepted |
-| 0015 | [Problem reports are manual, with a fixed set of fields](0015-manual-problem-reports.md) | app | 2026-08-25 (the fields 2026-09-12) | Accepted |
+| 0015 | [Problem reports are manual, with a fixed set of fields](0015-manual-problem-reports.md) | app | 2026-08-25 (the fields 2026-09-12; the recent errors 2026-12-10) | Accepted |
 | 0016 | [Layout by measurement, no width breakpoints](0016-layout-by-measurement.md) | look | 2026-08-31 | Accepted |
 | 0017 | [Access from mainland China is out of scope](0017-china-access-out-of-scope.md) | system | 2026-09-02 | Accepted |
 | 0018 | [Resources open outside the app, not in an in-app page](0018-resources-open-outside-the-app.md) | app | 2026-09-03 | Accepted |

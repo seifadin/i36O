@@ -15,6 +15,8 @@
 import { probeStatus } from '@/lib/reachability'
 import { BASE_URL } from '@/api/dataSource'
 import otaTiming from '../../ota-timing.json'
+import { logError } from '@/lib/errorLog'
+import { APP } from '@i360/locales'
 
 // Shared with capacitor.config.ts's appReadyTimeout; App.tsx's safety-net timer uses it.
 export const SAFETY_NET_DELAY_MS = otaTiming.appReadyTimeoutMs - otaTiming.safetyNetMarginMs
@@ -26,8 +28,18 @@ export function installStartupErrorGuard() {
   // cross-origin "Script error.", browser notices such as the ResizeObserver loop
   // message — say nothing about this bundle, and a false positive here blocks
   // notifyAppReady() and rolls back a good bundle.
-  window.addEventListener('error', e => { if (e.error instanceof Error) hadStartupError = true })
-  window.addEventListener('unhandledrejection', () => { hadStartupError = true })
+  // Each is also kept for «الأخطاء الأخيرة» (lib/errorLog.ts), with its stack — at any time, not only
+  // at startup. Never throws (a reason may not even turn into text).
+  const keep = (err: unknown) => {
+    try {
+      const text = err instanceof Error ? `${err.name}: ${err.message}\n${err.stack ?? ''}`.trim() : String(err)
+      logError('unexpected', APP.ar.reportUnexpected, APP.ar.errorUnexpected, text)
+    } catch {
+      // Not kept; the readiness decision above stands.
+    }
+  }
+  window.addEventListener('error', e => { if (e.error instanceof Error) { hadStartupError = true; keep(e.error) } })
+  window.addEventListener('unhandledrejection', e => { hadStartupError = true; keep(e.reason) })
 }
 
 export function hadUnrecoveredStartupError(): boolean {

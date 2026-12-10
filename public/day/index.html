@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-grANz105BI0m+UBb+HkhmWUDwz8oZq1mw5RKDncPsUk='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-hWDCnJGBJRkG3afAN+5C5iI1MRxxDJv5wyUcBCjzl1g='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -1866,8 +1866,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     version: "i360Version",
     // (dataCache.tsx: a change shows its notice)
     revision: "i360Revision",
-    favourites: "i360Favourites"
+    favourites: "i360Favourites",
     // the starred resources, by ScienceMinor_En (store/favourites.tsx)
+    errorLog: "i360ErrorLog"
+    // the last few errors, for «الأخطاء الأخيرة» (lib/errorLog.ts)
   });
 
   // theme/site/theme-loader.js

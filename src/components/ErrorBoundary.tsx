@@ -2,6 +2,7 @@ import { Component, ErrorInfo, ReactNode } from 'react'
 import { resolveFeedbackMailto, copyAndEmailReport } from '@/lib/feedbackReport'
 import { Button } from '@/components/shared'
 import { APP } from '@i360/locales'
+import { logError } from '@/lib/errorLog'
 
 const T = APP.ar
 
@@ -31,6 +32,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     console.error('Unexpected error caught by ErrorBoundary:', error, info)
 
     const errorDetails = `${error.message}\n\n${info.componentStack ?? ''}`.trim()
+    logError('crash', T.reportCrash, T.crashTitle, errorDetails)   // kept for «الأخطاء الأخيرة»
 
     // resolveFeedbackMailto() (src/lib/feedbackReport.ts) handles the
     // two-tier lookup — its own comment covers the ErrorBoundary-specific

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-2EKW+UC/QRkM8X+W3shR+eULAHSeEdOgJVy9JNeYUX4='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-XvovVlmFnpW7aOCzjd0kblIIZ8s/3iVp1f29Q7KbiqE='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev 'self'; img-src 'self'; frame-src 'self' https://tanzil.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>القرآن الكريم — مشروع تنزيل</title>
   <meta name="description" content="القرآن الكريم من مشروع تنزيل (tanzil.net)، مع زر لتفسير الآية الظاهرة من فهرس الموسوعة الإسلامية i360إ.">
@@ -680,8 +680,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     version: "i360Version",
     // (dataCache.tsx: a change shows its notice)
     revision: "i360Revision",
-    favourites: "i360Favourites"
+    favourites: "i360Favourites",
     // the starred resources, by ScienceMinor_En (store/favourites.tsx)
+    errorLog: "i360ErrorLog"
+    // the last few errors, for «الأخطاء الأخيرة» (lib/errorLog.ts)
   });
 
   // theme/site/theme-loader.js

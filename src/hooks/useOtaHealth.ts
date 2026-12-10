@@ -3,6 +3,8 @@ import { OtaKit } from '@otakit/capacitor-updater'
 import { useDataCache } from '@/store/dataCache'
 import { hadUnrecoveredStartupError, likelyGenuineDataFailure, SAFETY_NET_DELAY_MS } from '@/lib/startupHealth'
 import { isNewFailure, markFailureSeen } from '@/lib/otaFailureNotice'
+import { logError } from '@/lib/errorLog'
+import { APP } from '@i360/locales'
 import type { BundleInfo } from '@otakit/capacitor-updater'
 
 // OtaKit health handshake + rollback visibility (ARCHITECTURE.md §6). Call once, from
@@ -59,11 +61,13 @@ export function useOtaHealth(): { rollbackDetails: string | null; dismissRollbac
   const [notice, setNotice] = useState<{ details: string, failure: BundleInfo | null } | null>(null)
   useEffect(() => {
     let cancelled = false
+    // Each new one is also kept for «الأخطاء الأخيرة» (lib/errorLog.ts), as the notice would report it.
+    const keep = (details: string) => logError('rollback', APP.ar.reportRollback, APP.ar.rollback, details)
     OtaKit.getLastFailure()
-      .then(last => { if (!cancelled && isNewFailure(last)) setNotice({ details: JSON.stringify(last), failure: last }) })
+      .then(last => { if (!cancelled && isNewFailure(last)) { const details = JSON.stringify(last); keep(details); setNotice({ details, failure: last }) } })
       .catch(() => {})
     const listener = OtaKit.addListener('rollback', live => {
-      if (!cancelled) setNotice({ details: JSON.stringify(live), failure: null })
+      if (!cancelled) { const details = JSON.stringify(live); keep(details); setNotice({ details, failure: null }) }
     })
     return () => {
       cancelled = true
