@@ -63,6 +63,7 @@ cd android && ./gradlew assembleRelease          # or: cd ios && bundle exec fas
 - **`feat` and `fix` are written for users:** what they will notice, with Arabic interface text quoted as shown (e.g. `fix(quran): «تفسير» says when the browser blocks the new tab`). These subjects become the release notes. The other types are written for developers, and a change users can't notice is never `feat` or `fix`.
 - **The body:** only the event that prompted the change (and `implements ADR NNNN` when it does). Never how things work or why they are this way: those have their own places (Documentation, below).
 - **The changelog trailer:** a `feat` goes under Added and a `fix` under Fixed; one that belongs elsewhere ends its body with a trailer line, `Changelog: Changed`, `Changelog: Removed` or `Changelog: Security`, and one users won't notice after all with `Changelog: skip`. The commit-msg hook refuses any other value.
+- **The co-author trailer:** a commit made with Claude ends with a `Co-authored-by:` line naming the Claude model that worked on it and `noreply@anthropic.com` (e.g. `Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>`), so GitHub lists Claude among the contributors.
 
 ## Documentation
 
