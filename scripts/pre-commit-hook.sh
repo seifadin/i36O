@@ -111,14 +111,15 @@ fi
 # first, so a commit stops before its message is written; the commit-msg hook judges again, with the
 # message, and alone for a commit `git merge` makes itself (it runs no pre-commit).
 # hub/scripts/allow-list-entries.js: exit 1, its lines are new entries (it checks them itself);
-# anything else but 0 stops the commit.
+# anything else but 0 stops the commit. The hook that decides lists them, once: this one when it
+# stops the commit, the commit-msg hook when the maintainer approves them.
 ENTRY_STATUS=0
 ENTRY_LOG=$(node "$HOOKS/hub/scripts/allow-list-entries.js" --staged 2>&1) || ENTRY_STATUS=$?
 if [ "$ENTRY_STATUS" -eq 1 ]; then
-  printf '%s\n' "$ENTRY_LOG" | sed 's/^/    /'
   if [ "${I360_ALLOW_ENTRY:-}" = 1 ]; then
-    echo "✓ New allow-list entries above, approved (I360_ALLOW_ENTRY=1): the commit-msg hook writes their fingerprint."
+    echo "✓ New allow-list entries, approved (I360_ALLOW_ENTRY=1): the commit-msg hook lists them and writes their fingerprint."
   else
+    printf '%s\n' "$ENTRY_LOG" | sed 's/^/    /'
     echo "✗ New allow-list entries above — commit stopped. An exception is the maintainer's decision, never a fix"
     echo "  (ARCHITECTURE.md §8): fix the change, or the maintainer commits it with I360_ALLOW_ENTRY=1."
     exit 1
