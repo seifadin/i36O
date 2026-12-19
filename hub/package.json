@@ -17,6 +17,7 @@
     "check-fonts": "node theme/fonts.js",
     "icons": "node scripts/icons.js",
     "components": "node scripts/list-components.js",
+    "allow-lists": "node scripts/list-allow-lists.js",
     "adrs": "node scripts/list-adrs.js",
     "changelog": "node scripts/write-changelog.js",
     "catalogue": "node tools/catalogue/build-catalogue.js",

@@ -19,15 +19,20 @@ npm test               # ESLint, then the hub's tests
 npm run build          # the hub pages into public/, the quran page, hub/COMPONENTS.md, the catalogue, the ADR index
 npm run adrs           # only the ADR index (docs/adr/README.md)
 npm run changelog      # only CHANGELOG.md's generated part (the commit hook writes it anyway)
+npm run allow-lists    # only hub/ALLOW-LISTS.md, from the hub's and the app's tests (a new line: below)
 ```
 
-**Install the git hooks once per clone** — every commit and push goes through them (what they do: [ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)):
+**Install the git hooks once per clone** — every commit and push goes through them, on every branch and worktree: each shim runs the script in the main worktree (what they do: [ARCHITECTURE.md §7](ARCHITECTURE.md#releasing)):
 
 ```sh
-printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/pre-push-hook.sh" "$@"\n' > .git/hooks/pre-push && chmod +x .git/hooks/pre-push
-printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/pre-commit-hook.sh" "$@"\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
-printf '#!/usr/bin/env bash\nexec bash "$(git rev-parse --show-toplevel)/scripts/commit-msg-hook.sh" "$@"\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+printf '#!/usr/bin/env bash\nexec bash "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/scripts/pre-push-hook.sh" "$@"\n' > .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+printf '#!/usr/bin/env bash\nexec bash "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/scripts/pre-commit-hook.sh" "$@"\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+printf '#!/usr/bin/env bash\nexec bash "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/scripts/commit-msg-hook.sh" "$@"\n' > .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
 ```
+
+⚠️ `--no-verify` is never used on a commit, a merge or a push: a hook that's wrong is fixed, never skipped.
+
+**A new allow-list entry** (a guard's exception: [ARCHITECTURE.md §8](ARCHITECTURE.md#components-and-icons)) is added to its guard's `exceptions()` list, then `npm run allow-lists` in `hub/` writes it into `hub/ALLOW-LISTS.md`, committed with it. The new line stops the commit and the push until the maintainer approves it: he commits with `I360_ALLOW_ENTRY=1 git commit …`, a one-command prefix, never `export`ed; the commit-msg hook then writes the entries' fingerprint as the commit's `Allow-list-entry:` trailer. A commit the push hook stops (a rebase or an amend changed what is new) is approved again with `I360_ALLOW_ENTRY=1 git commit --amend --no-edit`. Only the maintainer decides; an agent never sets it. A push also stops when the guards' lists and `hub/ALLOW-LISTS.md` differ: run `npm run allow-lists` and commit it.
 
 **`gh` in a Codespace:** the Codespace's own token can't start workflows or read Dependabot alerts (HTTP 403). `unset GITHUB_TOKEN && gh auth login` (GitHub.com · HTTPS · Authenticate Git: No · login with a web browser) signs `gh` in with your own account, for that terminal only — a new terminal brings the Codespace's token back. Or use the Actions page.
 

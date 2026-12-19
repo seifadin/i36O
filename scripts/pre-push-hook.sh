@@ -2,15 +2,17 @@
 # scripts/pre-push-hook.sh — runs on every `git push` (installed once per clone as a shim,
 # ARCHITECTURE.md §7). Only `vite` does anything; other refs (branches, tags) push untouched.
 # In order:
-#   1. hub tests (hub/) and app tests (src/ and the app's config), when this push changes them —
-#      a failure stops the push
+#   1. hub tests (hub/) and app tests (src/ and the app's config), when this push changes them, then
+#      the allow-list entries of every pushed commit (approved or not) — a failure stops the push
 #   2. the hub Workers (hub/scripts/workers.js) whose fingerprint differs from what users have:
 #      their checks — a failure stops the push
 #   3. build, preview deploy (a check), then ONE question releasing everything that differs from
 #      users' last release — the Workers, the web and, for a change that isn't native, the phones
 #      by OTA; nothing differing (a comment-only change), no question (ARCHITECTURE.md §7)
 #   4. native changes (more than comments: hub/scripts/native-cosmetic.js): their own store and
-#      OTA questions; a plain push never submits to a store
+#      OTA questions, the store one only when the native files differ from a store's last
+#      submission (its released/ record), submitting to that store only; a plain push never
+#      submits to a store
 # Rule: automatic for what nobody sees, asked for what users see; checks stop the push,
 # releases only warn. Runs here rather than in CI (ARCHITECTURE.md §7).
 
@@ -19,42 +21,46 @@ set -e
 # Fixed settings, named once.
 PREVIEW_CHANNEL="pwa-test"                   # the Firebase preview channel
 PREVIEW_EXPIRES="30d"                        # its lifetime (Firebase's maximum)
-FASTLANE_GOOGLE_LANE="deploy_google"
-FASTLANE_HUAWEI_LANE="deploy_huawei"
 GOOGLE_NOTES_DIR="android/fastlane/metadata/android/ar/changelogs"   # Fastlane supply's layout
 HUAWEI_NOTES_DIR="android/fastlane/metadata/huawei/ar"               # read by the Huawei plugin
+# The hooks and their tools come from the main worktree, where the shim found this script
+# (docs/CONTRIBUTING.md), so a branch without them (`pages`) pushes through the same hook.
+HOOKS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # RELEASED_TAG and SCREENSHOTS_DIR, shared with release-to-otakit.sh.
-source "$(git rev-parse --show-toplevel)/scripts/release-settings.sh"
+source "$HOOKS/scripts/release-settings.sh"
+# The records of what users last received (released_fingerprint, mark_released, push_released_tags,
+# use_store, native_fingerprint, store_fingerprint, store_differs, stores_due).
+source "$HOOKS/scripts/release-records.sh"
 
 # The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
-source "$(git rev-parse --show-toplevel)/scripts/prompt.sh"
+source "$HOOKS/scripts/prompt.sh"
 
 # stdin: one line per pushed ref, "<local ref> <local sha> <remote ref> <remote sha>"; the
-# whole pushed range is diffed, so every changed file of every commit counts. Only the `vite`
-# line is read, wherever it sits: a push of `vite` with a tag is judged by `vite`, never by the tag.
+# whole pushed range is diffed, so every changed file of every commit counts. Only the line that
+# updates the remote's `vite` is read, wherever it sits and whatever is pushed to it (`vite`, another
+# branch, a commit: `git push origin <anything>:vite`): a push of `vite` with a tag is judged by `vite`,
+# never by the tag.
 LOCAL_REF=""
 REMOTE_SHA=""
 LOCAL_SHA=""
-while read -r local_ref local_sha _remote_ref remote_sha; do
+while read -r local_ref local_sha remote_ref remote_sha; do
   # A deleted ref (an all-zero local sha) has nothing to check, build or release.
   [[ $local_sha =~ ^0+$ ]] && continue
-  [ "$local_ref" = "refs/heads/vite" ] || continue
+  [ "$remote_ref" = "refs/heads/vite" ] || continue
   LOCAL_REF="$local_ref"
   LOCAL_SHA="$local_sha"
   REMOTE_SHA="$remote_sha"
 done
 
-# No `vite` in this push (another branch, a tag, deletions only): let it through untouched.
-if [ -z "$LOCAL_REF" ]; then
+# Nothing for the remote's `vite` in this push (another branch, a tag, deletions only): let it through
+# untouched, before any fetch, test or build (the released/ tags' own push comes through here).
+if [ -z "$LOCAL_SHA" ]; then
   exit 0
 fi
 
-BRANCH="${LOCAL_REF#refs/heads/}"
+BRANCH="vite (from ${LOCAL_REF:-$LOCAL_SHA})"
 
-# True only when the changed-file list is UNKNOWN (not merely empty): an empty list skips
-# the deploy, an unknown one must not.
-DIFF_UNKNOWN=false
-# The commit the changed-file list was taken from (empty when it isn't one: a new branch, unknown).
+# The commit the changed-file list was taken from (empty when it isn't one: a new branch).
 DIFF_BASE=""
 
 # The remote SHA can't be resolved (a new branch, or a lookup git can't do here — under
@@ -66,23 +72,10 @@ if [ -z "$REMOTE_SHA" ] || [[ "$REMOTE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$RE
   # Diagnostic: this has fired on plain pushes to tracked branches; show the real values.
   echo "  (diagnostic — local_ref='$LOCAL_REF' local_sha='$LOCAL_SHA'"
   echo "   remote_sha='$REMOTE_SHA')"
-  # An empty LOCAL_SHA can't be diffed either: the list is UNKNOWN — the build and preview
-  # still run, but native submission and OTA are left to the developer (manual commands
-  # printed at the end).
-  if [ -z "$LOCAL_SHA" ]; then
-    echo "  ⚠ local_sha itself came back empty — skipping the diff"
-    echo "    entirely rather than risk the same crash from the other"
-    echo "    side. Changed files are UNKNOWN: the build and preview"
-    echo "    deploy still run, but native submission and OTA release"
-    echo "    are NOT attempted automatically (manual commands at the end)."
-    CHANGED_FILES=""
-    DIFF_UNKNOWN=true
-  else
-    echo "  Treating every tracked file as changed (diff against an empty"
-    echo "  tree) — each step below runs or prompts as for a full change;"
-    echo "  every prompt can still be declined."
-    CHANGED_FILES=$(git diff --name-only "$(git hash-object -t tree /dev/null)" "$LOCAL_SHA")
-  fi
+  echo "  Treating every tracked file as changed (diff against an empty"
+  echo "  tree) — each step below runs or prompts as for a full change;"
+  echo "  every prompt can still be declined."
+  CHANGED_FILES=$(git diff --name-only "$(git hash-object -t tree /dev/null)" "$LOCAL_SHA")
 else
   CHANGED_FILES=$(git diff --name-only "$REMOTE_SHA" "$LOCAL_SHA")
   DIFF_BASE="$REMOTE_SHA"
@@ -94,16 +87,21 @@ echo "→ Checking what changed in this push..."
 
 # Xcode Cloud's ci_scripts must stay executable (ARCHITECTURE.md §7). pre-commit is the primary fix (it
 # can fold the change into the commit); this catches a bit lost without a new commit.
-source "$(git rev-parse --show-toplevel)/scripts/fix-ci-scripts-exec-bit.sh"
+source "$HOOKS/scripts/fix-ci-scripts-exec-bit.sh"
 if fix_ci_scripts_exec_bit; then
-  echo "  Commit this mode change and include it in a follow-up push."
+  if git diff --quiet HEAD -- ios/App/ci_scripts/; then
+    echo "  Restored here; the pushed commit already has it."
+  else
+    echo "  Commit this mode change, then push again: this push stops below until it is committed."
+  fi
 fi
 
-# Store submission, shared by the native path and the OTA-failure fallback (one decision in one place).
-# Re-syncs with `env -u OTA_CHANNEL` so neither a stale sync nor the calling shell can ship a
-# development channel, then verifies the compiled config has no channel key (ARCHITECTURE.md §7) — a
-# key there aborts the submission (and the push).
-submit_to_stores() {
+# Store submission, shared by the native path and the OTA-failure fallback (one decision in one place),
+# to the stores named (google, huawei; in that order). Re-syncs with `env -u OTA_CHANNEL` so neither
+# a stale sync nor the calling shell can ship a development channel, then verifies the compiled config
+# has no channel key (ARCHITECTURE.md §7) — a key there aborts the submission (and the push).
+submit_to_stores() {   # <store>…
+  local store
   echo "→ Syncing native assets (guaranteed-clean OTA channel)..."
   env -u OTA_CHANNEL npx cap sync android
   if grep -q '"channel"' android/app/src/main/assets/capacitor.config.json; then
@@ -119,21 +117,43 @@ submit_to_stores() {
     local whats_new
     whats_new=$(node -p "try { require('$STATE_FILE').whatsNew || '' } catch { '' }" 2>/dev/null || echo "")
     if [ -n "$whats_new" ]; then
-      echo "→ Writing release notes for both stores..."
-      # Google Play (supply): the file-based changelog; "ar" = generic Arabic; default.txt,
-      # since version codes (yyyyDDDHH) never repeat.
-      mkdir -p "$GOOGLE_NOTES_DIR"
-      printf '%s' "$whats_new" > "$GOOGLE_NOTES_DIR/default.txt"
-
-      # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (ARCHITECTURE.md §7).
-      mkdir -p "$HUAWEI_NOTES_DIR"
-      printf '%s' "$whats_new" > "$HUAWEI_NOTES_DIR/release_notes"
+      for store in "$@"; do
+        use_store "$store"
+        echo "→ Writing release notes for $STORE_NAME..."
+        case "$store" in
+          google)
+            # Google Play (supply): the file-based changelog; "ar" = generic Arabic; default.txt,
+            # since version codes (yyyyDDDHH) never repeat.
+            mkdir -p "$GOOGLE_NOTES_DIR"
+            printf '%s' "$whats_new" > "$GOOGLE_NOTES_DIR/default.txt"
+            ;;
+          huawei)
+            # Huawei: huawei_appgallery_connect_update_app_localization reads this folder (ARCHITECTURE.md §7).
+            mkdir -p "$HUAWEI_NOTES_DIR"
+            printf '%s' "$whats_new" > "$HUAWEI_NOTES_DIR/release_notes"
+            ;;
+        esac
+      done
     fi
   fi
 
-  echo "→ Submitting to both stores..."
-  (cd android && fastlane "$FASTLANE_GOOGLE_LANE" && fastlane "$FASTLANE_HUAWEI_LANE")
-  echo "✓ Submitted to Google Play and Huawei AppGallery."
+  # Each store is recorded right after its own lane succeeds, so when a later one fails (which ends
+  # the push) the next push submits only to the stores still without this build.
+  for store in "$@"; do
+    use_store "$store"
+    echo "→ Submitting to $STORE_NAME..."
+    if ! (cd android && fastlane "$STORE_LANE"); then
+      echo "✗ $STORE_NAME submission failed — push stopped. A store already submitted above"
+      echo "  is recorded: the next push submits only to the stores still without this build."
+      exit 1
+    fi
+    echo "✓ Submitted to $STORE_NAME."
+    if [ -n "$STORE_FP" ]; then
+      mark_released "$STORE_RECORD" "$STORE_FP"
+    else
+      echo "  ⚠ No fingerprint of this build to record — the next push asks the store question again."
+    fi
+  done
 }
 
 # After a real submission: PATCH i360dbc's Version in Baserow from the release state file,
@@ -171,45 +191,69 @@ update_baserow_version() {
 }
 
 # NATIVE_PATTERN, shared with pre-commit-hook.sh (scripts/native-pattern.sh).
-source "$(git rev-parse --show-toplevel)/scripts/native-pattern.sh"
+source "$HOOKS/scripts/native-pattern.sh"
 IS_NATIVE=false
 if echo "$CHANGED_FILES" | grep -qE "$NATIVE_PATTERN"; then
   IS_NATIVE=true
 fi
 
-# --- What users last received: the released/<target> tags (ARCHITECTURE.md §7). Each holds the
-# fingerprint (hub/scripts/fingerprint.js) of the last release of that target and points at its
+# --- What users last received: the released/<target> tags (ARCHITECTURE.md §7, What users have;
+# scripts/release-records.sh). Each holds the fingerprint of that target's last release and points at its
 # commit; a release moves it, a declined or failed one doesn't, so the next push offers it again.
-# Fetched first (best-effort), pushed once git's own push has finished (push_released_tags).
+# Fetched first (best-effort), pushed once git's own push has finished (push_released_tags, on exit).
 git fetch -q origin "+refs/tags/$RELEASED_TAG/*:refs/tags/$RELEASED_TAG/*" 2>/dev/null \
   || echo "  (Could not fetch the $RELEASED_TAG/ tags — using this clone's copies.)"
-released_fingerprint() { git for-each-ref --format='%(contents:subject)' "refs/tags/$RELEASED_TAG/$1"; }
 TAGS_TO_PUSH=()
-mark_released() {   # <target> <fingerprint>
-  if git tag -f -a "$RELEASED_TAG/$1" -m "$2" "${LOCAL_SHA:-HEAD}" >/dev/null 2>&1; then
-    TAGS_TO_PUSH+=("refs/tags/$RELEASED_TAG/$1")
-  else
-    echo "  ⚠ Could not move the $RELEASED_TAG/$1 tag — the next push will offer it again."
-  fi
-}
-# Pushing from inside git's own push races it, so the tags go once it has exited — detached,
-# --no-verify (a tag needs no hook). If the shell closes first, a later release re-tags.
-push_released_tags() {
-  [ ${#TAGS_TO_PUSH[@]} -gt 0 ] || return 0
-  # shellcheck disable=SC2016  # $0 and $@ expand in the inner shell, on purpose
-  nohup bash -c 'while kill -0 "$0" 2>/dev/null; do sleep 1; done
-    git push --no-verify --force origin "$@"' "$PPID" "${TAGS_TO_PUSH[@]}" >/dev/null 2>&1 </dev/null &
-  echo "  (The ${TAGS_TO_PUSH[*]#refs/tags/} tag(s) will be pushed once this push has finished.)"
-}
+# On every exit, a stop included: a tag moved before a later step stopped the push still records a
+# release, which the next push's fetch would otherwise overwrite and offer again.
+trap push_released_tags EXIT
+NATIVE_FP=""
+if ! NATIVE_FP=$(native_fingerprint); then
+  echo "✗ The native files' fingerprint couldn't be made — push stopped: nothing was pushed."
+  exit 1
+fi
+
+# --- The guards' allow-lists (ARCHITECTURE.md §7, The hooks in detail): checked from the last commit a
+# push of this clone checked (refs/i360/allow-lists-checked, moved once the checks below pass), not only from
+# the remote's tip, so a commit that reached `vite` another way (made on GitHub, then pulled) is checked
+# too; without that ref (a fresh clone), the whole history, with both sides' tests. Its changed files also
+# decide which side's tests run (TEST_FILES), since the tests record the lists the inventory is compared with.
+ALLOW_LISTS_REF="refs/i360/allow-lists-checked"
+TEST_FILES="$CHANGED_FILES"
+if ALLOW_CHECKED=$(git rev-parse -q --verify "$ALLOW_LISTS_REF^{commit}" 2>/dev/null); then
+  ALLOW_START=$(git merge-base "$ALLOW_CHECKED" "$LOCAL_SHA" 2>/dev/null || echo "--root")
+else
+  ALLOW_START="--root"
+fi
+if [ "$ALLOW_START" = "--root" ]; then
+  TEST_FILES=$(printf '%s\nhub/\nsrc/\n' "$CHANGED_FILES")
+elif [ "$ALLOW_START" != "$DIFF_BASE" ]; then
+  TEST_FILES=$(printf '%s\n%s\n' "$CHANGED_FILES" "$(git diff --name-only "$ALLOW_START" "$LOCAL_SHA")")
+fi
+# The tests write the lists they declare here (hub/test/helpers.js exceptions()).
+ALLOW_LISTS_DIR=$(mktemp -d)
+HUB_TESTED=false
+APP_TESTED=false
+# The tests, the build and the store builds run on the files in this checkout, so they must be the
+# pushed commit's: that commit checked out, and nothing changed or untracked anywhere git doesn't
+# ignore. Otherwise what was tested, compared with the inventory and released isn't what is pushed.
+if [ "$(git rev-parse HEAD)" != "$LOCAL_SHA" ] || ! git diff --quiet HEAD \
+  || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  git status --short | sed 's/^/    /'
+  echo "✗ This checkout isn't the pushed commit (another commit checked out, or the changes above): the tests,"
+  echo "  the build and the allow-lists they record would check other files than those pushed — push stopped:"
+  echo "  nothing was pushed. Commit or stash them (untracked ones too), check out what you push, and push again."
+  exit 1
+fi
 
 # --- Hub tests (ARCHITECTURE.md §7): when hub/ changes, or one of the app's files its guards read
-# (src/, tailwind.config.ts, the root package.json / lock), or the list is unknown — `npm test` in hub/ —
+# (src/, tailwind.config.ts, the root package.json / lock) — `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
 # theme, Hijri, built pages parse, and the shared-look guards over the app). A failure stops the push.
 # `npm ci` first if hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
-if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(hub/|src/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
+if printf '%s\n' "$TEST_FILES" | grep -qE '^(hub/|src/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
   echo "→ hub/ or the app changed — running the hub's tests..."
-  if [ ! -d hub/node_modules ] || printf '%s\n' "$CHANGED_FILES" | grep -qx 'hub/package-lock.json'; then
+  if [ ! -d hub/node_modules ] || printf '%s\n' "$TEST_FILES" | grep -qx 'hub/package-lock.json'; then
     echo "  Installing the hub's packages (cd hub && npm ci)..."
     if ! (cd hub && npm ci --no-audit --no-fund); then
       echo "✗ The hub's packages couldn't be installed — push stopped: nothing was pushed."
@@ -217,8 +261,9 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(hu
     fi
   fi
   HUB_TEST_LOG=$(mktemp)
-  if (cd hub && npm test --silent) >"$HUB_TEST_LOG" 2>&1; then
+  if (cd hub && I360_ALLOW_LISTS_RECORD="$ALLOW_LISTS_DIR" npm test --silent) >"$HUB_TEST_LOG" 2>&1; then
     echo "✓ Hub tests passed."
+    HUB_TESTED=true
     rm -f "$HUB_TEST_LOG"
   else
     if grep -q '^not ok' "$HUB_TEST_LOG"; then
@@ -235,11 +280,11 @@ fi
 # --- App tests (ARCHITECTURE.md §7, §5): when src/, vite.config.ts, eslint.config.js, package*.json,
 # tsconfig*.json or the hub files the app reads (hub/src/, hub/theme/: the @i360/… names; hub/scripts/css.js:
 # its tests' class lists; hub/eslint.config.js: its lint's helper rules) change
-# (or the list is unknown), `npm run lint` then `npm test` (Vitest) — a failure stops the push. `npm ci`
+# `npm run lint` then `npm test` (Vitest) — a failure stops the push. `npm ci`
 # first if package-lock.json changed or Vitest isn't installed.
-if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(src/|hub/(src|theme)/|hub/scripts/css\.js$|hub/eslint\.config\.js$|vite\.config\.ts$|eslint\.config\.js$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
+if printf '%s\n' "$TEST_FILES" | grep -qE '^(src/|hub/(src|theme)/|hub/scripts/css\.js$|hub/ALLOW-LISTS\.md$|hub/test/helpers\.js$|hub/scripts/list-allow-lists\.js$|hub/eslint\.config\.js$|vite\.config\.ts$|eslint\.config\.js$|package(-lock)?\.json$|tsconfig[^/]*\.json$)'; then
   echo "→ The app (or a hub file it imports) changed — running the app's tests..."
-  if [ ! -x node_modules/.bin/vitest ] || printf '%s\n' "$CHANGED_FILES" | grep -qx 'package-lock.json'; then
+  if [ ! -x node_modules/.bin/vitest ] || printf '%s\n' "$TEST_FILES" | grep -qx 'package-lock.json'; then
     echo "  Installing the app's packages (npm ci)..."
     if ! npm ci --no-audit --no-fund; then
       echo "✗ The app's packages couldn't be installed — push stopped: nothing was pushed."
@@ -249,8 +294,9 @@ if [ "$DIFF_UNKNOWN" = true ] || printf '%s\n' "$CHANGED_FILES" | grep -qE '^(sr
   APP_TEST_LOG=$(mktemp)
   # ESLint first, as the hub's npm test does (its rules guard the shared look and the shared helpers);
   # run here, not in package.json's test script, since a change there is native (the version question).
-  if { npm run lint --silent && npm test --silent; } >"$APP_TEST_LOG" 2>&1; then
+  if { npm run lint --silent && I360_ALLOW_LISTS_RECORD="$ALLOW_LISTS_DIR" npm test --silent; } >"$APP_TEST_LOG" 2>&1; then
     echo "✓ App lint and tests passed."
+    APP_TESTED=true
     rm -f "$APP_TEST_LOG"
   else
     tail -40 "$APP_TEST_LOG"
@@ -271,6 +317,49 @@ if [ ! -d hub/node_modules ]; then
     exit 1
   fi
 fi
+
+# --- Allow-list entries (ARCHITECTURE.md §7, The hooks in detail). The code's lists, as the tests just
+# recorded them, must equal the inventory hub/ALLOW-LISTS.md, for each side whose tests ran (the other side's
+# lists didn't change); and every commit from ALLOW_START whose inventory holds lines new against all its
+# parents (hub/scripts/allow-list-entries.js) must carry their fingerprint as its `Allow-list-entry:`
+# trailer, and a commit with none no trailer — a rebase or a cherry-pick makes commits without the commit
+# hooks, and one that changes what is new fails. Otherwise the push stops, naming what differs. Each script's
+# exit 1 means differences or unapproved entries (it checks its lines itself); anything else but 0 stops too.
+echo "→ Checking the guards' allow-lists..."
+for side in hub app; do
+  if [ "$side" = hub ] && [ "$HUB_TESTED" != true ]; then continue; fi
+  if [ "$side" = app ] && [ "$APP_TESTED" != true ]; then continue; fi
+  LIST_STATUS=0
+  LIST_LOG=$(node "$HOOKS/hub/scripts/list-allow-lists.js" --check "$side" "$ALLOW_LISTS_DIR" "$LOCAL_SHA" 2>&1) || LIST_STATUS=$?
+  if [ "$LIST_STATUS" -ne 0 ]; then
+    printf '%s\n' "$LIST_LOG" | sed 's/^/  /'
+    rm -rf "$ALLOW_LISTS_DIR"
+    if [ "$LIST_STATUS" -eq 1 ]; then
+      echo "✗ The $side's allow-lists differ from hub/ALLOW-LISTS.md (above) — push stopped: nothing was pushed,"
+      echo "  published or released. Run npm run allow-lists in hub/ and commit it: a new line is the maintainer's"
+      echo "  decision (I360_ALLOW_ENTRY=1, docs/CONTRIBUTING.md)."
+    else
+      echo "✗ The $side's allow-lists couldn't be compared with hub/ALLOW-LISTS.md (above) — push stopped: nothing was pushed."
+    fi
+    exit 1
+  fi
+done
+rm -rf "$ALLOW_LISTS_DIR"
+ENTRY_STATUS=0
+ENTRY_LOG=$(node "$HOOKS/hub/scripts/allow-list-entries.js" --push "$ALLOW_START" "$LOCAL_SHA" 2>&1) || ENTRY_STATUS=$?
+if [ "$ENTRY_STATUS" -eq 1 ]; then
+  printf '%s\n' "$ENTRY_LOG" | sed 's/^/    /'
+  echo "✗ New allow-list entries above, in commits without their approval — push stopped: nothing was"
+  echo "  pushed, published or released. Fix them, or the maintainer approves each such commit again:"
+  echo "  I360_ALLOW_ENTRY=1 git commit --amend --no-edit (git rebase -i, edit, for an older one)."
+  exit 1
+elif [ "$ENTRY_STATUS" -ne 0 ]; then
+  printf '%s\n' "$ENTRY_LOG" | sed 's/^/    /'
+  echo "✗ The allow-list check stopped the push (above): nothing was pushed. (Its tools: npm ci in hub/.)"
+  exit 1
+fi
+git update-ref "$ALLOW_LISTS_REF" "$LOCAL_SHA"
+echo "✓ The allow-lists match hub/ALLOW-LISTS.md, and every new entry is approved."
 
 # A native change in comments only (hub/scripts/native-cosmetic.js: each native file's two versions
 # compared without their comments) is handled as not native: no store question. Any doubt keeps it
@@ -330,8 +419,7 @@ publish_worker() {   # <row of WORKER_ROWS>
 npm run build
 
 # The web (dist/ as built) and the phones (dist/ without the PWA screenshots, as OTA ships it)
-# differ when their fingerprints differ from their released/ tags. Phones: only with a known
-# list of changes (otherwise the manual commands at the end).
+# differ when their fingerprints differ from their released/ tags.
 WEB_DIFFERS=false
 PHONES_DIFFER=false
 if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist) \
@@ -339,10 +427,12 @@ if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist) \
   echo "✗ The build's fingerprints couldn't be made — push stopped: nothing was pushed or released."
   exit 1
 fi
+# What a store build ships, the native files and this bundle: its stores' record (release-records.sh).
+STORE_FP=$(store_fingerprint "$NATIVE_FP" "$PHONES_FP")
 if [ "$(released_fingerprint web)" != "$WEB_FP" ]; then
   WEB_DIFFERS=true
 fi
-if [ "$DIFF_UNKNOWN" = false ] && [ "$(released_fingerprint phones)" != "$PHONES_FP" ]; then
+if [ "$(released_fingerprint phones)" != "$PHONES_FP" ]; then
   PHONES_DIFFER=true
 fi
 
@@ -452,14 +542,7 @@ release_to_phones() {
 }
 
 if [ "$IS_NATIVE" = false ]; then
-  if [ "$DIFF_UNKNOWN" = true ]; then
-    # Unknown list: no automatic release; the manual commands instead.
-    echo "→ Changed files unknown — native submission and OTA release were not"
-    echo "  attempted automatically. If this push needs them, run manually:"
-    echo "    npm run build && rm -rf dist/$SCREENSHOTS_DIR && env -u OTA_CHANNEL npx cap sync android"
-    echo "    cd android && fastlane $FASTLANE_GOOGLE_LANE && fastlane $FASTLANE_HUAWEI_LANE"
-    echo "    set -a && source .env && set +a && bash scripts/release-to-otakit.sh"
-  elif [ "$PHONES_DIFFER" = false ]; then
+  if [ "$PHONES_DIFFER" = false ]; then
     # Nothing to ship (not a failure), so no store fallback is offered.
     echo "→ The phones' bundle doesn't differ from their last release — skipping OTA release."
   elif [ "$RELEASE_TO_USERS" != true ]; then
@@ -472,8 +555,13 @@ if [ "$IS_NATIVE" = false ]; then
     # the same bundle: a store submission.
     if ! release_to_phones; then
       echo "⚠ Phones NOT released by OTA (the push continues)."
-      if confirm "Submit to stores instead (Google Play + Huawei AppGallery)?"; then
-        submit_to_stores
+      # Only the stores still without this build (native files and bundle): after a partial
+      # submission here, a later failed OTA never sends the same build twice.
+      stores_due
+      if [ ${#STORES_DUE[@]} -eq 0 ]; then
+        echo "→ Both stores already have this build — no store question."
+      elif confirm "Submit to $(join_targets "${STORE_NAMES[@]}") instead?"; then
+        submit_to_stores "${STORES_DUE[@]}"
       else
         echo "  Skipped. Mobile users won't receive this update until OTA or a"
         echo "  store submission succeeds. Release by OTA later by hand:"
@@ -508,8 +596,13 @@ else
   # Prompts read /dev/tty: stdin was the pushed refs, already read (a plain `read` would hit
   # EOF and fail under set -e).
   STORE_SUBMISSION_DECLINED=false
-  if confirm "Submit to Google Play + Huawei AppGallery?"; then
-    submit_to_stores
+  # Only the stores still without this build: one already submitted (a push rejected or stopped after
+  # its submission, then pushed again) never gets the same build twice.
+  stores_due
+  if [ ${#STORES_DUE[@]} -eq 0 ]; then
+    echo "→ Both stores already have this build — no store question."
+  elif confirm "Submit to $(join_targets "${STORE_NAMES[@]}")?"; then
+    submit_to_stores "${STORES_DUE[@]}"
     if [ "$HAS_VALID_STATE" = true ]; then
       update_baserow_version
       rm -f "$STATE_FILE"
@@ -519,7 +612,7 @@ else
     echo "  Skipped. Run manually when ready (build + clean sync first —"
     echo "  see submit_to_stores above for why the sync matters):"
     echo "    npm run build && rm -rf dist/$SCREENSHOTS_DIR && env -u OTA_CHANNEL npx cap sync android"
-    echo "    cd android && fastlane $FASTLANE_GOOGLE_LANE && fastlane $FASTLANE_HUAWEI_LANE"
+    echo "    cd android && $STORE_LANES"
     if [ "$HAS_VALID_STATE" = true ]; then
       echo "  The pending release state is preserved — this prompt will show"
       echo "  the same version and Baserow string again on a later push."
@@ -551,6 +644,5 @@ else
   fi
 fi
 
-push_released_tags
 echo
 exit 0

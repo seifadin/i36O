@@ -10,18 +10,22 @@
 # Here, not in pre-push: only pre-commit can still add the bumped package.json to the commit
 # being made. pre-push later reads the state file this writes (store submission, Baserow).
 # The version question never blocks a commit: 'q' (or 'cancel') skips, and pre-push then falls
-# back to its manual prompt. The docs checks (below) do stop a commit that fails them.
+# back to its manual prompt. The docs checks and the allow-list check (below) do stop a commit that
+# fails them.
 
 set -e
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
+# The hooks and their tools (scripts/, hub/node_modules) come from the main worktree, where the shim
+# found this script (docs/CONTRIBUTING.md), so a branch without them (`pages`) runs the same checks.
+HOOKS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
-source "$REPO_ROOT/scripts/prompt.sh"
+source "$HOOKS/scripts/prompt.sh"
 
-source "$REPO_ROOT/scripts/native-pattern.sh"
-source "$REPO_ROOT/scripts/fix-ci-scripts-exec-bit.sh"
+source "$HOOKS/scripts/native-pattern.sh"
+source "$HOOKS/scripts/fix-ci-scripts-exec-bit.sh"
 
 STAGED_FILES=$(git diff --cached --name-only)
 
@@ -73,15 +77,18 @@ fi
 
 # What users got (CHANGELOG.md's generated part) is written from the history by
 # hub/scripts/write-changelog.js on every commit and added to it when it changed: a commit's own
-# feat or fix entry appears with the next commit, since a commit can't list itself.
-if ! CHANGELOG_LOG=$(node hub/scripts/write-changelog.js 2>&1); then
-  printf '%s\n' "$CHANGELOG_LOG" | sed 's/^/    /'
-  echo "✗ CHANGELOG.md couldn't be written — commit stopped."
-  exit 1
-fi
-if [ -n "$(git diff --name-only -- CHANGELOG.md)" ]; then
-  git add CHANGELOG.md
-  echo "✓ CHANGELOG.md's generated part updated and added."
+# feat or fix entry appears with the next commit, since a commit can't list itself. A branch without
+# the script (`pages`) has no changelog.
+if [ -f hub/scripts/write-changelog.js ]; then
+  if ! CHANGELOG_LOG=$(node hub/scripts/write-changelog.js 2>&1); then
+    printf '%s\n' "$CHANGELOG_LOG" | sed 's/^/    /'
+    echo "✗ CHANGELOG.md couldn't be written — commit stopped."
+    exit 1
+  fi
+  if [ -n "$(git diff --name-only -- CHANGELOG.md)" ]; then
+    git add CHANGELOG.md
+    echo "✓ CHANGELOG.md's generated part updated and added."
+  fi
 fi
 
 # The docs checks (docs/CONTRIBUTING.md, Documentation). Public files never name a private doc:
@@ -96,8 +103,34 @@ if [ -n "$PRIVATE_NAMES" ]; then
   echo "✗ A staged line names a private doc — commit stopped. Public files never point to private ones."
   exit 1
 fi
+
+# The guards' allow-list entries (ARCHITECTURE.md §7, The hooks in detail; §8): an entry the staged
+# change holds and no parent does (HEAD, and MERGE_HEAD when a merge is being concluded) is an
+# exception, which only the maintainer decides: it stops the commit unless he commits with
+# I360_ALLOW_ENTRY=1 (docs/CONTRIBUTING.md); the commit-msg hook then writes their fingerprint. Here
+# first, so a commit stops before its message is written; the commit-msg hook judges again, with the
+# message, and alone for a commit `git merge` makes itself (it runs no pre-commit).
+# hub/scripts/allow-list-entries.js: exit 1, its lines are new entries (it checks them itself);
+# anything else but 0 stops the commit.
+ENTRY_STATUS=0
+ENTRY_LOG=$(node "$HOOKS/hub/scripts/allow-list-entries.js" --staged 2>&1) || ENTRY_STATUS=$?
+if [ "$ENTRY_STATUS" -eq 1 ]; then
+  printf '%s\n' "$ENTRY_LOG" | sed 's/^/    /'
+  if [ "${I360_ALLOW_ENTRY:-}" = 1 ]; then
+    echo "✓ New allow-list entries above, approved (I360_ALLOW_ENTRY=1): the commit-msg hook writes their fingerprint."
+  else
+    echo "✗ New allow-list entries above — commit stopped. An exception is the maintainer's decision, never a fix"
+    echo "  (ARCHITECTURE.md §8): fix the change, or the maintainer commits it with I360_ALLOW_ENTRY=1."
+    exit 1
+  fi
+elif [ "$ENTRY_STATUS" -ne 0 ]; then
+  printf '%s\n' "$ENTRY_LOG" | sed 's/^/    /'
+  echo "✗ The allow-list inventory couldn't be read exactly (above) — commit stopped. Fix what it names"
+  echo "  (no hub/node_modules? npm ci in hub/), and commit again."
+  exit 1
+fi
 if echo "$STAGED_FILES" | grep -qE '\.md$'; then
-  DOC_TOOLS="$REPO_ROOT/hub/node_modules/.bin"
+  DOC_TOOLS="$HOOKS/hub/node_modules/.bin"
   if [ ! -x "$DOC_TOOLS/markdownlint-cli2" ] || [ ! -x "$DOC_TOOLS/markdown-link-check" ]; then
     echo "✗ The docs checks' tools are missing: run (cd hub && npm ci), then commit again."
     exit 1

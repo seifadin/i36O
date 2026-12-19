@@ -52,7 +52,7 @@ if [ $STATUS -eq 0 ]; then
   elif ! TAG_ERROR=$(git tag -f -a "$PHONES_TAG" -m "$PHONES_FP" HEAD 2>&1); then
     echo "  ⚠ Could not move the local $PHONES_TAG tag ($TAG_ERROR)"
     echo "    — the release above still succeeded; a later release records it."
-  elif ! git push --no-verify --force origin "refs/tags/$PHONES_TAG" >/dev/null 2>&1; then
+  elif ! git push --force origin "refs/tags/$PHONES_TAG" >/dev/null 2>&1; then
     echo "  (Could not push the $PHONES_TAG tag from this environment —"
     echo "   the release above still succeeded. A later release from an"
     echo "   environment with push access records it.)"

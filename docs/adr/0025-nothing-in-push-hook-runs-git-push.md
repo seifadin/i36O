@@ -18,4 +18,4 @@ The hook moves tags locally and pushes them only after git's own push has exited
 
 ## Consequences
 
-If a push is ever rejected after the hook ran, `git push --no-verify` finishes it without repeating the releases.
+If a push is ever rejected after the hook ran, it is pushed again as usual: the tags go out once git's push has exited, accepted or not, so nothing released is offered again ([ARCHITECTURE.md §7](../ARCHITECTURE.md#releasing), The hooks in detail; 2026-12-19, [0078](0078-store-records-and-tags-on-every-exit.md): on every exit of the hook, which is never skipped).
