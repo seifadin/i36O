@@ -247,12 +247,13 @@ if [ "$(git rev-parse HEAD)" != "$LOCAL_SHA" ] || ! git diff --quiet HEAD \
 fi
 
 # --- Hub tests (ARCHITECTURE.md §7): when hub/ changes, or one of the app's files its guards read
-# (src/, tailwind.config.ts, the root package.json / lock) — `npm test` in hub/ —
+# (src/, tailwind.config.ts, the root package.json / lock), or scripts/ (its tests run the hooks and
+# the release records) — `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
 # theme, Hijri, built pages parse, and the shared-look guards over the app). A failure stops the push.
 # `npm ci` first if hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
-if printf '%s\n' "$TEST_FILES" | grep -qE '^(hub/|src/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
-  echo "→ hub/ or the app changed — running the hub's tests..."
+if printf '%s\n' "$TEST_FILES" | grep -qE '^(hub/|src/|scripts/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
+  echo "→ hub/, the app or scripts/ changed — running the hub's tests..."
   if [ ! -d hub/node_modules ] || printf '%s\n' "$TEST_FILES" | grep -qx 'hub/package-lock.json'; then
     echo "  Installing the hub's packages (cd hub && npm ci)..."
     if ! (cd hub && npm ci --no-audit --no-fund); then

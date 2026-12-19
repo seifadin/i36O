@@ -5,7 +5,10 @@
 // differs from the code), so a commit's new entries are read from that one file, never from the tests'
 // code. An entry is its file, its list's name, its scope (when the list has scopes), its key and its
 // allowed part; the reason never counts. An entry is new when the commit holds it more often than any of
-// its parents does. An inventory this script can't read exactly is a doubt; a parent's is read leniently
+// its parents does. An inventory this script can't read exactly is a doubt; the one being committed or
+// pushed (the index, the push's tip) must also be the whole file list-allow-lists.js writes, while an
+// earlier commit's, written by an older version of that script, counts for its entries alone (an entry
+// hidden outside the block there is new in the commit that brings it in). A parent's is read leniently
 // (what can't be read there counts as absent, so it can only make more entries new).
 //
 // The approval: the trailer `Allow-list-entry: <fingerprint>` (fingerprint(): the first 16 hex of the
@@ -46,8 +49,10 @@ export class Doubt extends Error {}
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 
 // The inventory of a tree (a commit, or ':' the index): its entries. Strict: an inventory that can't be
-// read exactly, or an unmerged one, is a doubt. Lenient (a parent): absent or unreadable gives nothing.
-function treeEntries(rev, lenient) {
+// read exactly, or an unmerged one, is a doubt; `whole`: also a file other than list-allow-lists.js
+// writes (the index, the push's tip). Lenient (a parent): absent or unreadable gives nothing, and its
+// entries alone count (a file an older version of list-allow-lists.js wrote holds the same).
+function treeEntries(rev, lenient, whole = !lenient) {
   if (rev === ':') {
     const stages = git(['ls-files', '-s', '--', INVENTORY]).split('\n').filter(Boolean);
     if (stages.some((l) => l.split(/\s+/)[2] !== '0')) throw new Doubt(`${INVENTORY}: unmerged in the index`);
@@ -63,7 +68,7 @@ function treeEntries(rev, lenient) {
     return [];
   }
   try {
-    return readInventory(text);
+    return readInventory(text, { whole });
   } catch (e) {
     if (lenient) return [];
     throw new Doubt(`${INVENTORY}${rev === ':' ? ' (staged)' : ` at ${rev.slice(0, 12)}`}: ${e.message}`);
@@ -75,9 +80,10 @@ const id = (e) => JSON.stringify([e.file, e.list, e.scope, e.key, e.allowed]);
 const count = (entries) => entries.reduce((m, e) => m.set(id(e), (m.get(id(e)) || 0) + 1), new Map());
 export const line = (e) => `${e.file}: ${e.list} ${e.scope ? `${e.scope} ` : ''}${e.key}`;
 
-/** The entries of `rev` (':' the index) held more often than in any of `parents`. */
-export function newEntries(rev, parents) {
-  const now = treeEntries(rev, false);
+/** The entries of `rev` (':' the index) held more often than in any of `parents`; `whole`: `rev`'s
+ *  inventory must be the whole file list-allow-lists.js writes now (the commit being made or pushed). */
+export function newEntries(rev, parents, whole = true) {
+  const now = treeEntries(rev, false, whole);
   const most = new Map();
   for (const p of parents) for (const [k, n] of count(treeEntries(p, true))) most.set(k, Math.max(most.get(k) || 0, n));
   const out = [];
@@ -156,8 +162,9 @@ function main(argv) {
     const range = base === '--root' ? [tip] : base ? [`${base}..${tip}`] : [tip, '--not', '--remotes'];
     const commits = git(['rev-list', '--reverse', ...range]).split('\n').filter(Boolean);
     const stray = [];
+    const tipSha = git(['rev-parse', '--verify', `${tip}^{commit}`]).trim();
     lines = commits.flatMap((c) => {
-      const found = newEntries(c, parentsOf(c));
+      const found = newEntries(c, parentsOf(c), c === tipSha);
       const values = commitValues(c);
       if (rightFor(found, values)) return [];
       if (!found.length) stray.push(`${c.slice(0, 12)}: ${TRAILER}: ${values.join(', ')} approves no new allow-list entry`);
@@ -166,7 +173,7 @@ function main(argv) {
     if (stray.length) throw new Doubt(`${stray.join('\n')}\n  — remove the trailer (git rebase -i, reword)`);
   } else if (mode && !mode.startsWith('-') && !rest.length) {
     git(['rev-parse', '-q', '--verify', `${mode}^{commit}`]);
-    lines = newEntries(mode, parentsOf(mode)).map(line);
+    lines = newEntries(mode, parentsOf(mode), false).map(line);
   } else {
     console.error('usage: node scripts/allow-list-entries.js --staged | --message <file> [--approve] | <commit> | --push <base> <tip>');
     return 2;

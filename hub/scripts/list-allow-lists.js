@@ -34,11 +34,14 @@ export const allowedOk = (v) => v === true || plain(v) || (Array.isArray(v) && v
 /** One entry's line: [file, list, scope, key, allowed] as JSON. */
 const lineOf = (e) => JSON.stringify([e.file, e.list, e.scope, e.key, e.allowed]);
 
-/** The inventory's entries: [{ file, list, scope, key, allowed }]. A line it can't read exactly throws. */
-export function readInventory(text) {
+/** The inventory's entries: [{ file, list, scope, key, allowed }]. A line it can't read exactly throws;
+ *  so does, unless `whole` is false, a file other than this script writes for them. A parent's, an
+ *  earlier commit's in a push's range and <commit>'s are read with `whole: false`: one an older version
+ *  of this script wrote holds the same entries. */
+export function readInventory(text, { whole = true } = {}) {
   const parts = text.split(`\n${FENCE}`);
   if (parts.length !== 3 || !/^text(\n|$)/.test(parts[1])) throw new Error(`not one ${FENCE}text block`);
-  return parts[1].replace(/^text\n?/, '').split('\n').filter((l) => l !== '').map((l, i) => {
+  const entries = parts[1].replace(/^text\n?/, '').split('\n').filter((l) => l !== '').map((l, i) => {
     let v;
     try { v = JSON.parse(l); } catch { throw new Error(`line ${i + 1} of the block isn't JSON`); }
     const ok = Array.isArray(v) && v.length === 5 && v.slice(0, 4).every((s) => typeof s === 'string') && v[0] && v[1] && v[3] && allowedOk(v[4]);
@@ -46,6 +49,9 @@ export function readInventory(text) {
     if (lineOf({ file: v[0], list: v[1], scope: v[2], key: v[3], allowed: v[4] }) !== l) throw new Error(`line ${i + 1} of the block isn't written as this script writes it`);
     return { file: v[0], list: v[1], scope: v[2], key: v[3], allowed: v[4] };
   });
+  // The whole file, too: text outside the block, or lines out of order, would be read as nothing.
+  if (whole && inventoryText(entries) !== text) throw new Error(`not as \`npm run allow-lists\` writes it (text outside the block, or lines out of order): write it again with that command`);
+  return entries;
 }
 
 /** The entries one or both sides' tests recorded in `dir`. */

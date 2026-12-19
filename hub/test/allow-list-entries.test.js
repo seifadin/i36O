@@ -93,6 +93,48 @@ test('the inventory: written and read back exactly; the real one is current in f
   broken(BASE.replace(',true]', ',false]'), /isn't \[file, list, scope, key, allowed\]/);
   broken(BASE.replace('","A","', '", "A","'), /isn't written as this script writes it/);
   broken(`${BASE}\n\`\`\`text\n\`\`\`\n`, /not one ```text block/);
+  // Text outside the block, or lines out of order, would be read as nothing: the file as a whole is checked.
+  const notWritten = /not as `npm run allow-lists` writes it/;
+  broken(`${BASE}["${FILE}","B","","j",true]\n`, notWritten);
+  broken(BASE.replace('# Allow-list entries', '# Allow-list entries\n\n["hub/test/x.test.js","B","","j",true]'), notWritten);
+  const lines = BASE.split('\n');
+  const first = lines.findIndex((l) => l.startsWith('['));
+  [lines[first], lines[first + 1]] = [lines[first + 1], lines[first]];
+  broken(lines.join('\n'), notWritten);
+  broken(`${BASE}\n`, notWritten);
+  broken(BASE.replace(/\n/g, '\r\n'), /not one ```text block/);
+});
+
+test('the push: an earlier commit an older list-allow-lists.js wrote counts for its entries; the tip must be the whole file', () => {
+  const r = scratch();
+  const older = BASE.replace('# Allow-list entries', '# The allow-list entries');
+  r.put(INV, older);
+  const first = r.commit(`test(repo): approved\n\nAllow-list-entry: ${fp(['A', '2rem', true, 'f.css'], ['A', '3rem', 1, 'f.css'], ['B', 'k', 'p'])}`);
+  r.put(INV, BASE);
+  const tip = r.commit();
+  assert.deepEqual(r.check('--push', '--root', tip), { status: 0, out: '', stdout: '' }, 'an older file in history, the current one at the tip');
+  r.put(INV, older);
+  const back = r.commit();
+  const p = r.check('--push', tip, back);
+  assert.equal(p.status, 2, p.out);
+  assert.match(p.out, /at [0-9a-f]{12}: not as `npm run allow-lists` writes it/, 'the tip in an older form stops');
+  assert.equal(r.check('--push', '--root', first).status, 2, 'the same file, pushed as the tip, stops');
+  assert.equal(r.check('--push', '', first).status, 2, 'the tip found in the form for commits on no remote too');
+  r.done();
+});
+
+test('the push: an entry hidden outside the block in an earlier commit is new where the block brings it in', () => {
+  const r = scratch();
+  r.put(INV, BASE);
+  r.commit(`test(repo): approved\n\nAllow-list-entry: ${fp(['A', '2rem', true, 'f.css'], ['A', '3rem', 1, 'f.css'], ['B', 'k', 'p'])}`);
+  r.put(INV, `${BASE}["${FILE}","C","","j",true]\n`);
+  r.commit();
+  r.put(INV, more(['C', 'j']));
+  const tip = r.commit();
+  const p = r.check('--push', '--root', tip);
+  assert.equal(p.status, 1, p.out);
+  assert.equal(p.stdout.trim(), `${tip.slice(0, 12)} ${FILE}: C j`);
+  r.done();
 });
 
 test('a side\'s recorded lists against the inventory: what each lacks', () => {
@@ -111,6 +153,11 @@ test('a new line in the inventory is a new entry; a moved line, a removed one or
   assert.deepEqual(staged(inv(['A', '2rem', true, 'f.css'], ['A', '3rem', 1, 'f.css'], ['B', 'k', 'p', '', 'hub/test/y.test.js'])), { status: 1, out: 'hub/test/y.test.js: B k' }, 'moved to another file: new there');
   assert.deepEqual(staged(BASE, ''), { status: 1, out: `${FILE}: A f.css 2rem\n${FILE}: A f.css 3rem\n${FILE}: B k` }, 'a parent without it holds nothing');
   assert.deepEqual(staged(BASE, BASE.replace('["hub', '{"hub')), { status: 1, out: `${FILE}: A f.css 2rem\n${FILE}: A f.css 3rem\n${FILE}: B k` }, 'a parent it can\'t read counts as holding nothing');
+  // A parent an older version of list-allow-lists.js wrote (another header, another order) holds its entries.
+  const older = BASE.replace('# Allow-list entries', '# The allow-list entries').split('\n');
+  const first = older.findIndex((l) => l.startsWith('['));
+  [older[first], older[first + 1]] = [older[first + 1], older[first]];
+  assert.deepEqual(staged(BASE, older.join('\n')), { status: 0, out: '' }, 'a parent written another way');
 });
 
 test('an inventory it can\'t read exactly, or an entry it can\'t print as one line, is a doubt (exit 2)', () => {
@@ -118,6 +165,7 @@ test('an inventory it can\'t read exactly, or an entry it can\'t print as one li
   doubt(BASE.replace('["hub', '{"hub'), /ALLOW-LISTS\.md \(staged\): line 1 of the block isn't JSON/);
   doubt(inv(['B', 'k\nhub/test/x.test.js: B j', 'p']), /an entry it can't print as one line/);
   doubt(inv(['B', 'k\r', 'p']), /an entry it can't print as one line/);
+  doubt(`${BASE}["${FILE}","C","","j",true]\n`, /ALLOW-LISTS\.md \(staged\): not as `npm run allow-lists` writes it/);
 });
 
 test('the push compares the recorded lists with the pushed commit\'s inventory, never the file on disk', () => {
@@ -355,6 +403,27 @@ test('a branch without scripts/ (`pages`, a worktree) commits and pushes through
   assert.equal(p.status, 0, p.out);
   assert.match(p.out, /run_command: .*hooks\/pre-push/, 'the push hook ran');
   assert.ok(!existsSync(join(r.dir, '.ran')), 'no test, build or release');
+  rmSync(remote, { recursive: true, force: true });
+  r.done();
+});
+
+test('a push changing only scripts/ runs the hub\'s tests, which run the hooks', () => {
+  const r = hooked();
+  const remote = mkdtempSync(join(tmpdir(), 'allow-remote-'));
+  r.ok(['init', '-q', '--bare', remote]);
+  r.ok(['remote', 'add', 'origin', remote]);
+  r.put('notes.txt', 'a\n');
+  const base = r.commit();
+  // The remote and this clone's last checked commit at the base, so only the next commit decides.
+  r.ok(['-c', 'core.hooksPath=/dev/null', 'push', '-q', 'origin', 'vite']);
+  r.ok(['update-ref', 'refs/i360/allow-lists-checked', base]);
+  r.put('scripts/notes.sh', '#!/usr/bin/env bash\n');
+  r.commit();
+  const env = marking(r);
+  writeFileSync(join(r.dir, '.git/info/exclude'), '.bin/\n.ran\n');
+  const p = r.git(['-c', 'push.negotiate=false', 'push', 'origin', 'vite'], env);
+  assert.match(p.out, /scripts\/ changed — running the hub's tests/, p.out);
+  assert.ok(existsSync(join(r.dir, '.ran')), `the tests ran: ${p.out}`);
   rmSync(remote, { recursive: true, force: true });
   r.done();
 });
