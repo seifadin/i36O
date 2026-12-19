@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { stringsOf } from './helpers.js';
+import { stringsOf, exceptions } from './helpers.js';
 
 const HUB = join(import.meta.dirname, '..');
 const ROOT = join(HUB, '..');
@@ -14,33 +14,33 @@ const read = (p) => readFileSync(p, 'utf8');
 
 // Fixed rem/px values allowed per file: component sizes, not shared values. Every page source and
 // stylesheet is checked (STYLED, below), listed here or not: a new one starts with nothing allowed.
-const ALLOWED = {
+const ALLOWED = exceptions(import.meta.url, 'ALLOWED', {
   'src/page-chrome.css': {
-    '2rem': 'a toolbar button\'s height',
-    '1.85rem': 'a button\'s narrowest width at the dense step',
-    '1.6rem': 'a button\'s narrowest width at the densest step; a book page\'s ribbon height',
-    '0.9rem': 'the option tick box; a book page\'s ribbon width',
-    '0.7rem': 'the tick inside it',
-    '0px': 'no status-bar inset for the bottom bar',
-    '1px': 'the screen-reader-only box (.sr-only)',
-    '3rem': 'a progress bar\'s narrowest; a book page\'s side margin at most (clamp)',
-    '1.5rem': 'a book page\'s margins (clamp)', '3.5rem': 'a book page\'s top margin at most (clamp)',
-    '1.25rem': 'a book page\'s side margin at least (clamp)', '1rem': 'a book page\'s bottom margin at least (clamp)'
+    '2rem': [true, 'a toolbar button\'s height'],
+    '1.85rem': [true, 'a button\'s narrowest width at the dense step'],
+    '1.6rem': [true, 'a button\'s narrowest width at the densest step; a book page\'s ribbon height'],
+    '0.9rem': [true, 'the option tick box; a book page\'s ribbon width'],
+    '0.7rem': [true, 'the tick inside it'],
+    '0px': [true, 'no status-bar inset for the bottom bar'],
+    '1px': [true, 'the screen-reader-only box (.sr-only)'],
+    '3rem': [true, 'a progress bar\'s narrowest; a book page\'s side margin at most (clamp)'],
+    '1.5rem': [true, 'a book page\'s margins (clamp)'], '3.5rem': [true, 'a book page\'s top margin at most (clamp)'],
+    '1.25rem': [true, 'a book page\'s side margin at least (clamp)'], '1rem': [true, 'a book page\'s bottom margin at least (clamp)']
   },
   'theme/site/botpress.css': {},
   'src/reader.src.html': {
-    '15rem': 'the narrowest page', '14rem': 'the title\'s widest',
-    '3.4rem': 'page box width', '5.5rem': 'volume menu widest', '2rem': 'menu rows and small button heights',
-    '2.8rem': 'page box when folded', '2.4rem': 'page box when dense',
-    '3.6rem': 'volume menu when dense', '22rem': 'empty-state text and search results height',
-    '1.5rem': 'the search pop-up\'s room at the screen\'s sides',
-    '8rem': 'figure label narrowest',
-    '26rem': 'search pop-up width', '20rem': 'side panel width'
+    '15rem': [true, 'the narrowest page'], '14rem': [true, 'the title\'s widest'],
+    '3.4rem': [true, 'page box width'], '5.5rem': [true, 'volume menu widest'], '2rem': [true, 'menu rows and small button heights'],
+    '2.8rem': [true, 'page box when folded'], '2.4rem': [true, 'page box when dense'],
+    '3.6rem': [true, 'volume menu when dense'], '22rem': [true, 'empty-state text and search results height'],
+    '1.5rem': [true, 'the search pop-up\'s room at the screen\'s sides'],
+    '8rem': [true, 'figure label narrowest'],
+    '26rem': [true, 'search pop-up width'], '20rem': [true, 'side panel width']
   },
-  'src/cse.src.html': { '1.5rem': 'status line height (one line)', '14rem': 'science list narrowest' },
-  'src/quran.src.html': { '48rem': 'tanzil\'s banner at most its own width (768 px)' },
-  'src/day.src.html': { '11rem': 'language list narrowest', '12rem': 'the qibla dial' }
-};
+  'src/cse.src.html': { '1.5rem': [true, 'status line height (one line)'], '14rem': [true, 'science list narrowest'] },
+  'src/quran.src.html': { '48rem': [true, 'tanzil\'s banner at most its own width (768 px)'] },
+  'src/day.src.html': { '11rem': [true, 'language list narrowest'], '12rem': [true, 'the qibla dial'] }
+});
 
 // Every file whose styles are checked, found, not listed: the page sources (src/*.src.html), every
 // stylesheet of the hub and the app — but theme.css, where the values are set.
@@ -78,7 +78,7 @@ test('the checks see a planted value, and not a theme one or its built-in fallba
 
 test('every page and stylesheet is checked, and every listed one exists', () => {
   assert.ok(STYLED.length >= 7, `the styled files are found (${STYLED.join(', ')})`);
-  assert.deepEqual(Object.keys(ALLOWED).filter((f) => !STYLED.includes(f)), [], 'listed in ALLOWED but not a styled file');
+  assert.deepEqual(ALLOWED.scopes().filter((f) => !STYLED.includes(f)), [], 'listed in ALLOWED but not a styled file');
 });
 
 test('no fixed colours in the pages or any stylesheet', () => {
@@ -90,13 +90,14 @@ test('no fixed colours in the pages or any stylesheet', () => {
 
 test('no fixed sizes but the listed component sizes', () => {
   for (const file of STYLED) {
-    const allowed = ALLOWED[file] || {};
     const found = [...new Set(styles(file).match(SIZE) || [])];
-    const extra = found.filter((v) => !(v in allowed));
-    assert.deepEqual(extra, [], `${file}: use a theme value, or list a component size in test/no-hardcoded.test.js`);
-    const unused = Object.keys(allowed).filter((v) => !found.includes(v));
-    assert.deepEqual(unused, [], `${file}: no longer used — remove from the list`);
+    ALLOWED.check(found, { scope: file, unlisted: `${file}: use a theme value, or list a component size in test/no-hardcoded.test.js`, unused: `${file}: no longer used — remove from the list` });
   }
+  // Planted: a size not listed for its file fails, and so does a listed one the file no longer has.
+  assert.throws(() => ALLOWED.check(['1.5rem', '14rem', '9rem'], { scope: 'src/cse.src.html', unlisted: 'planted' }), /planted/);
+  assert.deepEqual(ALLOWED.unlisted(['1.5rem', '14rem', '9rem'], 'src/cse.src.html'), ['9rem']);
+  assert.deepEqual(ALLOWED.unused(['1.5rem'], 'src/cse.src.html'), ['14rem']);
+  assert.deepEqual(ALLOWED.unlisted(['1px'], 'src/new.css'), ['1px'], 'a file not listed has nothing allowed');
 });
 
 test('transitions use the theme\'s speeds', () => {
@@ -114,11 +115,11 @@ test('the Tailwind configs offer only theme values', () => {
 });
 
 test('fixed sizes in class names are only the listed ones', () => {
-  const ALLOWED_CLASSES = {
-    '-top-[9999px]': 'off-screen measuring copies of the title (Home)',
-    '-left-[9999px]': 'off-screen measuring copies of the title (Home)',
-    'h-[1.33em]': 'the logo, relative to the title', 'w-[1.33em]': 'the logo, relative to the title'
-  };
+  const ALLOWED_CLASSES = exceptions(import.meta.url, 'ALLOWED_CLASSES', {
+    '-top-[9999px]': [true, 'off-screen measuring copies of the title (Home)'],
+    '-left-[9999px]': [true, 'off-screen measuring copies of the title (Home)'],
+    'h-[1.33em]': [true, 'the logo, relative to the title'], 'w-[1.33em]': [true, 'the logo, relative to the title']
+  });
   // Every file that writes classes, found, not listed: the app's sources (not its tests), the page
   // sources and the page scripts.
   const files = [...filesIn('../src', /\.tsx?$/).filter((f) => !/\.test\.tsx?$/.test(f)), ...filesIn('src', /\.src\.html$|\.js$/)].map((f) => join(HUB, f));
@@ -127,9 +128,12 @@ test('fixed sizes in class names are only the listed ones', () => {
   for (const f of files) {
     const all = (read(f).match(/[\w-]+-\[[^\]\s]*\]/g) || []).filter((c) => /\d(?:rem|px|em)\b|#[0-9a-fA-F]{3}|\b(?:rgb|hsl)a?\(/.test(plain(c)));
     all.forEach((c) => used.add(c));
-    assert.deepEqual(all.filter((c) => !(c in ALLOWED_CLASSES)), [], `${f}: a theme value, or list it here`);
+    assert.deepEqual(ALLOWED_CLASSES.unlisted(all), [], `${f}: a theme value, or list it here`);
   }
-  assert.deepEqual(Object.keys(ALLOWED_CLASSES).filter((c) => !used.has(c)), [], 'no longer used — remove from the list');
+  assert.deepEqual(ALLOWED_CLASSES.unused([...used]), [], 'no longer used — remove from the list');
+  // Planted: an unlisted class fails, a listed one no longer written fails.
+  assert.deepEqual(ALLOWED_CLASSES.unlisted(['h-[1.33em]', 'mt-[3px]']), ['mt-[3px]']);
+  assert.deepEqual(ALLOWED_CLASSES.unused(['h-[1.33em]', 'w-[1.33em]', '-top-[9999px]']), ['-left-[9999px]']);
 });
 
 // The pages write values only through the stylesheets: no inline style="…" in a page source, and no page

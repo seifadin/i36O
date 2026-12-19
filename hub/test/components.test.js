@@ -8,7 +8,7 @@ import path from 'path';
 import * as C from '../src/components.js';
 import { writeComponents } from '../scripts/placeholders.js';
 import { sharedClasses, classPattern } from '../scripts/css.js';
-import { stringsOf } from './helpers.js';
+import { stringsOf, exceptions, planted } from './helpers.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -25,8 +25,13 @@ const markup = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, 
 // Only the builders write them; the page helpers (src/page-chrome.js) set the states listed below.
 const CLASSES = sharedClasses(read('src/page-chrome.css'), C.CLASS);
 const COMPONENT_CLASS = classPattern(CLASSES.filter((c) => c !== 'toolbar'));
-// The states a page helper sets on a built component: fittingToolbar's density steps.
-const HELPER_STATES = { 'page-chrome.js': ['toolbar-dense', 'toolbar-densest'] };
+// The states a page helper sets on a built component, per script: fittingToolbar's density steps.
+const HELPER_STATES = exceptions(import.meta.url, 'HELPER_STATES', {
+  'page-chrome.js': {
+    'toolbar-dense': [true, 'fittingToolbar sets the toolbar\'s first dense step while its row doesn\'t fit (its style: page-chrome.css)'],
+    'toolbar-densest': [true, 'fittingToolbar sets the toolbar\'s densest step while the first still doesn\'t fit (its style: page-chrome.css)']
+  }
+});
 // A template piece ending in a component class's start, as `i360-btn-${kind}` would be built.
 const CLASS_PREFIX = /(?<![\w-])(?:i360-[\w-]*|tb|toolbar)-$/;
 // The string literals of a script (helpers.js, stringsOf) that name a component class, but `allowed`,
@@ -65,10 +70,13 @@ test('components: no page script writes a shared component\'s class itself — i
   const scripts = fs.readdirSync(SRC, { recursive: true }).filter((f) => f.endsWith('.js') && f !== 'components.js' && f !== 'day.tailwind.js');
   for (const rel of scripts) {
     const code = fs.readFileSync(path.join(SRC, rel), 'utf8');
-    assert.deepEqual(handWritten(code, HELPER_STATES[rel]), [], `src/${rel}: writes a component class by hand`);
-    for (const state of HELPER_STATES[rel] || []) assert.ok(stringsOf(code).includes(state), `src/${rel}: no longer sets ${state} — remove it from HELPER_STATES`);
+    assert.deepEqual(handWritten(code, HELPER_STATES.keys(rel)), [], `src/${rel}: writes a component class by hand`);
+    for (const state of HELPER_STATES.unused(stringsOf(code), rel)) assert.fail(`src/${rel}: no longer sets ${state} — remove it from HELPER_STATES`);
   }
-  assert.deepEqual(Object.keys(HELPER_STATES).filter((f) => !scripts.includes(f)), [], 'HELPER_STATES names a script that isn\'t there');
+  assert.deepEqual(HELPER_STATES.scopes().filter((f) => !scripts.includes(f)), [], 'HELPER_STATES names a script that isn\'t there');
+  // Planted: a state not listed is written by hand; a listed one no longer set is reported.
+  assert.deepEqual(handWritten("bar.classList.add('toolbar-sticky');", HELPER_STATES.keys('page-chrome.js')), ['toolbar-sticky']);
+  assert.deepEqual(HELPER_STATES.unused(['toolbar-dense'], 'page-chrome.js'), ['toolbar-densest']);
 });
 
 // A page script (src/<page>/…) finds a component by its class (CLASS in components.js, for
@@ -109,7 +117,7 @@ test('components: the class guard sees every shared class — a planted one of e
   for (const c of CLASSES.filter((x) => x !== 'toolbar')) assert.deepEqual(handWritten(`el.className = '${c}';`), [c], c);
   assert.deepEqual(handWritten("el.className = 'i360-btnx search-btn';"), [], 'a longer or a page\'s own name is not a component class');
   assert.deepEqual(handWritten("// don't\nconst a = `<b>${x}</b>`; el.className = 'i360-chip'; /* it's */"), ['i360-chip'], 'a quote in a comment or a template doesn\'t hide one');
-  assert.deepEqual(handWritten("bar.classList.add('toolbar-dense');", HELPER_STATES['page-chrome.js']), [], 'a helper state, where it is allowed');
+  assert.deepEqual(handWritten("bar.classList.add('toolbar-dense');", HELPER_STATES.keys('page-chrome.js')), [], 'a helper state, where it is allowed');
   assert.deepEqual(handWritten('el.className = `i360-btn-${kind}`;'), ['i360-btn-'], 'a class built from a template');
 });
 
@@ -310,7 +318,7 @@ test('components: an icon named by data (the sciences\') is drawn from Lucide\'s
 // listed ones, each with its reason (an entry no longer met fails too). Adding one is a decision, not a
 // fix (ARCHITECTURE.md §8, Components and icons).
 const CONTROL = 'button|input|select|textarea|dialog|details|summary';
-const OWN_CONTROLS = {};
+const OWN_CONTROLS = exceptions(import.meta.url, 'OWN_CONTROLS', {});
 function ownControls(file, text) {
   const tags = [];
   if (file.endsWith('.html')) for (const m of markup(text).replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);
@@ -325,10 +333,9 @@ test('components: every control comes from its builder — no page or page scrip
   const files = fs.readdirSync(SRC, { recursive: true }).filter((f) => /\.(html|js)$/.test(f) && f !== 'components.js');
   for (const f of files) {
     const found = ownControls(f, fs.readFileSync(path.join(SRC, f), 'utf8'));
-    const allowed = Object.fromEntries(Object.entries(OWN_CONTROLS[f] || {}).map(([t, [n]]) => [t, n]));
-    assert.deepEqual(found, allowed, `${f}: use the builders (button(), field(), disclosure()… or their placeholders), or list it in OWN_CONTROLS with why`);
+    OWN_CONTROLS.check(found, { scope: f, unlisted: `${f}: use the builders (button(), field(), disclosure()… or their placeholders), or list it in OWN_CONTROLS with why` });
   }
-  assert.deepEqual(Object.keys(OWN_CONTROLS).filter((f) => !files.includes(f)), [], 'OWN_CONTROLS names a file that isn\'t there');
+  assert.deepEqual(OWN_CONTROLS.scopes().filter((f) => !files.includes(f)), [], 'OWN_CONTROLS names a file that isn\'t there');
   assert.throws(() => C.box('card', { tag: 'details' }), /not a details/);
 });
 
@@ -337,6 +344,9 @@ test('components: the controls guard sees a planted control of each kind', () =>
     assert.deepEqual(ownControls('x.html', `<p><${t} id="a"></p><!-- <${t}> --><!--@@BUTTON id="b"@@-->`), { [t]: 1 }, `${t} in markup`);
     assert.deepEqual(ownControls('x.js', `// <${t}>\nconst h = \`<${t} class="x">\`; el('${t}');`), { [t]: 2 }, `${t} in a script`);
   }
+  assert.throws(() => OWN_CONTROLS.check({ button: 1 }, { scope: 'x.html', unlisted: 'planted' }), /planted/, 'a control not listed');
+  const listed = planted('OWN_CONTROLS', { 'x.html': { button: [2, 'a planted reason'] } });
+  assert.deepEqual([listed.unlisted({ button: 2 }, 'x.html'), listed.unlisted({ button: 3 }, 'x.html'), listed.unused({}, 'x.html')], [[], ['button: 3'], ['button']], 'its count met, another count, no longer there');
 });
 
 test('components: a result row — where it is and what it says, stacked (search results) or inline (contents, bookmarks)', () => {

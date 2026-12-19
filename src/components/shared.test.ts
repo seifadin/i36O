@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as Hub from '@i360/components'
 import { sharedClasses, classPattern, lookUtilities, placeUtilities } from '../../hub/scripts/css.js'
+import { exceptions, planted } from '../../hub/test/helpers.js'
 import ts from 'typescript'
 import { Announcer, Backdrop, Banner, Button, Disclosure, EmptyState, FieldBox, GhostButton, ListItem, Popup, Rows, SearchField, SettingsButtons, StatusLine, Toast, ToggleSwitch, Toolbar, ToolbarStart } from './shared'
 
@@ -151,16 +152,13 @@ describe('no app file writes a shared component\'s class itself', () => {
   // …or builds one from a template (`i360-btn-${kind}`)
   const prefix = /(?<![\w-])(?:i360-[\w-]*|tb|toolbar)-$/
   const handWritten = (code: string, file = 'x.tsx') => stringsOf(code, file).filter((s) => pattern.test(s) || prefix.test(s))
-  // What may stay, each with its reason (an entry no longer met fails too).
-  const OWN_CLASSES: Record<string, Record<string, string>> = {}
+  // What may stay, per file, each with its reason (an entry no longer met fails too).
+  const OWN_CLASSES = exceptions(import.meta.url, 'OWN_CLASSES', {})
   it.each(APP_FILES.filter((f) => !f.endsWith('shared.tsx')))('src/%s', (f) => {
-    const allowed = Object.keys(OWN_CLASSES[f] ?? {})
-    const found = handWritten(readFileSync(join(SRC, f), 'utf8'), f)
-    expect(found.filter((s) => !allowed.includes(s))).toEqual([])
-    expect(allowed.filter((c) => !found.includes(c)), 'no longer written — remove from OWN_CLASSES').toEqual([])
+    OWN_CLASSES.check(handWritten(readFileSync(join(SRC, f), 'utf8'), f), { scope: f, unused: 'no longer written — remove from OWN_CLASSES' })
   })
   it('lists exceptions only for app files that exist', () => {
-    expect(Object.keys(OWN_CLASSES).filter((f) => !APP_FILES.includes(f))).toEqual([])
+    expect(OWN_CLASSES.scopes().filter((f) => !APP_FILES.includes(f))).toEqual([])
   })
   it('sees every shared class (a planted one of each is caught)', () => {
     expect(classes.length).toBeGreaterThanOrEqual(60)
@@ -169,13 +167,18 @@ describe('no app file writes a shared component\'s class itself', () => {
     expect(handWritten('<div className={`i360-btn-${kind}`} />')).toEqual(['i360-btn-'])
     expect(handWritten("// don't\nconst a = `${x} it's`; const b = <p>it's</p>; const c = <i className={`i360-chip ${d}`} />")).toEqual(['i360-chip '])
   })
+  it('fails on a planted unlisted class and a planted unused entry', () => {
+    expect(() => OWN_CLASSES.check(['i360-chip'], { scope: 'x.tsx' })).toThrow()
+    const listed = planted('OWN_CLASSES', { 'x.tsx': { 'i360-chip': [true, 'a planted reason'] } })
+    expect([listed.unlisted(['i360-chip'], 'x.tsx'), listed.unused([], 'x.tsx')]).toEqual([[], ['i360-chip']])
+  })
 })
 
 // Values by name only (ARCHITECTURE.md §8): no app file writes a fixed size or colour as a value — inside
 // any string (a style value, a prop) or as a number React turns into pixels (a style object's number).
 // Tailwind's own [...] classes are checked by hub/test/no-hardcoded.test.js, and a theme value's built-in
-// fallback, var(--i360-…, value), is allowed. What may stay, each with its reason; an unused entry fails too.
-const FIXED_VALUES: Record<string, Record<string, string>> = {}
+// fallback, var(--i360-…, value), is allowed. What may stay, per file, each with its reason; an unused entry fails too.
+const FIXED_VALUES = exceptions(import.meta.url, 'FIXED_VALUES', {})
 // CSS properties React writes without a unit.
 const UNITLESS = new Set(['opacity', 'zIndex', 'flex', 'flexGrow', 'flexShrink', 'order', 'lineHeight', 'fontWeight', 'scale'])
 function fixedValues(code: string, file = 'x.tsx'): string[] {
@@ -204,13 +207,10 @@ function fixedValues(code: string, file = 'x.tsx'): string[] {
 }
 describe('no app file writes a fixed size or colour', () => {
   it.each(APP_FILES)('src/%s', (f) => {
-    const found = fixedValues(readFileSync(join(SRC, f), 'utf8'), f)
-    const allowed = FIXED_VALUES[f] ?? {}
-    expect(found.filter((v) => !(v in allowed)), 'use a theme value (--i360-…), or list it in FIXED_VALUES with why').toEqual([])
-    expect(Object.keys(allowed).filter((v) => !found.includes(v)), 'no longer used — remove from FIXED_VALUES').toEqual([])
+    FIXED_VALUES.check(fixedValues(readFileSync(join(SRC, f), 'utf8'), f), { scope: f, unlisted: 'use a theme value (--i360-…), or list it in FIXED_VALUES with why', unused: 'no longer used — remove from FIXED_VALUES' })
   })
   it('lists exceptions only for app files that exist', () => {
-    expect(Object.keys(FIXED_VALUES).filter((f) => !APP_FILES.includes(f))).toEqual([])
+    expect(FIXED_VALUES.scopes().filter((f) => !APP_FILES.includes(f))).toEqual([])
   })
   it('sees a fixed value (planted), whole or inside a value, and a style number', () => {
     expect(fixedValues("const s = { left: '2px', color: '#fff', top: '1.5rem', bg: 'rgba(0,0,0,.4)' }")).toEqual(['2px', '#fff', '1.5rem', 'rgba('])
@@ -218,13 +218,17 @@ describe('no app file writes a fixed size or colour', () => {
     expect(fixedValues('const a = <div style={{ width: 12, opacity: 0.5, zIndex: 3, margin: 0 }} />; const b: CSSProperties = { top: 4 }')).toEqual(['width: 12', 'top: 4'])
     expect(fixedValues("const s = { left: 'var(--i360-space-sm, 0.5rem)', w: '100%', n: '2', c: 'bottom-[calc(1px+2rem)]' }")).toEqual([])
   })
+  it('fails on a planted unlisted value and a planted unused entry', () => {
+    expect(() => FIXED_VALUES.check(['2px'], { scope: 'x.tsx', unlisted: 'planted' })).toThrow(/planted/)
+    const listed = planted('FIXED_VALUES', { 'x.tsx': { '2px': [true, 'a planted reason'] } })
+    expect([listed.unlisted(['2px'], 'x.tsx'), listed.unused([], 'x.tsx')]).toEqual([[], ['2px']])
+  })
 })
 
 // A control written outside shared.tsx (the builders' twins), with the few that may stay, each with its
 // reason (an entry no longer met fails too). Adding one is a decision, not a fix (ARCHITECTURE.md §8).
 const CONTROLS = new Set(['button', 'input', 'select', 'textarea', 'dialog', 'details', 'summary'])
-const OWN_CONTROLS: Record<string, Record<string, [number, string]>> = {
-}
+const OWN_CONTROLS = exceptions(import.meta.url, 'OWN_CONTROLS', {})
 function ownControls(code: string, file = 'x.tsx'): Record<string, number> {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
   const found: Record<string, number> = {}
@@ -244,11 +248,10 @@ function ownControls(code: string, file = 'x.tsx'): Record<string, number> {
 }
 describe('every app control comes from a shared component', () => {
   it.each(APP_FILES.filter((f) => !f.endsWith('shared.tsx')))('src/%s', (f) => {
-    const allowed = Object.fromEntries(Object.entries(OWN_CONTROLS[f] ?? {}).map(([t, [n]]) => [t, n]))
-    expect(ownControls(readFileSync(join(SRC, f), 'utf8'), f), 'use the shared component (shared.tsx), or list it in OWN_CONTROLS with why').toEqual(allowed)
+    OWN_CONTROLS.check(ownControls(readFileSync(join(SRC, f), 'utf8'), f), { scope: f, unlisted: 'use the shared component (shared.tsx), or list it in OWN_CONTROLS with why' })
   })
   it('lists exceptions only for app files that exist', () => {
-    expect(Object.keys(OWN_CONTROLS).filter((f) => !APP_FILES.includes(f))).toEqual([])
+    expect(OWN_CONTROLS.scopes().filter((f) => !APP_FILES.includes(f))).toEqual([])
   })
   it('sees a planted control of each kind', () => {
     for (const t of CONTROLS) {
@@ -256,12 +259,17 @@ describe('every app control comes from a shared component', () => {
     }
     expect(ownControls('const a = <Button />; const b = <div role="button" />')).toEqual({})
   })
+  it('fails on a planted unlisted control and a planted unused entry', () => {
+    expect(() => OWN_CONTROLS.check({ button: 1 }, { scope: 'x.tsx', unlisted: 'planted' })).toThrow(/planted/)
+    const listed = planted('OWN_CONTROLS', { 'x.tsx': { button: [2, 'a planted reason'] } })
+    expect([listed.unlisted({ button: 2 }, 'x.tsx'), listed.unlisted({ button: 3 }, 'x.tsx'), listed.unused({}, 'x.tsx')]).toEqual([[], ['button: 3'], ['button']])
+  })
 })
 
 // Tailwind looks an app file gives a shared component (an import from shared.tsx) in className or
 // headClassName — counted per utility (hub/scripts/css.js, lookUtilities). On a shared component a file
-// gives only placement. What may stay, each with its reason; a count no longer met fails too.
-const TAILWIND_LOOK: Record<string, Record<string, [number, string]>> = {}
+// gives only placement. What may stay, per file, each with its reason; a count no longer met fails too.
+const TAILWIND_LOOK = exceptions(import.meta.url, 'TAILWIND_LOOK', {})
 // The classes an app file gives its shared components (imported from shared.tsx, by name or as a namespace)
 // in className or headClassName: every string in the value; a name is followed to a const string in the
 // same file. What it can't read — another variable, a call, a spread of props — comes back as `?…`.
@@ -321,11 +329,10 @@ const tailwindLooks = (code: string, file = 'x.tsx'): Record<string, number> =>
 
 describe('an app file gives a shared component only placement utilities, no Tailwind looks', () => {
   it.each(APP_FILES.filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx')))('src/%s', (f) => {
-    const allowed = Object.fromEntries(Object.entries(TAILWIND_LOOK[f] ?? {}).map(([u, [n]]) => [u, n]))
-    expect(tailwindLooks(readFileSync(join(SRC, f), 'utf8'), f), 'the look belongs in the component (shared.tsx / page-chrome.css), or list it in TAILWIND_LOOK with why').toEqual(allowed)
+    TAILWIND_LOOK.check(tailwindLooks(readFileSync(join(SRC, f), 'utf8'), f), { scope: f, unlisted: 'the look belongs in the component (shared.tsx / page-chrome.css), or list it in TAILWIND_LOOK with why' })
   })
   it('lists exceptions only for app files that exist', () => {
-    expect(Object.keys(TAILWIND_LOOK).filter((f) => !APP_FILES.includes(f))).toEqual([])
+    expect(TAILWIND_LOOK.scopes().filter((f) => !APP_FILES.includes(f))).toEqual([])
   })
   it.each(APP_FILES.filter((f) => f.endsWith('.tsx') && !f.endsWith('shared.tsx')))('src/%s gives its classes readably', (f) => {
     expect(classesGiven(readFileSync(join(SRC, f), 'utf8'), f).filter((c) => c.startsWith('?')), 'give the class as a literal (or a const string in the file)').toEqual([])
@@ -338,6 +345,11 @@ describe('an app file gives a shared component only placement utilities, no Tail
   it('sees a planted look on a twin, not on a plain element', () => {
     const code = "import { Button, Popup } from '@/components/shared'\nconst a = <Button className={`mt-md p-md ${x ? 'text-sm' : ''}`} />; const b = <Popup className=\"w-full hover:bg-x\" />; const c = <div className=\"p-md\" />"
     expect(tailwindLooks(code)).toEqual({ 'p-md': 1, 'text-sm': 1, 'hover:bg-x': 1 })
+  })
+  it('fails on a planted unlisted look and a planted unused entry', () => {
+    expect(() => TAILWIND_LOOK.check({ 'p-md': 1 }, { scope: 'x.tsx', unlisted: 'planted' })).toThrow(/planted/)
+    const listed = planted('TAILWIND_LOOK', { 'x.tsx': { 'p-md': [1, 'a planted reason'] } })
+    expect([listed.unlisted({ 'p-md': 1 }, 'x.tsx'), listed.unlisted({ 'p-md': 2 }, 'x.tsx'), listed.unused({}, 'x.tsx')]).toEqual([[], ['p-md: 2'], ['p-md']])
   })
 })
 

@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import * as icons from '../scripts/icons.js';
 import { ICON_SEMANTICS } from '../src/icons.js';
+import { exceptions, planted } from './helpers.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const FAKE = { x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]], plus: [['path', { d: 'M5 12h14' }]] };
@@ -104,11 +105,12 @@ const SAME_WORDS = [
   ['not', 'no']
 ];
 // Meanings that read alike but are different on purpose, each with its reason. An entry that
-// no longer reads alike (renamed, removed) fails too, so the list stays true.
-const DISTINCT = [
-  ['available', 'online', 'available: the app\'s data is fresh from its source (database-check); online: the device has a connection (globe-check)'],
-  ['unavailable', 'offline', 'unavailable: the data source can\'t be reached while the device is online (database-x); offline: the device has no connection (globe-x)']
-];
+// no longer reads alike (renamed, removed) fails too, so the list stays true. A pair is written as the
+// check names it: the two meanings in alphabetical order, " / " between them.
+const DISTINCT = exceptions(import.meta.url, 'DISTINCT', {
+  'available / online': [true, 'available: the app\'s data is fresh from its source (database-check); online: the device has a connection (globe-check)'],
+  'offline / unavailable': [true, 'unavailable: the data source can\'t be reached while the device is online (database-x); offline: the device has no connection (globe-x)']
+});
 
 const flatMeanings = (meanings, prefix = '') => Object.entries(meanings).flatMap(([k, v]) =>
   typeof v === 'string' ? [{ name: prefix + k, icon: v }] : flatMeanings(v, `${prefix}${k}.`));
@@ -128,19 +130,13 @@ const wordsOf = (name) => name.split('.').flatMap((part) => part.split(/(?=[A-Z]
 const pairKey = (a, b) => [a, b].sort().join(' / ');
 
 function nearMeanings(list, distinct = DISTINCT) {
-  const allowed = new Set(distinct.map(([a, b]) => pairKey(a, b)));
   const by = new Map();
   for (const { name } of list) by.set(wordsOf(name), [...(by.get(wordsOf(name)) || []), name]);
-  const near = [], seen = new Set();
+  const seen = [];
   for (const names of by.values()) {
-    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
-      const key = pairKey(names[i], names[j]);
-      seen.add(key);
-      if (!allowed.has(key)) near.push(key);
-    }
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) seen.push(pairKey(names[i], names[j]));
   }
-  const unused = [...allowed].filter((key) => !seen.has(key));
-  return { near, unused };
+  return { near: distinct.unlisted(seen), unused: distinct.unused(seen) };
 }
 
 test('icons: no icon has two meanings (src/icons.js)', () => {
@@ -156,8 +152,8 @@ test('icons: no two meanings are the same idea under two names, apart from the l
 test('icons: the meaning checks report a shared icon, a reordered or reworded twin and a stale exception', () => {
   assert.deepEqual(sharedIcons(flatMeanings({ close: 'x', theme: { dark: 'x', light: 'sun' } })), ['x: close, theme.dark']);
   const twins = flatMeanings({ openFailed: 'a', failedOpen: 'b', deleteItem: 'c', removeItem: 'd', bookmark: 'e', bookmarks: 'f', zoomIn: 'g', zoomOut: 'h' });
-  assert.deepEqual(nearMeanings(twins, []).near, ['failedOpen / openFailed', 'deleteItem / removeItem', 'bookmark / bookmarks']);
-  const listed = [['unavailable', 'offline', 'a reason']];
+  assert.deepEqual(nearMeanings(twins, planted('DISTINCT', {})).near, ['failedOpen / openFailed', 'deleteItem / removeItem', 'bookmark / bookmarks']);
+  const listed = planted('DISTINCT', { 'offline / unavailable': [true, 'a reason'] });
   assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a', offline: 'b' }), listed), { near: [], unused: [] });
   assert.deepEqual(nearMeanings(flatMeanings({ unavailable: 'a' }), listed).unused, ['offline / unavailable']);
 });

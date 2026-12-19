@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import * as espree from 'espree';
 import * as C from '../src/components.js';
 import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, pruneUnused, stripComments } from '../scripts/css.js';
 import { placeholdersIn } from '../scripts/placeholders.js';
-import { stringsOf } from './helpers.js';
+import { stringsOf, exceptions, planted } from './helpers.js';
 
 const HUB = path.join(import.meta.dirname, '..');
 const BUILT = { reader: '../public/md/index.html', cse: '../public/cse/index.html', day: '../public/day/index.html', quran: 'quran/site/i360/index.html' };
@@ -78,17 +79,18 @@ test('built pages: no comments in their styles but the licence credits; every co
 // element (read from the built page) — set only placement or how the page's own content sits inside it
 // (ARCHITECTURE.md §8: "a page or component adds only placement … or a state class"); everything else
 // is the component's. What may stay, per page and selector, each with its reason; an entry no longer met
-// fails too. Adding one is a decision, not a fix.
+// fails too. Adding one is a decision, not a fix. An entry's allowed part is its properties, sorted, as the
+// guard reports them.
 // A custom property the shared stylesheet reads is a component's setting (--toolbar-bg…): a page sets only
 // its placement amounts (scripts/css.js, PLACEMENT_VARS). A page's own custom properties are its own.
 const COMPONENT_VARS = new Set([...read('src/page-chrome.css').matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]).filter((v) => !v.startsWith('--i360-')));
 const placement = (prop) => (prop.startsWith('--') ? !COMPONENT_VARS.has(prop) || PLACEMENT_VARS.includes(prop) : PLACEMENT_PROPERTY.test(prop));
-const OWN_LOOK = {
+const OWN_LOOK = exceptions(import.meta.url, 'OWN_LOOK', {
   cse: {},
   day: {},
   reader: {},
   quran: {}
-};
+});
 const SHARED_CLASSES = new Set(sharedClasses(read('src/page-chrome.css'), C.CLASS));
 // What reaches a shared component on a page: its classes, a page class on its element — in the built page,
 // or given to a builder by the page's scripts ({ class: … }) — and the id of its element.
@@ -157,14 +159,11 @@ function looksOn(css, targets) {
 test('page CSS: every page has its built page here (BUILT)', () => {
   const pages = fs.readdirSync(path.join(HUB, 'src')).filter((f) => f.endsWith('.src.html')).map((f) => f.replace('.src.html', '')).sort();
   assert.deepEqual(Object.keys(BUILT).sort(), pages);
-  assert.deepEqual(Object.keys(OWN_LOOK).sort(), pages);
+  assert.deepEqual(OWN_LOOK.scopes().sort(), pages);
 });
 
 test('page CSS: a page sets only placement on a shared component — its look is the component\'s', () => {
-  for (const page of Object.keys(BUILT)) {
-    const allowed = Object.fromEntries(Object.entries(OWN_LOOK[page]).map(([sel, [props]]) => [sel, props.split(' ').sort().join(' ')]));
-    assert.deepEqual(ownLook(page), allowed, `${page}: set the look in the component (page-chrome.css), or list it in OWN_LOOK with why`);
-  }
+  for (const page of Object.keys(BUILT)) OWN_LOOK.check(ownLook(page), { scope: page, unlisted: `${page}: set the look in the component (page-chrome.css), or list it in OWN_LOOK with why` });
 });
 
 test('page CSS: the placement guard sees a planted look, on a component\'s class and on a page class on its element', () => {
@@ -174,6 +173,10 @@ test('page CSS: the placement guard sees a planted look, on a component\'s class
   assert.deepEqual(looksOn('.i360-btn .label { color: red; } .my-btn { gap: 0; --safe-level: 1; --my-own: 2; }', targets), {}, 'inside the component, or placement only');
   assert.deepEqual(looksOn('.toolbar { --toolbar-bg: red; } #b1 { padding: 0; }', new Set(['toolbar', '#b1'])), { '.toolbar': '--toolbar-bg', '#b1': 'padding' }, 'a component\'s own setting; by its id');
   assert.deepEqual(classOptions("x(resultRow({ class: 'hit two', href: '#' })); y({ 'class': 'z' });"), ['hit', 'two', 'z'], 'a page class given to a builder');
+  assert.throws(() => OWN_LOOK.check({ '.x .i360-btn': 'color' }, { scope: 'cse', unlisted: 'planted' }), /planted/, 'a look not listed');
+  const listed = planted('OWN_LOOK', { cse: { '.x .i360-btn': ['background color', 'a planted reason'] } });
+  assert.deepEqual([listed.unlisted({ '.x .i360-btn': 'background color' }, 'cse'), listed.unlisted({ '.x .i360-btn': 'color' }, 'cse'), listed.unused({}, 'cse')],
+    [[], ['.x .i360-btn: "color"'], ['.x .i360-btn']], 'its properties met, other properties, no longer there');
 });
 
 // Where a floating box sits is its builder's (ARCHITECTURE.md §8, Floating boxes): a page's rules on one —
@@ -286,10 +289,10 @@ test('page CSS: the floating guard sees a planted place, on its class, a page cl
 // Tailwind looks a page gives a shared component — in its placeholder's class="…" or a builder's
 // { class: … } — counted per utility (scripts/css.js, lookUtilities); a page's own classes aren't
 // utilities. What may stay, each with its reason; a count no longer met fails too.
-const TAILWIND_LOOK = {
+const TAILWIND_LOOK = exceptions(import.meta.url, 'TAILWIND_LOOK', {
   cse: {}, quran: {}, reader: {},
   day: {}
-};
+});
 // A page that builds with Tailwind (src/<page>.tailwind.js) also styles some utilities in its own rules
 // (Daily Reflection's .tracking-widest): there a look utility is never the page's own.
 const TAILWIND_PAGES = new Set(fs.readdirSync(path.join(HUB, 'src')).filter((f) => f.endsWith('.tailwind.js')).map((f) => f.replace('.tailwind.js', '')));
@@ -308,11 +311,8 @@ function tailwindLooks(page) {
 }
 
 test('page CSS: a page gives a shared component only placement utilities, no Tailwind looks', () => {
-  assert.deepEqual(Object.keys(TAILWIND_LOOK).sort(), Object.keys(BUILT).sort());
-  for (const page of Object.keys(BUILT)) {
-    const allowed = Object.fromEntries(Object.entries(TAILWIND_LOOK[page]).map(([u, [n]]) => [u, n]));
-    assert.deepEqual(tailwindLooks(page), allowed, `${page}: the look belongs in the component; give it only placement (m-, w-, flex, gap…), or list it in TAILWIND_LOOK with why`);
-  }
+  assert.deepEqual(TAILWIND_LOOK.scopes().sort(), Object.keys(BUILT).sort());
+  for (const page of Object.keys(BUILT)) TAILWIND_LOOK.check(tailwindLooks(page), { scope: page, unlisted: `${page}: the look belongs in the component; give it only placement (m-, w-, flex, gap…), or list it in TAILWIND_LOOK with why` });
 });
 
 test('page CSS: every class a page script gives a builder is readable — a literal, or a parameter its callers fill with literals', () => {
@@ -339,17 +339,20 @@ test('page CSS: the Tailwind guard sees a planted look, through variants, and no
     ['!p-md', 'hover:!p-md', 'p-md!', '[padding:4px]', 'from-red-500', 'divide-y', 'delay-100', 'line-through', 'tabular-nums', 'blur-sm', 'placeholder-x']);
   assert.deepEqual(lookUtilities('border-collapse flex-wrap -translate-x-1/2 scale-95 overflow-hidden break-inside-avoid [--safe-level:2]'), [], 'placement, table layout and transforms');
   assert.deepEqual(lookUtilities('[--toolbar-bg:red]'), ['[--toolbar-bg:red]'], 'a component\'s own setting');
+  assert.throws(() => TAILWIND_LOOK.check({ 'p-md': 1 }, { scope: 'day', unlisted: 'planted' }), /planted/, 'a look not listed');
+  const listed = planted('TAILWIND_LOOK', { day: { 'p-md': [2, 'a planted reason'] } });
+  assert.deepEqual([listed.unlisted({ 'p-md': 2 }, 'day'), listed.unlisted({ 'p-md': 1 }, 'day'), listed.unused({}, 'day')], [[], ['p-md: 1'], ['p-md']], 'its count met, another count, no longer there');
 });
 
 // Shown or hidden is the HTML hidden attribute, never a class (ARCHITECTURE.md §8): a page class named
 // for showing or hiding fails, in the page's styles, its markup or a page script (classList, a builder's
 // { class: … }); an animated reveal uses the shared shown state. What may stay, per page, with its reason.
 const SHOWN_CLASS = /^is-|(?:^|-)(?:show|shown|visible|invisible|active|open|opened|closed|hidden|hide|expanded|collapsed)(?:-|$)/;
-const SHOWN_CLASSES = {
+const SHOWN_CLASSES = exceptions(import.meta.url, 'SHOWN_CLASSES', {
   cse: {}, quran: {},
   day: {},
   reader: {}
-};
+});
 // The class names a page writes — its styles, its markup, and its scripts: classList's arguments,
 // className = …, setAttribute('class', …), a builder's class option. A classList argument that isn't a
 // literal is returned as `?…` (give the class as a literal, so a guard can read it).
@@ -370,11 +373,11 @@ const shownClasses = (html, scripts) => [...pageClassNames(html, scripts)].filte
 const computedClasses = (html, scripts) => [...pageClassNames(html, scripts)].filter((c) => c.startsWith('?')).sort();
 
 test('page CSS: no page shows or hides by a class — the hidden attribute does', () => {
-  assert.deepEqual(Object.keys(SHOWN_CLASSES).sort(), Object.keys(BUILT).sort());
+  assert.deepEqual(SHOWN_CLASSES.scopes().sort(), Object.keys(BUILT).sort());
   for (const page of Object.keys(BUILT)) {
     const dir = path.join(HUB, 'src', page);
     const scripts = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')) : [];
-    assert.deepEqual(shownClasses(read(`src/${page}.src.html`), scripts), Object.keys(SHOWN_CLASSES[page]).sort(), `${page}: use the hidden attribute (or the shared shown state), or list it in SHOWN_CLASSES with why`);
+    SHOWN_CLASSES.check(shownClasses(read(`src/${page}.src.html`), scripts), { scope: page, unlisted: `${page}: use the hidden attribute (or the shared shown state), or list it in SHOWN_CLASSES with why` });
     assert.deepEqual(computedClasses(read(`src/${page}.src.html`), scripts), [], `${page}: give classList its class as a literal`);
   }
 });
@@ -385,6 +388,56 @@ test('page CSS: the shown-state guard sees a planted class in styles, markup and
     ['active-btn', 'expanded', 'hidden', 'invisible', 'is-shown', 'menu-visible', 'open', 'opened', 'visible']);
   assert.deepEqual(shownClasses('<p class="openable showcase reopen">', []), [], 'a state word inside a longer part is not one');
   assert.deepEqual(computedClasses('', ["el.classList.toggle(C, on); el.classList.add(`is-${s}`); el.classList.add('ok');"]), ['?C', '?`is-${s}`']);
+  assert.throws(() => SHOWN_CLASSES.check(['open'], { scope: 'reader', unlisted: 'planted' }), /planted/, 'a class not listed');
+  const listed = planted('SHOWN_CLASSES', { reader: { open: [true, 'a planted reason'] } });
+  assert.deepEqual([listed.unlisted(['open'], 'reader'), listed.unused([], 'reader')], [[], ['open']], 'listed, and no longer there');
+});
+
+// Every guard's allow-list is declared through exceptions() (helpers.js): one entry shape, a reason each.
+test('guards: an allow-list entry is [allowed, reason] — a literal and a reason — in one shape per list', () => {
+  assert.throws(() => planted('X', { a: [true, ''] }), /X: a needs its reason/);
+  assert.throws(() => planted('X', { f: { a: [1, ' '] } }), /X: f a needs its reason/);
+  assert.throws(() => planted('X', { a: 'a reason' }), /an entry is \[allowed, reason\]/);
+  assert.throws(() => planted('X', { a: [{ n: 1 }, 'a reason'] }), /its allowed part/);
+  assert.throws(() => planted('X', { a: [false, 'a reason'] }), /its allowed part/);
+  assert.throws(() => planted('X', { f: {}, a: [true, 'a reason'] }), /every entry is key/);
+  assert.throws(() => planted('X', { f: {} }).keys(), /name one/);
+  assert.deepEqual(planted('X', { a: [['p', 2], 'a reason'] }).unlisted({ a: ['p', 2] }), [], 'a list as the allowed part');
+  // Only the list's own keys, read once: a scope or key behind a prototype (`__proto__: { … }`) allows
+  // nothing, so the guard fails on what it would have hidden; neither does `in` reach Object's own names.
+  const hidden = planted('X', { f: { a: [true, 'a reason'] }, __proto__: { g: { b: [true, 'a reason'] } } });
+  assert.deepEqual(Object.keys(hidden.allowed('g')), []);
+  assert.deepEqual(hidden.unlisted({ b: true }, 'g'), ['b']);
+  assert.deepEqual(planted('X', { a: [true, 'a reason'] }).unlisted(['constructor', 'toString']), ['constructor', 'toString']);
+  // Each entry is read once: a later change to the caller's arrays, or a getter's later answer, allows nothing new.
+  const raw = { a: [1, 'a reason'], b: [['p'], 'a reason'] };
+  const copied = planted('X', raw);
+  raw.a[0] = 2; raw.b[0].push('q');
+  assert.deepEqual(copied.unlisted({ a: 2, b: ['p', 'q'] }), ['a: 2', 'b: ["p","q"]']);
+  let reads = 0;
+  const changing = planted('X', { k: Object.defineProperty([undefined, 'a reason'], 0, { get: () => (++reads > 1 ? 9 : 1) }) });
+  assert.deepEqual(changing.rows(), [['', 'k', 1]]);
+  assert.deepEqual(changing.unlisted({ k: 9 }), ['k: 9']);
+  assert.throws(() => planted('X', { a: [NaN, 'a reason'] }), /its allowed part/);
+  assert.throws(() => { 'use strict'; changing.unlisted = () => []; }, TypeError, 'a list can\'t be given other checks');
+});
+
+// A real list names its file and, when the tests run with I360_ALLOW_LISTS_RECORD, writes its entries as
+// they are at run time (what hub/ALLOW-LISTS.md is compared with); a planted one never does.
+test('guards: a real allow-list is recorded with its file, a planted one never', () => {
+  assert.throws(() => exceptions('page-css.test.js', 'X', {}), /X: declared as exceptions\(import\.meta\.url, 'X'/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'allow-'));
+  const before = process.env.I360_ALLOW_LISTS_RECORD;
+  process.env.I360_ALLOW_LISTS_RECORD = dir;
+  try {
+    planted('P', { a: [true, 'a planted reason'] });
+    exceptions(import.meta.url, 'X', { f: { a: [1, 'a reason'] }, g: {} });
+  } finally {
+    if (before === undefined) delete process.env.I360_ALLOW_LISTS_RECORD; else process.env.I360_ALLOW_LISTS_RECORD = before;
+  }
+  const recorded = fs.readdirSync(dir).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.deepEqual(recorded, [{ file: 'hub/test/page-css.test.js', list: 'X', rows: [['f', 'a', 1]] }]);
 });
 
 // No reason names a plan's labels (a sprint, a decision number, a person): the repo is public and the
