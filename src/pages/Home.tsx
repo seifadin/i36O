@@ -13,6 +13,9 @@ type HeaderStep = (typeof HEADER_STEPS)[number]
 
 const HEADER_TITLE = APP.ar.title
 
+// About 32 px in the header: the open star on 1x screens, the woven one where the pixels show its weave.
+const LOGO = { src: '/assets/icons/logo-512.png', srcSet: '/assets/icons/logo-open-96.png 1x, /assets/icons/logo-512.png 2x' }
+
 // A measurement-imprecision cushion, not a width guess: a real device measured a
 // dead-even 328/328, and a zero-margin tie can tip either way when rendered.
 const SAFETY_MARGIN_PX = 4
@@ -112,7 +115,7 @@ export default function Home() {
           className={`absolute -top-[9999px] -left-[9999px] flex items-center gap-sm ${step} font-bold whitespace-nowrap pointer-events-none`}
         >
           <span>&#xFD3F;</span>
-          <img src="/assets/icons/logo-512.png" alt="" className="h-[1.33em] w-[1.33em] object-contain" />
+          <img {...LOGO} alt="" className="h-[1.33em] w-[1.33em] object-contain" />
           <span>{HEADER_TITLE}</span>
           <span>&#xFD3E;</span>
         </div>
@@ -127,7 +130,7 @@ export default function Home() {
       <div ref={headerRef} className={`flex items-center justify-center gap-sm bg-brand-ivory safe-sides py-sm shadow-toolbar shrink-0 ${headerStep} font-bold text-brand-blue`}>
         <span aria-hidden="true">&#xFD3F;</span>
         <img
-          src="/assets/icons/logo-512.png"
+          {...LOGO}
           alt={APP.ar.logoAlt}
           className="h-[1.33em] w-[1.33em] object-contain shrink-0"
         />
