@@ -195,3 +195,254 @@ test('early.js: i360 values that are not JSON are removed before anything reads 
   assert.equal(theme, 'light');                                   // the plain 'dark' was removed: the system theme
   assert.equal(run({ 'i360.theme': '"sepia"' }).theme, 'sepia');   // JSON: shown before the first paint
 });
+
+// --- botpress.css: every text of the bot readable on its background (WCAG 2.2, 1.4.3: at least 4.5) ---
+
+const CONTRAST = 4.5;
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+// The webchat's own text and background pairs, read from its stylesheet (v3.7, 2026-12-27): a part's text
+// colour, then what it stands on, each as "Botpress's exact selector: the variable it gives it" ("fixed" where
+// Botpress writes a colour of its own, so botpress.css must set it). botpress.css's own rule for that selector,
+// where it has one, comes before the variable; a place in (brackets) follows its variable alone. Icons are held
+// to the same number, but for the location pin (a picture) and the notification's sign (the notification's colour).
+const BOT_PAIRS = [
+  ['.bpContainer: --bpGray-900', '.bpContainer: --bpGray-1'],
+  ['.bpNotificationContainer: fixed', '.bpNotificationContainer: --bpGray-1'],
+  ['.bpNotificationTitle: --bpGray-900', '.bpNotificationContainer: --bpGray-1'],
+  ['.bpNotificationDescription: --bpGray-800', '.bpNotificationContainer: --bpGray-1'],
+  ['.bpNotificationCloseIcon:hover: --bpGray-700', '.bpNotificationContainer: --bpGray-1'],
+  // The box you type in
+  ['.bpComposerInput: --bpGray-900', '.bpComposerContainer: --bpGray-50'],
+  ['.bpComposerInput::placeholder: --bpGray-500', '.bpComposerContainer: --bpGray-50'],
+  ['.bpComposerContainer[data-disabled="true"]: --bpGray-500', '.bpComposerContainer[data-disabled="true"]: --bpGray-100'],
+  ['.bpComposerUploadButton: --bpGray-600', '.bpComposerContainer: --bpGray-50'],
+  ['.bpComposerVoiceButton: --bpGray-600', '.bpComposerContainer: --bpGray-50'],
+  ['.bpComposerVoiceButton: --bpGray-600', '.bpComposerVoiceButton:hover: --bpGray-100'],
+  ['(the listening microphone, its pulse at rest): --bpGray-600', '(the same): --bpPrimary-100'],
+  ['(the listening microphone, its pulse at full): --bpGray-800', '(the same): --bpPrimary-400'],
+  ['.bpComposerContainer[data-disabled="false"] .bpComposerUploadButton:hover: --bpGray-700', '.bpComposerContainer[data-disabled="false"] .bpComposerUploadButton:hover: --bpGray-100'],
+  ['.bpDropzoneOverlay: fixed', '.bpDropzoneOverlay: fixed'],
+  ['.bpComposerUploadButtonIcon: --bpGray-800', '.bpComposerUploadButtonIcon: --bpGray-100'],
+  ['.bpComposerContainer[data-disabled="false"] .bpComposerUploadButtonIcon:hover: --bpGray-700', '.bpComposerContainer[data-disabled="false"] .bpComposerUploadButtonIcon:hover: --bpGray-200'],
+  ['.bpComposerSendButton: --send-button-text', '.bpComposerSendButton: --send-button-bg'],
+  ['.bpComposerSendButton: --send-button-text', '.bpComposerContainer[data-disabled="false"] .bpComposerSendButton:hover: --send-button-bg-hover'],
+  ['.bpComposerFooter: --bpGray-400', '.bpContainer: --bpGray-1'],
+  ['.bpComposerFooter:hover a: --bpGray-500', '.bpContainer: --bpGray-1'],
+  ['.bpComposerInputLoader: --bpGray-600', '.bpComposerContainer: --bpGray-50'],
+  ['.bpComposerFileIcon: --bpPrimary-600', '.bpComposerFileIconWrapper: --bpPrimary-100'],
+  ['.bpComposerFileName: --bpGray-900', '.bpComposerFileAttachement: --bpGray-1'],
+  ['.bpComposerFileExtension: --bpGray-600', '.bpComposerFileAttachement: --bpGray-1'],
+  ['.bpComposerFileAttachement[data-status="error"] .bpComposerFileExtension: --bpError', '.bpComposerFileAttachement: --bpGray-1'],
+  ['.bpComposerFileRemoveIcon: --bpGray-600', '.bpComposerFileRemoveIcon: --bpGray-100'],
+  ['.bpComposerFileErrorIcon: --bpError', '.bpComposerFileErrorIcon: --bpGray-1'],
+  // Header, floating button, start page; the share page's top bar, on the chat's own background
+  ['div:has(> div > [data-sidebar="trigger"]): --bpGray-900', '.bpContainer: --bpGray-1'],
+  ['div:has(> div > [data-sidebar="trigger"]) button:hover: --bpGray-900', 'div:has(> div > [data-sidebar="trigger"]) button:hover: --bpGray-100'],
+  ['.bpHeaderContentTitle: --header-title', '.bpHeaderContainer: --header-bg'],
+  ['.bpHeaderContentTitle: --header-title', '.bpHeaderContainer:not([data-disabled]) .bpHeaderContentContainer:hover: --header-bg-hover'],
+  ['.bpHeaderContentDescription: --header-description', '.bpHeaderContainer: --header-bg'],
+  ['.bpHeaderContentDescription: --header-description', '.bpHeaderContainer:not([data-disabled]) .bpHeaderContentContainer:hover: --header-bg-hover'],
+  ['.bpHeaderContentActionsIcons: --header-description', '.bpHeaderContentActionsIcons:hover: --header-hover-dark'],
+  ['(the open header, its lines): --header-description', '.bpHeaderContainer: --header-bg'],
+  ['(the open header, a line pointed at): --header-title', '.bpHeaderContainer: --header-bg'],
+  ['(the open header, its icons): --header-description-icon', '.bpHeaderContainer: --header-bg'],
+  ['(the open header, its links): --header-description-link', '.bpHeaderContainer: --header-bg'],
+  ['.bpHeaderContentAvatarFallback: --header-avatar-text', '.bpHeaderContentAvatarFallback: --header-avatar-bg'],
+  ['(the floating button\'s icon): --fab-icon', '.bpFabContainer: --fab-bg'],
+  ['(the floating button\'s icon): --fab-icon', '.bpFabContainer:hover: --fab-bg-hover'],
+  ['.bpMessageAvatarFallback: --bpPrimary-50', '.bpMessageAvatarFallback: --bpPrimary-600'],
+  ['.bpMessageListMarqueeAvatarFallback: --bpPrimary-50', '.bpMessageListMarqueeAvatarFallback: --bpPrimary-600'],
+  // Messages
+  ['.bpMessageListContainer: --bpGray-900', '.bpMessageListContainer: --bpGray-1'],
+  ...['.bpContainer: --bpGray-1', '.bpMessageListContainer: --bpGray-1'].flatMap(list => [
+    ['.bpMessageListMarqueeTitle: --bpGray-800', list],
+    ['.bpMessageListMarqueeDescription: --bpGray-500', list],
+    ['.bpMessageContainer[data-direction="system"]: --bpGray-800', list],
+    ['.bpMessageDeliveryStatusLabel: --bpGray-600', list],
+    ['.bpMessageListHeaderMessage: --bpGray-600', list]
+  ]),
+  ['(the scroll-down arrow): --bpGray-500', '.bpMessageListContainer .bpMessageListScrollDownButton: --bpGray-100'],
+  ['(the scroll-down arrow): --bpGray-500', '.bpMessageListContainer .bpMessageListScrollDownButton:hover: --bpGray-200'],
+  ['(the typing dots): --bpGray-800', '.bpTypingIndicatorContainer: --bpGray-100'],
+  ['(the typing dots): --bpGray-400', '.bpTypingIndicatorContainer: --bpGray-100'],
+  ...['incoming: --bpGray-100', 'outgoing: --message-bg'].flatMap((d) => {
+    const [side, bg] = d.split(': ');
+    const bubble = `.bpMessageBlocksBubble[data-direction="${side}"]`;
+    const code = side === 'outgoing' ? '.bpMessageContainer[data-direction="outgoing"] .bpMessageBlocksTextCode: --bpPrimary-400' : '.bpMessageBlocksTextCode: --bpGray-300';
+    const block = side === 'outgoing' ? '.bpMessageContainer[data-direction="outgoing"] .bpMessageBlocksTextCodeBlock: --bpPrimary-50' : '.bpMessageBlocksTextCodeBlock: --bpGray-50';
+    return [
+      [`${bubble}: ${side === 'outgoing' ? '--message-text' : '--bpGray-900'}`, `${bubble}: ${bg}`],
+      ['.bpMessageBlocksTextLink: --bpPrimary-600', `${bubble}: ${bg}`],
+      ...[1, 2, 3, 4].map(n => [`.bpMessageBlocksTextHeading${n}: --bpGray-900`, `${bubble}: ${bg}`]),
+      ['.bpMessageBlocksTextCode: --bpGray-900', code],
+      ['.bpMessageBlocksTextCode: --bpGray-900', block],
+      ['.bpMessageBlocksTextCodeBlock: --bpGray-900', block],
+      [block.replace(/--.*/, '--bpGray-950'), block],
+      ['(a list\'s bullets): --bpGray-800', `${bubble}: ${bg}`],
+      ['(a list\'s numbers; bullets in your message): --bpPrimary-950', `${bubble}: ${bg}`]
+    ];
+  }),
+  ['.bpMessageBlocksTextTableHeader: --bpGray-900', '.bpMessageBlocksTextTableHeader: --bpGray-100'],
+  ['.bpMessageBlocksTextLink: --bpPrimary-600', '.bpMessageBlocksTextTableHeader: --bpGray-100'],
+  ['.bpMessageBlocksTextCodeBlockContainer: --bpGray-900', '.bpMessageBlocksTextCodeBlockContainer: --bpGray-50'],
+  ['.bpMessageBlocksTextCodeBlockTitle: --bpGray-900', '.bpMessageBlocksTextCodeBlockTitle: --bpGray-200'],
+  ['.bpMessageBlocksTextCodeBlockCopyIcon: --bpGray-800', '.bpMessageBlocksTextCodeBlockTitle: --bpGray-200'],
+  ['.bpMessageBlocksTextCodeBlockCopyIcon: --bpGray-800', '.bpMessageBlocksTextCodeBlockCopyIcon:hover: --bpGray-300'],
+  ['.bpMessageBlocksBubbleFeedbackIcon: --bpGray-500', '.bpMessageBlocksBubbleFeedbackContainer: --bpGray-1'],
+  ['.bpMessageBlocksBubbleFeedbackIcon[data-selected="true"]: --bpPrimary-600', '.bpMessageBlocksBubbleFeedbackContainer: --bpGray-1'],
+  ['.bpMessageBlocksBubbleFeedbackFormSubmitButton: --bpGray-1', '.bpMessageBlocksBubbleFeedbackFormSubmitButton: --bpPrimary-600'],
+  // What a message offers: buttons, lists, files, places
+  ['.bpMessageBlocksButton: --button-text', '.bpMessageBlocksButton: --button-bg'],
+  ['.bpMessageBlocksButton: --button-text', '.bpMessageBlocksButton:hover: --button-bg-hover'],
+  ['.bpMessageBlocksButton[data-activated]:disabled: --button-text', '.bpMessageBlocksButton[data-activated]:disabled: --button-bg'],
+  ['.bpMessageBlocksButton[data-group-activated]: --bpGray-600', '.bpMessageBlocksButton[data-group-activated]: --bpGray-100'],
+  ['.bpMessageBlocksCarouselBackButton: --bpGray-100', '.bpMessageBlocksCarouselBackButton: --bpGray-300'],
+  ['.bpMessageBlocksCarouselNextButton: --bpGray-100', '.bpMessageBlocksCarouselNextButton: --bpGray-300'],
+  ['.bpMessageBlocksCarouselBackButton:hover: --bpGray-1', '.bpMessageBlocksCarouselBackButton:hover: --bpGray-400'],
+  ['.bpMessageBlocksCarouselNextButton:hover: --bpGray-1', '.bpMessageBlocksCarouselNextButton:hover: --bpGray-400'],
+  ['.bpMessageBlocksDropdownButtonContainer: --bpGray-900', '.bpMessageBlocksDropdownButtonContainer: --bpGray-1'],
+  ['.bpMessageBlocksDropdownButtonContainer[data-disabled="true"]: --bpGray-700', '.bpMessageBlocksDropdownButtonContainer: --bpGray-1'],
+  ['.bpMessageBlocksDropdownContentItem: --bpGray-800', '.bpMessageBlocksDropdownContentContainer: --bpGray-1'],
+  ['.bpMessageBlocksDropdownContentItem:hover: --bpGray-900', '.bpMessageBlocksDropdownContentItem:hover: --bpGray-100'],
+  ['.bpMessageBlocksFileContainer: --bpGray-900', '.bpMessageBlocksFileContainer: --bpGray-100'],
+  ['.bpMessageBlocksFileContainer:hover: --bpGray-950', '.bpMessageBlocksFileContainer:hover: --bpGray-200'],
+  ['.bpMessageBlocksFileIcon: --bpPrimary-800', '.bpMessageBlocksFileContainer: --bpGray-100'],
+  ['.bpMessageBlocksFileIcon: --bpPrimary-800', '.bpMessageBlocksFileContainer:hover: --bpGray-200'],
+  ['.bpMessageBlocksImageImage[data-error="true"]: --bpGray-200', '.bpContainer: --bpGray-1'],
+  ['.bpMessageBlocksLocationTitle: --bpGray-900', '.bpMessageBlocksLocationContainer: --bpGray-100'],
+  ['.bpMessageBlocksLocationTitle: --bpGray-900', '.bpMessageBlocksLocationContainer:hover: --bpGray-200'],
+  ['.bpMessageBlocksLocationContainer:hover: --bpGray-950', '.bpMessageBlocksLocationContainer:hover: --bpGray-200'],
+  // Dialogs, errors, the preview, the list of conversations
+  ['.bpModalTitle: --bpGray-900', '.bpModalContainer: --bpGray-50'],
+  ['.bpModalContainer: --bpGray-900', '.bpModalContainer: --bpGray-50'],
+  ['.bpModalContentContainer: --bpGray-900', '.bpModalContainer: --bpGray-50'],
+  ['.bpModalDescription: --bpGray-600', '.bpModalContainer: --bpGray-50'],
+  ['.bpReset ::placeholder: fixed', '.bpModalContainer: --bpGray-50'],
+  ['.bpModalButtonConfirm: --message-text', '.bpModalButtonConfirm: --modal-submit-bg'],
+  ['.bpModalButtonConfirm: --message-text', '.bpModalButtonConfirm:hover: --modal-submit-bg-hover'],
+  ['.bpModalButtonCancel: --bpGray-900', '.bpModalButtonCancel: --bpGray-100'],
+  ['.bpModalButtonCancel: --bpGray-900', '.bpModalButtonCancel:hover: --bpGray-200'],
+  ['.bpErrorHeader: --error-header-text', '.bpErrorHeader: --error-header-bg'],
+  ['.bpErrorHeaderActions: --error-header-text', '.bpErrorHeaderActions: --error-header-bg'],
+  ['.bpErrorTitle: --error-content-title', '.bpErrorContainer: --bpGray-1'],
+  ['.bpErrorMessage: --error-content-message', '.bpErrorContainer: --bpGray-1'],
+  ['.bpErrorIcon: --error-content-icon', '.bpErrorContainer: --bpGray-1'],
+  ['.bpErrorId: --bpGray-200', '.bpErrorContainer: --bpGray-1'],
+  ['.bpMessagePreviewMessage: --bpGray-600', '.bpMessagePreviewContainer: --bpGray-1'],
+  ['.bpMessagePreviewDescription: --bpGray-500', '.bpMessagePreviewContainer: --bpGray-1'],
+  ['.bpMessagePreviewCloseButton: --bpGray-400', '.bpMessagePreviewContainer: --bpGray-1'],
+  ['.bpMessagePreviewCloseButton:hover: --bpGray-600', '.bpMessagePreviewContainer: --bpGray-1'],
+  ['.bpMessagePreviewAvatarFallback: --header-avatar-text', '.bpMessagePreviewAvatarFallback: --header-avatar-bg'],
+  ['.bpConversationHistoryHeader: --header-title', '.bpConversationHistoryHeader: --header-bg'],
+  ['.bpConversationHistoryNewConversationButton: --message-text', '.bpConversationHistoryNewConversationButton: --modal-submit-bg'],
+  ['.bpConversationHistoryNewConversationButton: --message-text', '.bpConversationHistoryNewConversationButton:hover: --modal-submit-bg-hover'],
+  ['.bpConversationHistoryNewConversationButton: --message-text', '.bpConversationHistoryNewConversationButton:active: --modal-submit-bg-hover'],
+  ['.bpConversationHistoryLoaderContainer: --bpGray-400', '.bpContainer: --bpGray-1'],
+  ['.bpConversationHistoryConversationAvatarFallback: --header-avatar-text', '.bpConversationHistoryConversationAvatarFallback: --header-avatar-bg'],
+  ['.bpConversationHistoryConversationUserAvatarFallback: --bpGray-600', '.bpConversationHistoryConversationUserAvatarFallback: --bpGray-200'],
+  ...['.bpContainer: --bpGray-1', '.bpConversationHistoryConversationContainer:hover: --bpGray-100', '.bpConversationHistoryConversationContainer[data-active]: --bpGray-200'].flatMap(row => [
+    ['.bpConversationHistoryConversationName: --bpGray-800', row],
+    ['.bpConversationHistoryConversationTimestamp: --bpGray-500', row],
+    ['.bpConversationHistoryConversationChevron: --bpGray-400', row]
+  ])
+];
+
+// The properties botpress.css may set beside its colours: none of them sets or fades a colour.
+const BOT_PLAIN = new Set(['font-family', 'font-weight', 'line-height', 'text-align', 'unicode-bidi', 'direction', 'list-style-position',
+  'padding', 'padding-inline-start', 'border', 'border-bottom', 'border-radius', 'border-collapse', 'overflow-x']);
+const BOT_FIXED = { 'text-decoration': 'underline', opacity: '1', filter: 'none' };
+
+// What is wrong with a botpress.css: a pair too close, and anything the pairs can't judge. So the file is kept to
+// plain rules (nothing nested, no @ rule but its import): Botpress's variables, all in one block, and colours by
+// theme name, as color on a text of the pairs or background-color on a background of theirs.
+const BOT_BLOCK = [':root', '.bpContainer', '.bpReset'];
+function botLook(sheet) {
+  const light = themeBlocks(css).find(b => b.selector.startsWith(':root')).vars;
+  const plain = sheet.replace(/\/\*[\s\S]*?\*\//g, '').replace('@import url("theme.css");', '');
+  const rules = {}, unjudged = [];
+  const side = (i) => new Set(BOT_PAIRS.map(p => p[i].replace(/: (--[\w-]+|fixed)$/, '')).filter(s => !s.startsWith('(')));
+  const named = { color: side(0), 'background-color': side(1) };
+  const judged = (s, k, v) => (k.startsWith('--') ? !k.startsWith('--i360-') && BOT_BLOCK.includes(s) && v.endsWith(' !important')
+    : !/[!"']/.test(v) && (named[k]?.has(s) || BOT_PLAIN.has(k) || BOT_FIXED[k] === v));
+  const rest = plain.replace(/([^{}]+)\{([^{}]*)\}/g, (_, selectors, body) => {
+    for (const s of selectors.split(',').map(x => x.trim())) {
+      for (const d of body.split(';').map(x => x.trim()).filter(Boolean)) {
+        const [k, v] = [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()];
+        if (!judged(s, k, v)) unjudged.push(`${s} { ${d} }`);
+        (rules[s] ||= {})[k] = v;
+      }
+    }
+    return '';
+  }).trim();
+  if (rest) unjudged.push(`not a plain rule: ${rest}`);
+  const colour = (value) => {
+    const hex = light[/^var\((--i360-[\w-]+)\)( !important)?$/.exec(value)?.[1]];
+    assert.match(String(hex), /^#[0-9a-f]{6}$/i, `${value}: not a plain colour of the light theme`);
+    return hex;
+  };
+  const of = (place, property) => {
+    const [, selector, variable] = /^(.*): (--[\w-]+|fixed)$/.exec(place);
+    const value = rules[selector]?.[property] ?? rules[':root']?.[variable];
+    assert.ok(value, `${place}: botpress.css sets no ${property} for it`);
+    return colour(value);
+  };
+  const tooClose = BOT_PAIRS.map(([text, on]) => ({ text, on, ratio: contrast(of(text, 'color'), of(on, 'background-color')) }))
+    .filter(p => p.ratio < CONTRAST).map(p => `${p.text} on ${p.on}: ${p.ratio.toFixed(2)}`);
+  return { rules, tooClose, unjudged };
+}
+
+const botCss = fs.readFileSync(path.join(SITE, 'botpress.css'), 'utf8');
+
+test('botpress.css: every text of the bot has enough contrast with its background', () => {
+  assert.equal(contrast('#000000', '#ffffff'), 21);
+  const { rules, tooClose, unjudged } = botLook(botCss);
+  assert.deepEqual(tooClose, []);
+  assert.deepEqual(unjudged, [], 'botpress.css holds a rule the pairs can\'t judge: see botLook()');
+  // A link has the text's colour, so its line is what shows it.
+  assert.equal(rules['.bpMessageBlocksTextLink']['text-decoration'], 'underline', 'a link must keep its line');
+  // Botpress fades a file while it loads or after it failed.
+  for (const part of ['Icon', 'Metadata', 'Name']) {
+    const file = rules[`.bpComposerFileAttachement[data-status] .bpComposerFile${part}`];
+    assert.deepEqual([file?.opacity, file?.filter], ['1', 'none'], `a file's ${part} must not fade`);
+  }
+});
+
+test('botpress.css: its colours reach every part of the chat, over Botpress\'s own light or dark ones', () => {
+  const { rules } = botLook(botCss);
+  const variables = (s) => Object.entries(rules[s] || {}).filter(([k]) => k.startsWith('--'));
+  assert.ok(variables(':root').length > 0);
+  for (const s of ['.bpContainer', '.bpReset']) assert.deepEqual(variables(s), variables(':root'), `${s} must set them too`);
+  for (const [k, v] of variables(':root')) assert.match(v, / !important$/, `${k}: Botpress's own value would win`);
+});
+
+test('botpress.css: the contrast guard sees text too close to its background', () => {
+  const planted = (from, to) => { assert.ok(botCss.includes(from), from); return botLook(botCss.replace(from, to)).tooClose.join('\n'); };
+  assert.match(planted('--message-text: var(--i360-text)', '--message-text: var(--i360-bg)'), /outgoing.*--message-text/);
+  assert.match(planted('.bpModalButtonConfirm,\n', ''), /\.bpModalButtonConfirm: --message-text .*1\.00/);
+  assert.match(planted('--bpGray-900: var(--i360-text)', '--bpGray-900: var(--i360-surface)'), /\.bpComposerInput: /);
+  assert.match(planted('--bpPrimary-400: var(--i360-rule)', '--bpPrimary-400: var(--i360-accent)'), /listening microphone.*1\.00/);
+  assert.throws(() => planted('.bpDropzoneOverlay {', '.bpDropzone {'), /\.bpDropzoneOverlay: fixed: botpress\.css sets no color/);
+  assert.match(planted('--bpPrimary-950: var(--i360-text)', '--bpPrimary-950: var(--i360-hover)'), /a list's numbers/);
+  const faults = (sheet) => { const { tooClose, unjudged } = botLook(sheet); return tooClose.length + unjudged.length; };
+  const now = faults(botCss);
+  const bad = 'var(--i360-bg)';
+  for (const rule of [`.bpModalContainer { background: ${bad}; }`, `.bpModalContainer { background-image: linear-gradient(${bad}, ${bad}); }`,
+    '.bpModalTitle { background-color: var(--i360-text); }', `.bpModalContainer { color: ${bad}; }`, `.bpContainer .bpModalTitle { color: ${bad}; }`,
+    `.bpModalTitle:hover { color: ${bad}; }`, `.bpComposerSendButton:hover { background-color: ${bad}; }`, `.bpModalTitle { COLOR: ${bad}; }`,
+    `.bpModalTitle { color: ${bad} !important; }`, `.bpModalContainer { --bpGray-900: ${bad} !important; }`, '.bpModalTitle { opacity: 0.05; }',
+    '.bpModalTitle { visibility: hidden; }', '.bpMessageBlocksTextLink:hover { text-decoration: none; }',
+    `:root, .bpContainer, .bpReset { --i360-text: ${bad} !important; }`, `.bpModalTitle { font-family: "/*"; color: ${bad}; padding: "*/"; }`,
+    `.bpMessageListContainer { background-color: var(--i360-text); color: ${bad}; }`,
+    `.bpMessageBlocksFileContainer:hover { background-color: var(--i360-text); color: ${bad}; }`,
+    `@media (max-width: 1px) { .bpModalTitle { color: ${bad}; } }`, `.bpModalTitle { color: ${bad}; &:hover { padding: 0; } }`]) {
+    assert.ok(faults(`${botCss}\n${rule}`) > now, `let through: ${rule}`);
+  }
+});

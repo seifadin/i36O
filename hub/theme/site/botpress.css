@@ -2,18 +2,19 @@
    colour variables, each pointed at the shared i360 theme, plus its text, tables and code drawn like the
    Reader's. Botpress's Styles field holds one line:
      @import url("https://theme.i36o.workers.dev/botpress.css");
-   so a change here reaches the bot with the next push (no-cache, site/_headers). The webchat page has no
-   data-theme, so it always shows the light values — as the app, which is light only. */
+   so a change here reaches the bot with the next push (no-cache, site/_headers). Light only
+   (ARCHITECTURE.md §5, The AI assistant). */
 @import url("theme.css");
 
-:root, .bpContainer {
+/* .bpReset: every part of the chat (ARCHITECTURE.md §5, The AI assistant) */
+:root, .bpContainer, .bpReset {
   /* The two scales Botpress builds from the Primary colour */
   --bpPrimary-1: var(--i360-bg) !important;
   --bpPrimary-50: var(--i360-hover) !important;
   --bpPrimary-100: var(--i360-hover) !important;
   --bpPrimary-200: var(--i360-active) !important;
   --bpPrimary-300: var(--i360-active) !important;
-  --bpPrimary-400: var(--i360-accent) !important;
+  --bpPrimary-400: var(--i360-rule) !important;
   --bpPrimary-500: var(--i360-accent) !important;
   --bpPrimary-600: var(--i360-accent) !important;
   --bpPrimary-700: var(--i360-icon) !important;
@@ -22,7 +23,7 @@
   --bpPrimary-950: var(--i360-text) !important;
   --bpGray-1: var(--i360-bg) !important;
   --bpGray-50: var(--i360-bg) !important;
-  --bpGray-100: var(--i360-surface) !important;
+  --bpGray-100: var(--i360-hover) !important;
   --bpGray-200: var(--i360-rule) !important;
   --bpGray-300: var(--i360-border) !important;
   --bpGray-400: var(--i360-muted) !important;
@@ -40,7 +41,7 @@
   --header-title: var(--i360-icon) !important;
   --header-description: var(--i360-muted) !important;
   --header-description-icon: var(--i360-icon) !important;
-  --header-description-link: var(--i360-link) !important;
+  --header-description-link: var(--i360-text) !important;
   --header-avatar-bg: var(--i360-accent) !important;
   --header-avatar-text: var(--i360-on-accent) !important;
 
@@ -104,13 +105,31 @@
 .bpMessageBlocksTextHeading4 { color: var(--i360-heading); font-family: var(--i360-font); line-height: var(--i360-line-height); }
 .bpMessageBlocksTextUnorderedList,
 .bpMessageBlocksTextOrderedList { list-style-position: outside; padding-inline-start: var(--i360-space-lg); }
-.bpMessageBlocksTextLink { color: var(--i360-link); }
+.bpMessageBlocksTextLink { color: var(--i360-text); text-decoration: underline; }
 
 /* The bot's bubble: like the app's cards */
 .bpMessageBlocksBubble[data-direction="incoming"] {
   background-color: var(--i360-surface);
   border: var(--i360-line-width) solid var(--i360-border);
 }
+
+/* Where Botpress's own choice of two variables puts text on a colour too close to it */
+.bpModalButtonConfirm,
+.bpConversationHistoryNewConversationButton { color: var(--i360-on-accent); }
+.bpMessageBlocksCarouselBackButton,
+.bpMessageBlocksCarouselNextButton { background-color: var(--i360-accent); color: var(--i360-on-accent); }
+.bpErrorId,
+.bpMessageBlocksImageImage[data-error="true"] { color: var(--i360-muted); }
+.bpConversationHistoryConversationContainer[data-active],
+.bpConversationHistoryConversationUserAvatarFallback,
+.bpMessageListContainer .bpMessageListScrollDownButton:hover { background-color: var(--i360-active); }
+.bpDropzoneOverlay { background-color: var(--i360-hover); color: var(--i360-text); }
+.bpNotificationContainer { color: var(--i360-text); }
+.bpReset ::placeholder { color: var(--i360-muted); }
+/* A file while it loads or after it failed: Botpress fades it */
+.bpComposerFileAttachement[data-status] .bpComposerFileIcon,
+.bpComposerFileAttachement[data-status] .bpComposerFileMetadata,
+.bpComposerFileAttachement[data-status] .bpComposerFileName { opacity: 1; filter: none; }
 
 /* Tables: the Reader's lines, cell padding and header */
 .bpMessageBlocksTextTableContainer { overflow-x: auto; }
@@ -122,7 +141,9 @@
 /* Code: as in the Reader — code inside text and code blocks both on the theme's code colour; always
    left-to-right */
 .bpMessageBlocksTextCode { background-color: var(--i360-code); color: var(--i360-text); padding: 0 var(--i360-space-xs); border-radius: var(--i360-radius-sm); direction: ltr; }
+.bpMessageContainer[data-direction="outgoing"] .bpMessageBlocksTextCode { background-color: var(--i360-code); }
 .bpMessageBlocksTextCodeBlock,
+.bpMessageContainer[data-direction="outgoing"] .bpMessageBlocksTextCodeBlock,
 .bpMessageBlocksTextCodeBlockContainer { background-color: var(--i360-code); color: var(--i360-text); direction: ltr; }
 .bpMessageBlocksTextCodeBlockContainer { border-radius: var(--i360-radius-lg); }
 

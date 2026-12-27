@@ -20,6 +20,10 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 - «كل العلوم» chooses the sciences; matching verses show first in «القرآن الكريم» (2026-12-07)
 - «نسخ التوثيق» in the ⋮ menu copies the book name, the page and its link (2026-12-07)
 
+### Changed
+
+- a new logo, a rising bird under an eight-pointed star, in the app and on the web (2026-12-22)
+
 <!-- changelog:record — the hand-written record, up to 2026-12-02, below -->
 
 ## [Unreleased] — live on the web and over the air (still version 0.14.0)
