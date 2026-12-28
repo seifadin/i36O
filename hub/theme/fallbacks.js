@@ -1,8 +1,9 @@
-// i360 theme: plain-colour fallbacks for colours worked out with color-mix().
+// i360 theme: what theme/site/theme.css holds that is worked out from the rest of it — plain-colour
+// fallbacks for colours made with color-mix() (the @derived lines), and the dark colours again for a
+// page with no data-theme on a device in dark mode.
 //
-//   node theme/fallbacks.js           check that every @derived line in
-//                                     theme/site/theme.css is up to date
-//   node theme/fallbacks.js --write   update those lines
+//   node theme/fallbacks.js           check that all of it is up to date
+//   node theme/fallbacks.js --write   update it
 //   node theme/fallbacks.js --css     print the variables only (no fonts, no
 //                                     color-mix): each app's built-in fallback
 //
@@ -76,7 +77,7 @@ function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));   // keep offsets
 }
 
-// The top-level theme blocks (not those inside @supports, not @font-face):
+// The top-level theme blocks (not those inside @supports or @media, not @font-face):
 // { selector, start, end, vars }
 function themeBlocks(css) {
   const plain = stripComments(css);
@@ -117,7 +118,17 @@ function derivedRules(css) {
   return out;
 }
 
-// Compare (and optionally fix) each @derived line.
+// The dark colours for a page with no data-theme: a selector and a media query can't share one rule,
+// so they are written a second time, from the dark block.
+const DEVICE_DARK = /@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme\]\) \{\n[\s\S]*?\n {2}\}\n\}/;
+function withDeviceDark(css) {
+  if (!DEVICE_DARK.test(css)) throw new Error('theme.css has no dark block for a page with no data-theme, or it is not laid out as --write lays it out');
+  const dark = themeBlocks(css).find(b => b.selector === '[data-theme="dark"]');
+  const lines = stripComments(css).slice(dark.start, dark.end).split('\n').map(l => l.trim()).filter(Boolean);
+  return css.replace(DEVICE_DARK, () => `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n${lines.map(l => `    ${l}`).join('\n')}\n  }\n}`);
+}
+
+// Compare (and optionally fix) each @derived line, then the second dark block.
 function check(css) {
   const blocks = themeBlocks(css);
   const results = [];
@@ -139,7 +150,9 @@ function check(css) {
     const newBody = bodyText.replace(lineRe, `$1${expected}$3`);
     fixed = fixed.slice(0, block.start) + newBody + fixed.slice(block.end);   // same length: offsets hold
   }
-  return { results, fixed };
+  const whole = withDeviceDark(fixed);
+  results.push({ selector: ':root:not([data-theme])', name: 'dark colours', expected: 'the dark theme\'s', actual: whole === fixed ? 'the dark theme\'s' : 'others', ok: whole === fixed });
+  return { results, fixed: whole };
 }
 
 // Variables only, plain colours: the fallback each app carries in its own page.
@@ -167,7 +180,7 @@ if (process.argv[1] === import.meta.filename) {
     const stale = results.filter(r => !r.ok);
     if (arg === '--write') {
       if (stale.length) fs.writeFileSync(THEME_CSS, fixed);
-      console.log(stale.length ? `theme.css: ${stale.length} line(s) updated` : 'theme.css: already up to date');
+      console.log(stale.length ? `theme.css: ${stale.length} item(s) updated` : 'theme.css: already up to date');
     } else if (stale.length) {
       console.error('Out of date: run node theme/fallbacks.js --write');
       process.exit(1);

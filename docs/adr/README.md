@@ -84,6 +84,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 | 0076 | [Floating boxes are placed by their builder](0076-floating-boxes-placed-by-their-builder.md) | look | 2026-12-10 | Accepted |
 | 0077 | [New allow-list entries are approved through an inventory](0077-allow-list-entries-checked.md) | repo | 2026-12-19 | Accepted |
 | 0078 | [Each store records its build, and the release tags go out on every exit](0078-store-records-and-tags-on-every-exit.md) | release | 2026-12-19 | Accepted |
+| 0079 | [The bot follows the device's light or dark mode](0079-bot-follows-the-device.md) | bot | 2026-12-28 | Accepted |
 
 ## By topic
 
@@ -95,6 +96,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 - **reader:** [0041](0041-reader-opens-only-the-library.md) · [0042](0042-big-books-built-in-slices.md) · [0043](0043-connection-checked-against-lib.md) · [0057](0057-missing-page-gives-way.md)
 - **cse:** [0026](0026-cse-trigram-index-ahead-of-time.md) · [0027](0027-cse-daily-link-diff.md) · [0029](0029-live-build-is-the-cache.md) · [0030](0030-translated-links-index-arabic-wikipedia.md) · [0045](0045-cse-results-collapsed.md)
 - **quran:** [0059](0059-tanzil-from-our-address.md)
+- **bot:** [0079](0079-bot-follows-the-device.md)
 - **data:** [0010](0010-baserow-columns-stay.md) · [0011](0011-client-keys-in-the-bundle.md) · [0028](0028-lib-on-cloudflare-workers.md) · [0069](0069-saved-settings-copy.md)
 - **hijri:** [0021](0021-hijri-date-from-dar-al-ifta.md)
 - **release:** [0004](0004-fastlane-per-platform.md) · [0005](0005-android-versioncode-yyyydddhh.md) · [0006](0006-ios-user-script-sandboxing-off.md) · [0008](0008-releases-from-local-hooks.md) · [0013](0013-live-ios-build-from-xcode-cloud.md) · [0020](0020-version-asked-at-commit.md) · [0025](0025-nothing-in-push-hook-runs-git-push.md) · [0038](0038-one-release-question.md) · [0071](0071-fingerprints-decide-releases.md) · [0072](0072-native-changes-from-source-diff.md) · [0074](0074-changelog-from-commits.md) · [0078](0078-store-records-and-tags-on-every-exit.md)

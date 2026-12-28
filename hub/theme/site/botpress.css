@@ -2,8 +2,8 @@
    colour variables, each pointed at the shared i360 theme, plus its text, tables and code drawn like the
    Reader's. Botpress's Styles field holds one line:
      @import url("https://theme.i36o.workers.dev/botpress.css");
-   so a change here reaches the bot with the next push (no-cache, site/_headers). Light only
-   (ARCHITECTURE.md §5, The AI assistant). */
+   so a change here reaches the bot with the next push (no-cache, site/_headers). Light or
+   dark as the device (ARCHITECTURE.md §5, The AI assistant). */
 @import url("theme.css");
 
 /* .bpReset: every part of the chat (ARCHITECTURE.md §5, The AI assistant) */
@@ -37,7 +37,7 @@
   /* Header (the top bar): like an i360 toolbar */
   --header-bg: var(--i360-toolbar) !important;
   --header-bg-hover: var(--i360-hover) !important;
-  --header-hover-dark: var(--i360-active) !important;
+  --header-hover-dark: var(--i360-hover) !important;
   --header-title: var(--i360-icon) !important;
   --header-description: var(--i360-muted) !important;
   --header-description-icon: var(--i360-icon) !important;
@@ -122,7 +122,7 @@
 .bpMessageBlocksImageImage[data-error="true"] { color: var(--i360-muted); }
 .bpConversationHistoryConversationContainer[data-active],
 .bpConversationHistoryConversationUserAvatarFallback,
-.bpMessageListContainer .bpMessageListScrollDownButton:hover { background-color: var(--i360-active); }
+.bpMessageListContainer .bpMessageListScrollDownButton:hover { background-color: var(--i360-hover); }
 .bpDropzoneOverlay { background-color: var(--i360-hover); color: var(--i360-text); }
 .bpNotificationContainer { color: var(--i360-text); }
 .bpReset ::placeholder { color: var(--i360-muted); }
@@ -159,3 +159,10 @@ div:has(> div > [data-sidebar="trigger"]) button:hover {
   background-color: var(--i360-hover);
   color: var(--i360-icon-hover);
 }
+
+/* The share page's sidebar (the list of conversations): the toolbar's colours too. [data-sidebar] twice:
+   more weight than Botpress's own single classes, whichever loads last. */
+[data-sidebar][data-sidebar="sidebar"] { background-color: var(--i360-toolbar); color: var(--i360-text); font-family: var(--i360-font); }
+[data-sidebar][data-sidebar="group-label"] { color: var(--i360-muted); }
+[data-sidebar][data-sidebar="menu-button"]:hover { background-color: var(--i360-hover); color: var(--i360-text); }
+[data-sidebar][data-sidebar="menu-button"][data-active="true"] { background-color: var(--i360-active); color: var(--i360-text); }

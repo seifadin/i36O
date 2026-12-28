@@ -22,6 +22,23 @@ test('theme.css: every plain-colour fallback is up to date', () => {
   for (const r of results) assert.ok(r.ok, `${r.selector} ${r.name}: ${r.actual}, should be ${r.expected} — run node theme/fallbacks.js --write`);
 });
 
+test('theme.css: a page with no data-theme gets the dark theme\'s colours on a device in dark mode', () => {
+  const again = /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme\]\) \{([^{}]*)\}\s*\}/;
+  const colours = (body) => [...body.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([\w-]+)\s*:\s*([^;]+);/g)].map(d => [d[1], d[2]]);
+  const second = colours(again.exec(css)[1]);
+  assert.deepEqual(second, colours(/\n\[data-theme="dark"\] \{([^{}]*)\}/.exec(css)[1]));
+  assert.ok(second.length > 40);
+  assert.equal(css.match(/prefers-color-scheme/g).length, 1, 'one block for the device: another would change its colours unseen');
+  assert.deepEqual(themeBlocks(css).map(b => b.selector.replace(/\s+/g, ' ')), [':root, [data-theme="light"]', '[data-theme="sepia"]', '[data-theme="dark"]'], 'one block per theme');
+  // After the derived light colours, which have the same weight
+  assert.ok(css.search(again) > css.indexOf('@supports (color: color-mix'));
+  // A dark colour changed in its own block makes the second stale, and --write updates it
+  const text = `--i360-text: ${second.find(([k]) => k === '--i360-text')[1]};`;
+  const edited = css.replace(text, '--i360-text: #123456;');
+  assert.equal(check(edited).results.at(-1).ok, false);
+  assert.equal(check(edited).fixed, css.replaceAll(text, '--i360-text: #123456;'));
+});
+
 // The values set once, in the light block: fonts, sizes, spacing, shapes, motion, layers (ARCHITECTURE.md §8).
 const SET_ONCE = /^--i360-(font|toolbar-h$|text-size|line-height|line-width|bar-width|space-|gap$|tap-min$|cell-padding$|radius-|toolbar-shadow$|popup-shadow$|icon-size|content-width$|disabled-opacity$|speed|layer-)/;
 
@@ -246,6 +263,11 @@ const BOT_PAIRS = [
   // Header, floating button, start page; the share page's top bar, on the chat's own background
   ['div:has(> div > [data-sidebar="trigger"]): --bpGray-900', '.bpContainer: --bpGray-1'],
   ['div:has(> div > [data-sidebar="trigger"]) button:hover: --bpGray-900', 'div:has(> div > [data-sidebar="trigger"]) button:hover: --bpGray-100'],
+  // …and its sidebar, the list of conversations
+  ['[data-sidebar][data-sidebar="sidebar"]: fixed', '[data-sidebar][data-sidebar="sidebar"]: fixed'],
+  ['[data-sidebar][data-sidebar="group-label"]: fixed', '[data-sidebar][data-sidebar="sidebar"]: fixed'],
+  ['[data-sidebar][data-sidebar="menu-button"]:hover: fixed', '[data-sidebar][data-sidebar="menu-button"]:hover: fixed'],
+  ['[data-sidebar][data-sidebar="menu-button"][data-active="true"]: fixed', '[data-sidebar][data-sidebar="menu-button"][data-active="true"]: fixed'],
   ['.bpHeaderContentTitle: --header-title', '.bpHeaderContainer: --header-bg'],
   ['.bpHeaderContentTitle: --header-title', '.bpHeaderContainer:not([data-disabled]) .bpHeaderContentContainer:hover: --header-bg-hover'],
   ['.bpHeaderContentDescription: --header-description', '.bpHeaderContainer: --header-bg'],
@@ -360,12 +382,13 @@ const BOT_PLAIN = new Set(['font-family', 'font-weight', 'line-height', 'text-al
   'padding', 'padding-inline-start', 'border', 'border-bottom', 'border-radius', 'border-collapse', 'overflow-x']);
 const BOT_FIXED = { 'text-decoration': 'underline', opacity: '1', filter: 'none' };
 
-// What is wrong with a botpress.css: a pair too close, and anything the pairs can't judge. So the file is kept to
+// What is wrong with a botpress.css: a pair too close, in light or in dark, and anything the pairs can't judge. So the file is kept to
 // plain rules (nothing nested, no @ rule but its import): Botpress's variables, all in one block, and colours by
 // theme name, as color on a text of the pairs or background-color on a background of theirs.
 const BOT_BLOCK = [':root', '.bpContainer', '.bpReset'];
-function botLook(sheet) {
-  const light = themeBlocks(css).find(b => b.selector.startsWith(':root')).vars;
+function botLook(sheet, theme = css) {
+  const [light, dark] = [':root', '[data-theme="dark"]'].map(s => themeBlocks(theme).find(b => b.selector.startsWith(s)).vars);
+  const modes = { light, dark: { ...light, ...dark } };
   const plain = sheet.replace(/\/\*[\s\S]*?\*\//g, '').replace('@import url("theme.css");', '');
   const rules = {}, unjudged = [];
   const side = (i) => new Set(BOT_PAIRS.map(p => p[i].replace(/: (--[\w-]+|fixed)$/, '')).filter(s => !s.startsWith('(')));
@@ -383,19 +406,20 @@ function botLook(sheet) {
     return '';
   }).trim();
   if (rest) unjudged.push(`not a plain rule: ${rest}`);
-  const colour = (value) => {
-    const hex = light[/^var\((--i360-[\w-]+)\)( !important)?$/.exec(value)?.[1]];
-    assert.match(String(hex), /^#[0-9a-f]{6}$/i, `${value}: not a plain colour of the light theme`);
+  const colour = (mode, value) => {
+    const hex = modes[mode][/^var\((--i360-[\w-]+)\)( !important)?$/.exec(value)?.[1]];
+    assert.match(String(hex), /^#[0-9a-f]{6}$/i, `${value}: not a plain colour of the ${mode} theme`);
     return hex;
   };
-  const of = (place, property) => {
+  const of = (mode, place, property) => {
     const [, selector, variable] = /^(.*): (--[\w-]+|fixed)$/.exec(place);
     const value = rules[selector]?.[property] ?? rules[':root']?.[variable];
     assert.ok(value, `${place}: botpress.css sets no ${property} for it`);
-    return colour(value);
+    return colour(mode, value);
   };
-  const tooClose = BOT_PAIRS.map(([text, on]) => ({ text, on, ratio: contrast(of(text, 'color'), of(on, 'background-color')) }))
-    .filter(p => p.ratio < CONTRAST).map(p => `${p.text} on ${p.on}: ${p.ratio.toFixed(2)}`);
+  const tooClose = Object.keys(modes).flatMap(mode => BOT_PAIRS
+    .map(([text, on]) => ({ text, on, ratio: contrast(of(mode, text, 'color'), of(mode, on, 'background-color')) }))
+    .filter(p => p.ratio < CONTRAST).map(p => `${mode}: ${p.text} on ${p.on}: ${p.ratio.toFixed(2)}`));
   return { rules, tooClose, unjudged };
 }
 
@@ -424,12 +448,20 @@ test('botpress.css: its colours reach every part of the chat, over Botpress\'s o
 });
 
 test('botpress.css: the contrast guard sees text too close to its background', () => {
-  const planted = (from, to) => { assert.ok(botCss.includes(from), from); return botLook(botCss.replace(from, to)).tooClose.join('\n'); };
+  const planted = (from, to, theme) => { assert.ok(botCss.includes(from), from); return botLook(botCss.replace(from, to), theme).tooClose.join('\n'); };
   assert.match(planted('--message-text: var(--i360-text)', '--message-text: var(--i360-bg)'), /outgoing.*--message-text/);
-  assert.match(planted('.bpModalButtonConfirm,\n', ''), /\.bpModalButtonConfirm: --message-text .*1\.00/);
+  // The button's text falls back to the text colour: planted on an accent of that same colour
+  const [, text] = /--i360-text: ([^;]+);/.exec(css);
+  const accentAsText = css.replace(/--i360-accent: [^;]+;/, `--i360-accent: ${text};`);
+  assert.match(planted('.bpModalButtonConfirm,\n', '', accentAsText), /\.bpModalButtonConfirm: --message-text .*1\.00/);
   assert.match(planted('--bpGray-900: var(--i360-text)', '--bpGray-900: var(--i360-surface)'), /\.bpComposerInput: /);
-  assert.match(planted('--bpPrimary-400: var(--i360-rule)', '--bpPrimary-400: var(--i360-accent)'), /listening microphone.*1\.00/);
+  assert.match(planted('--bpPrimary-400: var(--i360-rule)', '--bpPrimary-400: var(--i360-text)'), /listening microphone.*1\.00/);
   assert.throws(() => planted('.bpDropzoneOverlay {', '.bpDropzone {'), /\.bpDropzoneOverlay: fixed: botpress\.css sets no color/);
+  // In dark alone: a theme whose dark muted text is as dark as what it stands on
+  const darkAt = css.indexOf('\n[data-theme="dark"] {');
+  const [, hover] = /--i360-hover: ([^;]+);/.exec(css.slice(darkAt));
+  const dimmed = botLook(botCss, css.slice(0, darkAt) + css.slice(darkAt).replace(/--i360-muted: [^;]+;/, `--i360-muted: ${hover};`)).tooClose;
+  assert.ok(dimmed.length > 0 && dimmed.every(l => l.startsWith('dark: ')), dimmed.join('\n'));
   assert.match(planted('--bpPrimary-950: var(--i360-text)', '--bpPrimary-950: var(--i360-hover)'), /a list's numbers/);
   const faults = (sheet) => { const { tooClose, unjudged } = botLook(sheet); return tooClose.length + unjudged.length; };
   const now = faults(botCss);
