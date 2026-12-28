@@ -150,6 +150,7 @@
 /* The share page's top bar (Botpress's page around the chat): title, icons and "Share" in the toolbar's
    colours and Amiri, with the toolbar's line under it. Found by the sidebar button it contains. */
 div:has(> div > [data-sidebar="trigger"]) {
+  background-color: var(--i360-toolbar);
   color: var(--i360-icon);
   font-family: var(--i360-font);
   border-bottom: var(--i360-line-width) solid var(--i360-border);

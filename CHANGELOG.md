@@ -22,6 +22,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Changed
 
+- the assistant follows the device's light or dark mode, in the app's own colours (2026-12-28)
 - a new logo, a rising bird under an eight-pointed star, in the app and on the web (2026-12-22)
 
 ### Fixed

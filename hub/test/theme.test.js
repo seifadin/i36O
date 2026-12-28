@@ -260,8 +260,8 @@ const BOT_PAIRS = [
   ['.bpComposerFileAttachement[data-status="error"] .bpComposerFileExtension: --bpError', '.bpComposerFileAttachement: --bpGray-1'],
   ['.bpComposerFileRemoveIcon: --bpGray-600', '.bpComposerFileRemoveIcon: --bpGray-100'],
   ['.bpComposerFileErrorIcon: --bpError', '.bpComposerFileErrorIcon: --bpGray-1'],
-  // Header, floating button, start page; the share page's top bar, on the chat's own background
-  ['div:has(> div > [data-sidebar="trigger"]): --bpGray-900', '.bpContainer: --bpGray-1'],
+  // Header, floating button, start page; the share page's top bar
+  ['div:has(> div > [data-sidebar="trigger"]): --bpGray-900', 'div:has(> div > [data-sidebar="trigger"]): --bpGray-1'],
   ['div:has(> div > [data-sidebar="trigger"]) button:hover: --bpGray-900', 'div:has(> div > [data-sidebar="trigger"]) button:hover: --bpGray-100'],
   // …and its sidebar, the list of conversations
   ['[data-sidebar][data-sidebar="sidebar"]: fixed', '[data-sidebar][data-sidebar="sidebar"]: fixed'],
