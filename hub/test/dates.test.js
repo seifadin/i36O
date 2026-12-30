@@ -1,7 +1,9 @@
 // dates.js: the one place pages write dates.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { numericDate, dayFirstToNumeric, timestamp, gregorianLong, gregorianMonthNames, hijriLong, weekdayName, listSep } from '../src/dates.js';
+import { execFileSync } from 'node:child_process';
+import { numericDate, dayFirstToNumeric, timestamp, gregorianLong, gregorianMonthNames, hijriLong, weekdayName, timeLeft, listSep } from '../src/dates.js';
+import { parseYMD, todayIn } from '../hijri/calc.js';
 
 const visible = (s) => s.replace(/[⁦⁩‎]/g, '');
 
@@ -50,4 +52,51 @@ test('hijriLong: day, month name, year; the weekday and the mark when asked', ()
   assert.equal(weekdayName(new Date(Date.UTC(2026, 10, 15)), 'en'), 'Sunday');
   assert.equal(listSep('ur'), '، ');
   assert.equal(listSep('tr'), ', ');
+});
+
+test('a calendar day reads the same in every time zone', () => {
+  const url = new URL('../src/dates.js', import.meta.url).href;
+  const code = `import { gregorianLong, weekdayName } from ${JSON.stringify(url)};
+    const d = new Date(Date.UTC(2026, 11, 31)); process.stdout.write(weekdayName(d, 'en') + ' | ' + gregorianLong(d, 'en', { weekday: false }));`;
+  for (const TZ of ['Africa/Cairo', 'America/New_York', 'Pacific/Auckland']) {
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, TZ }, encoding: 'utf8' });
+    assert.equal(out, 'Thursday | December 31, 2026', TZ);
+  }
+});
+
+test('today, just after midnight in Cairo, is written as Cairo\'s new day, not UTC\'s', () => {
+  const today = parseYMD(todayIn('Africa/Cairo', new Date('2026-12-30T22:30:00Z')));
+  assert.equal(`${weekdayName(today, 'en')} | ${gregorianLong(today, 'en', { weekday: false })}`, 'Thursday | December 31, 2026');
+});
+
+test('timeLeft: months and days in each language, with the right Arabic forms; the same day: nothing', () => {
+  const day = (s) => new Date(`${s}T00:00:00Z`), from = day('2026-12-30');
+  const ar = (to) => timeLeft(from, day(to), 'ar');
+  assert.equal(ar('2026-12-30'), '');
+  assert.equal(ar('2026-12-31'), 'يوم');
+  assert.equal(ar('2027-01-01'), 'يومان');
+  assert.equal(ar('2027-01-05'), '6 أيام');
+  assert.equal(ar('2027-01-22'), '23 يومًا');
+  assert.equal(ar('2027-01-30'), 'شهر');
+  assert.equal(ar('2027-03-05'), 'شهران و6 أيام');
+  assert.equal(ar('2027-04-08'), '3 أشهر و9 أيام');
+  assert.equal(timeLeft(from, day('2027-03-05'), 'en'), '2 months and 6 days');
+  assert.equal(timeLeft(from, day('2027-03-05'), 'tr'), '2 ay ve 6 gün');
+  assert.equal(timeLeft(from, day('2027-03-05'), 'id'), '2 bulan dan 6 hari');
+  assert.equal(timeLeft(from, day('2027-03-05'), 'ur'), '2 مہینے اور 6 دن');
+  assert.equal(timeLeft(day('2027-02-28'), day('2027-03-31'), 'en'), '1 month', 'a month without that day ends on its last');
+});
+
+test('timeLeft goes down every day, month ends and leap years included', () => {
+  const DAY = 864e5, size = (s) => { const n = (u) => Number((new RegExp(`(\\d+) ${u}`).exec(s) || [0, 0])[1]); return n('month') * 100 + n('day'); };
+  for (const to of ['2027-01-31', '2027-03-31', '2027-02-28', '2028-02-29', '2028-03-31', '2027-05-28']) {
+    const end = Date.parse(`${to}T00:00:00Z`);
+    let last = Infinity;
+    for (let k = 366; k >= 0; k--) {
+      const now = size(timeLeft(new Date(end - k * DAY), new Date(end), 'en'));
+      assert.ok(now < last, `${to}, ${k} days before`);
+      last = now;
+    }
+    assert.equal(last, 0);
+  }
 });

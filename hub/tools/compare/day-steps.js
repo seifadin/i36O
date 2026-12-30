@@ -19,12 +19,12 @@ const state = () => {
   const next = grid.querySelector('.next-prayer-highlight');
   return {
     lang: document.documentElement.lang, dir: document.documentElement.dir, theme: document.documentElement.dataset.theme,
-    title: document.querySelector('.tb-title').textContent.trim(), date: text('current-date'), hijri: text('hijri-date'), hijriSrc: text('hijri-source'),
+    title: document.querySelector('.tb-title').textContent.trim(), date: text('current-date'), weekday: text('weekday'), hijri: text('hijri-date'), hijriSrc: text('hijri-source'),
     verse: (text('quran-arabic') || '').slice(0, 20), tr: (text('quran-translation') || '').slice(0, 30), ref: text('quran-citation'),
     hadith: text('hadith-title'), grade: text('hadith-citation'),
     prayers: [...grid.children].map((b) => b.textContent.trim().replace(/\s+/g, ' ')), prayerRows: new Set([...grid.children].map((b) => b.offsetTop)).size,
     next: next ? next.textContent.trim().replace(/\s+/g, ' ') : null,
-    method: text('meta-method'), loc: text('meta-window.location'), tz: text('meta-timezone'),
+    method: text('meta-method'), loc: text('meta-location'), tz: text('meta-timezone'),
     events: ev.children.length, eventsScroll: ev.scrollHeight > ev.clientHeight + 1,
     firstEvents: [...ev.children].slice(0, 3).map((c) => c.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)),
     twoCols: document.body.classList.contains('two-cols'),

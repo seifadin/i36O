@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-VV7Y1LVk8U/G74W7lZSgmQPHcPm1Ui+S7XpNjZQS9xc='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-iInkYF8alDIkD5AXXXP5xl8fR2B5v6ILG83k+gv4l0s='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -268,7 +268,7 @@
 </script>
   <link rel="preconnect" href="https://theme.i36o.workers.dev" crossorigin>
   <style>
-body { font-family: var(--i360-font); background-color: var(--i360-frame); color: var(--i360-text); transition: all var(--i360-speed) ease; margin: 0; padding: 0; overflow-x: hidden; }
+body { font-family: var(--i360-font); background-color: var(--i360-frame); color: var(--i360-text); transition: all var(--i360-speed) ease; margin: 0; padding: 0; overflow-x: hidden; overflow-wrap: break-word; }
     .quran-verse { font-family: var(--i360-font-quran); }
     [dir="ltr"] .quran-verse { direction: rtl; }
     [dir="rtl"] .tracking-widest { letter-spacing: normal !important; }
@@ -700,6 +700,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .cards-wide { grid-column: 1 / -1; width: 100%; max-width: var(--col); justify-self: center; min-width: 0; box-sizing: border-box; }
     body.two-cols .cards-wide { max-width: calc(2 * var(--col) + var(--col-gap)); }
     .events-grid { display: grid; gap: var(--i360-space-md); grid-template-columns: var(--two-at-most); }
+    .prayer-settings { display: grid; align-items: center; gap: var(--i360-space-xs) var(--i360-space-md);
+         grid-template-columns: repeat(auto-fit, minmax(max(min(100%, calc(var(--col-min) / 2)), calc((100% - var(--i360-space-md)) / 2)), 1fr)); }
+    [data-target="meta-location"] { min-width: 0; }
     .qibla-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--i360-space-lg); }
     .qibla-dial { position: relative; flex: none; width: 12rem; aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-sizing: border-box; }
     .qibla-text { flex: 1 1 var(--col-min); min-width: 0; }
@@ -720,7 +723,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .conv-pick { position: relative; flex-shrink: 0; }
     .conv-error { color: var(--i360-danger); }
 </style>
-  <style id="tailwind">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-lg{margin-bottom:var(--i360-space-lg)}.mb-md{margin-bottom:var(--i360-space-md)}.me-xs{margin-inline-end:var(--i360-space-xs)}.ms-sm{margin-inline-start:var(--i360-space-sm)}.mt-lg{margin-top:var(--i360-space-lg)}.mt-md{margin-top:var(--i360-space-md)}.mt-sm{margin-top:var(--i360-space-sm)}.mt-xs{margin-top:var(--i360-space-xs)}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[var\(--col-min\)\]{max-width:var(--col-min)}.flex-1{flex:1 1 0%}.flex-auto{flex:1 1 auto}.flex-shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-md{gap:var(--i360-space-md)}.gap-sm{gap:var(--i360-space-sm)}.gap-xs{gap:var(--i360-space-xs)}.space-y-md>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-md)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-md)*var(--tw-space-y-reverse))}.space-y-sm>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-sm)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-sm)*var(--tw-space-y-reverse))}.space-y-xs>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-xs)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-xs)*var(--tw-space-y-reverse))}.whitespace-pre-line{white-space:pre-line}.rounded-full{border-radius:var(--i360-radius-full)}.rounded-lg{border-radius:var(--i360-radius-lg)}.border{border-width:var(--i360-line-width)}.border-2{border-width:var(--i360-line-width-strong)}.border-t{border-top-width:var(--i360-line-width)}.border-event{border-color:var(--i360-event)}.border-rule{border-color:var(--i360-rule)}.bg-converter-bg{background-color:var(--i360-converter-bg)}.bg-event{background-color:var(--i360-event)}.bg-event-bg{background-color:var(--i360-event-bg)}.bg-hadith-bg{background-color:var(--i360-hadith-bg)}.bg-prayer-bg{background-color:var(--i360-prayer-bg)}.bg-quran-bg{background-color:var(--i360-quran-bg)}.p-md{padding:var(--i360-space-md)}.p-sm{padding:var(--i360-space-sm)}.px-sm{padding-left:var(--i360-space-sm);padding-right:var(--i360-space-sm)}.pb-lg{padding-bottom:var(--i360-space-lg)}.pt-md{padding-top:var(--i360-space-md)}.text-center{text-align:center}.text-justify{text-align:justify}.text-end{text-align:end}.text-base{font-size:var(--i360-text-size)}.text-base,.text-lg{line-height:var(--i360-line-height-ui)}.text-lg{font-size:var(--i360-text-size-lg)}.text-sm{font-size:var(--i360-text-size-sm);line-height:var(--i360-line-height-ui)}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-reading{line-height:var(--i360-line-height)}.tracking-widest{letter-spacing:.1em}.text-accent{color:var(--i360-accent)}.text-converter{color:var(--i360-converter)}.text-event{color:var(--i360-event)}.text-hadith{color:var(--i360-hadith)}.text-muted{color:var(--i360-muted)}.text-page{color:var(--i360-bg)}.text-prayer{color:var(--i360-prayer)}.text-quran{color:var(--i360-quran)}.underline{text-decoration-line:underline}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.empty\:hidden:empty{display:none}.has-\[\>p\:empty\]\:hidden:has(>p:empty){display:none}</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
+  <style id="tailwind">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-lg{margin-bottom:var(--i360-space-lg)}.mb-md{margin-bottom:var(--i360-space-md)}.me-xs{margin-inline-end:var(--i360-space-xs)}.ms-sm{margin-inline-start:var(--i360-space-sm)}.mt-lg{margin-top:var(--i360-space-lg)}.mt-md{margin-top:var(--i360-space-md)}.mt-sm{margin-top:var(--i360-space-sm)}.mt-xs{margin-top:var(--i360-space-xs)}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[var\(--col-min\)\]{max-width:var(--col-min)}.flex-1{flex:1 1 0%}.flex-shrink,.shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-md{gap:var(--i360-space-md)}.gap-sm{gap:var(--i360-space-sm)}.gap-xs{gap:var(--i360-space-xs)}.gap-x-md{-moz-column-gap:var(--i360-space-md);column-gap:var(--i360-space-md)}.space-y-md>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-md)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-md)*var(--tw-space-y-reverse))}.space-y-sm>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-sm)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-sm)*var(--tw-space-y-reverse))}.space-y-xs>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-xs)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-xs)*var(--tw-space-y-reverse))}.whitespace-pre-line{white-space:pre-line}.rounded-full{border-radius:var(--i360-radius-full)}.rounded-lg{border-radius:var(--i360-radius-lg)}.border{border-width:var(--i360-line-width)}.border-2{border-width:var(--i360-line-width-strong)}.border-t{border-top-width:var(--i360-line-width)}.border-event{border-color:var(--i360-event)}.border-rule{border-color:var(--i360-rule)}.bg-converter-bg{background-color:var(--i360-converter-bg)}.bg-event{background-color:var(--i360-event)}.bg-event-bg{background-color:var(--i360-event-bg)}.bg-hadith-bg{background-color:var(--i360-hadith-bg)}.bg-prayer-bg{background-color:var(--i360-prayer-bg)}.bg-quran-bg{background-color:var(--i360-quran-bg)}.p-md{padding:var(--i360-space-md)}.p-sm{padding:var(--i360-space-sm)}.px-sm{padding-left:var(--i360-space-sm);padding-right:var(--i360-space-sm)}.pb-lg{padding-bottom:var(--i360-space-lg)}.pt-md{padding-top:var(--i360-space-md)}.text-center{text-align:center}.text-justify{text-align:justify}.text-end{text-align:end}.text-base{font-size:var(--i360-text-size)}.text-base,.text-lg{line-height:var(--i360-line-height-ui)}.text-lg{font-size:var(--i360-text-size-lg)}.text-sm{font-size:var(--i360-text-size-sm);line-height:var(--i360-line-height-ui)}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-reading{line-height:var(--i360-line-height)}.tracking-widest{letter-spacing:.1em}.text-accent{color:var(--i360-accent)}.text-converter{color:var(--i360-converter)}.text-event{color:var(--i360-event)}.text-hadith{color:var(--i360-hadith)}.text-muted{color:var(--i360-muted)}.text-page{color:var(--i360-bg)}.text-prayer{color:var(--i360-prayer)}.text-quran{color:var(--i360-quran)}.underline{text-decoration-line:underline}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.empty\:hidden:empty{display:none}.has-\[\>p\:empty\]\:hidden:has(>p:empty){display:none}</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
 </head>
 <body class="i360-page min-h-screen flex flex-col items-center">
   <header class="toolbar toolbar-sticky">
@@ -746,8 +749,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
 
   <div class="page safe-area safe-area-top-bar">
   <div class="layout-stable flex flex-col gap-xs mb-lg text-center">
-    <p class="text-muted text-base font-bold" data-target="current-date"></p>
-    <p class="text-accent text-sm font-bold" data-target="hijri-date"></p>
+    <!-- Today: Hijri · weekday · Gregorian on one line; where they don't fit, the weekday goes down with the Gregorian date. -->
+    <p class="flex flex-wrap justify-center gap-x-md text-base font-bold text-muted">
+      <span data-target="hijri-date"></span>
+      <span class="flex flex-wrap justify-center gap-x-md"><span class="text-accent" data-target="weekday"></span> <span data-target="current-date"></span></span>
+    </p>
     <p class="text-muted text-sm" data-target="hijri-source"></p>
   </div>
 
@@ -815,17 +821,15 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     <section class="i360-card day-card" id="prayer-card" data-reveal="slow">
       <div class="flex items-center gap-sm mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="prayerTimes" data-lucide="clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span><h2 data-i18n="prayerLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Prayer Times</h2></div>
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
-      <div class="i360-inset flex flex-wrap gap-md">
-        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
+      <div class="i360-inset">
+        <div class="prayer-settings text-sm text-muted">
+          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
+            <button class="i360-btn i360-btn-sm" type="button" id="city-change" aria-controls="city-picker" aria-expanded="false" data-i18n="cityChange"></button></p>
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
+          <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
           <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
             <span class="i360-switch" id="school" role="radiogroup" aria-labelledby="madhab-label" data-states="2" data-position="0"><button class="i360-switch-side" type="button" role="radio" aria-checked="true" tabindex="0" data-side="0" data-i18n="schoolStd">Standard</button><button class="i360-switch-track" type="button" tabindex="-1" aria-hidden="true"><span class="i360-switch-knob"></span></button><button class="i360-switch-side" type="button" role="radio" aria-checked="false" tabindex="-1" data-side="1" data-i18n="schoolHanafi">Hanafi</button></span>
           </p>
-        </div>
-        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
-            <button class="i360-btn i360-btn-sm" type="button" id="city-change" aria-controls="city-picker" aria-expanded="false" data-i18n="cityChange"></button></p>
-          <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
         </div>
       </div>
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->
@@ -2715,8 +2719,8 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   function numericDate(y, m, d) {
     return `${LRI}${String(y).padStart(4, "0")}${LRM}-${LRM}${pad2(m)}${LRM}-${LRM}${pad2(d)}${PDI}`;
   }
-  function weekdayName(dt, lang, timeZone = "UTC") {
-    return new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { weekday: "long", timeZone }).format(dt);
+  function weekdayName(dt, lang) {
+    return new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { weekday: "long", timeZone: "UTC" }).format(dt);
   }
   function gregorianMonthNames(lang, second = null) {
     const name = (loc) => new Intl.DateTimeFormat(`${loc}-u-ca-gregory-nu-latn`, { month: "long", timeZone: "UTC" });
@@ -2727,16 +2731,27 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       return extra ? `${main.format(at)} (${extra.format(at)})` : main.format(at);
     });
   }
-  function gregorianLong(dt, lang, { weekday = true, timeZone = "UTC", second = null, mark = "" } = {}) {
-    const opts = { day: "numeric", month: "long", year: "numeric", timeZone };
+  function gregorianLong(dt, lang, { weekday = true, second = null, mark = "" } = {}) {
+    const opts = { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
     if (weekday) opts.weekday = "long";
-    const extra = second ? new Intl.DateTimeFormat(`${second}-u-ca-gregory-nu-latn`, { month: "long", timeZone }).format(dt) : null;
+    const extra = second ? new Intl.DateTimeFormat(`${second}-u-ca-gregory-nu-latn`, { month: "long", timeZone: "UTC" }).format(dt) : null;
     const text = new Intl.DateTimeFormat(`${lang}-u-ca-gregory-nu-latn`, opts).formatToParts(dt).map((p) => p.type === "month" && extra ? `${p.value} (${extra})` : p.value).join("");
     return mark ? `${text} ${mark}` : text;
   }
   function hijriLong(h, months, { weekday = null, lang = "ar", mark = "" } = {}) {
     const text = `${h.d} ${months[h.m - 1]} ${h.y}${mark ? ` ${mark}` : ""}`;
     return weekday ? `${weekdayName(weekday, lang)}${listSep(lang)}${text}` : text;
+  }
+  function timeLeft(from, to, lang) {
+    const back = (n) => {
+      const y = to.getUTCFullYear(), m = to.getUTCMonth() - n;
+      return Date.UTC(y, m, Math.min(to.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()));
+    };
+    let months = 0;
+    while (back(months + 1) >= from.getTime()) months++;
+    const days = Math.round((back(months) - from.getTime()) / 864e5);
+    const part = (n, unit) => new Intl.NumberFormat(`${lang}-u-nu-latn`, { style: "unit", unit, unitDisplay: "long" }).format(n);
+    return new Intl.ListFormat(lang, { type: "conjunction" }).format([months && part(months, "month"), days && part(days, "day")].filter(Boolean));
   }
 
   // src/locales.js
@@ -2755,6 +2770,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       expected: "متوقع",
       next: "القادم",
       todayLabel: "اليوم",
+      timeLeft: "بقي {time}",
       months: ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"],
       events: {
         h_new: "1 محرم: أحد الأشهر الحُرم · رأس السنة الهجرية",
@@ -2859,6 +2875,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       expected: "Expected",
       next: "NEXT",
       todayLabel: "TODAY",
+      timeLeft: "{time} left",
       months: ["Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani", "Jumada al-Ula", "Jumada al-Akhira", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"],
       events: {
         h_new: "1 Muharram: Sacred Month · Hijri New Year",
@@ -2963,6 +2980,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       expected: "Beklenen",
       next: "SONRAKİ",
       todayLabel: "BUGÜN",
+      timeLeft: "{time} kaldı",
       months: ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir", "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"],
       events: {
         h_new: "1 Muharrem: Haram Ay · Hicri Yılbaşı",
@@ -3067,6 +3085,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       expected: "Perkiraan",
       next: "LANJUT",
       todayLabel: "HARI INI",
+      timeLeft: "{time} lagi",
       months: ["Muharram", "Safar", "Rabi'ul Awwal", "Rabi'ul Akhir", "Jumadil Ula", "Jumadil Akhira", "Rajab", "Sya'ban", "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah"],
       events: {
         h_new: "1 Muharram: Bulan Haram · Tahun Baru Hijriah",
@@ -3171,6 +3190,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       expected: "متوقع",
       next: "اگلی",
       todayLabel: "آج",
+      timeLeft: "{time} باقی",
       months: ["محرم", "صفر", "ربیع الاول", "ربیع الثانی", "جمادی الاول", "جمادی الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعدہ", "ذوالحجہ"],
       events: {
         h_new: "1 محرم: حرمت والا مہینہ · اسلامی نیا سال",
@@ -3680,11 +3700,14 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     load() {
       this.day = ymdKey(localYMD());
       this.state.hijri = Hijri.sync();
+      Conv.follow();
       UI.render();
       Hijri.resolve().then((h) => {
+        if (h.date !== Hijri.today()) return;
         this.state.hijri = h;
         UI.renderHijri();
         UI.renderEvents();
+        Conv.follow();
         Conv.render();
       }).catch((e) => console.error("[hijri]", e));
       ["quran", "hadith", "prayer"].forEach((n) => this.run(n));
@@ -3840,21 +3863,25 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     d: 0,
     m: 0,
     y: "",
+    own: false,
+    // the date was changed by hand: from then on it stays
     init() {
       this.el = { d: $("conv-d"), m: $("conv-m"), y: $("conv-y"), pick: $("conv-pick"), pickBtn: $("conv-pick-btn"), native: $("conv-native") };
-      const t = localYMD();
-      Object.assign(this, { d: t.d, m: t.m, y: String(t.y) });
+      this.today();
       this.canPick = typeof this.el.native.showPicker === "function";
       this.el.d.addEventListener("change", () => {
+        this.own = true;
         this.d = +this.el.d.value;
         this.render();
       });
       this.el.m.addEventListener("change", () => {
+        this.own = true;
         this.m = +this.el.m.value;
         this.d = Math.min(this.d, this.days());
         this.render();
       });
       this.el.y.addEventListener("input", () => {
+        this.own = true;
         this.y = this.el.y.value;
         if (this.d) this.d = Math.min(this.d, this.days());
         this.render(false);
@@ -3870,7 +3897,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       this.el.native.addEventListener("change", () => {
         const dt = parseYMD(this.el.native.value);
         if (!dt) return;
-        Object.assign(this, { d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: String(dt.getUTCFullYear()) });
+        Object.assign(this, { own: true, d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: String(dt.getUTCFullYear()) });
         this.render();
       });
       $("conv-swap").addEventListener("click", () => this.swap());
@@ -3927,10 +3954,18 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       this.dir = this.g ? "h2g" : "g2h";
       if (r && r.carry) Object.assign(this, { d: r.carry.d, m: r.carry.m, y: String(r.carry.y) });
       else {
-        const t = localYMD(), h = this.g ? null : fromCivil(ymdKey(t), this.k);
-        Object.assign(this, this.g ? { d: t.d, m: t.m, y: String(t.y) } : { d: h.d, m: h.m, y: String(h.y) });
+        this.own = false;
+        this.today();
       }
       this.render();
+    },
+    today() {
+      const t = localYMD(), h = this.g ? null : fromCivil(ymdKey(t), this.k);
+      Object.assign(this, this.g ? { d: t.d, m: t.m, y: String(t.y) } : { d: h.d, m: h.m, y: String(h.y) });
+    },
+    // The page's day or its Hijri date changed: today again, unless the date was changed by hand.
+    follow() {
+      if (!this.own) this.today();
     },
     // fields = false while typing in the year box: its text is left as typed.
     render(fields = true) {
@@ -4077,8 +4112,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     renderHijri() {
       const L = this.L, h = App.state.hijri;
       if (!h) return;
-      this.set("current-date", gregorianLong(/* @__PURE__ */ new Date(), App.lang, { timeZone: void 0 }));
-      this.set("hijri-date", hijriLong(h.today, L.months));
+      const today = parseYMD(h.date);
+      this.set("hijri-date", hijriLong(h.today, L.months, { mark: L.markH }));
+      this.set("weekday", weekdayName(today, App.lang));
+      this.set("current-date", gregorianLong(today, App.lang, { weekday: false, mark: L.markG }));
       const src = this.targets["hijri-source"];
       if (src) {
         const icon = h.provisional ? [svgIcon(icon_provisional, "icon-inline me-xs")] : [];
@@ -4218,7 +4255,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         a.rel = "noopener noreferrer";
         note.replaceChildren(`${L.eventsNote} (`, a, ")");
       }
-      const city = City.get(), hm = new Intl.DateTimeFormat("en-GB", { timeZone: city.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+      const today = parseYMD(h.date), city = City.get(), hm = new Intl.DateTimeFormat("en-GB", { timeZone: city.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
       const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
       list.replaceChildren(...all.map((e) => {
         const row = e.isT ? el("div", "flex justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg") : fromMarkup(box("inset", { class: "flex justify-between items-center gap-md" }));
@@ -4233,6 +4270,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
           // the sun's time to the nearest minute
           el("span", "text-sm font-bold text-muted", gregorianLong(e.date, lang))
         );
+        if (!e.isT) right.append(el("span", "text-sm text-muted block", fill(L.timeLeft, { time: timeLeft(today, e.date, lang) })));
         row.append(left, right);
         return row;
       }));

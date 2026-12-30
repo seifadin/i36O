@@ -16,7 +16,7 @@
        the theme is <html data-theme="…">. Behind the cards: --i360-frame (as behind the Reader's
        pages); the cards: --i360-bg. */
     /* Fonts from the shared theme: Amiri for every language, Amiri Quran for the verse. */
-    body { font-family: var(--i360-font); background-color: var(--i360-frame); color: var(--i360-text); transition: all var(--i360-speed) ease; margin: 0; padding: 0; overflow-x: hidden; }
+    body { font-family: var(--i360-font); background-color: var(--i360-frame); color: var(--i360-text); transition: all var(--i360-speed) ease; margin: 0; padding: 0; overflow-x: hidden; overflow-wrap: break-word; }
     /* The verse: Amiri Quran, right to left in every language (its text is always Arabic). */
     .quran-verse { font-family: var(--i360-font-quran); }
     [dir="ltr"] .quran-verse { direction: rtl; }
@@ -63,6 +63,12 @@
     .cards-wide { grid-column: 1 / -1; width: 100%; max-width: var(--col); justify-self: center; min-width: 0; box-sizing: border-box; }
     body.two-cols .cards-wide { max-width: calc(2 * var(--col) + var(--col-gap)); }
     .events-grid { display: grid; gap: var(--i360-space-md); grid-template-columns: var(--two-at-most); }
+    /* The prayer card's settings, in rows: location beside method, time zone beside madhab, where two
+       columns of at least half --col-min fit; else one under the other. Never more than two. */
+    .prayer-settings { display: grid; align-items: center; gap: var(--i360-space-xs) var(--i360-space-md);
+         grid-template-columns: repeat(auto-fit, minmax(max(min(100%, calc(var(--col-min) / 2)), calc((100% - var(--i360-space-md)) / 2)), 1fr)); }
+    /* A city's name may be one very long word: it may shrink to its row, so it breaks (body, above) rather than widen the page. */
+    [data-target="meta-location"] { min-width: 0; }
     /* The qibla card: the dial (a map seen from above, north up; never mirrored) and its words. Each
        arm is the dial's full square turned to a direction (--a); what it holds sits at its top. */
     .qibla-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--i360-space-lg); }
@@ -117,8 +123,11 @@
 
   <div class="page safe-area safe-area-top-bar">
   <div class="layout-stable flex flex-col gap-xs mb-lg text-center">
-    <p class="text-muted text-base font-bold" data-target="current-date"></p>
-    <p class="text-accent text-sm font-bold" data-target="hijri-date"></p>
+    <!-- Today: Hijri · weekday · Gregorian on one line; where they don't fit, the weekday goes down with the Gregorian date. -->
+    <p class="flex flex-wrap justify-center gap-x-md text-base font-bold text-muted">
+      <span data-target="hijri-date"></span>
+      <span class="flex flex-wrap justify-center gap-x-md"><span class="text-accent" data-target="weekday"></span> <span data-target="current-date"></span></span>
+    </p>
     <p class="text-muted text-sm" data-target="hijri-source"></p>
   </div>
 
@@ -186,17 +195,15 @@
     <!--@@CARD id="prayer-card" class="day-card" data-reveal="slow"@@-->
       <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="mb-md"@@-->
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
-      <!--@@INSET class="flex flex-wrap gap-md"@@-->
-        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
+      <!--@@INSET@@-->
+        <div class="prayer-settings text-sm text-muted">
+          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
+            <!--@@BUTTON id="city-change" small data-i18n="cityChange" aria-controls="city-picker" aria-expanded="false"@@--></p>
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
+          <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
           <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
             <!--@@TOGGLE_SWITCH id="school" states="2" labelledby="madhab-label" side0="Standard" side0-i18n="schoolStd" side1="Hanafi" side1-i18n="schoolHanafi"@@-->
           </p>
-        </div>
-        <div class="flex flex-col gap-xs flex-auto text-sm text-muted">
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" data-i18n="locLabel">Location:</span> <span data-target="meta-location">…</span>
-            <!--@@BUTTON id="city-change" small data-i18n="cityChange" aria-controls="city-picker" aria-expanded="false"@@--></p>
-          <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
         </div>
       <!--@@/INSET@@-->
       <!-- The city picker: Open-Meteo's place search (GeoNames data), asked only from here. -->

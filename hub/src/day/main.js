@@ -14,7 +14,7 @@ import { oncePerFrame } from '../frame.js';
 import { createStore } from '../storage.js';
 import * as Sky from '../sky.js';
 import { fetchJson } from '../net.js';
-import { gregorianLong, gregorianMonthNames, hijriLong, listSep, numericDate } from '../dates.js';
+import { gregorianLong, gregorianMonthNames, hijriLong, listSep, numericDate, timeLeft, weekdayName } from '../dates.js';
 import { DAY as LOCALES } from '../locales.js';
 import * as ICON from 'i360:icons';
 
@@ -350,8 +350,12 @@ const App = {
   load() {
     this.day = ymdKey(localYMD());
     this.state.hijri = Hijri.sync();                       // instant offline answer...
+    Conv.follow();
     UI.render();
-    Hijri.resolve().then(h => { this.state.hijri = h; UI.renderHijri(); UI.renderEvents(); Conv.render(); }).catch(e => console.error('[hijri]', e));   // ...upgraded to Dar al-Ifta when it answers
+    Hijri.resolve().then(h => {                            // ...upgraded to Dar al-Ifta when it answers
+      if (h.date !== Hijri.today()) return;                // asked before midnight, answered after it: the new day has its own request
+      this.state.hijri = h; UI.renderHijri(); UI.renderEvents(); Conv.follow(); Conv.render();
+    }).catch(e => console.error('[hijri]', e));
     ['quran', 'hadith', 'prayer'].forEach(n => this.run(n));
   },
   retry(name) { this.run(name); },
@@ -479,22 +483,22 @@ const Cols = {
    off. Arabic Gregorian months carry the Levantine name too (CONFIG.CONV_SECOND_MONTHS). */
 const Conv = {
   dir: 'g2h', d: 0, m: 0, y: '',
+  own: false,   // the date was changed by hand: from then on it stays
   init() {
     this.el = { d: $('conv-d'), m: $('conv-m'), y: $('conv-y'), pick: $('conv-pick'), pickBtn: $('conv-pick-btn'), native: $('conv-native') };
-    const t = localYMD();
-    Object.assign(this, { d: t.d, m: t.m, y: String(t.y) });
+    this.today();
     // The browser's date picker can be opened from a button only where it has showPicker (Safari 16+).
     this.canPick = typeof this.el.native.showPicker === 'function';
-    this.el.d.addEventListener('change', () => { this.d = +this.el.d.value; this.render(); });
-    this.el.m.addEventListener('change', () => { this.m = +this.el.m.value; this.d = Math.min(this.d, this.days()); this.render(); });
-    this.el.y.addEventListener('input', () => { this.y = this.el.y.value; if (this.d) this.d = Math.min(this.d, this.days()); this.render(false); });
+    this.el.d.addEventListener('change', () => { this.own = true; this.d = +this.el.d.value; this.render(); });
+    this.el.m.addEventListener('change', () => { this.own = true; this.m = +this.el.m.value; this.d = Math.min(this.d, this.days()); this.render(); });
+    this.el.y.addEventListener('input', () => { this.own = true; this.y = this.el.y.value; if (this.d) this.d = Math.min(this.d, this.days()); this.render(false); });
     this.el.y.addEventListener('change', () => this.render());
     this.el.pickBtn.addEventListener('click', () => {
       try { this.el.native.showPicker(); } catch (e) { console.warn('[converter] date picker:', e); }
     });
     this.el.native.addEventListener('change', () => {
       const dt = HijriCalc.parseYMD(this.el.native.value); if (!dt) return;
-      Object.assign(this, { d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: String(dt.getUTCFullYear()) });
+      Object.assign(this, { own: true, d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: String(dt.getUTCFullYear()) });
       this.render();
     });
     $('conv-swap').addEventListener('click', () => this.swap());
@@ -538,12 +542,15 @@ const Conv = {
     const r = this.result(App.lang);
     this.dir = this.g ? 'h2g' : 'g2h';
     if (r && r.carry) Object.assign(this, { d: r.carry.d, m: r.carry.m, y: String(r.carry.y) });
-    else {   // nothing to carry over: today, in the new calendar
-      const t = localYMD(), h = this.g ? null : HijriCalc.fromCivil(ymdKey(t), this.k);
-      Object.assign(this, this.g ? { d: t.d, m: t.m, y: String(t.y) } : { d: h.d, m: h.m, y: String(h.y) });
-    }
+    else { this.own = false; this.today(); }   // nothing to carry over: today, as if never changed
     this.render();
   },
+  today() {   // in the calendar converted from
+    const t = localYMD(), h = this.g ? null : HijriCalc.fromCivil(ymdKey(t), this.k);
+    Object.assign(this, this.g ? { d: t.d, m: t.m, y: String(t.y) } : { d: h.d, m: h.m, y: String(h.y) });
+  },
+  // The page's day or its Hijri date changed: today again, unless the date was changed by hand.
+  follow() { if (!this.own) this.today(); },
   // fields = false while typing in the year box: its text is left as typed.
   render(fields = true) {
     if (!this.el) return;
@@ -644,8 +651,10 @@ const UI = {
   },
   renderHijri() {
     const L = this.L, h = App.state.hijri; if (!h) return;
-    this.set('current-date', gregorianLong(new Date(), App.lang, { timeZone: undefined }));   // today on this device
-    this.set('hijri-date', hijriLong(h.today, L.months));
+    const today = HijriCalc.parseYMD(h.date);   // today on this device, the same day for both dates
+    this.set('hijri-date', hijriLong(h.today, L.months, { mark: L.markH }));
+    this.set('weekday', weekdayName(today, App.lang));
+    this.set('current-date', gregorianLong(today, App.lang, { weekday: false, mark: L.markG }));
     const src = this.targets['hijri-source'];
     if (src) {
       const icon = h.provisional ? [svgIcon(ICON.provisional, 'icon-inline me-xs')] : [];
@@ -762,7 +771,7 @@ const UI = {
       a.href = CONFIG.DAY_NOTE_SOURCE; a.target = '_blank'; a.rel = 'noopener noreferrer';
       note.replaceChildren(`${L.eventsNote} (`, a, ')');
     }
-    const city = City.get(), hm = new Intl.DateTimeFormat('en-GB', { timeZone: city.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const today = HijriCalc.parseYMD(h.date), city = City.get(), hm = new Intl.DateTimeFormat('en-GB', { timeZone: city.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
     list.replaceChildren(...all.map(e => {
       const row = e.isT ? el('div', 'flex justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg')
@@ -775,6 +784,7 @@ const UI = {
       right.append(   // a Hijri event's day is expected; the sun's moment is calculated, in the city's time
         el('span', 'text-sm uppercase font-bold text-event block', e.kaaba ? hm.format(new Date(e.at.getTime() + 30000)) : L.expected),   // the sun's time to the nearest minute
         el('span', 'text-sm font-bold text-muted', gregorianLong(e.date, lang)));
+      if (!e.isT) right.append(el('span', 'text-sm text-muted block', fill(L.timeLeft, { time: timeLeft(today, e.date, lang) })));
       row.append(left, right);
       return row;
     }));

@@ -34,9 +34,12 @@ export function dayFirstToNumeric(text) {
 // travel along unseen in a copy), already year first and left to right.
 export const timestamp = (dt = new Date()) => dt.toISOString();
 
+// Every Date below is a calendar day kept as UTC midnight (hijri/calc.js's parseYMD), so it reads the
+// same in any time zone; "today" is the page's own day (todayIn), never `new Date()`.
+
 // A Date's weekday in a language.
-export function weekdayName(dt, lang, timeZone = 'UTC') {
-  return new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { weekday: 'long', timeZone }).format(dt);
+export function weekdayName(dt, lang) {
+  return new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { weekday: 'long', timeZone: 'UTC' }).format(dt);
 }
 
 // The month names of the Gregorian calendar in a language, from the browser; with `second` (a
@@ -52,14 +55,12 @@ export function gregorianMonthNames(lang, second = null) {
 
 // A Gregorian date written out by the browser in a language: «الأحد، 15 نوفمبر 2026».
 //   weekday   with the weekday (default)
-//   timeZone  the zone the Date is read in (default UTC — for dates kept as UTC midnight);
-//             undefined = the device's own
 //   second    a locale whose month name follows in brackets (the converter's Arabic: 'ar-SY')
 //   mark      the calendar's mark at the end, after a space (the converter: «م», "CE")
-export function gregorianLong(dt, lang, { weekday = true, timeZone = 'UTC', second = null, mark = '' } = {}) {
-  const opts = { day: 'numeric', month: 'long', year: 'numeric', timeZone };
+export function gregorianLong(dt, lang, { weekday = true, second = null, mark = '' } = {}) {
+  const opts = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
   if (weekday) opts.weekday = 'long';
-  const extra = second ? new Intl.DateTimeFormat(`${second}-u-ca-gregory-nu-latn`, { month: 'long', timeZone }).format(dt) : null;
+  const extra = second ? new Intl.DateTimeFormat(`${second}-u-ca-gregory-nu-latn`, { month: 'long', timeZone: 'UTC' }).format(dt) : null;
   const text = new Intl.DateTimeFormat(`${lang}-u-ca-gregory-nu-latn`, opts).formatToParts(dt)
     .map((p) => (p.type === 'month' && extra ? `${p.value} (${extra})` : p.value)).join('');
   return mark ? `${text} ${mark}` : text;
@@ -72,4 +73,20 @@ export function gregorianLong(dt, lang, { weekday = true, timeZone = 'UTC', seco
 export function hijriLong(h, months, { weekday = null, lang = 'ar', mark = '' } = {}) {
   const text = `${h.d} ${months[h.m - 1]} ${h.y}${mark ? ` ${mark}` : ''}`;
   return weekday ? `${weekdayName(weekday, lang)}${listSep(lang)}${text}` : text;
+}
+
+// The time from one day to a later one in a language, in Gregorian months and days: «شهران و6 أيام»,
+// "2 months and 6 days"; the same day: ''. Whole months are counted back from the later day (a month
+// without that day ends on its last), then the days left over, so it goes down every day.
+export function timeLeft(from, to, lang) {
+  const back = (n) => {
+    const y = to.getUTCFullYear(), m = to.getUTCMonth() - n;
+    return Date.UTC(y, m, Math.min(to.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate()));
+  };
+  let months = 0;
+  while (back(months + 1) >= from.getTime()) months++;
+  const days = Math.round((back(months) - from.getTime()) / 864e5);
+  const part = (n, unit) => new Intl.NumberFormat(`${lang}-u-nu-latn`, { style: 'unit', unit, unitDisplay: 'long' }).format(n);
+  return new Intl.ListFormat(lang, { type: 'conjunction' })
+    .format([months && part(months, 'month'), days && part(days, 'day')].filter(Boolean));
 }
