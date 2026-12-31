@@ -8,7 +8,7 @@ import { wireMenu } from '../src/menu.js';
 function element(name, children = []) {
   const listeners = {};
   const el = {
-    name, children, hidden: false, attrs: {}, offsetParent: {}, focused: false,
+    name, children, hidden: false, style: {}, box: { left: 10, right: 110 }, getBoundingClientRect: () => el.box, attrs: {}, offsetParent: {}, focused: false,
     addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
     removeEventListener: (type, fn) => { listeners[type] = (listeners[type] || []).filter((f) => f !== fn); },
     dispatch: (type, e = {}) => (listeners[type] || []).forEach((fn) => fn({ target: el, stopPropagation() { e.stopped = true; }, ...e })),
@@ -21,11 +21,13 @@ function element(name, children = []) {
 }
 let focusedNow = null;
 function page() {
-  const docListeners = { click: [], keydown: [] };
+  const docListeners = { click: [], keydown: [], focusin: [] };
   globalThis.document = {
+    documentElement: { clientWidth: 320 },
     addEventListener: (type, fn) => docListeners[type].push(fn),
     removeEventListener: (type, fn) => { docListeners[type] = docListeners[type].filter((f) => f !== fn); },
     click: (target) => docListeners.click.forEach((fn) => fn({ target })),
+    focusOn: (target) => docListeners.focusin.forEach((fn) => fn({ target })),
     key: (key) => { const e = { key, stopped: false, stopPropagation() { e.stopped = true; } }; docListeners.keydown.forEach((fn) => fn(e)); return e; },
     listeners: docListeners
   };
@@ -91,7 +93,36 @@ test('menu: focus() chooses where focus goes; close() closes it; dispose() takes
   m.close();
   assert.equal(menu.hidden, true);
   m.dispose();
-  assert.deepEqual([doc.listeners.click.length, doc.listeners.keydown.length], [0, 0]);
+  assert.deepEqual([doc.listeners.click.length, doc.listeners.keydown.length, doc.listeners.focusin.length], [0, 0, 0]);
   button.dispatch('click');
   assert.equal(menu.hidden, true, 'the button no longer opens it');
+});
+
+test('menu: focus that moves on past it (Tab) closes it and stays where it went, also by way of the browser\'s own bar; within it, it stays open', () => {
+  const { button, menu, item, doc } = page();
+  wireMenu(button, menu);
+  button.dispatch('click');
+  focusedNow = null;
+  doc.focusOn(item);
+  doc.focusOn(button);
+  menu.dispatch('focusout', { relatedTarget: null });   // to the browser's bar, or another window
+  assert.equal(menu.hidden, false);
+  doc.focusOn(element('after'));
+  assert.equal(menu.hidden, true);
+  assert.equal(button.attrs['aria-expanded'], 'false');
+  assert.equal(focusedNow, null, 'focus is not pulled back');
+  button.dispatch('click');
+  doc.focusOn(element('before'));
+  assert.equal(menu.hidden, true, 'backwards too');
+});
+
+test('menu: one that would pass the screen\'s side is moved in, measured at each opening', () => {
+  const { button, menu } = page();
+  wireMenu(button, menu);
+  for (const [box, moved] of [[{ left: -227, right: 61 }, 'calc(227px + var(--i360-space-sm))'], [{ left: 100, right: 400 }, 'calc(-80px - var(--i360-space-sm))'], [{ left: 0, right: 320 }, '']]) {
+    menu.box = box;
+    button.dispatch('click');
+    assert.equal(menu.style.translate, moved);
+    button.dispatch('click');
+  }
 });

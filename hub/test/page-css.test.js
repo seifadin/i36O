@@ -6,13 +6,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import * as espree from 'espree';
+import { selectAll } from 'css-select';
+import { parseDocument } from 'htmlparser2';
 import * as C from '../src/components.js';
 import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, pruneUnused, stripComments } from '../scripts/css.js';
 import { placeholdersIn } from '../scripts/placeholders.js';
-import { stringsOf, exceptions, planted } from './helpers.js';
+import { BUILT, stringsOf, exceptions, planted } from './helpers.js';
 
 const HUB = path.join(import.meta.dirname, '..');
-const BUILT = { reader: '../public/md/index.html', cse: '../public/cse/index.html', day: '../public/day/index.html', quran: 'quran/site/i360/index.html' };
 const read = (rel) => fs.readFileSync(path.join(HUB, rel), 'utf8');
 const stylesOf = (html) => [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
 
@@ -141,19 +142,61 @@ function classOptions(code) {
   }
   return out;
 }
-const ownLook = (page) => looksOn(stylesOf(read(`src/${page}.src.html`)), onComponents(page));
-// { selector: 'prop prop' } for each rule of `css` whose subject names one of `targets` and sets more than placement.
-function looksOn(css, targets) {
+const ownLook = (page) => looksOn(stylesOf(read(`src/${page}.src.html`)), onComponents(page), read(BUILT[page]));
+// Whether a rule reaches an element: its subject names one of `targets` (a class or an #id, also of what the
+// scripts draw later), or the whole selector, as a browser matches it, takes an element of the built page that
+// `is` accepts: by its tag, an attribute, its place among others. What the built page isn't in at rest is left
+// out of the selector: states (:hover…) and parts (::before), what a script opens, shows or sets on the page
+// ([hidden], [aria-…], the root's language, direction and theme), and a class the page doesn't hold beside
+// something it does (.menu.later). A selector that can't be read fails the guard.
+const STATES = /::[\w-]+(\([^)]*\))?|:(hover|focus-visible|focus-within|focus|active|disabled|enabled|checked|indeterminate|target|open|placeholder-shown|modal|popover-open)(?![\w-])/g;
+const SET_LATER = /\[(hidden|open|aria-[\w-]+|data-shown|data-reveal|dir|lang|data-theme)([~|^$*]?=\s*("[^"]*"|'[^']*'|[^\]]*))?\]/g;
+const atRest = (sel, holds) => {
+  let s = sel.replace(STATES, '').replace(SET_LATER, '')
+    .replace(/(?<=[\w\])-])\.([\w-]+)/g, (c, name) => (holds(name) ? c : ''));
+  for (let was = ''; was !== s;) {                                       // lists and brackets left empty
+    was = s;
+    s = s.replace(/([(,])\s*,/g, '$1').replace(/,\s*\)/g, ')').replace(/:(not|is|where|has)\(\s*\)/g, '');
+  }
+  return s.trim().replace(/\s*([>+~])\s*/g, '$1').replace(/(^|[\s>+~])(?=$|[>+~])/g, '$1*');
+};
+const reaches = (targets, html, is) => {
+  const dom = html ? parseDocument(html) : null;
+  const held = new Set([...(html || '').matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  return (sel) => {
+    const subject = sel.split(/\s*[\s>+~]\s*(?![^(]*\))/).pop();
+    if ([...subject.matchAll(/([.#])([\w-]+)/g)].some((c) => targets.has(c[1] === '#' ? `#${c[2]}` : c[2]))) return true;
+    if (!dom || /::highlight\(/.test(sel)) return false;                 // the words a search found: the page's own content
+    try { return selectAll(atRest(sel, (c) => held.has(c)), dom).some(is); }
+    catch (e) { throw new Error(`${sel}: can't be read (${e.message})`, { cause: e }); }
+  };
+};
+const classesOf = (el) => (el.attribs?.class || '').split(/\s+/).filter(Boolean);
+// { selector: 'prop prop' } for each rule of `css` that `reached` takes, with the properties `kept` keeps.
+function rulesOn(css, reached, kept) {
   const found = {};
   for (const m of stripComments(css).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    for (const sel of m[1].split(',').map((s) => s.trim())) {
-      const subject = sel.split(/\s*[\s>+~]\s*/).pop();
-      if (![...subject.matchAll(/([.#])([\w-]+)/g)].some((c) => targets.has(c[1] === '#' ? `#${c[2]}` : c[2]))) continue;
-      const props = m[2].split(';').map((d) => d.split(':')[0].trim()).filter((p) => p && !placement(p));
-      if (props.length) found[sel] = [...new Set([...(found[sel] || '').split(' ').filter(Boolean), ...props])].sort().join(' ');
+    const props = m[2].split(';').map((d) => d.split(':').map((x) => x.trim())).filter(([k, v]) => k && kept(k, v)).map(([k]) => k);
+    if (!props.length) continue;
+    for (const sel of m[1].split(/,(?![^(]*\))/).map((s) => s.trim()).filter((s) => s && !/^(from|to|[\d.]+%)$/.test(s))) {
+      if (reached(sel)) found[sel] = [...new Set([...(found[sel] || '').split(' ').filter(Boolean), ...props])].sort().join(' ');
     }
   }
   return found;
+}
+// A control is always a shared component (ARCHITECTURE.md §8), also one a script draws later: a rule on every
+// button, box or list of a place, however it narrows them, is on a component, whatever the built page holds.
+const CONTROL_TAG = '(button|input|select|textarea|details|summary|label)(?![\\w-])';
+const ON_CONTROL = new RegExp(`^${CONTROL_TAG}|:(is|where)\\(([^)]*[\\s,>+~])?${CONTROL_TAG}`);
+const EVERYTHING = /^\*?(\[[^\]]*\])*$/;                                 // *, or attributes alone
+const onEveryControl = (sel) => {
+  const subject = sel.split(/\s*[\s>+~]\s*(?![^(]*\))/).pop();
+  return ON_CONTROL.test(subject) || (/^[*[]/.test(subject) && EVERYTHING.test(subject.replace(STATES, '')));
+};
+// Each rule on a shared component that sets more than placement; `html`: the built page.
+function looksOn(css, targets, html) {
+  const reached = reaches(targets, html, (el) => classesOf(el).some((c) => SHARED_CLASSES.has(c)));
+  return rulesOn(css, (sel) => reached(sel) || onEveryControl(sel), (k) => !placement(k));
 }
 
 test('page CSS: every page has its built page here (BUILT)', () => {
@@ -179,6 +222,28 @@ test('page CSS: the placement guard sees a planted look, on a component\'s class
     [[], ['.x .i360-btn: "color"'], ['.x .i360-btn']], 'its properties met, other properties, no longer there');
 });
 
+test('page CSS: the guards see a rule that reaches a component or a floating box without naming it', () => {
+  const html = '<html><body><main id="m"><div class="row"><button class="i360-btn" type="button" data-x="1">a</button><a class="own" href="#">b</a></div>'
+    + '<div class="wrap"><div class="i360-popup i360-popup-below" role="listbox"></div></div></main></body></html>';
+  const none = new Set(), look = (css) => looksOn(css, none, html), place = (css) => placesOn(css, none, html);
+  assert.deepEqual(look('#m button { color: red; } .row > :first-child:hover { background: x; } [data-x="1"] { padding: 0; } .row > a { color: red; } .row button { margin: 0; }'),
+    { '#m button': 'color', '.row > :first-child:hover': 'background', '[data-x="1"]': 'padding' });
+  assert.deepEqual(look('main :is(button, a):not(:hover)::before { color: red; }'), { 'main :is(button, a):not(:hover)::before': 'color' });
+  assert.deepEqual(look('#later button { color: red; } #later input:focus { color: red; } #later * { color: red; } #later p { color: red; }'),
+    { '#later button': 'color', '#later input:focus': 'color', '#later *': 'color' }, 'controls a script draws later');
+  assert.deepEqual(look('#x button:not(.y) { color: red; } #x button:first-child { color: red; } #x button.mine { color: red; } #x :is(a, button) { color: red; } #x .buttons { color: red; }'),
+    { '#x button:not(.y)': 'color', '#x button:first-child': 'color', '#x button.mine': 'color', '#x :is(a, button)': 'color' }, 'however it narrows them');
+  assert.deepEqual(look('.row[hidden] > :first-child { color: red; } html[lang="ur"] .row > :first-child { color: red; } .row.later > :first-child { color: red; } .row:not([aria-busy="true"], :hover) > :first-child { color: red; } .own:is(:hover, :focus-visible) { color: red; }'),
+    { '.row[hidden] > :first-child': 'color', 'html[lang="ur"] .row > :first-child': 'color', '.row.later > :first-child': 'color', '.row:not([aria-busy="true"], :hover) > :first-child': 'color' }, 'in a state the built page isn\'t in');
+  assert.deepEqual(place('.wrap > div:not([hidden]) { top: 0; } html[dir="ltr"] .wrap > div { left: 0; } html[data-theme="dark"] .wrap.on > :first-child { z-index: 1; }'),
+    { '.wrap > div:not([hidden])': 'top', 'html[dir="ltr"] .wrap > div': 'left', 'html[data-theme="dark"] .wrap.on > :first-child': 'z-index' });
+  assert.deepEqual(looksOn('.i360-btn::highlight(search) { color: red; }', new Set(['i360-btn']), html), { '.i360-btn::highlight(search)': 'color' }, 'a component\'s own, by its class');
+  assert.deepEqual(look('::highlight(search) { color: red; } @keyframes x { from { color: red; } 50% { color: red; } }'), {});
+  assert.deepEqual(place('.wrap > div { top: 0; } [role="listbox"] { z-index: 3; width: 1rem; } .row { top: 0; }'), { '.wrap > div': 'top', '[role="listbox"]': 'z-index' });
+  assert.deepEqual(holderPlaces('main > div:last-child { position: absolute; } main > div:first-child { position: absolute; }', none, html), { 'main > div:last-child': 'position' });
+  assert.throws(() => look('.row:unheard-of { color: red; }'), /^Error: \.row:unheard-of: can't be read/, 'a selector it can\'t read is never passed over');
+});
+
 // Where a floating box sits is its builder's (ARCHITECTURE.md §8, Floating boxes): a page's rules on one —
 // through its class, a page class on its element or its id, read from the built page — its inline style,
 // and the Tailwind utilities its placeholder or a script gives it place nothing (scripts/css.js,
@@ -188,19 +253,8 @@ function onFloating(page) {
     .filter((e) => e.cls && e.cls.split(/\s+/).some((c) => FLOATING.includes(c)));
   return new Set([...elements.flatMap((e) => e.cls.split(/\s+/)), ...elements.filter((e) => e.id).map((e) => `#${e.id}`)]);
 }
-// { selector: 'prop prop' } for each rule of `css` whose subject names one of `targets` and places it.
-function placesOn(css, targets) {
-  const found = {};
-  for (const m of stripComments(css).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    for (const sel of m[1].split(',').map((x) => x.trim())) {
-      const subject = sel.split(/\s*[\s>+~]\s*/).pop();
-      if (![...subject.matchAll(/([.#])([\w-]+)/g)].some((c) => targets.has(c[1] === '#' ? `#${c[2]}` : c[2]))) continue;
-      const props = m[2].split(';').map((d) => d.split(':')[0].trim()).filter((x) => FLOAT_PROPERTY.test(x));
-      if (props.length) found[sel] = [...new Set([...(found[sel] || '').split(' ').filter(Boolean), ...props])].sort().join(' ');
-    }
-  }
-  return found;
-}
+// Each rule on a floating box that places it; `html`: the built page.
+const placesOn = (css, targets, html) => rulesOn(css, reaches(targets, html, (el) => classesOf(el).some((c) => FLOATING.includes(c))), (k) => FLOAT_PROPERTY.test(k));
 const FLOATING_PLACEHOLDERS = new Set(['POPUP', 'TOAST', 'TOOLBAR_MENU']);
 // The inline style on a floating box in the built page: { 'id or class': 'prop prop' } of what places it.
 const inlinePlaces = (html) => Object.fromEntries([...html.matchAll(/<[a-z][\w-]*\b([^>]*)>/g)].map((m) => m[1])
@@ -244,28 +298,18 @@ function floatingHolders(html, shared) {
   return holders;
 }
 const HOLDER_PROPERTY = /^(position|inset(-[a-z-]+)?|top|right|bottom|left|z-index|transform|translate|rotate|scale)$/;
-function holderPlaces(css, targets) {
-  const found = {};
-  for (const m of stripComments(css).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    for (const sel of m[1].split(',').map((x) => x.trim())) {
-      const subject = sel.split(/\s*[\s>+~]\s*/).pop();
-      if (![...subject.matchAll(/([.#])([\w-]+)/g)].some((c) => targets.has(c[1] === '#' ? `#${c[2]}` : c[2]))) continue;
-      const props = m[2].split(';').map((d) => d.split(':').map((x) => x.trim())).filter(([k, v]) => k && HOLDER_PROPERTY.test(k) && !(k === 'position' && v === 'relative')).map(([k]) => k);
-      if (props.length) found[sel] = [...new Set([...(found[sel] || '').split(' ').filter(Boolean), ...props])].sort().join(' ');
-    }
-  }
-  return found;
-}
+const holdsFloating = (el) => !classesOf(el).some((c) => SHARED_CLASSES.has(c)) && (el.children || []).some((c) => classesOf(c).some((x) => FLOATING.includes(x)));
+const holderPlaces = (css, targets, html) => rulesOn(css, reaches(targets, html, holdsFloating), (k, v) => HOLDER_PROPERTY.test(k) && !(k === 'position' && v === 'relative'));
 
 test('page CSS: a page never places a floating box — its builder does', () => {
   for (const page of Object.keys(BUILT)) {
     const src = read(`src/${page}.src.html`);
-    assert.deepEqual(placesOn(stylesOf(src), onFloating(page)), {}, `${page}: name the box's place on its builder (place, edge), not in the page's CSS`);
+    assert.deepEqual(placesOn(stylesOf(src), onFloating(page), read(BUILT[page])), {}, `${page}: name the box's place on its builder (place, edge), not in the page's CSS`);
     const given = placeholdersIn(src).filter((p) => FLOATING_PLACEHOLDERS.has(p.name)).flatMap((p) => placeUtilities(p.a.class || ''));
     const dir = path.join(HUB, 'src', page);
     for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')) : []) given.push(...placeUtilities(floatingClassOptions(fs.readFileSync(path.join(dir, f), 'utf8')).join(' ')));
     assert.deepEqual(given, [], `${page}: name the box's place on its builder, not with Tailwind`);
-    assert.deepEqual(holderPlaces(stylesOf(src), floatingHolders(read(BUILT[page]), SHARED_CLASSES)), {}, `${page}: the element around a floating box may only be its positioned container (position: relative)`);
+    assert.deepEqual(holderPlaces(stylesOf(src), floatingHolders(read(BUILT[page]), SHARED_CLASSES), read(BUILT[page])), {}, `${page}: the element around a floating box may only be its positioned container (position: relative)`);
     assert.deepEqual(inlinePlaces(read(BUILT[page])), {}, `${page}: name the box's place on its builder, not in a style attribute`);
   }
 });
@@ -372,14 +416,39 @@ function pageClassNames(html, scripts) {
 const shownClasses = (html, scripts) => [...pageClassNames(html, scripts)].filter((c) => SHOWN_CLASS.test(c)).sort();
 const computedClasses = (html, scripts) => [...pageClassNames(html, scripts)].filter((c) => c.startsWith('?')).sort();
 
+const scriptsIn = (dir) => fs.readdirSync(dir).filter((x) => x.endsWith('.js')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8'));
+
 test('page CSS: no page shows or hides by a class — the hidden attribute does', () => {
   assert.deepEqual(SHOWN_CLASSES.scopes().sort(), Object.keys(BUILT).sort());
   for (const page of Object.keys(BUILT)) {
     const dir = path.join(HUB, 'src', page);
-    const scripts = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')) : [];
+    const scripts = fs.existsSync(dir) ? scriptsIn(dir) : [];
     SHOWN_CLASSES.check(shownClasses(read(`src/${page}.src.html`), scripts), { scope: page, unlisted: `${page}: use the hidden attribute (or the shared shown state), or list it in SHOWN_CLASSES with why` });
     assert.deepEqual(computedClasses(read(`src/${page}.src.html`), scripts), [], `${page}: give classList its class as a literal`);
   }
+});
+
+// The strings a script gives a name: `NAME = 'a'`, `NAME = [ … ]`, `NAME = { … }`, or an option `name: 'a'`.
+const namedStrings = (scripts, name) => scripts.flatMap((code) => [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*(?:=\\s*(?:Object\\.freeze\\()?([^;]*);|:\\s*('[^']*'))`, 'g'))]
+  .flatMap((m) => [...(m[1] || m[2]).matchAll(/'([\w -]+)'/g)].flatMap((s) => s[1].split(/\s+/))));
+
+// The scripts every page shares (src/*.js: the builders, the page helpers, menus, switches…): no list, so
+// nothing is allowed there.
+test('page CSS: no shared script shows or hides by a class either', () => {
+  const shared = scriptsIn(path.join(HUB, 'src'));
+  assert.ok(shared.length >= 20, `the shared scripts are found (${shared.length})`);
+  assert.deepEqual(shownClasses('', shared), [], 'src/*.js: use the hidden attribute (or the shared shown state)');
+  // A class given by name (CLASS.banner, DENSE[0]) is read where the name is set; the one that comes from a
+  // page (a bar's fold flag) is that page's, whose own scripts name it.
+  const named = computedClasses('', shared).map((c) => /^\?([A-Za-z_$][\w$]*)/.exec(c)?.[1]);
+  const values = named.map((name) => namedStrings(shared, name));
+  assert.deepEqual(named.filter((_, i) => !values[i].length), ['flag'], 'src/*.js: a class whose name can\'t be read');
+  assert.deepEqual(values.flat().filter((c) => SHOWN_CLASS.test(c)), []);
+  const flags = Object.keys(BUILT).flatMap((page) => { const dir = path.join(HUB, 'src', page); return fs.existsSync(dir) ? namedStrings(scriptsIn(dir), 'flag') : []; });
+  assert.ok(flags.length > 0, 'the pages\' fold flags are found');
+  assert.deepEqual(flags.filter((c) => SHOWN_CLASS.test(c)), []);
+  assert.deepEqual(namedStrings(["const A = Object.freeze({ x: 'is-open' }); f({ flag: 'shown' });"], 'A'), ['is-open']);
+  assert.deepEqual(namedStrings(["f({ flag: 'shown' });"], 'flag'), ['shown']);
 });
 
 test('page CSS: the shown-state guard sees a planted class in styles, markup and scripts', () => {

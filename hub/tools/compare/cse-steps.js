@@ -43,9 +43,9 @@ async function run(browser, v) {
     const T = { timeout: 3000 };
     await p.goto('https://i36o.web.app/cse/'); await p.waitForTimeout(1500); await snap('load');
     await step('search', () => search('العلم'));
-    await step('expand all', () => p.click('#btn-expand', T));
+    await step('expand all', () => p.click('#btn-toggle-all', T));
     if (await firstMore().count()) await step('more (expanded)', async () => { await firstMore().click(T); await p.waitForTimeout(1000); });
-    await step('collapse all', () => p.click('#btn-collapse', T));
+    await step('collapse all', () => p.click('#btn-toggle-all', T));
     await step('open first major', () => p.locator('details.major > summary').first().click(T));
     if (await p.locator('details.inter > summary').count()) await step('open first intermediate', async () => { await p.locator('details.inter > summary').first().click(T); await p.waitForTimeout(800); });
     if (await firstMore().count()) await step('more', () => firstMore().click(T));

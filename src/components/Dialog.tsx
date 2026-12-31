@@ -27,6 +27,15 @@ export default function Dialog({ open, title, message, children, onClose, second
   const secondaryButtonRef = useRef<HTMLButtonElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
 
+  // Closing gives the focus back to what had it as the dialog opened (after a menu row, the menu's
+  // button, which the menu focused as it closed). Its own effect, on `open` alone and ahead of the
+  // one below, which moves the focus in.
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | null
+    return () => { if (opener?.isConnected && opener !== document.body) opener.focus() }
+  }, [open])
+
   // Hooks must run unconditionally before the early return below (Rules of
   // Hooks) — this effect itself no-ops via its own `if (!open) return`
   // whenever the dialog isn't actually showing.

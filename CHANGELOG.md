@@ -22,6 +22,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Changed
 
+- both dates on one line, prayer settings in rows, and the time left to each event (2026-12-30)
 - the assistant follows the device's light or dark mode, in the app's own colours (2026-12-28)
 - a new logo, a rising bird under an eight-pointed star, in the app and on the web (2026-12-22)
 

@@ -1,5 +1,5 @@
 // The Reader's toolbar levels: what folds away, in order, when the bar runs out of room — read by
-// fittingToolbar() (src/page-chrome.js; level 0 has everything on the bar). `to` names a
+// fittingToolbar() (src/toolbar.js; level 0 has everything on the bar). `to` names a
 // <template data-slot> in src/reader.src.html (in ⋮, or bookmark's box); a `flag` is a class on
 // the bar that the Reader's CSS acts on. Its own file, with no page code, so test/reader-fold.test.js
 // can check it against the HTML. The page arrows and number, ⋮, theme, numerals, contents and ✕

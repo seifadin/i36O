@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-iInkYF8alDIkD5AXXXP5xl8fR2B5v6ILG83k+gv4l0s='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Agk6AV+u7DlqrPoQrGLkSevTdVxKEeG3Sr/m6fZFJOE=' 'sha256-N9zIke5mXyzxzMkCus/I9h+P6C1Zgkiv15C9jJctWxE='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://api.alquran.cloud https://hadeethenc.com https://geocoding-api.open-meteo.com https://dar-hijri.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التأمل اليومي</title>
   <!-- Shared i360 theme (theme/ in this repo; https://theme.i36o.workers.dev), filled in by
@@ -15,6 +15,7 @@
   --i360-surface: #FAF7F2;
   --i360-toolbar: #FAF7F2;
   --i360-border: #CBD5E1;
+  --i360-control-edge: #718cad;
   --i360-rule: #CBD5E1;
   --i360-text: #0010CF;
   --i360-heading: #0010CF;
@@ -23,8 +24,8 @@
   --i360-icon-hover: #0010CF;
   --i360-hover: #EEF2FF;
   --i360-active: #EEF2FF;
-  --i360-link: #2E8B57;
-  --i360-quran: #2E8B57;
+  --i360-link: #297b4d;
+  --i360-quran: #297b4d;
   --i360-quran-bg: rgba(46, 139, 87, 0.14);
   --i360-note: #2A35C4;
   --i360-code: #F1ECE2;
@@ -46,12 +47,12 @@
   --i360-focus-ring: 0 0 0 3px rgba(0, 16, 207, 0.25);
   --i360-danger: #b91c1c;
   --i360-overlay: rgba(0, 0, 0, 0.4);
-  --i360-hadith: #d97706;
+  --i360-hadith: #a35a05;
   --i360-hadith-bg: #fef3c7;
   --i360-prayer: #2563eb;
   --i360-prayer-bg: #dbeafe;
   --i360-event: #9333ea;
-  --i360-event-bg: #f3e8ff;
+  --i360-event-bg: #f5ecff;
   --i360-converter: #0f766e;
   --i360-converter-bg: #ccfbf1;
   --i360-font: 'Amiri', 'Traditional Arabic', serif;
@@ -85,9 +86,10 @@
   --i360-speed-quick: 0.15s;
   --i360-speed: 0.2s;
   --i360-speed-slow: 0.5s;
+  --i360-speed-progress: 1.2s;
+  --i360-speed-flash: 1.6s;
   --i360-layer-bar: 10;
   --i360-layer-menu: 20;
-  --i360-layer-panel: 30;
   --i360-layer-popup: 40;
   --i360-layer-dialog: 50;
   --i360-layer-toast: 60;
@@ -99,10 +101,11 @@
   --i360-surface: #fbf5e8;
   --i360-toolbar: #f6efdf;
   --i360-border: #d6c7a6;
+  --i360-control-edge: #9a8047;
   --i360-rule: #d6c7a6;
   --i360-text: #3b2f1e;
   --i360-heading: #2a2014;
-  --i360-muted: #7a6a50;
+  --i360-muted: #6e5f48;
   --i360-icon: #6b5a40;
   --i360-icon-hover: #2a2014;
   --i360-hover: #ebe0c6;
@@ -118,7 +121,7 @@
   --i360-quote: #f1e7d1;
   --i360-input: #fffaf0;
   --i360-focus: #a16207;
-  --i360-accent: #a16207;
+  --i360-accent: #8b5506;
   --i360-on-accent: #fffaf0;
   --i360-banner-bg: #f8e3d6;
   --i360-banner-border: #e8c0a8;
@@ -130,7 +133,7 @@
   --i360-focus-ring: 0 0 0 3px rgba(161, 98, 7, 0.25);
   --i360-danger: #b91c1c;
   --i360-overlay: rgba(0, 0, 0, 0.4);
-  --i360-hadith: #b45309;
+  --i360-hadith: #9d4808;
   --i360-hadith-bg: #fdecc8;
   --i360-prayer: #1d4ed8;
   --i360-prayer-bg: #dfe6f3;
@@ -146,6 +149,7 @@
   --i360-surface: #111827;
   --i360-toolbar: #111827;
   --i360-border: #334155;
+  --i360-control-edge: #566e90;
   --i360-rule: #334155;
   --i360-text: #e2e8f0;
   --i360-heading: #f8fafc;
@@ -256,7 +260,7 @@
     name.textContent = 'i360‎إ';
     link.href = SUPPORT_LINK;
     link.textContent = 'للمزيد';
-    link.style.cssText = 'color: var(--i360-link, #2E8B57); font-weight: 700;';
+    link.style.cssText = 'color: var(--i360-link, #297b4d); font-weight: 700;';
     note.appendChild(document.createTextNode('متصفحك قديم ولا يدعم الموسوعة الإسلامية '));
     note.appendChild(name);
     note.appendChild(document.createTextNode('؛ يُرجى استخدام متصفح أحدث. '));
@@ -270,7 +274,6 @@
   <style>
 body { font-family: var(--i360-font); background-color: var(--i360-frame); color: var(--i360-text); transition: all var(--i360-speed) ease; margin: 0; padding: 0; overflow-x: hidden; overflow-wrap: break-word; }
     .quran-verse { font-family: var(--i360-font-quran); }
-    [dir="ltr"] .quran-verse { direction: rtl; }
     [dir="rtl"] .tracking-widest { letter-spacing: normal !important; }
     .day-card:not([data-shown]) { transform: translateY(var(--i360-space-md)); }
     .next-prayer-highlight { border: var(--i360-line-width-strong) solid var(--i360-accent) !important; background-color: var(--i360-hover); transform: scale(1.05); box-shadow: var(--i360-popup-shadow); border-radius: var(--i360-radius-lg); }
@@ -368,7 +371,7 @@ body { font-family: var(--i360-font); background-color: var(--i360-frame); color
 :is(.i360-btn, .i360-chip, .i360-list-item, .i360-switch-track, .i360-switch-side, .i360-tabs-tab):focus-visible,
 .i360-disclosure > summary:focus-visible,
 .i360-page :is(button, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: none;
+  outline: var(--i360-line-width-strong, 2px) solid transparent;
   box-shadow: 0 0 0 var(--i360-line-width-strong, 2px) var(--i360-bg, #FAF7F2), 0 0 0 calc(2 * var(--i360-line-width-strong, 2px)) var(--toolbar-focus);
 }
 .i360-btn-ghost:disabled { opacity: var(--i360-disabled-opacity, 0.4); cursor: default; }
@@ -401,7 +404,7 @@ svg[data-lucide] {
   gap: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem);
 }
 .toolbar-menu[hidden] { display: none; }
-.toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
+.toolbar-menu .tb-group { flex-wrap: wrap; justify-content: center; padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
 .toolbar-dense { --toolbar-button-min: 1.85rem; gap: 0; }
 .toolbar-dense :is(.tb-start, .tb-end, .tb-main) { gap: 0; }
 .toolbar-dense .tb-start > .divider { margin: 0; }
@@ -410,7 +413,7 @@ svg[data-lucide] {
 .toolbar-densest .i360-btn-ghost { padding: 0; }
 .toolbar-densest .tb-start > .divider { display: none; }
 .i360-field {
-  border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
+  border: var(--i360-line-width, 1px) solid var(--i360-control-edge, #718cad);
   border-radius: var(--i360-radius-lg, 0.5rem);
   background: var(--i360-input, #FAF7F2);
   color: var(--i360-text, #0010CF);
@@ -418,6 +421,7 @@ svg[data-lucide] {
   font-size: var(--i360-text-size, 1rem);
   outline: none;
 }
+.i360-field:focus, .i360-field:focus-within { outline: var(--i360-line-width-strong, 2px) solid transparent; }
 .i360-field-search { border-radius: var(--i360-radius-full, 999px); }
 div.i360-field-search { flex: 1 1 auto; min-inline-size: 0; }
 div.i360-field { display: flex; align-items: center; }
@@ -468,7 +472,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   gap: var(--i360-space-xs, 0.25rem);
 }
 .i360-switch[data-states="2"][data-position="1"], .i360-switch[data-states="3"][data-position="2"] { --switch-step: 1; }
-.i360-switch[data-states="2"][data-position="0"] .i360-switch-track { background: var(--i360-rule, #CBD5E1); }
+.i360-switch[data-states="2"][data-position="0"] .i360-switch-track { background: var(--i360-control-edge, #718cad); }
 .i360-switch[data-states="3"][data-position="1"] { --switch-step: 0.5; }
 .i360-switch-track {
   position: relative;
@@ -478,7 +482,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
   padding: 0;
   border: 0;
   border-radius: var(--i360-radius-full, 999px);
-  background: var(--i360-link, #2E8B57);
+  background: var(--i360-link, #297b4d);
   cursor: pointer;
   transition: background-color var(--i360-speed, 0.2s);
 }
@@ -518,7 +522,7 @@ button.i360-switch-side::after { content: ''; position: absolute; inset-inline: 
 .i360-picker { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 .i360-list-item-check, .i360-list-item-has-icon { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
 .i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
-.i360-list-item-icon { color: var(--i360-link, #2E8B57); }
+.i360-list-item-icon { color: var(--i360-link, #297b4d); }
 .i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-list-item-tick > svg { display: none; }
 .i360-list-item-check[aria-checked="false"] [data-tick="off"],
@@ -612,7 +616,7 @@ html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; trans
 .i360-disclosure-chevron, .i360-disclosure-icon { display: inline-flex; flex-shrink: 0; }
 .i360-disclosure-chevron svg, .i360-disclosure-icon svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-disclosure-inline .i360-disclosure-chevron svg { width: var(--i360-icon-size-inline, 1em); height: var(--i360-icon-size-inline, 1em); }
-.i360-disclosure-icon { color: var(--i360-link, #2E8B57); }
+.i360-disclosure-icon { color: var(--i360-link, #297b4d); }
 .i360-disclosure:not([open]) > summary .i360-disclosure-chevron > :last-child,
 .i360-disclosure[open] > summary .i360-disclosure-chevron > :first-child { display: none; }
 .i360-disclosure-chevron > :first-child { transform: scaleX(-1); }
@@ -684,10 +688,21 @@ html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; trans
 :is(.toolbar, .toolbar-menu) .i360-btn-icon { min-inline-size: var(--toolbar-button-h); }
 :is(.toolbar, .toolbar-menu) .i360-field { padding-block: 0; padding-inline: var(--i360-space-xs, 0.25rem); font-size: var(--i360-text-size-sm, 0.875rem); }
 div.i360-field > .i360-btn-ghost { min-block-size: 0; }
+@media (forced-colors: active) {
+.i360-switch-track { border: var(--i360-line-width, 1px) solid ButtonText; box-sizing: border-box; }
+.i360-switch-knob { forced-color-adjust: none; background: ButtonText; inset-block-start: calc(var(--switch-inset) - var(--i360-line-width, 1px)); }
+.i360-tabs-tab[aria-selected="true"],
+  .i360-list-item:is([aria-selected="true"], [aria-current="true"]),
+  .i360-chip[aria-pressed="true"],
+  .i360-btn-ghost[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+:is(.i360-tabs-tab[aria-selected="true"], .i360-list-item:is([aria-selected="true"], [aria-current="true"]), .i360-chip[aria-pressed="true"]) * { background: none; color: inherit; }
+.i360-list-item:is([aria-selected="true"], [aria-current="true"]) mark { text-decoration: underline; }
+.i360-switch-side[aria-checked="true"] { color: Highlight; }
+}
     .toolbar { --toolbar-row-w: var(--col); z-index: var(--i360-layer-bar); }
     .tb-title { margin: 0; }
     .lang-wrap { position: relative; flex-shrink: 0; }
-    .lang-list { min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .lang-list { min-width: min(11rem, 100vw - 2 * var(--i360-space-md)); display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .lang-list[hidden] { display: none; }
     .page { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
     :root { --col: var(--i360-content-width); --col-min: calc(var(--i360-content-width) / 2); --col-gap: var(--i360-space-lg);
@@ -700,11 +715,18 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .cards-wide { grid-column: 1 / -1; width: 100%; max-width: var(--col); justify-self: center; min-width: 0; box-sizing: border-box; }
     body.two-cols .cards-wide { max-width: calc(2 * var(--col) + var(--col-gap)); }
     .events-grid { display: grid; gap: var(--i360-space-md); grid-template-columns: var(--two-at-most); }
+    .event-name { flex: 1 1 8em; min-width: 0; }
+    .event-name-today { flex-basis: 10em; }
+    .card-name, #school { flex-wrap: wrap; }
+    .card-name, .day-card h2, #school, #school .i360-switch-side, #conv-swap { min-width: 0; }
+    .card-name, .conv-head, .madhab-row { overflow-wrap: anywhere; }
+    #school, #conv-swap { max-width: 100%; }
+    .events-grid > li { min-width: 0; overflow-wrap: anywhere; }
     .prayer-settings { display: grid; align-items: center; gap: var(--i360-space-xs) var(--i360-space-md);
          grid-template-columns: repeat(auto-fit, minmax(max(min(100%, calc(var(--col-min) / 2)), calc((100% - var(--i360-space-md)) / 2)), 1fr)); }
     [data-target="meta-location"] { min-width: 0; }
     .qibla-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--i360-space-lg); }
-    .qibla-dial { position: relative; flex: none; width: 12rem; aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-sizing: border-box; }
+    .qibla-dial { position: relative; flex: none; width: min(12rem, 100%); aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-sizing: border-box; overflow: clip; }
     .qibla-text { flex: 1 1 var(--col-min); min-width: 0; }
     .qibla-north { position: absolute; top: calc(var(--i360-space-md) + var(--i360-space-sm));    left: 50%; transform: translateX(-50%); line-height: 1; }
     .qibla-arm { position: absolute; inset: 0; transform: rotate(var(--a, 0deg)); }
@@ -723,7 +745,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .conv-pick { position: relative; flex-shrink: 0; }
     .conv-error { color: var(--i360-danger); }
 </style>
-  <style id="tailwind">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-lg{margin-bottom:var(--i360-space-lg)}.mb-md{margin-bottom:var(--i360-space-md)}.me-xs{margin-inline-end:var(--i360-space-xs)}.ms-sm{margin-inline-start:var(--i360-space-sm)}.mt-lg{margin-top:var(--i360-space-lg)}.mt-md{margin-top:var(--i360-space-md)}.mt-sm{margin-top:var(--i360-space-sm)}.mt-xs{margin-top:var(--i360-space-xs)}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[var\(--col-min\)\]{max-width:var(--col-min)}.flex-1{flex:1 1 0%}.flex-shrink,.shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-md{gap:var(--i360-space-md)}.gap-sm{gap:var(--i360-space-sm)}.gap-xs{gap:var(--i360-space-xs)}.gap-x-md{-moz-column-gap:var(--i360-space-md);column-gap:var(--i360-space-md)}.space-y-md>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-md)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-md)*var(--tw-space-y-reverse))}.space-y-sm>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-sm)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-sm)*var(--tw-space-y-reverse))}.space-y-xs>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-xs)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-xs)*var(--tw-space-y-reverse))}.whitespace-pre-line{white-space:pre-line}.rounded-full{border-radius:var(--i360-radius-full)}.rounded-lg{border-radius:var(--i360-radius-lg)}.border{border-width:var(--i360-line-width)}.border-2{border-width:var(--i360-line-width-strong)}.border-t{border-top-width:var(--i360-line-width)}.border-event{border-color:var(--i360-event)}.border-rule{border-color:var(--i360-rule)}.bg-converter-bg{background-color:var(--i360-converter-bg)}.bg-event{background-color:var(--i360-event)}.bg-event-bg{background-color:var(--i360-event-bg)}.bg-hadith-bg{background-color:var(--i360-hadith-bg)}.bg-prayer-bg{background-color:var(--i360-prayer-bg)}.bg-quran-bg{background-color:var(--i360-quran-bg)}.p-md{padding:var(--i360-space-md)}.p-sm{padding:var(--i360-space-sm)}.px-sm{padding-left:var(--i360-space-sm);padding-right:var(--i360-space-sm)}.pb-lg{padding-bottom:var(--i360-space-lg)}.pt-md{padding-top:var(--i360-space-md)}.text-center{text-align:center}.text-justify{text-align:justify}.text-end{text-align:end}.text-base{font-size:var(--i360-text-size)}.text-base,.text-lg{line-height:var(--i360-line-height-ui)}.text-lg{font-size:var(--i360-text-size-lg)}.text-sm{font-size:var(--i360-text-size-sm);line-height:var(--i360-line-height-ui)}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-reading{line-height:var(--i360-line-height)}.tracking-widest{letter-spacing:.1em}.text-accent{color:var(--i360-accent)}.text-converter{color:var(--i360-converter)}.text-event{color:var(--i360-event)}.text-hadith{color:var(--i360-hadith)}.text-muted{color:var(--i360-muted)}.text-page{color:var(--i360-bg)}.text-prayer{color:var(--i360-prayer)}.text-quran{color:var(--i360-quran)}.underline{text-decoration-line:underline}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.empty\:hidden:empty{display:none}.has-\[\>p\:empty\]\:hidden:has(>p:empty){display:none}</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
+  <style id="tailwind">*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border-width:0;border-style:solid;border-color:var(--i360-border)}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-auto{margin-left:auto;margin-right:auto}.mb-lg{margin-bottom:var(--i360-space-lg)}.mb-md{margin-bottom:var(--i360-space-md)}.me-xs{margin-inline-end:var(--i360-space-xs)}.ms-auto{margin-inline-start:auto}.ms-sm{margin-inline-start:var(--i360-space-sm)}.ms-xs{margin-inline-start:var(--i360-space-xs)}.mt-lg{margin-top:var(--i360-space-lg)}.mt-md{margin-top:var(--i360-space-md)}.mt-sm{margin-top:var(--i360-space-sm)}.mt-xs{margin-top:var(--i360-space-xs)}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[var\(--col-min\)\]{max-width:var(--col-min)}.flex-shrink,.shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-md{gap:var(--i360-space-md)}.gap-sm{gap:var(--i360-space-sm)}.gap-xs{gap:var(--i360-space-xs)}.gap-x-md{-moz-column-gap:var(--i360-space-md);column-gap:var(--i360-space-md)}.space-y-md>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-md)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-md)*var(--tw-space-y-reverse))}.space-y-sm>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-sm)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-sm)*var(--tw-space-y-reverse))}.space-y-xs>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(var(--i360-space-xs)*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(var(--i360-space-xs)*var(--tw-space-y-reverse))}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.rounded-full{border-radius:var(--i360-radius-full)}.rounded-lg{border-radius:var(--i360-radius-lg)}.border{border-width:var(--i360-line-width)}.border-2{border-width:var(--i360-line-width-strong)}.border-t{border-top-width:var(--i360-line-width)}.border-event{border-color:var(--i360-event)}.border-rule{border-color:var(--i360-rule)}.bg-converter-bg{background-color:var(--i360-converter-bg)}.bg-event{background-color:var(--i360-event)}.bg-event-bg{background-color:var(--i360-event-bg)}.bg-hadith-bg{background-color:var(--i360-hadith-bg)}.bg-prayer-bg{background-color:var(--i360-prayer-bg)}.bg-quran-bg{background-color:var(--i360-quran-bg)}.p-md{padding:var(--i360-space-md)}.p-sm{padding:var(--i360-space-sm)}.px-sm{padding-left:var(--i360-space-sm);padding-right:var(--i360-space-sm)}.pb-lg{padding-bottom:var(--i360-space-lg)}.pt-md{padding-top:var(--i360-space-md)}.text-center{text-align:center}.text-justify{text-align:justify}.text-end{text-align:end}.text-base{font-size:var(--i360-text-size)}.text-base,.text-lg{line-height:var(--i360-line-height-ui)}.text-lg{font-size:var(--i360-text-size-lg)}.text-sm{font-size:var(--i360-text-size-sm);line-height:var(--i360-line-height-ui)}.font-bold{font-weight:700}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-reading{line-height:var(--i360-line-height)}.tracking-widest{letter-spacing:.1em}.text-accent{color:var(--i360-accent)}.text-converter{color:var(--i360-converter)}.text-event{color:var(--i360-event)}.text-hadith{color:var(--i360-hadith)}.text-muted{color:var(--i360-muted)}.text-page{color:var(--i360-bg)}.text-prayer{color:var(--i360-prayer)}.text-quran{color:var(--i360-quran)}.underline{text-decoration-line:underline}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:var(--i360-speed-quick)}.empty\:hidden:empty{display:none}.has-\[\>p\:empty\]\:hidden:has(>p:empty){display:none}</style>   <!-- built from src/day.tailwind.js (scripts/build.js) -->
 </head>
 <body class="i360-page min-h-screen flex flex-col items-center">
   <header class="toolbar toolbar-sticky">
@@ -760,17 +782,17 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   <main id="cards" class="cards">
     <div class="cards-col" id="col-a">
     <section class="i360-card day-card" id="quran-card" data-reveal="slow">
-      <div class="flex items-center gap-sm mb-md"><span class="bg-quran-bg text-quran p-sm rounded-lg"><svg class="icon" data-icon="verse" data-lucide="moon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5h4"></path><path d="M20 3v4"></path><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg></span><h2 data-i18n="quranLabel" class="text-base font-bold uppercase tracking-widest text-quran">Quranic Verse</h2></div>
+      <div class="flex items-center gap-sm card-name mb-md"><span class="bg-quran-bg text-quran p-sm rounded-lg"><svg class="icon" data-icon="verse" data-lucide="moon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5h4"></path><path d="M20 3v4"></path><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg></span><h2 data-i18n="quranLabel" class="text-base font-bold uppercase tracking-widest text-quran">Quranic Verse</h2></div>
       <div class="space-y-md">
-        <p data-target="quran-arabic" class="quran-verse text-lg leading-reading font-bold text-justify mb-md"></p>
+        <p data-target="quran-arabic" lang="ar" dir="rtl" class="quran-verse text-lg leading-reading font-bold text-justify mb-md"></p>
         <p data-target="quran-translation" class="text-base leading-reading italic text-muted text-justify"></p>
       </div>
-      <div class="border-t border-rule pt-md space-y-xs font-bold text-quran mt-md"><p data-target="quran-citation" class="text-base empty:hidden"></p><p data-target="quran-reference" class="text-sm empty:hidden"></p><p class="text-sm"><span data-i18n="sourceLabel">Source</span>: <a data-target="quran-link" href="https://alquran.cloud/" target="_blank" rel="noopener noreferrer" class="underline">AlQuran.cloud</a></p></div>
       <div class="i360-status mt-md" role="status" aria-live="polite" data-status="quran" hidden><span data-status-text></span><button class="i360-btn i360-btn-sm" type="button" data-retry hidden></button></div>
+      <div class="border-t border-rule pt-md space-y-xs font-bold text-quran mt-md"><p data-target="quran-citation" class="text-base empty:hidden"></p><p data-target="quran-reference" class="text-sm empty:hidden"></p><p class="text-sm"><span data-i18n="sourceLabel">Source</span>: <a data-target="quran-link" href="https://alquran.cloud/" target="_blank" rel="noopener noreferrer" class="underline">AlQuran.cloud</a></p></div>
     </section>
 
     <section class="i360-card day-card" id="hadith-card" data-reveal="slow">
-      <div class="flex items-center gap-sm mb-md"><span class="bg-hadith-bg text-hadith p-sm rounded-lg"><svg class="icon" data-icon="hadith" data-lucide="book-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><h2 data-i18n="hadithLabel" class="text-base font-bold uppercase tracking-widest text-hadith">Hadith</h2></div>
+      <div class="flex items-center gap-sm card-name mb-md"><span class="bg-hadith-bg text-hadith p-sm rounded-lg"><svg class="icon" data-icon="hadith" data-lucide="book-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><h2 data-i18n="hadithLabel" class="text-base font-bold uppercase tracking-widest text-hadith">Hadith</h2></div>
       <div class="space-y-md">
         <p data-target="hadith-title" class="text-base font-bold text-muted"></p>
         <div class="space-y-sm">
@@ -778,16 +800,16 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
           <p data-target="hadith-text" class="leading-reading text-base text-muted font-bold text-justify"></p>
         </div>
       </div>
-      <div class="border-t border-rule pt-md space-y-xs font-bold text-hadith mt-md"><p data-target="hadith-citation" class="text-base empty:hidden"></p><details class="i360-disclosure i360-disclosure-inline text-sm has-[>p:empty]:hidden"><summary class="i360-disclosure-head text-base"><span class="i360-disclosure-chevron" aria-hidden="true"><svg data-icon="collapsed" data-lucide="chevron-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><svg data-icon="expanded" data-lucide="chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><span class="i360-disclosure-text" data-i18n="refsLabel"></span></summary><p data-target="hadith-reference" class="mt-sm whitespace-pre-line"></p></details><p class="text-sm"><span data-i18n="sourceLabel">Source</span>: <a data-target="hadith-link" href="https://hadeethenc.com/" target="_blank" rel="noopener noreferrer" class="underline">HadeethEnc.com</a></p></div>
       <div class="i360-status mt-md" role="status" aria-live="polite" data-status="hadith" hidden><span data-status-text></span><button class="i360-btn i360-btn-sm" type="button" data-retry hidden></button></div>
+      <div class="border-t border-rule pt-md space-y-xs font-bold text-hadith mt-md"><p data-target="hadith-citation" class="text-base empty:hidden"></p><details class="i360-disclosure i360-disclosure-inline text-sm has-[>p:empty]:hidden"><summary class="i360-disclosure-head text-base"><span class="i360-disclosure-chevron" aria-hidden="true"><svg data-icon="collapsed" data-lucide="chevron-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg><svg data-icon="expanded" data-lucide="chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span><span class="i360-disclosure-text" data-i18n="refsLabel"></span></summary><p data-target="hadith-reference" class="mt-sm whitespace-pre-line"></p></details><p class="text-sm"><span data-i18n="sourceLabel">Source</span>: <a data-target="hadith-link" href="https://hadeethenc.com/" target="_blank" rel="noopener noreferrer" class="underline">HadeethEnc.com</a></p></div>
     </section>
 
     </div>
     <div class="cards-col" id="col-b">
     <section class="i360-card day-card" id="converter-card" data-reveal="slow">
       <!-- The card's name, and the direction switch at the other end of the same row (wraps under it if the row is too narrow). -->
-      <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
-        <div class="flex items-center gap-sm"><span class="bg-converter-bg text-converter p-sm rounded-lg"><svg class="icon" data-icon="converter" data-lucide="calendar-sync" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10v4h4"></path><path d="m11 14 1.535-1.605a5 5 0 018 1.5"></path><path d="M16 2v3"></path><path d="m21 18-1.535 1.605a5 5 0 01-8-1.5"></path><path d="M21 22v-4h-4"></path><path d="M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517"></path><path d="M3 9h4"></path><path d="M8 2v3"></path></svg></span><h2 data-i18n="convLabel" class="text-base font-bold uppercase tracking-widest text-converter">Date Converter</h2></div>
+      <div class="conv-head flex flex-wrap items-center justify-between gap-sm mb-md">
+        <div class="flex items-center gap-sm card-name"><span class="bg-converter-bg text-converter p-sm rounded-lg"><svg class="icon" data-icon="converter" data-lucide="calendar-sync" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10v4h4"></path><path d="m11 14 1.535-1.605a5 5 0 018 1.5"></path><path d="M16 2v3"></path><path d="m21 18-1.535 1.605a5 5 0 01-8-1.5"></path><path d="M21 22v-4h-4"></path><path d="M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517"></path><path d="M3 9h4"></path><path d="M8 2v3"></path></svg></span><h2 data-i18n="convLabel" class="text-base font-bold uppercase tracking-widest text-converter">Date Converter</h2></div>
         <button class="i360-btn" type="button" id="conv-swap"><svg data-icon="swap" data-lucide="arrow-left-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg><span id="conv-dir"></span></button>
       </div>
       <div class="i360-inset flex flex-col gap-md">
@@ -819,7 +841,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     </section>
 
     <section class="i360-card day-card" id="prayer-card" data-reveal="slow">
-      <div class="flex items-center gap-sm mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="prayerTimes" data-lucide="clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span><h2 data-i18n="prayerLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Prayer Times</h2></div>
+      <div class="flex items-center gap-sm card-name mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="prayerTimes" data-lucide="clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span><h2 data-i18n="prayerLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Prayer Times</h2></div>
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
       <div class="i360-inset">
         <div class="prayer-settings text-sm text-muted">
@@ -827,7 +849,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
             <button class="i360-btn i360-btn-sm" type="button" id="city-change" aria-controls="city-picker" aria-expanded="false" data-i18n="cityChange"></button></p>
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
           <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
+          <p class="madhab-row flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
             <span class="i360-switch" id="school" role="radiogroup" aria-labelledby="madhab-label" data-states="2" data-position="0"><button class="i360-switch-side" type="button" role="radio" aria-checked="true" tabindex="0" data-side="0" data-i18n="schoolStd">Standard</button><button class="i360-switch-track" type="button" tabindex="-1" aria-hidden="true"><span class="i360-switch-knob"></span></button><button class="i360-switch-side" type="button" role="radio" aria-checked="false" tabindex="-1" data-side="1" data-i18n="schoolHanafi">Hanafi</button></span>
           </p>
         </div>
@@ -836,6 +858,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       <div class="i360-inset flex mt-md flex-col gap-sm" id="city-picker" hidden>
         <input class="i360-field i360-field-search w-full" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="city-search">
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
+        <span class="sr-only" id="city-count" role="status" aria-live="polite"></span>
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
       </div>
       <div class="i360-status mt-md" role="status" aria-live="polite" data-status="prayer" hidden><span data-status-text></span><button class="i360-btn i360-btn-sm" type="button" data-retry hidden></button></div>
@@ -845,7 +868,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     <!-- The qibla: no compass, no GPS — the prayer card's city, and the sun, the moon or a star now
          (sky.js). The dial on one side, the words on the other; stacked where they don't fit. -->
     <section class="i360-card cards-wide day-card" id="qibla-card" data-reveal="slow">
-      <div class="flex items-center gap-sm mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="qibla" data-lucide="compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path></svg></span><h2 data-i18n="qiblaLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Qibla Direction</h2></div>
+      <div class="flex items-center gap-sm card-name mb-md"><span class="bg-prayer-bg text-prayer p-sm rounded-lg"><svg class="icon" data-icon="qibla" data-lucide="compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"></path></svg></span><h2 data-i18n="qiblaLabel" class="text-base font-bold uppercase tracking-widest text-prayer">Qibla Direction</h2></div>
       <div class="qibla-body">
         <div class="qibla-dial border-2 border-rule" data-target="qibla-dial" role="img" dir="ltr">
           <span class="qibla-north text-sm font-bold text-muted" data-i18n="qNorth">N</span>
@@ -864,9 +887,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       <div class="border-t border-rule pt-md space-y-xs font-bold text-prayer mt-md"><p data-target="qibla-citation" class="text-base empty:hidden"></p></div>
     </section>
     <section class="i360-card cards-wide day-card" id="events-card" data-reveal="slow">
-      <div class="flex items-center gap-sm mb-md"><span class="bg-event-bg text-event p-sm rounded-lg"><svg class="icon" data-icon="events" data-lucide="calendar-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="m9 15 2 2 4-4"></path></svg></span><h2 data-i18n="eventsLabel" class="text-base font-bold uppercase tracking-widest text-event">Upcoming Events</h2></div>
+      <div class="flex items-center gap-sm card-name mb-md"><span class="bg-event-bg text-event p-sm rounded-lg"><svg class="icon" data-icon="events" data-lucide="calendar-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="m9 15 2 2 4-4"></path></svg></span><h2 data-i18n="eventsLabel" class="text-base font-bold uppercase tracking-widest text-event">Upcoming Events</h2></div>
       <p data-target="events-note" class="text-sm text-muted mb-md"></p>
-      <div data-target="events-list" class="events-grid"></div>
+      <ul data-target="events-list" class="events-grid" role="list"></ul>
     </section>
   </main>
   </div>
@@ -884,23 +907,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
   };
-
-  // node_modules/adhan/lib/esm/Adhan.js
-  var Adhan_exports = {};
-  __export(Adhan_exports, {
-    CalculationMethod: () => CalculationMethod_default,
-    CalculationParameters: () => CalculationParameters,
-    Coordinates: () => Coordinates,
-    HighLatitudeRule: () => HighLatitudeRule_default,
-    Madhab: () => Madhab,
-    PolarCircleResolution: () => PolarCircleResolution,
-    Prayer: () => Prayer_default,
-    PrayerTimes: () => PrayerTimes,
-    Qibla: () => qibla,
-    Rounding: () => Rounding,
-    Shafaq: () => Shafaq,
-    SunnahTimes: () => SunnahTimes
-  });
 
   // node_modules/adhan/lib/esm/Madhab.js
   var Madhab = {
@@ -1768,17 +1774,853 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     return unwindAngle(radiansToDegrees(angle));
   }
 
-  // node_modules/adhan/lib/esm/SunnahTimes.js
-  var SunnahTimes = class {
-    constructor(prayerTimes) {
-      const date = prayerTimes.date;
-      const nextDay = dateByAddingDays(date, 1);
-      const nextDayPrayerTimes = new PrayerTimes(prayerTimes.coordinates, nextDay, prayerTimes.calculationParameters);
-      const nightDuration = (nextDayPrayerTimes.fajr.getTime() - prayerTimes.maghrib.getTime()) / 1e3;
-      this.middleOfTheNight = roundedMinute(dateByAddingSeconds(prayerTimes.maghrib, nightDuration / 2));
-      this.lastThirdOfTheNight = roundedMinute(dateByAddingSeconds(prayerTimes.maghrib, nightDuration * (2 / 3)));
+  // hijri/calc.js
+  var calc_exports = {};
+  __export(calc_exports, {
+    CALENDAR: () => CALENDAR,
+    LABELS: () => LABELS,
+    SOURCES: () => SOURCES,
+    VERSION: () => VERSION,
+    addDays: () => addDays,
+    countForward: () => countForward,
+    diffDays: () => diffDays,
+    fromCivil: () => fromCivil,
+    isHijri: () => isHijri,
+    label: () => label,
+    offsetFor: () => offsetFor,
+    parseYMD: () => parseYMD,
+    toCivil: () => toCivil,
+    toYMD: () => toYMD,
+    todayIn: () => todayIn
+  });
+  var VERSION = 4;
+  var CALENDAR = "islamic";
+  var SOURCES = Object.freeze({ DAR: "dar", CALC: "calc" });
+  var LABELS = Object.freeze({
+    dar: Object.freeze({ ar: "حسب دار الإفتاء المصرية", en: "Per Egypt's Dar al-Ifta", tr: "Mısır Dar el-İfta'ya göre", id: "Menurut Dar al-Ifta Mesir", ur: "مصری دارالافتاء کے مطابق" }),
+    calc: Object.freeze({ ar: "تقويم حسابي تقريبي", en: "Calculated (approximate)", tr: "Hesaplanmış (yaklaşık)", id: "Hitungan (perkiraan)", ur: "حسابی (تخمینی)" }),
+    // A calculated date Dar al-Ifta hasn't settled yet (the day after a 29th): it may still change.
+    provisional: Object.freeze({ ar: "بانتظار إعلان دار الإفتاء", en: "Awaiting Dar al-Ifta's announcement", tr: "Dar el-İfta'nın duyurusu bekleniyor", id: "Menunggu pengumuman Dar al-Ifta", ur: "دارالافتاء کے اعلان کا انتظار" })
+  });
+  var YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
+  var DAY_MS = 864e5;
+  function parseYMD(s) {
+    const m = YMD.exec(String(s));
+    if (!m) return null;
+    const dt = /* @__PURE__ */ new Date(0);
+    dt.setUTCFullYear(+m[1], +m[2] - 1, +m[3]);
+    return dt.getUTCFullYear() === +m[1] && dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3] ? dt : null;
+  }
+  function toYMD(dt) {
+    const p = (n, w) => String(n).padStart(w, "0");
+    return `${p(dt.getUTCFullYear(), 4)}-${p(dt.getUTCMonth() + 1, 2)}-${p(dt.getUTCDate(), 2)}`;
+  }
+  function mustParse(s) {
+    const dt = parseYMD(s);
+    if (!dt) throw new RangeError(`HijriCalc: not a civil date "${s}" (expected YYYY-MM-DD)`);
+    return dt;
+  }
+  function addDays(ymd, n) {
+    return toYMD(new Date(mustParse(ymd).getTime() + n * DAY_MS));
+  }
+  function diffDays(a, b) {
+    return Math.round((mustParse(b).getTime() - mustParse(a).getTime()) / DAY_MS);
+  }
+  function todayIn(timeZone, now) {
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now === void 0 ? /* @__PURE__ */ new Date() : now);
+  }
+  var fmt = null;
+  function formatter() {
+    if (!fmt) fmt = new Intl.DateTimeFormat(`en-u-ca-${CALENDAR}-nu-latn`, { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" });
+    return fmt;
+  }
+  function hijriOfDay(n) {
+    const dt = new Date(n * DAY_MS);
+    if (Number.isNaN(dt.getTime())) return null;
+    const parts = formatter().formatToParts(dt);
+    const get2 = (type) => parseInt(parts.find((x) => x.type === type).value, 10);
+    return { y: get2("year"), m: get2("month"), d: get2("day") };
+  }
+  function fromCivil(ymd, offset) {
+    return hijriOfDay(Math.round(mustParse(ymd).getTime() / DAY_MS) + (offset || 0));
+  }
+  var order = (a, b) => a.y - b.y || a.m - b.m || a.d - b.d;
+  function toCivil(h, offset) {
+    if (!h || ![h.y, h.m, h.d].every(Number.isInteger) || h.y < 1 || h.m < 1 || h.m > 12 || h.d < 1 || h.d > 30) return null;
+    const k = offset || 0;
+    const cmpAt = (n) => {
+      const x = hijriOfDay(n + k);
+      return x === null ? null : order(x, h);
+    };
+    const first = cmpAt(0);
+    if (first === null) return null;
+    let lo, hi;
+    if (first < 0) {
+      lo = 0;
+      for (let step = 1; ; step *= 2) {
+        const c = cmpAt(step);
+        if (c === null) return null;
+        if (c >= 0) {
+          hi = step;
+          break;
+        }
+        lo = step;
+      }
+    } else {
+      hi = 0;
+      for (let step = 1; ; step *= 2) {
+        const c = cmpAt(-step);
+        if (c === null) return null;
+        if (c < 0) {
+          lo = -step;
+          break;
+        }
+        hi = -step;
+      }
+    }
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (cmpAt(mid) < 0) lo = mid;
+      else hi = mid;
+    }
+    return cmpAt(hi) === 0 ? toYMD(new Date(hi * DAY_MS)) : null;
+  }
+  function isHijri(h) {
+    return !!h && Number.isInteger(h.y) && Number.isInteger(h.m) && Number.isInteger(h.d) && h.y >= 1300 && h.y <= 1700 && h.m >= 1 && h.m <= 12 && h.d >= 1 && h.d <= 30;
+  }
+  var same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
+  function offsetFor(civil, hijri, max) {
+    const limit = max === void 0 ? 2 : max;
+    for (let i = 0; i <= limit; i++) {
+      for (const k of i === 0 ? [0] : [-i, i]) if (same(fromCivil(civil, k), hijri)) return k;
+    }
+    return hijri.d === 30 && !toCivil(hijri) ? offsetFor(civil, { ...hijri, d: 29 }, max) : null;
+  }
+  function countForward(h, n) {
+    if (!isHijri(h) || !Number.isInteger(n) || n < 0) return null;
+    if (n === 0) return { y: h.y, m: h.m, d: h.d };
+    if (h.d + n <= 29) return { y: h.y, m: h.m, d: h.d + n };
+    if (h.d === 30 && n <= 29) return h.m === 12 ? { y: h.y + 1, m: 1, d: n } : { y: h.y, m: h.m + 1, d: n };
+    return null;
+  }
+  function label(source, lang) {
+    const set = LABELS[source];
+    if (!set) return "";
+    return set[lang] || set.ar;
+  }
+
+  // src/digits.js
+  var ZERO = { western: 48, arabic: 1632, persian: 1776 };
+  var ANY_DIGIT = /[0-9٠-٩۰-۹]/;
+  function writeNumerals(text, numerals) {
+    const zero = ZERO[numerals] || ZERO.western;
+    return String(text).replace(/[0-9٠-٩۰-۹]/g, (d) => {
+      const c = d.charCodeAt(0);
+      const v = c >= 1776 ? c - 1776 : c >= 1632 ? c - 1632 : c - 48;
+      return String.fromCharCode(zero + v);
+    });
+  }
+  var toWestern = (s) => writeNumerals(s, "western");
+
+  // src/locales.js
+  var DAY = {
+    ar: {
+      dir: "rtl",
+      title: "التأمل اليومي",
+      quranLabel: "الآية القرآنية",
+      hadithLabel: "الحديث الشريف",
+      prayerLabel: "مواقيت الصلاة",
+      eventsLabel: "المناسبات القادمة",
+      methodLabel: "الطريقة",
+      madhabLabel: "المذهب",
+      locLabel: "الموقع",
+      tzLabel: "المنطقة الزمنية",
+      expected: "متوقع",
+      next: "القادم",
+      todayLabel: "اليوم",
+      timeLeft: "بقي {time}",
+      months: ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"],
+      events: {
+        h_new: "1 محرم: أحد الأشهر الحُرم · رأس السنة الهجرية",
+        tasua: "9 محرم: يوم تاسوعاء",
+        ashura: "10 محرم: يوم عاشوراء، يوم نجى الله فيه موسى عليه السلام و أغرق آل فرعون",
+        mig_mecca: "27 صفر: ذكرى هجرة الرسول ﷺ من مكة إلى المدينة (على ما ذُكر في بعض كتب السيرة)",
+        mawlid: "12 ربيع الأول: المولد النبوي",
+        arrival: "12 ربيع الأول: وصول الرسول ﷺ إلى المدينة مهاجرًا من مكة فيما عُرف بالهجرة النبوية، وعُدّ ذلك العام بداية التقويم الهجري",
+        isra: "27 رجب: أحد الأشهر الحُرم · ليلة الإسراء والمعراج على المشهور، وفي تحديدها خلاف بين أهل العلم",
+        baraah: "15 شعبان: ليلة النصف من شعبان (ليلة البراءة)، وفي فضلها خلاف بين أهل العلم، وقيل: جرى فيها تحويل القبلة",
+        cres: "29 شعبان: الليلة ترائي هلال رمضان",
+        ram_start: "1 رمضان: أول أيام الصوم",
+        badr: "17 رمضان: غزوة بدر الكبرى (2 هـ)",
+        fath: "20 رمضان: فتح مكة (8 هـ)",
+        qadr: "27 رمضان: ليلة القدر (قد تكون أي ليلة فردية من ليالي العشر الأواخر)",
+        f1: "1 شوال: أوَّل أيَّام عيد الفطر",
+        f2: "2 شوال: ثاني أيَّام عيد الفطر",
+        f3: "3 شوال: ثالث أيَّام عيد الفطر",
+        sq: "ذو القعدة: أحد الأشهر الحُرم",
+        sh: "ذو الحجة: أحد الأشهر الحُرم",
+        tar: "8 ذو الحجة: يوم التروية",
+        ara: "9 ذو الحجة: يوم عرفة",
+        a1: "10 ذو الحجة: أوَّل أيَّام عيد الأضحى، وهو أيضًا يوم النحر",
+        a2: "11 ذو الحجة: ثاني أيام عيد الأضحى، وهو أوَّل أيام التشريق وثاني أيام النحر",
+        a3: "12 ذو الحجة: ثالث أيام عيد الأضحى، وهو ثاني أيام التشريق وثالث أيام النحر",
+        a4: "13 ذو الحجة: رابع أيام عيد الأضحى، وهو ثالث أيام التشريق ورابع أيام النحر"
+      },
+      convLabel: "محوّل التاريخ",
+      convDay: "اليوم",
+      convMonth: "الشهر",
+      convYear: "السنة",
+      convYearHintG: "مثل 2026",
+      convYearHintH: "مثل 1448",
+      convG2H: "ميلادي ← هجري",
+      convH2G: "هجري ← ميلادي",
+      convSwap: "تبديل الاتجاه",
+      convPick: "اختيار من التقويم",
+      convNote: "قد يختلف التاريخ بيوم أو اثنين عن الفعلي.",
+      convNoDay: "لا يوجد هذا اليوم في هذا الشهر حسب الحساب.",
+      convRange: "لا يمكن تحويل هذا التاريخ.",
+      markH: "هـ",
+      markG: "م",
+      eventsNote: "اليوم الإسلامي/العربي يمثل الوقت من غروب الشمس إلى غروبها اليوم التالي (أي من أذان المغرب حتى نهاية وقت العصر لليوم التالي)، فالأصل أن الليل يأتي قبل النهار",
+      footer: "يتم التحديث يومياً.",
+      prayers: ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"],
+      language: "اللغة",
+      refsLabel: "المراجع",
+      loading: "جارٍ التحميل…",
+      loadError: "تعذّر تحميل هذا القسم.",
+      retry: "إعادة المحاولة",
+      gradeLabel: "الدرجة",
+      sourceLabel: "المصدر",
+      schoolStd: "الجمهور",
+      schoolHanafi: "الحنفي",
+      close: "إغلاق والعودة إلى الموسوعة",
+      cityChange: "تغيير",
+      citySearch: "ابحث عن مدينة…",
+      deviceTz: "المنطقة الزمنية للجهاز",
+      cityNone: "لم يُعثر على المدينة — جرّب كتابة اسمها بالإنجليزية.",
+      cityCount: "عدد المدن: {n}",
+      creditCities: "بيانات المدن",
+      creditPrayer: "حساب مواقيت الصلاة والقبلة",
+      privacy: "تُحسَب مواقيت الصلاة والقبلة على جهازك.\nلا يُرسَل إلى Open-Meteo إلا اسم المدينة محل البحث.",
+      qiblaLabel: "اتجاه القبلة",
+      qiblaDeg: "القبلة على {deg}° من الشمال الجغرافي، مع اتجاه عقارب الساعة",
+      qiblaFor: "الاتجاه محسوب لـ: {city}",
+      qiblaChange: "يمكنك تغيير الموقع من بطاقة «{card}»",
+      qFaceSun: "واجِه الشمس",
+      qFaceShadow: "أو اجعل ظلّك أمامك",
+      qFaceMoon: "واجِه القمر",
+      qFacePolaris: "واجِه نجم القطب الشمالي",
+      qFaceSouth: "واجِه جهة الجنوب التي يدل عليها الصليب الجنوبي",
+      qTurnRight: "ثم استدر {deg}° إلى اليمين",
+      qTurnLeft: "ثم استدر {deg}° إلى اليسار",
+      qTurnNone: "فهي جهة القبلة",
+      qTurnBack: "ثم استدر إلى الخلف",
+      qPolarisHow: "تجده بمدّ الخط الواصل بين النجمين في طرف «مغرفة» الدب الأكبر نحو خمسة أضعاف المسافة بينهما.",
+      qSouthHow: "مُدّ المحور الطويل للصليب الجنوبي نحو أربعة أضعاف ونصف طوله؛ تلك النقطة جهة الجنوب.",
+      qLowStar: "قرب خط الاستواء تكون هذه الجهة منخفضة قريبة من الأفق.",
+      qRough: "طرق تقريبية",
+      qRoughSunN: "تشرق الشمس من جهة الشرق تقريبًا وتغرب من جهة الغرب، وتكون وقت الظهر جهة الجنوب.",
+      qRoughSunS: "تشرق الشمس من جهة الشرق تقريبًا وتغرب من جهة الغرب، وتكون وقت الظهر جهة الشمال.",
+      qRoughTropics: "بين المدارين قد تكون الشمس وقت الظهر شمالًا أو جنوبًا أو فوق الرأس، فلا يُعتمد عليها لمعرفة الجهات.",
+      qWatchN: "بساعة ذات عقارب: وجّه عقرب الساعات نحو الشمس؛ فمنتصف الزاوية بينه وبين الرقم 12 يشير إلى الجنوب.",
+      qWatchS: "بساعة ذات عقارب: وجّه الرقم 12 نحو الشمس؛ فمنتصف الزاوية بينه وبين عقرب الساعات يشير إلى الشمال.",
+      qWatchNote: "اضبط الساعة على التوقيت الشتوي لا الصيفي، وتقل دقتها كلما اقتربت من خط الاستواء.",
+      qRoughThen: "ثم خذ اتجاه القبلة بالدرجات المذكورة أعلاه.",
+      qDialLabel: "القبلة على {deg}° من الشمال",
+      qNorth: "ش",
+      kaabaEvent: "تعامد الشمس على الكعبة: تشير ظلال الأشياء لحظتها إلى عكس جهة القبلة"
+    },
+    en: {
+      dir: "ltr",
+      title: "Daily Reflection",
+      quranLabel: "Quranic Verse",
+      hadithLabel: "Hadith",
+      prayerLabel: "Prayer Times",
+      eventsLabel: "Upcoming Events",
+      methodLabel: "Method",
+      madhabLabel: "Madhab",
+      locLabel: "Location",
+      tzLabel: "Timezone",
+      expected: "Expected",
+      next: "NEXT",
+      todayLabel: "TODAY",
+      timeLeft: "{time} left",
+      months: ["Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani", "Jumada al-Ula", "Jumada al-Akhira", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"],
+      events: {
+        h_new: "1 Muharram: Sacred Month · Hijri New Year",
+        tasua: "9 Muharram: Day of Tasua",
+        ashura: "10 Muharram: Day of Ashura (Allah saved Moses & drowned Pharaoh)",
+        mig_mecca: "27 Safar: Prophet's ﷺ Migration from Mecca to Medina, as reported in some biographies",
+        mawlid: "12 Rabi' al-Awwal: Mawlid al-Nabi",
+        arrival: "12 Rabi' al-Awwal: The Prophet's ﷺ arrival in Medina from Mecca, known as the Hijra; that year was counted as the start of the Hijri calendar",
+        isra: "27 Rajab: Sacred Month · Isra and Mi'raj, per the popular view; scholars differ on its date",
+        baraah: "15 Sha'ban: Mid-Sha'ban night (Laylat al-Bara'ah); scholars differ on its virtue, and it is said the qibla was changed on it",
+        cres: "29 Sha'ban: Night of Ramadan moon sighting",
+        ram_start: "1 Ramadan: First day of Ramadan Fasting",
+        badr: "17 Ramadan: Great Battle of Badr (2 AH)",
+        fath: "20 Ramadan: Conquest of Mecca (8 AH)",
+        qadr: "27 Ramadan: Laylat al-Qadr (it may be any odd night of the last ten)",
+        f1: "1 Shawwal: 1st Day of Eid al-Fitr",
+        f2: "2 Shawwal: 2nd Day of Eid al-Fitr",
+        f3: "3 Shawwal: 3rd Day of Eid al-Fitr",
+        sq: "Dhu al-Qi'dah: Sacred Month",
+        sh: "Dhu al-Hijjah: Sacred Month",
+        tar: "8 Dhu al-Hijjah: Day of Tarwiyah",
+        ara: "9 Dhu al-Hijjah: Day of Arafah",
+        a1: "10 Dhu al-Hijjah: 1st Day of Eid al-Adha, also the Day of Sacrifice",
+        a2: "11 Dhu al-Hijjah: 2nd Day of Eid al-Adha, the 1st Day of Tashreeq and 2nd Day of Sacrifice",
+        a3: "12 Dhu al-Hijjah: 3rd Day of Eid al-Adha, the 2nd Day of Tashreeq and 3rd Day of Sacrifice",
+        a4: "13 Dhu al-Hijjah: 4th Day of Eid al-Adha, the 3rd Day of Tashreeq and 4th Day of Sacrifice"
+      },
+      convLabel: "Date Converter",
+      convDay: "Day",
+      convMonth: "Month",
+      convYear: "Year",
+      convYearHintG: "e.g. 2026",
+      convYearHintH: "e.g. 1448",
+      convG2H: "Gregorian → Hijri",
+      convH2G: "Hijri → Gregorian",
+      convSwap: "Swap direction",
+      convPick: "Pick from the calendar",
+      convNote: "A date may differ by a day or two from the actual one.",
+      convNoDay: "By calculation, this month has no such day.",
+      convRange: "This date can't be converted.",
+      markH: "AH",
+      markG: "CE",
+      eventsNote: "The Islamic (Arabic) day runs from sunset to the next sunset (from the Maghrib call to prayer until the end of the next day's Asr time), since night comes before day",
+      footer: "Updated daily.",
+      prayers: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"],
+      language: "Language",
+      refsLabel: "References",
+      loading: "Loading…",
+      loadError: "Couldn't load this section.",
+      retry: "Retry",
+      gradeLabel: "Grade",
+      sourceLabel: "Source",
+      schoolStd: "Standard",
+      schoolHanafi: "Hanafi",
+      close: "Close and return to the encyclopedia",
+      cityChange: "Change",
+      citySearch: "Search for a city…",
+      deviceTz: "Device time zone",
+      cityNone: "No city found — check the spelling.",
+      cityCount: "Cities found: {n}",
+      creditCities: "City data",
+      creditPrayer: "Prayer-time and qibla calculation",
+      privacy: "Prayer times and the qibla are calculated on your device.\nOnly the name of the city being searched is sent to Open-Meteo.",
+      qiblaLabel: "Qibla Direction",
+      qiblaDeg: "The qibla is {deg}° from true north, clockwise",
+      qiblaFor: "Calculated for: {city}",
+      qiblaChange: "You can change the location in the “{card}” card",
+      qFaceSun: "Face the sun",
+      qFaceShadow: "Or put your shadow in front of you",
+      qFaceMoon: "Face the moon",
+      qFacePolaris: "Face the North Star",
+      qFaceSouth: "Face south, as the Southern Cross shows it",
+      qTurnRight: "then turn {deg}° to the right",
+      qTurnLeft: "then turn {deg}° to the left",
+      qTurnNone: "that is the qibla",
+      qTurnBack: "then turn around",
+      qPolarisHow: "To find it, extend the line through the two stars at the end of the Big Dipper's cup about five times the distance between them.",
+      qSouthHow: "Extend the Southern Cross's long axis about four and a half times its length; that point is due south.",
+      qLowStar: "Near the equator this point sits low, close to the horizon.",
+      qRough: "Rough methods",
+      qRoughSunN: "The sun rises roughly in the east and sets roughly in the west; at midday it is to the south.",
+      qRoughSunS: "The sun rises roughly in the east and sets roughly in the west; at midday it is to the north.",
+      qRoughTropics: "Between the tropics the midday sun can be north, south or overhead, so it can't be relied on for directions.",
+      qWatchN: "With an analog watch: point the hour hand at the sun; halfway between it and 12 points south.",
+      qWatchS: "With an analog watch: point 12 at the sun; halfway between 12 and the hour hand points north.",
+      qWatchNote: "Use standard time, not daylight saving time; it gets less accurate nearer the equator.",
+      qRoughThen: "Then take the qibla by the degrees above.",
+      qDialLabel: "Qibla {deg}° from north",
+      qNorth: "N",
+      kaabaEvent: "The sun over the Kaaba: at that moment shadows point directly away from the qibla"
+    },
+    tr: {
+      dir: "ltr",
+      title: "Günlük Tefekkür",
+      quranLabel: "Kur'an Ayeti",
+      hadithLabel: "Hadis",
+      prayerLabel: "Namaz Vakitleri",
+      eventsLabel: "Etkinlikler",
+      methodLabel: "Yöntem",
+      madhabLabel: "Mezhep",
+      locLabel: "Konum",
+      tzLabel: "Saat Dilimi",
+      expected: "Beklenen",
+      next: "SONRAKİ",
+      todayLabel: "BUGÜN",
+      timeLeft: "{time} kaldı",
+      months: ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir", "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"],
+      events: {
+        h_new: "1 Muharrem: Haram Ay · Hicri Yılbaşı",
+        tasua: "9 Muharrem: Tasua Günü",
+        ashura: "10 Muharrem: Aşure Günü (Hz. Musa'nın kurtuluşu)",
+        mig_mecca: "27 Safer: Peygamberimizin Mekke'den Medine'ye hicreti (bazı siyer kaynaklarına göre)",
+        mawlid: "12 Rebiülevvel: Mevlid Kandili",
+        arrival: "12 Rebiülevvel: Hz. Peygamber'in ﷺ Mekke'den hicret ederek Medine'ye varışı; o yıl Hicri takvimin başlangıcı sayıldı",
+        isra: "27 Recep: Haram Ay · Miraç Kandili, yaygın görüşe göre; tarihi konusunda âlimler ihtilaf etmiştir",
+        baraah: "15 Şaban: Berat Kandili (Şaban'ın ortası gecesi); faziletinde âlimler ihtilaf etmiştir ve kıblenin bu gece değiştiği de söylenir",
+        cres: "29 Şaban: Ramazan hilali gözlem gecesi",
+        ram_start: "1 Ramazan: Orucun ilk günü",
+        badr: "17 Ramazan: Bedir Gazvesi (Hicri 2)",
+        fath: "20 Ramazan: Mekke'nin Fethi (Hicri 8)",
+        qadr: "27 Ramazan: Kadir Gecesi (son on gecenin herhangi bir tek gecesi olabilir)",
+        f1: "1 Şevval: Ramazan Bayramı 1. Gün",
+        f2: "2 Şevval: Ramazan Bayramı 2. Gün",
+        f3: "3 Şevval: Ramazan Bayramı 3. Gün",
+        sq: "Zilkade: Haram Ay",
+        sh: "Zilhicce: Haram Ay",
+        tar: "8 Zilhicce: Terviye Günü",
+        ara: "9 Zilhicce: Arefe Günü",
+        a1: "10 Zilhicce: Kurban Bayramı 1. Gün, aynı zamanda kurban günü",
+        a2: "11 Zilhicce: Kurban Bayramı 2. Gün, Teşrik günlerinin ilki ve kurban kesiminin 2. günü",
+        a3: "12 Zilhicce: Kurban Bayramı 3. Gün, Teşrik günlerinin ikincisi ve kurban kesiminin 3. günü",
+        a4: "13 Zilhicce: Kurban Bayramı 4. Gün, Teşrik günlerinin üçüncüsü ve kurban kesiminin 4. günü"
+      },
+      convLabel: "Tarih Dönüştürücü",
+      convDay: "Gün",
+      convMonth: "Ay",
+      convYear: "Yıl",
+      convYearHintG: "ör. 2026",
+      convYearHintH: "ör. 1448",
+      convG2H: "Miladi → Hicri",
+      convH2G: "Hicri → Miladi",
+      convSwap: "Yönü değiştir",
+      convPick: "Takvimden seç",
+      convNote: "Tarih, gerçek tarihten bir veya iki gün farklı olabilir.",
+      convNoDay: "Hesaba göre bu ayda böyle bir gün yok.",
+      convRange: "Bu tarih dönüştürülemiyor.",
+      markH: "H.",
+      markG: "M.",
+      eventsNote: "İslami (Arap) gün, güneşin batışından ertesi günün batışına kadar sürer (akşam ezanından ertesi günün ikindi vaktinin sonuna kadar); çünkü esasen gece gündüzden önce gelir",
+      footer: "Günlük güncellenir.",
+      prayers: ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"],
+      language: "Dil",
+      refsLabel: "Kaynakça",
+      loading: "Yükleniyor…",
+      loadError: "Bu bölüm yüklenemedi.",
+      retry: "Tekrar dene",
+      gradeLabel: "Derece",
+      sourceLabel: "Kaynak",
+      schoolStd: "Standart",
+      schoolHanafi: "Hanefi",
+      close: "Kapat ve ansiklopediye dön",
+      cityChange: "Değiştir",
+      citySearch: "Şehir ara…",
+      deviceTz: "Cihaz saat dilimi",
+      cityNone: "Şehir bulunamadı — adını İngilizce yazmayı deneyin.",
+      cityCount: "Bulunan şehir sayısı: {n}",
+      creditCities: "Şehir verileri",
+      creditPrayer: "Namaz vakti ve kıble hesaplaması",
+      privacy: "Namaz vakitleri ve kıble cihazınızda hesaplanır.\nOpen-Meteo'ya yalnızca aranan şehrin adı gönderilir.",
+      qiblaLabel: "Kıble Yönü",
+      qiblaDeg: "Kıble, coğrafi kuzeyden saat yönünde {deg}°",
+      qiblaFor: "Hesaplandığı yer: {city}",
+      qiblaChange: "Konumu “{card}” kartından değiştirebilirsiniz",
+      qFaceSun: "Güneşe dönün",
+      qFaceShadow: "Ya da gölgenizi önünüze alın",
+      qFaceMoon: "Aya dönün",
+      qFacePolaris: "Kutup Yıldızı'na dönün",
+      qFaceSouth: "Güney Haçı'nın gösterdiği güneye dönün",
+      qTurnRight: "sonra {deg}° sağa dönün",
+      qTurnLeft: "sonra {deg}° sola dönün",
+      qTurnNone: "kıble bu yöndür",
+      qTurnBack: "sonra arkanızı dönün",
+      qPolarisHow: "Bulmak için Büyük Ayı'nın kepçesinin ucundaki iki yıldızı birleştiren çizgiyi, aralarındaki mesafenin yaklaşık beş katı uzatın.",
+      qSouthHow: "Güney Haçı'nın uzun eksenini boyunun yaklaşık dört buçuk katı uzatın; o nokta güneydir.",
+      qLowStar: "Ekvator yakınında bu nokta alçakta, ufka yakındır.",
+      qRough: "Yaklaşık yöntemler",
+      qRoughSunN: "Güneş kabaca doğudan doğar, batıdan batar; öğle vakti güneydedir.",
+      qRoughSunS: "Güneş kabaca doğudan doğar, batıdan batar; öğle vakti kuzeydedir.",
+      qRoughTropics: "Dönenceler arasında öğle güneşi kuzeyde, güneyde ya da tepede olabilir; yön bulmak için ona güvenilemez.",
+      qWatchN: "Akrepli bir saatle: akrebi güneşe çevirin; akreple 12 arasındaki açının ortası güneyi gösterir.",
+      qWatchS: "Akrepli bir saatle: 12'yi güneşe çevirin; 12 ile akrep arasındaki açının ortası kuzeyi gösterir.",
+      qWatchNote: "Yaz saatini değil standart saati kullanın; ekvatora yaklaştıkça doğruluğu azalır.",
+      qRoughThen: "Sonra kıbleyi yukarıdaki dereceyle bulun.",
+      qDialLabel: "Kıble kuzeyden {deg}°",
+      qNorth: "K",
+      kaabaEvent: "Güneşin Kâbe üzerinde olması: o anda gölgeler kıblenin tam tersini gösterir"
+    },
+    id: {
+      dir: "ltr",
+      title: "Refleksi Harian",
+      quranLabel: "Ayat Al-Qur'an",
+      hadithLabel: "Hadist",
+      prayerLabel: "Waktu Shalat",
+      eventsLabel: "Acara Mendatang",
+      methodLabel: "Metode",
+      madhabLabel: "Madzhab",
+      locLabel: "Lokasi",
+      tzLabel: "Zona Waktu",
+      expected: "Perkiraan",
+      next: "LANJUT",
+      todayLabel: "HARI INI",
+      timeLeft: "{time} lagi",
+      months: ["Muharram", "Safar", "Rabi'ul Awwal", "Rabi'ul Akhir", "Jumadil Ula", "Jumadil Akhira", "Rajab", "Sya'ban", "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah"],
+      events: {
+        h_new: "1 Muharram: Bulan Haram · Tahun Baru Hijriah",
+        tasua: "9 Muharram: Hari Tasua",
+        ashura: "10 Muharram: Hari Asyura (Allah menyelamatkan Musa)",
+        mig_mecca: "27 Safar: Hijrah Nabi ﷺ dari Mekah ke Madinah (menurut sebagian kitab sirah)",
+        mawlid: "12 Rabi'ul Awwal: Maulid Nabi",
+        arrival: "12 Rabi'ul Awwal: Kedatangan Rasulullah ﷺ di Madinah saat hijrah dari Makkah; tahun itu dijadikan awal kalender Hijriah",
+        isra: "27 Rajab: Bulan Haram · Isra Mi'raj menurut pendapat yang masyhur; ulama berbeda pendapat tentang tanggalnya",
+        baraah: "15 Sya'ban: Malam Nisfu Sya'ban (Malam Bara'ah); keutamaannya diperselisihkan ulama, dan dikatakan bahwa pada malam itu kiblat dipindahkan",
+        cres: "29 Sya'ban: Malam pemantauan hilal Ramadhan",
+        ram_start: "1 Ramadhan: Hari pertama Puasa",
+        badr: "17 Ramadhan: Perang Badar (2 H)",
+        fath: "20 Ramadhan: Pembebasan Mekah (8 H)",
+        qadr: "27 Ramadhan: Lailatul Qadr (bisa jadi malam ganjil mana pun dari sepuluh malam terakhir)",
+        f1: "1 Syawal: Idul Fitri Hari ke-1",
+        f2: "2 Syawal: Idul Fitri Hari ke-2",
+        f3: "3 Syawal: Idul Fitri Hari ke-3",
+        sq: "Dzulqa'dah: Bulan Haram",
+        sh: "Dzulhijjah: Bulan Haram",
+        tar: "8 Dzulhijjah: Hari Tarwiyah",
+        ara: "9 Dzulhijjah: Hari Arafah",
+        a1: "10 Dzulhijjah: Hari pertama Idul Adha, juga Hari Kurban",
+        a2: "11 Dzulhijjah: Hari kedua Idul Adha, hari Tasyrik pertama dan hari penyembelihan kedua",
+        a3: "12 Dzulhijjah: Hari ketiga Idul Adha, hari Tasyrik kedua dan hari penyembelihan ketiga",
+        a4: "13 Dzulhijjah: Hari keempat Idul Adha, hari Tasyrik ketiga dan hari penyembelihan keempat"
+      },
+      convLabel: "Konverter Tanggal",
+      convDay: "Hari",
+      convMonth: "Bulan",
+      convYear: "Tahun",
+      convYearHintG: "mis. 2026",
+      convYearHintH: "mis. 1448",
+      convG2H: "Masehi → Hijriah",
+      convH2G: "Hijriah → Masehi",
+      convSwap: "Tukar arah",
+      convPick: "Pilih dari kalender",
+      convNote: "Tanggal bisa berbeda satu atau dua hari dari yang sebenarnya.",
+      convNoDay: "Menurut hitungan, bulan ini tidak memiliki hari tersebut.",
+      convRange: "Tanggal ini tidak dapat dikonversi.",
+      markH: "H",
+      markG: "M",
+      eventsNote: "Hari dalam Islam (Arab) berlangsung dari terbenam matahari hingga terbenam berikutnya (dari azan Maghrib sampai akhir waktu Ashar hari berikutnya), karena pada dasarnya malam mendahului siang",
+      footer: "Referensi terpercaya. Diperbarui setiap hari.",
+      prayers: ["Subuh", "Terbit", "Dzuhur", "Ashar", "Maghrib", "Isya"],
+      language: "Bahasa",
+      refsLabel: "Referensi",
+      loading: "Memuat…",
+      loadError: "Bagian ini gagal dimuat.",
+      retry: "Coba lagi",
+      gradeLabel: "Derajat",
+      sourceLabel: "Sumber",
+      schoolStd: "Standar",
+      schoolHanafi: "Hanafi",
+      close: "Tutup dan kembali ke ensiklopedia",
+      cityChange: "Ubah",
+      citySearch: "Cari kota…",
+      deviceTz: "Zona waktu perangkat",
+      cityNone: "Kota tidak ditemukan — coba ketik namanya dalam bahasa Inggris.",
+      cityCount: "Jumlah kota: {n}",
+      creditCities: "Data kota",
+      creditPrayer: "Perhitungan waktu shalat dan kiblat",
+      privacy: "Waktu shalat dan arah kiblat dihitung di perangkat Anda.\nHanya nama kota yang dicari yang dikirim ke Open-Meteo.",
+      qiblaLabel: "Arah Kiblat",
+      qiblaDeg: "Kiblat berada {deg}° dari utara sejati, searah jarum jam",
+      qiblaFor: "Dihitung untuk: {city}",
+      qiblaChange: "Anda dapat mengubah lokasi di kartu “{card}”",
+      qFaceSun: "Hadaplah matahari",
+      qFaceShadow: "Atau letakkan bayangan Anda di depan Anda",
+      qFaceMoon: "Hadaplah bulan",
+      qFacePolaris: "Hadaplah Bintang Utara (Polaris)",
+      qFaceSouth: "Hadaplah ke selatan seperti ditunjukkan rasi Salib Selatan",
+      qTurnRight: "lalu berputarlah {deg}° ke kanan",
+      qTurnLeft: "lalu berputarlah {deg}° ke kiri",
+      qTurnNone: "itulah arah kiblat",
+      qTurnBack: "lalu berbaliklah ke belakang",
+      qPolarisHow: "Untuk menemukannya, perpanjang garis melalui dua bintang di ujung «gayung» Biduk sekitar lima kali jarak keduanya.",
+      qSouthHow: "Perpanjang sumbu panjang Salib Selatan sekitar empat setengah kali panjangnya; titik itu adalah arah selatan.",
+      qLowStar: "Di dekat khatulistiwa titik ini rendah, dekat cakrawala.",
+      qRough: "Cara perkiraan",
+      qRoughSunN: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di selatan.",
+      qRoughSunS: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di utara.",
+      qRoughTropics: "Di antara garis balik, matahari tengah hari bisa berada di utara, di selatan, atau tepat di atas kepala, sehingga tidak dapat diandalkan untuk menentukan arah.",
+      qWatchN: "Dengan jam jarum: arahkan jarum pendek ke matahari; tengah-tengah antara jarum itu dan angka 12 menunjuk ke selatan.",
+      qWatchS: "Dengan jam jarum: arahkan angka 12 ke matahari; tengah-tengah antara angka 12 dan jarum pendek menunjuk ke utara.",
+      qWatchNote: "Gunakan waktu standar, bukan waktu musim panas; ketepatannya berkurang makin dekat ke khatulistiwa.",
+      qRoughThen: "Lalu tentukan kiblat dengan derajat di atas.",
+      qDialLabel: "Kiblat {deg}° dari utara",
+      qNorth: "U",
+      kaabaEvent: "Matahari tepat di atas Ka'bah (Rashdul Kiblat): saat itu bayangan benda menunjuk berlawanan dengan arah kiblat"
+    },
+    ur: {
+      dir: "rtl",
+      title: "روزانہ کی عکاسی",
+      quranLabel: "قرآني آیت",
+      hadithLabel: "حدیث",
+      prayerLabel: "نماز کے اوقات",
+      eventsLabel: "آنے والے واقعات",
+      methodLabel: "طریقہ",
+      madhabLabel: "مسلک",
+      locLabel: "مقام",
+      tzLabel: "ٹائم زون",
+      expected: "متوقع",
+      next: "اگلی",
+      todayLabel: "آج",
+      timeLeft: "{time} باقی",
+      months: ["محرم", "صفر", "ربیع الاول", "ربیع الثانی", "جمادی الاول", "جمادی الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعدہ", "ذوالحجہ"],
+      events: {
+        h_new: "1 محرم: حرمت والا مہینہ · اسلامی نیا سال",
+        tasua: "9 محرم: یوم تاسوعاء",
+        ashura: "10 محرم: یوم عاشوراء (اللہ نے موسیٰؑ کو نجات دی اور فرعون کو غرق کیا)",
+        mig_mecca: "27 صفر: ہجرتِ نبوی ﷺ مکہ سے مدینہ (بعض کتبِ سیرت کے مطابق)",
+        mawlid: "12 ربیع الاول: میلاد النبیؐ",
+        arrival: "12 ربیع الاول: رسول اللہ ﷺ کی مکہ سے ہجرت کر کے مدینہ آمد، اور اسی سال کو ہجری تقویم کا آغاز شمار کیا گیا",
+        isra: "27 رجب: حرمت والا مہینہ · اسراء و معراج، مشہور قول کے مطابق؛ تاریخ میں اہلِ علم کا اختلاف ہے",
+        baraah: "15 شعبان: شبِ برأت (نصف شعبان کی رات)؛ اس کی فضیلت میں اہلِ علم کا اختلاف ہے، اور کہا جاتا ہے کہ اسی رات قبلہ تبدیل ہوا",
+        cres: "29 شعبان: رمضان کا چاند دیکھنے کی رات",
+        ram_start: "1 رمضان: روزوں کا آغاز",
+        badr: "17 رمضان: غزوہ بدر (2 ھ)",
+        fath: "20 رمضان: فتح مکہ (8 ھ)",
+        qadr: "27 رمضان: لیلة القدر (آخری عشرے کی کوئی بھی طاق رات ہو سکتی ہے)",
+        f1: "1 شوال: عید الفطر پہلا دن",
+        f2: "2 شوال: عید الفطر دوسرا دن",
+        f3: "3 شوال: عید الفطر تیسرا دن",
+        sq: "ذوالقعدہ: حرمت والا مہینہ",
+        sh: "ذوالحجہ: حرمت والا مہینہ",
+        tar: "8 ذوالحجہ: یوم الترویہ",
+        ara: "9 ذوالحجہ: یوم عرفہ",
+        a1: "10 ذوالحجہ: عید الاضحی کا پہلا دن، اور یہی یوم النحر ہے",
+        a2: "11 ذوالحجہ: عید الاضحی کا دوسرا دن، ایامِ تشریق کا پہلا اور قربانی کا دوسرا دن",
+        a3: "12 ذوالحجہ: عید الاضحی کا تیسرا دن، ایامِ تشریق کا دوسرا اور قربانی کا تیسرا دن",
+        a4: "13 ذوالحجہ: عید الاضحی کا چوتھا دن، ایامِ تشریق کا تیسرا اور قربانی کا چوتھا دن"
+      },
+      convLabel: "تاریخ کی تبدیلی",
+      convDay: "دن",
+      convMonth: "مہینہ",
+      convYear: "سال",
+      convYearHintG: "مثلاً 2026",
+      convYearHintH: "مثلاً 1448",
+      convG2H: "عیسوی ← ہجری",
+      convH2G: "ہجری ← عیسوی",
+      convSwap: "سمت بدلیں",
+      convPick: "کیلنڈر سے منتخب کریں",
+      convNote: "تاریخ اصل سے ایک یا دو دن مختلف ہو سکتی ہے۔",
+      convNoDay: "حساب کے مطابق اس مہینے میں یہ دن نہیں ہے۔",
+      convRange: "اس تاریخ کو تبدیل نہیں کیا جا سکتا۔",
+      markH: "ھ",
+      markG: "ء",
+      eventsNote: "اسلامی (عربی) دن غروبِ آفتاب سے اگلے غروب تک ہوتا ہے (مغرب کی اذان سے اگلے دن عصر کے وقت کے اختتام تک)، کیونکہ اصل یہ ہے کہ رات دن سے پہلے آتی ہے",
+      footer: "روزانہ اپ ڈیٹ کیا جاتا ہے۔",
+      prayers: ["الفجر", "طلوع آفتاب", "ظهر", "عصر", "مغرب", "عشاء"],
+      language: "زبان",
+      refsLabel: "حوالہ جات",
+      loading: "لوڈ ہو رہا ہے…",
+      loadError: "یہ حصہ لوڈ نہیں ہو سکا۔",
+      retry: "دوبارہ کوشش کریں",
+      gradeLabel: "درجہ",
+      sourceLabel: "ماخذ",
+      schoolStd: "معیاری",
+      schoolHanafi: "حنفی",
+      close: "بند کریں اور انسائیکلوپیڈیا پر واپس جائیں",
+      cityChange: "تبدیل کریں",
+      citySearch: "شہر تلاش کریں…",
+      deviceTz: "ڈیوائس کا ٹائم زون",
+      cityNone: "شہر نہیں ملا — اس کا نام انگریزی میں لکھ کر دیکھیں۔",
+      cityCount: "شہروں کی تعداد: {n}",
+      creditCities: "شہروں کا ڈیٹا",
+      creditPrayer: "نماز کے اوقات اور قبلہ کا حساب",
+      privacy: "نماز کے اوقات اور قبلہ آپ کے آلے پر ہی نکالے جاتے ہیں۔\nOpen-Meteo کو صرف تلاش کیے گئے شہر کا نام بھیجا جاتا ہے۔",
+      qiblaLabel: "سمتِ قبلہ",
+      qiblaDeg: "قبلہ جغرافیائی شمال سے گھڑی کی سمت میں {deg}° پر ہے",
+      qiblaFor: "اس مقام کے لیے حساب: {city}",
+      qiblaChange: "مقام «{card}» والے کارڈ سے بدلا جا سکتا ہے",
+      qFaceSun: "سورج کی طرف رخ کریں",
+      qFaceShadow: "یا اپنا سایہ اپنے سامنے رکھیں",
+      qFaceMoon: "چاند کی طرف رخ کریں",
+      qFacePolaris: "قطبی ستارے کی طرف رخ کریں",
+      qFaceSouth: "جنوبی صلیب جس جنوب کی نشاندہی کرے، اس کی طرف رخ کریں",
+      qTurnRight: "پھر {deg}° دائیں مڑیں",
+      qTurnLeft: "پھر {deg}° بائیں مڑیں",
+      qTurnNone: "یہی قبلہ کی سمت ہے",
+      qTurnBack: "پھر پیچھے کی طرف مڑیں",
+      qPolarisHow: "اسے پانے کے لیے دبِ اکبر کے «چمچ» کے سرے والے دو ستاروں کو ملانے والی لکیر کو ان کے درمیانی فاصلے سے تقریباً پانچ گنا آگے بڑھائیں۔",
+      qSouthHow: "جنوبی صلیب کے لمبے محور کو اس کی لمبائی سے تقریباً ساڑھے چار گنا آگے بڑھائیں؛ وہ نقطہ جنوب ہے۔",
+      qLowStar: "خطِ استوا کے قریب یہ نقطہ نیچا، افق کے قریب ہوتا ہے۔",
+      qRough: "تقریبی طریقے",
+      qRoughSunN: "سورج تقریباً مشرق سے نکلتا اور مغرب میں ڈوبتا ہے؛ دوپہر کے وقت وہ جنوب میں ہوتا ہے۔",
+      qRoughSunS: "سورج تقریباً مشرق سے نکلتا اور مغرب میں ڈوبتا ہے؛ دوپہر کے وقت وہ شمال میں ہوتا ہے۔",
+      qRoughTropics: "خطِ سرطان اور خطِ جدی کے درمیان دوپہر کا سورج شمال، جنوب یا سر کے اوپر ہو سکتا ہے، اس لیے سمت معلوم کرنے کے لیے اس پر بھروسا نہیں کیا جا سکتا۔",
+      qWatchN: "سوئیوں والی گھڑی سے: گھنٹے کی سوئی سورج کی طرف کریں؛ اس کے اور 12 کے درمیان کا نصف جنوب کی طرف اشارہ کرتا ہے۔",
+      qWatchS: "سوئیوں والی گھڑی سے: 12 کو سورج کی طرف کریں؛ 12 اور گھنٹے کی سوئی کے درمیان کا نصف شمال کی طرف اشارہ کرتا ہے۔",
+      qWatchNote: "معیاری وقت استعمال کریں، گرمیوں کا وقت نہیں؛ خطِ استوا کے قریب اس کی درستی کم ہو جاتی ہے۔",
+      qRoughThen: "پھر اوپر دیے گئے درجوں سے قبلہ معلوم کریں۔",
+      qDialLabel: "قبلہ شمال سے {deg}°",
+      qNorth: "ش",
+      kaabaEvent: "سورج کا کعبہ کے عین اوپر ہونا: اس لمحے سائے قبلہ کی بالکل مخالف سمت میں ہوتے ہیں"
     }
   };
+  var PRAYER_METHODS = {
+    MuslimWorldLeague: ["رابطة العالم الإسلامي", "Muslim World League"],
+    Egyptian: ["الهيئة المصرية العامة للمساحة", "Egyptian General Authority of Survey"],
+    UmmAlQura: ["جامعة أم القرى، مكة المكرمة", "Umm al-Qura University, Makkah"],
+    Dubai: ["دبي", "Dubai"],
+    Kuwait: ["الكويت", "Kuwait"],
+    Qatar: ["قطر", "Qatar"],
+    Turkey: ["رئاسة الشؤون الدينية التركية (ديانت)", "Diyanet İşleri Başkanlığı, Turkey"],
+    Tehran: ["معهد الجيوفيزياء، جامعة طهران", "Institute of Geophysics, University of Tehran"],
+    Karachi: ["جامعة العلوم الإسلامية بكراتشي", "University of Islamic Sciences, Karachi"],
+    Singapore: ["مجلس الشؤون الإسلامية بسنغافورة", "Majlis Ugama Islam Singapura"],
+    MoonsightingCommittee: ["لجنة رؤية الهلال", "Moonsighting Committee Worldwide"]
+  };
+  var MAKKAH_NAMES = { ar: "مكة المكرمة", en: "Makkah", tr: "Mekke", id: "Makkah", ur: "مکہ مکرمہ" };
+
+  // src/prayer.js
+  var P_KEYS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  var P_NEXT_KEYS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  var METHOD_BY_COUNTRY = {
+    Egyptian: "EG SD LY SY LB IQ JO PS",
+    UmmAlQura: "SA YE BH OM",
+    Dubai: "AE",
+    Kuwait: "KW",
+    Qatar: "QA",
+    Turkey: "TR",
+    Tehran: "IR",
+    Karachi: "PK IN BD AF",
+    Singapore: "SG MY ID BN",
+    MoonsightingCommittee: "US CA GB"
+  };
+  var METHOD_OF = {};
+  Object.keys(METHOD_BY_COUNTRY).forEach((m) => METHOD_BY_COUNTRY[m].split(" ").forEach((cc) => {
+    METHOD_OF[cc] = m;
+  }));
+  var methodFor = (cc) => METHOD_OF[cc] || "MuslimWorldLeague";
+  var MAKKAH = { cc: "SA", lat: 21.4225, lng: 39.8262, tz: "Asia/Riyadh", n: MAKKAH_NAMES };
+  var KEYS = { Fajr: "fajr", Sunrise: "sunrise", Dhuhr: "dhuhr", Asr: "asr", Maghrib: "maghrib", Isha: "isha" };
+  var clock = (tz) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  function todayIn2(tz, now = /* @__PURE__ */ new Date()) {
+    const [y, m, d] = todayIn(tz, now).split("-").map(Number);
+    return new Date(y, m - 1, d, 12);
+  }
+  var RAMADAN_ISHA = { cc: "SA", minutes: 30 };
+  function inRamadan(date) {
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { month: "numeric", timeZone: "UTC" });
+    if (f.resolvedOptions().calendar !== "islamic-umalqura") return false;
+    const noon = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12));
+    return f.formatToParts(noon).find((x) => x.type === "month").value === "9";
+  }
+  var DAY_MS2 = 864e5;
+  var valid = (d) => d instanceof Date && !isNaN(d);
+  var inOrder = (at) => P_KEYS.every((k, i) => valid(at[k]) && (i === 0 || at[k] > at[P_KEYS[i - 1]]));
+  var nightRule = (lat) => Math.abs(lat) > 48 ? HighLatitudeRule_default.SeventhOfTheNight : HighLatitudeRule_default.MiddleOfTheNight;
+  function adhanTimes(city, school, date, lat, resolution) {
+    const coords = new Coordinates(lat, city.lng), params = CalculationMethod_default[methodFor(city.cc)]();
+    params.madhab = school === 1 ? Madhab.Hanafi : Madhab.Shafi;
+    params.highLatitudeRule = nightRule(lat);
+    params.polarCircleResolution = resolution;
+    if (city.cc === RAMADAN_ISHA.cc && inRamadan(date)) params.adjustments.isha += RAMADAN_ISHA.minutes;
+    const t = new PrayerTimes(coords, date, params), at = {};
+    P_KEYS.forEach((k) => {
+      at[k] = t[KEYS[k]];
+    });
+    return at;
+  }
+  var RULE_LATITUDE = 45;
+  function byProportion(own, ref) {
+    const day = own.Maghrib - own.Sunrise, night = DAY_MS2 - day;
+    const refDay = ref.Maghrib - ref.Sunrise, refNight = DAY_MS2 - refDay;
+    const minute = (ms) => new Date(Math.round(ms / 6e4) * 6e4);
+    const inDay = (k) => minute(+own.Sunrise + (ref[k] - ref.Sunrise) / refDay * day);
+    return {
+      Fajr: minute(own.Sunrise - (ref.Sunrise - ref.Fajr) / refNight * night),
+      Sunrise: own.Sunrise,
+      Dhuhr: inDay("Dhuhr"),
+      Asr: inDay("Asr"),
+      Maghrib: own.Maghrib,
+      Isha: minute(+own.Maghrib + (ref.Isha - ref.Maghrib) / refNight * night)
+    };
+  }
+  function dayTimes(city, school, date) {
+    const method = methodFor(city.cc), madhab = school === 1 ? 1 : 0;
+    const both = (lat, resolution) => [0, 1].map((s) => adhanTimes(city, s, date, lat, resolution));
+    const usual = both(city.lat, PolarCircleResolution.AqrabYaum);
+    if (usual.every(inOrder) && usual[1].Asr >= usual[0].Asr) return { at: usual[madhab], method, rule: null };
+    const ref = both(city.lat >= 0 ? RULE_LATITUDE : -RULE_LATITUDE, PolarCircleResolution.Unresolved);
+    const own = adhanTimes(city, madhab, date, city.lat, PolarCircleResolution.Unresolved);
+    if (valid(own.Sunrise) && valid(own.Maghrib) && own.Maghrib > own.Sunrise && own.Maghrib - own.Sunrise < DAY_MS2) {
+      const at = ref.map((r) => byProportion(own, r));
+      if (at.every(inOrder)) return { at: at[madhab], method, rule: "proportion" };
+    }
+    return { at: ref[madhab], method, rule: "whole day" };
+  }
+  var cityKey = (c) => [c.cc, c.lat, c.lng, c.tz].join(" ");
+  var outdated = (p, city, school) => p.city !== cityKey(city) || p.school !== school;
+  function prayerTimes(city, school, now = /* @__PURE__ */ new Date()) {
+    const today = todayIn2(city.tz, now);
+    const [yesterday, shown, tomorrow] = [-1, 0, 1].map((i) => dayTimes(city, school, new Date(today.getFullYear(), today.getMonth(), today.getDate() + i, 12)));
+    const hm = clock(city.tz), timings = {};
+    P_KEYS.forEach((k) => {
+      const d = shown.at[k];
+      timings[k] = valid(d) ? hm.format(d) : "";
+    });
+    const prayers = [yesterday, shown, tomorrow].flatMap((d) => P_NEXT_KEYS.filter((k) => valid(d.at[k])).map((k) => ({ key: k, at: d.at[k] })));
+    return { timings, at: shown.at, prayers, tz: city.tz, city: cityKey(city), school, method: shown.method };
+  }
+  function nextPrayer(p, now = /* @__PURE__ */ new Date()) {
+    const ahead = p.prayers.filter((x) => x.at > now).sort((a, b) => a.at - b.at)[0];
+    return ahead ? ahead.key : "Fajr";
+  }
+  var ASK_AGAIN_MS = { online: 0, visible: 5 * 6e4, tick: 30 * 6e4 };
+  var askHijriAgain = (h, sinceMs, why) => (h.source !== SOURCES.DAR || h.provisional) && sinceMs >= ASK_AGAIN_MS[why];
+  function keptChoices(store2) {
+    const held = /* @__PURE__ */ new Map();
+    const get2 = (key, fallback2) => held.has(key) ? held.get(key) ?? fallback2 : store2.get(key, fallback2);
+    return {
+      get: get2,
+      set(key, value) {
+        held.delete(key);
+        if (value === null) store2.remove(key);
+        else store2.set(key, value);
+        if (JSON.stringify(store2.get(key, null)) !== JSON.stringify(value)) held.set(key, value);
+      }
+    };
+  }
+  async function answered(requests) {
+    const results = await Promise.allSettled(requests);
+    const ok = results.filter((r) => r.status === "fulfilled");
+    if (!ok.length && results.length) throw results[0].reason;
+    return ok.flatMap((r) => r.value);
+  }
+  var isVerseAnswer = (r) => !!(r && Array.isArray(r.data) && r.data[0]?.text && r.data[0].surah && r.data[1]?.text);
+  var pad = (n) => String(n).padStart(2, "0");
+  var civilOf = (y, m, d) => `${String(y).padStart(4, "0")}-${pad(m)}-${pad(d)}`;
+  function typedYear(text) {
+    const v = toWestern(text).trim();
+    return /^\d+$/.test(v) ? parseInt(v, 10) : null;
+  }
+  function monthDays(dir, month, year, now = /* @__PURE__ */ new Date()) {
+    if (dir !== "g2h") return 30;
+    if (!month) return 31;
+    const last = (yy) => {
+      const t = /* @__PURE__ */ new Date(0);
+      t.setUTCFullYear(yy, month, 0);
+      return t.getUTCDate();
+    };
+    if (year !== null && year >= 1 && last(year) > 0) return last(year);
+    return Math.max(...[0, 1, 2, 3].map((i) => last(now.getFullYear() + i)));
+  }
+  function convert({ dir, d, m, y: text }, k) {
+    const y = typedYear(text);
+    if (String(text).trim() === "" || !d || !m) return null;
+    if (y === null || y < 1) return { error: "convRange" };
+    if (dir === "g2h") {
+      const civil2 = civilOf(y, m, d), date2 = parseYMD(civil2);
+      if (!date2) return { error: "convRange" };
+      const h2 = fromCivil(civil2, k);
+      if (!h2 || h2.y < 1) return { error: "convRange" };
+      return { date: date2, carry: h2 };
+    }
+    const h = { y, m, d }, civil = toCivil(h, k);
+    if (!civil) return { error: d === 30 && toCivil({ ...h, d: 29 }, k) ? "convNoDay" : "convRange" };
+    const date = parseYMD(civil);
+    if (!date) return { error: "convRange" };
+    return { date, carry: { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() } };
+  }
 
   // src/net.js
   var DEFAULT_TIMEOUT_MS = 8e3;
@@ -1830,18 +2672,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         await wait(backoff * 2 ** n);
       }
     }
-  }
-
-  // src/digits.js
-  var ZERO = { western: 48, arabic: 1632, persian: 1776 };
-  var ANY_DIGIT = /[0-9٠-٩۰-۹]/;
-  function writeNumerals(text, numerals) {
-    const zero = ZERO[numerals] || ZERO.western;
-    return String(text).replace(/[0-9٠-٩۰-۹]/g, (d) => {
-      const c = d.charCodeAt(0);
-      const v = c >= 1776 ? c - 1776 : c >= 1632 ? c - 1632 : c - 48;
-      return String.fromCharCode(zero + v);
-    });
   }
 
   // src/storage.js
@@ -1901,7 +2731,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var CACHE_KEY = "i360.theme.css";
   var CSS_URL = new URL("theme.css", "https://theme.i36o.workers.dev/theme-loader.js").href;
   var NUMERALS_SAMPLE = Object.freeze({ western: "456", arabic: "٤٥٦", persian: "۴۵۶" });
-  var LABELS = Object.freeze({
+  var LABELS2 = Object.freeze({
     ar: {
       theme: { system: "المظهر: حسب الجهاز (انقر للتبديل إلى فاتح)", light: "المظهر: فاتح (انقر للتبديل إلى ورقي)", sepia: "المظهر: ورقي (انقر للتبديل إلى داكن)", dark: "المظهر: داكن (انقر للتبديل إلى حسب الجهاز)" },
       numerals: { western: "الأرقام: غربية 456 (انقر للتبديل إلى العربية المشرقية ٤٥٦)", arabic: "الأرقام: عربية مشرقية ٤٥٦ (انقر للتبديل إلى الفارسية/الأردية ۴۵۶)", persian: "الأرقام: فارسية/أردية ۴۵۶ (انقر للتبديل إلى الغربية 456)" }
@@ -1923,10 +2753,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       numerals: { western: "اعداد: مغربی 456 (مشرقی عربی ٤٥٦ کے لیے کلک کریں)", arabic: "اعداد: مشرقی عربی ٤٥٦ (فارسی/اردو ۴۵۶ کے لیے کلک کریں)", persian: "اعداد: فارسی/اردو ۴۵۶ (مغربی 456 کے لیے کلک کریں)" }
     }
   });
-  var labelsFor = (lang) => LABELS[
+  var labelsFor = (lang) => LABELS2[
     /** @type {keyof typeof LABELS} */
     lang
-  ] || LABELS.ar;
+  ] || LABELS2.ar;
   function themeLabel(choice, lang = "ar") {
     return labelsFor(lang).theme[choice] || "";
   }
@@ -2154,141 +2984,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     return { ...state, source };
   }
 
-  // hijri/calc.js
-  var calc_exports = {};
-  __export(calc_exports, {
-    CALENDAR: () => CALENDAR,
-    LABELS: () => LABELS2,
-    SOURCES: () => SOURCES,
-    VERSION: () => VERSION,
-    addDays: () => addDays,
-    countForward: () => countForward,
-    diffDays: () => diffDays,
-    fromCivil: () => fromCivil,
-    isHijri: () => isHijri,
-    label: () => label,
-    offsetFor: () => offsetFor,
-    parseYMD: () => parseYMD,
-    toCivil: () => toCivil,
-    toYMD: () => toYMD,
-    todayIn: () => todayIn
-  });
-  var VERSION = 3;
-  var CALENDAR = "islamic";
-  var SOURCES = Object.freeze({ DAR: "dar", CALC: "calc" });
-  var LABELS2 = Object.freeze({
-    dar: Object.freeze({ ar: "حسب دار الإفتاء المصرية", en: "Per Egypt's Dar al-Ifta", tr: "Mısır Dar el-İfta'ya göre", id: "Menurut Dar al-Ifta Mesir", ur: "مصری دارالافتاء کے مطابق" }),
-    calc: Object.freeze({ ar: "تقويم حسابي تقريبي", en: "Calculated (approximate)", tr: "Hesaplanmış (yaklaşık)", id: "Hitungan (perkiraan)", ur: "حسابی (تخمینی)" }),
-    // A calculated date Dar al-Ifta hasn't settled yet (the day after a 29th): it may still change.
-    provisional: Object.freeze({ ar: "بانتظار إعلان دار الإفتاء", en: "Awaiting Dar al-Ifta's announcement", tr: "Dar el-İfta'nın duyurusu bekleniyor", id: "Menunggu pengumuman Dar al-Ifta", ur: "دارالافتاء کے اعلان کا انتظار" })
-  });
-  var YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
-  var DAY_MS = 864e5;
-  function parseYMD(s) {
-    const m = YMD.exec(String(s));
-    if (!m) return null;
-    const dt = /* @__PURE__ */ new Date(0);
-    dt.setUTCFullYear(+m[1], +m[2] - 1, +m[3]);
-    return dt.getUTCFullYear() === +m[1] && dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3] ? dt : null;
-  }
-  function toYMD(dt) {
-    const p = (n, w) => String(n).padStart(w, "0");
-    return `${p(dt.getUTCFullYear(), 4)}-${p(dt.getUTCMonth() + 1, 2)}-${p(dt.getUTCDate(), 2)}`;
-  }
-  function mustParse(s) {
-    const dt = parseYMD(s);
-    if (!dt) throw new RangeError(`HijriCalc: not a civil date "${s}" (expected YYYY-MM-DD)`);
-    return dt;
-  }
-  function addDays(ymd, n) {
-    return toYMD(new Date(mustParse(ymd).getTime() + n * DAY_MS));
-  }
-  function diffDays(a, b) {
-    return Math.round((mustParse(b).getTime() - mustParse(a).getTime()) / DAY_MS);
-  }
-  function todayIn(timeZone, now) {
-    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now === void 0 ? /* @__PURE__ */ new Date() : now);
-  }
-  var fmt = null;
-  function formatter() {
-    if (!fmt) fmt = new Intl.DateTimeFormat(`en-u-ca-${CALENDAR}-nu-latn`, { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" });
-    return fmt;
-  }
-  function hijriOfDay(n) {
-    const dt = new Date(n * DAY_MS);
-    if (Number.isNaN(dt.getTime())) return null;
-    const parts = formatter().formatToParts(dt);
-    const get2 = (type) => parseInt(parts.find((x) => x.type === type).value, 10);
-    return { y: get2("year"), m: get2("month"), d: get2("day") };
-  }
-  function fromCivil(ymd, offset) {
-    return hijriOfDay(Math.round(mustParse(ymd).getTime() / DAY_MS) + (offset || 0));
-  }
-  var order = (a, b) => a.y - b.y || a.m - b.m || a.d - b.d;
-  function toCivil(h, offset) {
-    if (!h || ![h.y, h.m, h.d].every(Number.isInteger) || h.y < 1 || h.m < 1 || h.m > 12 || h.d < 1 || h.d > 30) return null;
-    const k = offset || 0;
-    const cmpAt = (n) => {
-      const x = hijriOfDay(n + k);
-      return x === null ? null : order(x, h);
-    };
-    const first = cmpAt(0);
-    if (first === null) return null;
-    let lo, hi;
-    if (first < 0) {
-      lo = 0;
-      for (let step = 1; ; step *= 2) {
-        const c = cmpAt(step);
-        if (c === null) return null;
-        if (c >= 0) {
-          hi = step;
-          break;
-        }
-        lo = step;
-      }
-    } else {
-      hi = 0;
-      for (let step = 1; ; step *= 2) {
-        const c = cmpAt(-step);
-        if (c === null) return null;
-        if (c < 0) {
-          lo = -step;
-          break;
-        }
-        hi = -step;
-      }
-    }
-    while (hi - lo > 1) {
-      const mid = Math.floor((lo + hi) / 2);
-      if (cmpAt(mid) < 0) lo = mid;
-      else hi = mid;
-    }
-    return cmpAt(hi) === 0 ? toYMD(new Date(hi * DAY_MS)) : null;
-  }
-  function isHijri(h) {
-    return !!h && Number.isInteger(h.y) && Number.isInteger(h.m) && Number.isInteger(h.d) && h.y >= 1300 && h.y <= 1700 && h.m >= 1 && h.m <= 12 && h.d >= 1 && h.d <= 30;
-  }
-  var same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
-  function offsetFor(civil, hijri, max) {
-    const limit = max === void 0 ? 2 : max;
-    for (let i = 0; i <= limit; i++) {
-      for (const k of i === 0 ? [0] : [-i, i]) if (same(fromCivil(civil, k), hijri)) return k;
-    }
-    return null;
-  }
-  function countForward(h, n) {
-    if (!isHijri(h) || !Number.isInteger(n) || n < 0) return null;
-    if (n === 0) return { y: h.y, m: h.m, d: h.d };
-    if (h.d + n <= 29) return { y: h.y, m: h.m, d: h.d + n };
-    if (h.d === 30 && n <= 29) return h.m === 12 ? { y: h.y + 1, m: 1, d: n } : { y: h.y, m: h.m + 1, d: n };
-    return null;
-  }
-  function label(source, lang) {
-    const set = LABELS2[source];
-    if (!set) return "";
-    return set[lang] || set.ar;
-  }
-
   // hijri/client.js
   if (!calc_exports) throw new Error("HijriClient: load hijri/calc.js first");
   var WORKER = "https://dar-hijri.i36o.workers.dev";
@@ -2465,6 +3160,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var icon_provisional = '<svg data-icon="provisional" data-lucide="clock-fading" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 1 7.38 16.75"></path><path d="M12 6v6l4 2"></path><path d="M2.5 8.875a10 10 0 0 0-.5 3"></path><path d="M2.83 16a10 10 0 0 0 2.43 3.4"></path><path d="M4.636 5.235a10 10 0 0 1 .891-.857"></path><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"></path></svg>';
 
   // src/menu.js
+  function keepOnScreen(menu) {
+    menu.style.translate = "";
+    const { left, right } = menu.getBoundingClientRect(), width = document.documentElement.clientWidth;
+    if (left < 0) menu.style.translate = `calc(${-left}px + var(--i360-space-sm))`;
+    else if (right > width) menu.style.translate = `calc(${width - right}px - var(--i360-space-sm))`;
+  }
   function wireMenu(button, menu, { focus = () => null, onToggle = () => {
   } } = {}) {
     const isOpen = () => !menu.hidden;
@@ -2474,6 +3175,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       button.setAttribute("aria-expanded", open ? "true" : "false");
       onToggle(open);
       if (open) {
+        keepOnScreen(menu);
         const first = [...menu.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]")].find((c) => c.offsetParent);
         const target = focus() || first;
         if (target) target.focus();
@@ -2488,14 +3190,19 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       e.stopPropagation();
       set(false, true);
     };
+    const onFocusIn = (e) => {
+      if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) set(false, false);
+    };
     button.addEventListener("click", onButton);
     document.addEventListener("click", onOutside);
+    document.addEventListener("focusin", onFocusIn);
     document.addEventListener("keydown", onEscape, true);
     return {
       close: (focusButton = false) => set(false, focusButton),
       dispose: () => {
         button.removeEventListener("click", onButton);
         document.removeEventListener("click", onOutside);
+        document.removeEventListener("focusin", onFocusIn);
         document.removeEventListener("keydown", onEscape, true);
       }
     };
@@ -2560,6 +3267,91 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   }
   function reveal(el2, on) {
     el2.toggleAttribute("data-shown", !!on);
+  }
+
+  // src/toolbar.js
+  function inRow(node) {
+    if (node.hidden) return false;
+    const cs = getComputedStyle(node);
+    return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
+  }
+  function fittingToolbar({ bar, fold = [] }) {
+    const DENSE = ["toolbar-dense", "toolbar-densest"];
+    const levels = fold.map(({ items = [], to, hide = [], show = [], flag, dense }) => {
+      const changes = [];
+      if (items.length) {
+        const slot = bar.querySelector(`template[data-slot="${to}"]`);
+        if (!slot) throw new Error(`toolbar: no slot "${to}"`);
+        for (const id of items) {
+          const item = document.getElementById(id);
+          const home = document.createComment(id);
+          item.parentNode.insertBefore(home, item);
+          changes.push((folded) => {
+            if (folded) {
+              if (item.nextSibling !== slot) slot.parentNode.insertBefore(item, slot);
+            } else if (home.nextSibling !== item) home.parentNode.insertBefore(item, home.nextSibling);
+          });
+        }
+      }
+      for (const item of hide) changes.push((folded) => {
+        item.hidden = folded;
+      });
+      for (const item of show) changes.push((folded) => {
+        item.hidden = !folded;
+      });
+      if (flag) changes.push((folded) => bar.classList.toggle(flag, folded));
+      if (dense) changes.push((folded) => bar.classList.toggle(DENSE[dense - 1], folded));
+      return changes;
+    });
+    const done = levels.map(() => null);
+    const setLevel = (level) => levels.forEach((changes, i) => {
+      const folded = i < level;
+      if (done[i] === folded) return;
+      done[i] = folded;
+      for (const change of changes) change(folded);
+    });
+    const roomLeft = () => {
+      const cs = getComputedStyle(bar);
+      const parts = [...bar.children].filter(inRow);
+      let need = (parseFloat(cs.columnGap) || 0) * Math.max(0, parts.length - 1);
+      for (const part of parts) {
+        const ps = getComputedStyle(part);
+        if (parseFloat(ps.flexGrow) > 0) {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          need += range.getBoundingClientRect().width + parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight);
+        } else need += part.getBoundingClientRect().width;
+      }
+      return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need;
+    };
+    const setWidth = (value) => bar.style.setProperty("--toolbar-button-w", value);
+    const widen = (room) => {
+      const buttons = [...bar.querySelectorAll(`.${CLASS.ghostButton}`)].filter((b) => b.offsetParent && !b.closest(`.${CLASS.toolbarMenu}`));
+      if (!buttons.length || room <= 0) return;
+      const narrow = buttons.map((b) => b.getBoundingClientRect().width).sort((a, b) => a - b);
+      setWidth("var(--toolbar-h)");
+      const widest = Math.min(...buttons.map((b) => b.getBoundingClientRect().width));
+      let width = widest, sum = 0;
+      for (let k = 0; k < narrow.length; k++) {
+        sum += narrow[k];
+        const even = (room + sum) / (k + 1);
+        if (k + 1 === narrow.length || even <= narrow[k + 1]) {
+          width = Math.min(widest, even);
+          break;
+        }
+      }
+      setWidth(`${Math.floor(width * 10) / 10}px`);
+    };
+    return function fit() {
+      setWidth("var(--toolbar-button-min)");
+      let room = 0;
+      for (let level = 0; level <= levels.length; level++) {
+        setLevel(level);
+        room = roomLeft();
+        if (room >= 0) break;
+      }
+      widen(room);
+    };
   }
 
   // src/page-chrome.js
@@ -2638,14 +3430,14 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
 
   // src/sky.js
   var RAD = Math.PI / 180;
-  var DAY_MS2 = 864e5;
+  var DAY_MS3 = 864e5;
   var J1970 = 2440588;
   var J2000 = 2451545;
   var OBLIQUITY = RAD * 23.4397;
   var EARTH_RADIUS_KM = 6378.14;
   var SUN_DISTANCE_KM = 149598e3;
   var KAABA = Object.freeze({ lat: 21.4225, lng: 39.8262 });
-  var toDays = (date) => date.valueOf() / DAY_MS2 - 0.5 + J1970 - J2000;
+  var toDays = (date) => date.valueOf() / DAY_MS3 - 0.5 + J1970 - J2000;
   var rightAscension = (l, b) => Math.atan2(Math.sin(l) * Math.cos(OBLIQUITY) - Math.tan(b) * Math.sin(OBLIQUITY), Math.cos(l));
   var declination = (l, b) => Math.asin(Math.sin(b) * Math.cos(OBLIQUITY) + Math.cos(b) * Math.sin(OBLIQUITY) * Math.sin(l));
   var siderealTime = (d, lw) => RAD * (280.46061837 + 360.98564736629 * d) - lw;
@@ -2690,7 +3482,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     for (let i = 0; i < 3; i++) {
       const d = toDays(new Date(t)), c = sunCoords(d);
       const H = ((siderealTime(d, RAD * -lng) - c.ra) / RAD % 360 + 540) % 360 - 180;
-      t -= H / 360.98564736629 * DAY_MS2;
+      t -= H / 360.98564736629 * DAY_MS3;
     }
     return { at: new Date(t), dec: sunCoords(toDays(new Date(t))).dec / RAD };
   }
@@ -2754,535 +3546,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     return new Intl.ListFormat(lang, { type: "conjunction" }).format([months && part(months, "month"), days && part(days, "day")].filter(Boolean));
   }
 
-  // src/locales.js
-  var DAY = {
-    ar: {
-      dir: "rtl",
-      title: "التأمل اليومي",
-      quranLabel: "الآية القرآنية",
-      hadithLabel: "الحديث الشريف",
-      prayerLabel: "مواقيت الصلاة",
-      eventsLabel: "المناسبات القادمة",
-      methodLabel: "الطريقة",
-      madhabLabel: "المذهب",
-      locLabel: "الموقع",
-      tzLabel: "المنطقة الزمنية",
-      expected: "متوقع",
-      next: "القادم",
-      todayLabel: "اليوم",
-      timeLeft: "بقي {time}",
-      months: ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"],
-      events: {
-        h_new: "1 محرم: أحد الأشهر الحُرم · رأس السنة الهجرية",
-        tasua: "9 محرم: يوم تاسوعاء",
-        ashura: "10 محرم: يوم عاشوراء، يوم نجى الله فيه موسى عليه السلام و أغرق آل فرعون",
-        mig_mecca: "27 صفر: ذكرى هجرة الرسول ﷺ من مكة إلى المدينة (على ما ذُكر في بعض كتب السيرة)",
-        mawlid: "12 ربيع الأول: المولد النبوي",
-        arrival: "12 ربيع الأول: وصول الرسول ﷺ إلى المدينة مهاجرًا من مكة فيما عُرف بالهجرة النبوية، وعُدّ ذلك العام بداية التقويم الهجري",
-        isra: "27 رجب: أحد الأشهر الحُرم · ليلة الإسراء والمعراج على المشهور، وفي تحديدها خلاف بين أهل العلم",
-        baraah: "15 شعبان: ليلة النصف من شعبان (ليلة البراءة)، وفي فضلها خلاف بين أهل العلم، وقيل: جرى فيها تحويل القبلة",
-        cres: "29 شعبان: الليلة ترائي هلال رمضان",
-        ram_start: "1 رمضان: أول أيام الصوم",
-        badr: "17 رمضان: غزوة بدر الكبرى (2 هـ)",
-        fath: "20 رمضان: فتح مكة (8 هـ)",
-        qadr: "27 رمضان: ليلة القدر (قد تكون أي ليلة فردية من ليالي العشر الأواخر)",
-        f1: "1 شوال: أوَّل أيَّام عيد الفطر",
-        f2: "2 شوال: ثاني أيَّام عيد الفطر",
-        f3: "3 شوال: ثالث أيَّام عيد الفطر",
-        sq: "ذو القعدة: أحد الأشهر الحُرم",
-        sh: "ذو الحجة: أحد الأشهر الحُرم",
-        tar: "8 ذو الحجة: يوم التروية",
-        ara: "9 ذو الحجة: يوم عرفة",
-        a1: "10 ذو الحجة: أوَّل أيَّام عيد الأضحى، وهو أيضًا يوم النحر",
-        a2: "11 ذو الحجة: ثاني أيام عيد الأضحى، وهو أوَّل أيام التشريق وثاني أيام النحر",
-        a3: "12 ذو الحجة: ثالث أيام عيد الأضحى، وهو ثاني أيام التشريق وثالث أيام النحر",
-        a4: "13 ذو الحجة: رابع أيام عيد الأضحى، وهو ثالث أيام التشريق ورابع أيام النحر"
-      },
-      convLabel: "محوّل التاريخ",
-      convDay: "اليوم",
-      convMonth: "الشهر",
-      convYear: "السنة",
-      convYearHintG: "مثل 2026",
-      convYearHintH: "مثل 1448",
-      convG2H: "ميلادي ← هجري",
-      convH2G: "هجري ← ميلادي",
-      convSwap: "تبديل الاتجاه",
-      convPick: "اختيار من التقويم",
-      convNote: "قد يختلف التاريخ بيوم أو اثنين عن الفعلي.",
-      convNoDay: "لا يوجد هذا اليوم في هذا الشهر حسب الحساب.",
-      convRange: "لا يمكن تحويل هذا التاريخ.",
-      markH: "هـ",
-      markG: "م",
-      eventsNote: "اليوم الإسلامي/العربي يمثل الوقت من غروب الشمس إلى غروبها اليوم التالي (أي من أذان المغرب حتى نهاية وقت العصر لليوم التالي)، فالأصل أن الليل يأتي قبل النهار",
-      footer: "يتم التحديث يومياً.",
-      prayers: ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"],
-      language: "اللغة",
-      refsLabel: "المراجع",
-      loading: "جارٍ التحميل…",
-      loadError: "تعذّر تحميل هذا القسم.",
-      retry: "إعادة المحاولة",
-      gradeLabel: "الدرجة",
-      sourceLabel: "المصدر",
-      schoolStd: "الجمهور",
-      schoolHanafi: "الحنفي",
-      close: "إغلاق والعودة إلى الموسوعة",
-      cityChange: "تغيير",
-      citySearch: "ابحث عن مدينة…",
-      deviceTz: "المنطقة الزمنية للجهاز",
-      cityNone: "لم يُعثر على المدينة — جرّب كتابة اسمها بالإنجليزية.",
-      creditCities: "بيانات المدن",
-      creditPrayer: "حساب مواقيت الصلاة والقبلة",
-      privacy: "تُحسَب مواقيت الصلاة والقبلة على جهازك.\nلا يُرسَل إلى Open-Meteo إلا اسم المدينة محل البحث.",
-      qiblaLabel: "اتجاه القبلة",
-      qiblaDeg: "القبلة على {deg}° من الشمال الجغرافي، مع اتجاه عقارب الساعة",
-      qiblaFor: "الاتجاه محسوب لـ: {city}",
-      qiblaChange: "يمكنك تغيير الموقع من بطاقة «{card}»",
-      qFaceSun: "واجِه الشمس",
-      qFaceShadow: "أو اجعل ظلّك أمامك",
-      qFaceMoon: "واجِه القمر",
-      qFacePolaris: "واجِه نجم القطب الشمالي",
-      qFaceSouth: "واجِه جهة الجنوب التي يدل عليها الصليب الجنوبي",
-      qTurnRight: "ثم استدر {deg}° إلى اليمين",
-      qTurnLeft: "ثم استدر {deg}° إلى اليسار",
-      qTurnNone: "فهي جهة القبلة",
-      qTurnBack: "ثم استدر إلى الخلف",
-      qPolarisHow: "تجده بمدّ الخط الواصل بين النجمين في طرف «مغرفة» الدب الأكبر نحو خمسة أضعاف المسافة بينهما.",
-      qSouthHow: "مُدّ المحور الطويل للصليب الجنوبي نحو أربعة أضعاف ونصف طوله؛ تلك النقطة جهة الجنوب.",
-      qLowStar: "قرب خط الاستواء تكون هذه الجهة منخفضة قريبة من الأفق.",
-      qRough: "طرق تقريبية",
-      qRoughSunN: "تشرق الشمس من جهة الشرق تقريبًا وتغرب من جهة الغرب، وتكون وقت الظهر جهة الجنوب.",
-      qRoughSunS: "تشرق الشمس من جهة الشرق تقريبًا وتغرب من جهة الغرب، وتكون وقت الظهر جهة الشمال.",
-      qRoughTropics: "بين المدارين قد تكون الشمس وقت الظهر شمالًا أو جنوبًا أو فوق الرأس، فلا يُعتمد عليها لمعرفة الجهات.",
-      qWatchN: "بساعة ذات عقارب: وجّه عقرب الساعات نحو الشمس؛ فمنتصف الزاوية بينه وبين الرقم 12 يشير إلى الجنوب.",
-      qWatchS: "بساعة ذات عقارب: وجّه الرقم 12 نحو الشمس؛ فمنتصف الزاوية بينه وبين عقرب الساعات يشير إلى الشمال.",
-      qWatchNote: "اضبط الساعة على التوقيت الشتوي لا الصيفي، وتقل دقتها كلما اقتربت من خط الاستواء.",
-      qRoughThen: "ثم خذ اتجاه القبلة بالدرجات المذكورة أعلاه.",
-      qDialLabel: "القبلة على {deg}° من الشمال",
-      qNorth: "ش",
-      kaabaEvent: "تعامد الشمس على الكعبة: تشير ظلال الأشياء لحظتها إلى عكس جهة القبلة"
-    },
-    en: {
-      dir: "ltr",
-      title: "Daily Reflection",
-      quranLabel: "Quranic Verse",
-      hadithLabel: "Hadith",
-      prayerLabel: "Prayer Times",
-      eventsLabel: "Upcoming Events",
-      methodLabel: "Method",
-      madhabLabel: "Madhab",
-      locLabel: "Location",
-      tzLabel: "Timezone",
-      expected: "Expected",
-      next: "NEXT",
-      todayLabel: "TODAY",
-      timeLeft: "{time} left",
-      months: ["Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani", "Jumada al-Ula", "Jumada al-Akhira", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"],
-      events: {
-        h_new: "1 Muharram: Sacred Month · Hijri New Year",
-        tasua: "9 Muharram: Day of Tasua",
-        ashura: "10 Muharram: Day of Ashura (Allah saved Moses & drowned Pharaoh)",
-        mig_mecca: "27 Safar: Prophet's ﷺ Migration from Mecca to Medina, as reported in some biographies",
-        mawlid: "12 Rabi' al-Awwal: Mawlid al-Nabi",
-        arrival: "12 Rabi' al-Awwal: The Prophet's ﷺ arrival in Medina from Mecca, known as the Hijra; that year was counted as the start of the Hijri calendar",
-        isra: "27 Rajab: Sacred Month · Isra and Mi'raj, per the popular view; scholars differ on its date",
-        baraah: "15 Sha'ban: Mid-Sha'ban night (Laylat al-Bara'ah); scholars differ on its virtue, and it is said the qibla was changed on it",
-        cres: "29 Sha'ban: Night of Ramadan moon sighting",
-        ram_start: "1 Ramadan: First day of Ramadan Fasting",
-        badr: "17 Ramadan: Great Battle of Badr (2 AH)",
-        fath: "20 Ramadan: Conquest of Mecca (8 AH)",
-        qadr: "27 Ramadan: Laylat al-Qadr (it may be any odd night of the last ten)",
-        f1: "1 Shawwal: 1st Day of Eid al-Fitr",
-        f2: "2 Shawwal: 2nd Day of Eid al-Fitr",
-        f3: "3 Shawwal: 3rd Day of Eid al-Fitr",
-        sq: "Dhu al-Qi'dah: Sacred Month",
-        sh: "Dhu al-Hijjah: Sacred Month",
-        tar: "8 Dhu al-Hijjah: Day of Tarwiyah",
-        ara: "9 Dhu al-Hijjah: Day of Arafah",
-        a1: "10 Dhu al-Hijjah: 1st Day of Eid al-Adha, also the Day of Sacrifice",
-        a2: "11 Dhu al-Hijjah: 2nd Day of Eid al-Adha, the 1st Day of Tashreeq and 2nd Day of Sacrifice",
-        a3: "12 Dhu al-Hijjah: 3rd Day of Eid al-Adha, the 2nd Day of Tashreeq and 3rd Day of Sacrifice",
-        a4: "13 Dhu al-Hijjah: 4th Day of Eid al-Adha, the 3rd Day of Tashreeq and 4th Day of Sacrifice"
-      },
-      convLabel: "Date Converter",
-      convDay: "Day",
-      convMonth: "Month",
-      convYear: "Year",
-      convYearHintG: "e.g. 2026",
-      convYearHintH: "e.g. 1448",
-      convG2H: "Gregorian → Hijri",
-      convH2G: "Hijri → Gregorian",
-      convSwap: "Swap direction",
-      convPick: "Pick from the calendar",
-      convNote: "A date may differ by a day or two from the actual one.",
-      convNoDay: "By calculation, this month has no such day.",
-      convRange: "This date can't be converted.",
-      markH: "AH",
-      markG: "CE",
-      eventsNote: "The Islamic (Arabic) day runs from sunset to the next sunset (from the Maghrib call to prayer until the end of the next day's Asr time), since night comes before day",
-      footer: "Updated daily.",
-      prayers: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"],
-      language: "Language",
-      refsLabel: "References",
-      loading: "Loading…",
-      loadError: "Couldn't load this section.",
-      retry: "Retry",
-      gradeLabel: "Grade",
-      sourceLabel: "Source",
-      schoolStd: "Standard",
-      schoolHanafi: "Hanafi",
-      close: "Close and return to the encyclopedia",
-      cityChange: "Change",
-      citySearch: "Search for a city…",
-      deviceTz: "Device time zone",
-      cityNone: "No city found — check the spelling.",
-      creditCities: "City data",
-      creditPrayer: "Prayer-time and qibla calculation",
-      privacy: "Prayer times and the qibla are calculated on your device.\nOnly the name of the city being searched is sent to Open-Meteo.",
-      qiblaLabel: "Qibla Direction",
-      qiblaDeg: "The qibla is {deg}° from true north, clockwise",
-      qiblaFor: "Calculated for: {city}",
-      qiblaChange: "You can change the location in the “{card}” card",
-      qFaceSun: "Face the sun",
-      qFaceShadow: "Or put your shadow in front of you",
-      qFaceMoon: "Face the moon",
-      qFacePolaris: "Face the North Star",
-      qFaceSouth: "Face south, as the Southern Cross shows it",
-      qTurnRight: "then turn {deg}° to the right",
-      qTurnLeft: "then turn {deg}° to the left",
-      qTurnNone: "that is the qibla",
-      qTurnBack: "then turn around",
-      qPolarisHow: "To find it, extend the line through the two stars at the end of the Big Dipper's cup about five times the distance between them.",
-      qSouthHow: "Extend the Southern Cross's long axis about four and a half times its length; that point is due south.",
-      qLowStar: "Near the equator this point sits low, close to the horizon.",
-      qRough: "Rough methods",
-      qRoughSunN: "The sun rises roughly in the east and sets roughly in the west; at midday it is to the south.",
-      qRoughSunS: "The sun rises roughly in the east and sets roughly in the west; at midday it is to the north.",
-      qRoughTropics: "Between the tropics the midday sun can be north, south or overhead, so it can't be relied on for directions.",
-      qWatchN: "With an analog watch: point the hour hand at the sun; halfway between it and 12 points south.",
-      qWatchS: "With an analog watch: point 12 at the sun; halfway between 12 and the hour hand points north.",
-      qWatchNote: "Use standard time, not daylight saving time; it gets less accurate nearer the equator.",
-      qRoughThen: "Then take the qibla by the degrees above.",
-      qDialLabel: "Qibla {deg}° from north",
-      qNorth: "N",
-      kaabaEvent: "The sun over the Kaaba: at that moment shadows point directly away from the qibla"
-    },
-    tr: {
-      dir: "ltr",
-      title: "Günlük Tefekkür",
-      quranLabel: "Kur'an Ayeti",
-      hadithLabel: "Hadis",
-      prayerLabel: "Namaz Vakitleri",
-      eventsLabel: "Etkinlikler",
-      methodLabel: "Yöntem",
-      madhabLabel: "Mezhep",
-      locLabel: "Konum",
-      tzLabel: "Saat Dilimi",
-      expected: "Beklenen",
-      next: "SONRAKİ",
-      todayLabel: "BUGÜN",
-      timeLeft: "{time} kaldı",
-      months: ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir", "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"],
-      events: {
-        h_new: "1 Muharrem: Haram Ay · Hicri Yılbaşı",
-        tasua: "9 Muharrem: Tasua Günü",
-        ashura: "10 Muharrem: Aşure Günü (Hz. Musa'nın kurtuluşu)",
-        mig_mecca: "27 Safer: Peygamberimizin Mekke'den Medine'ye hicreti (bazı siyer kaynaklarına göre)",
-        mawlid: "12 Rebiülevvel: Mevlid Kandili",
-        arrival: "12 Rebiülevvel: Hz. Peygamber'in ﷺ Mekke'den hicret ederek Medine'ye varışı; o yıl Hicri takvimin başlangıcı sayıldı",
-        isra: "27 Recep: Haram Ay · Miraç Kandili, yaygın görüşe göre; tarihi konusunda âlimler ihtilaf etmiştir",
-        baraah: "15 Şaban: Berat Kandili (Şaban'ın ortası gecesi); faziletinde âlimler ihtilaf etmiştir ve kıblenin bu gece değiştiği de söylenir",
-        cres: "29 Şaban: Ramazan hilali gözlem gecesi",
-        ram_start: "1 Ramazan: Orucun ilk günü",
-        badr: "17 Ramazan: Bedir Gazvesi (Hicri 2)",
-        fath: "20 Ramazan: Mekke'nin Fethi (Hicri 8)",
-        qadr: "27 Ramazan: Kadir Gecesi (son on gecenin herhangi bir tek gecesi olabilir)",
-        f1: "1 Şevval: Ramazan Bayramı 1. Gün",
-        f2: "2 Şevval: Ramazan Bayramı 2. Gün",
-        f3: "3 Şevval: Ramazan Bayramı 3. Gün",
-        sq: "Zilkade: Haram Ay",
-        sh: "Zilhicce: Haram Ay",
-        tar: "8 Zilhicce: Terviye Günü",
-        ara: "9 Zilhicce: Arefe Günü",
-        a1: "10 Zilhicce: Kurban Bayramı 1. Gün, aynı zamanda kurban günü",
-        a2: "11 Zilhicce: Kurban Bayramı 2. Gün, Teşrik günlerinin ilki ve kurban kesiminin 2. günü",
-        a3: "12 Zilhicce: Kurban Bayramı 3. Gün, Teşrik günlerinin ikincisi ve kurban kesiminin 3. günü",
-        a4: "13 Zilhicce: Kurban Bayramı 4. Gün, Teşrik günlerinin üçüncüsü ve kurban kesiminin 4. günü"
-      },
-      convLabel: "Tarih Dönüştürücü",
-      convDay: "Gün",
-      convMonth: "Ay",
-      convYear: "Yıl",
-      convYearHintG: "ör. 2026",
-      convYearHintH: "ör. 1448",
-      convG2H: "Miladi → Hicri",
-      convH2G: "Hicri → Miladi",
-      convSwap: "Yönü değiştir",
-      convPick: "Takvimden seç",
-      convNote: "Tarih, gerçek tarihten bir veya iki gün farklı olabilir.",
-      convNoDay: "Hesaba göre bu ayda böyle bir gün yok.",
-      convRange: "Bu tarih dönüştürülemiyor.",
-      markH: "H.",
-      markG: "M.",
-      eventsNote: "İslami (Arap) gün, güneşin batışından ertesi günün batışına kadar sürer (akşam ezanından ertesi günün ikindi vaktinin sonuna kadar); çünkü esasen gece gündüzden önce gelir",
-      footer: "Günlük güncellenir.",
-      prayers: ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"],
-      language: "Dil",
-      refsLabel: "Kaynakça",
-      loading: "Yükleniyor…",
-      loadError: "Bu bölüm yüklenemedi.",
-      retry: "Tekrar dene",
-      gradeLabel: "Derece",
-      sourceLabel: "Kaynak",
-      schoolStd: "Standart",
-      schoolHanafi: "Hanefi",
-      close: "Kapat ve ansiklopediye dön",
-      cityChange: "Değiştir",
-      citySearch: "Şehir ara…",
-      deviceTz: "Cihaz saat dilimi",
-      cityNone: "Şehir bulunamadı — adını İngilizce yazmayı deneyin.",
-      creditCities: "Şehir verileri",
-      creditPrayer: "Namaz vakti ve kıble hesaplaması",
-      privacy: "Namaz vakitleri ve kıble cihazınızda hesaplanır.\nOpen-Meteo'ya yalnızca aranan şehrin adı gönderilir.",
-      qiblaLabel: "Kıble Yönü",
-      qiblaDeg: "Kıble, coğrafi kuzeyden saat yönünde {deg}°",
-      qiblaFor: "Hesaplandığı yer: {city}",
-      qiblaChange: "Konumu “{card}” kartından değiştirebilirsiniz",
-      qFaceSun: "Güneşe dönün",
-      qFaceShadow: "Ya da gölgenizi önünüze alın",
-      qFaceMoon: "Aya dönün",
-      qFacePolaris: "Kutup Yıldızı'na dönün",
-      qFaceSouth: "Güney Haçı'nın gösterdiği güneye dönün",
-      qTurnRight: "sonra {deg}° sağa dönün",
-      qTurnLeft: "sonra {deg}° sola dönün",
-      qTurnNone: "kıble bu yöndür",
-      qTurnBack: "sonra arkanızı dönün",
-      qPolarisHow: "Bulmak için Büyük Ayı'nın kepçesinin ucundaki iki yıldızı birleştiren çizgiyi, aralarındaki mesafenin yaklaşık beş katı uzatın.",
-      qSouthHow: "Güney Haçı'nın uzun eksenini boyunun yaklaşık dört buçuk katı uzatın; o nokta güneydir.",
-      qLowStar: "Ekvator yakınında bu nokta alçakta, ufka yakındır.",
-      qRough: "Yaklaşık yöntemler",
-      qRoughSunN: "Güneş kabaca doğudan doğar, batıdan batar; öğle vakti güneydedir.",
-      qRoughSunS: "Güneş kabaca doğudan doğar, batıdan batar; öğle vakti kuzeydedir.",
-      qRoughTropics: "Dönenceler arasında öğle güneşi kuzeyde, güneyde ya da tepede olabilir; yön bulmak için ona güvenilemez.",
-      qWatchN: "Akrepli bir saatle: akrebi güneşe çevirin; akreple 12 arasındaki açının ortası güneyi gösterir.",
-      qWatchS: "Akrepli bir saatle: 12'yi güneşe çevirin; 12 ile akrep arasındaki açının ortası kuzeyi gösterir.",
-      qWatchNote: "Yaz saatini değil standart saati kullanın; ekvatora yaklaştıkça doğruluğu azalır.",
-      qRoughThen: "Sonra kıbleyi yukarıdaki dereceyle bulun.",
-      qDialLabel: "Kıble kuzeyden {deg}°",
-      qNorth: "K",
-      kaabaEvent: "Güneşin Kâbe üzerinde olması: o anda gölgeler kıblenin tam tersini gösterir"
-    },
-    id: {
-      dir: "ltr",
-      title: "Refleksi Harian",
-      quranLabel: "Ayat Al-Qur'an",
-      hadithLabel: "Hadist",
-      prayerLabel: "Waktu Shalat",
-      eventsLabel: "Acara Mendatang",
-      methodLabel: "Metode",
-      madhabLabel: "Madzhab",
-      locLabel: "Lokasi",
-      tzLabel: "Zona Waktu",
-      expected: "Perkiraan",
-      next: "LANJUT",
-      todayLabel: "HARI INI",
-      timeLeft: "{time} lagi",
-      months: ["Muharram", "Safar", "Rabi'ul Awwal", "Rabi'ul Akhir", "Jumadil Ula", "Jumadil Akhira", "Rajab", "Sya'ban", "Ramadhan", "Syawal", "Dzulqa'dah", "Dzulhijjah"],
-      events: {
-        h_new: "1 Muharram: Bulan Haram · Tahun Baru Hijriah",
-        tasua: "9 Muharram: Hari Tasua",
-        ashura: "10 Muharram: Hari Asyura (Allah menyelamatkan Musa)",
-        mig_mecca: "27 Safar: Hijrah Nabi ﷺ dari Mekah ke Madinah (menurut sebagian kitab sirah)",
-        mawlid: "12 Rabi'ul Awwal: Maulid Nabi",
-        arrival: "12 Rabi'ul Awwal: Kedatangan Rasulullah ﷺ di Madinah saat hijrah dari Makkah; tahun itu dijadikan awal kalender Hijriah",
-        isra: "27 Rajab: Bulan Haram · Isra Mi'raj menurut pendapat yang masyhur; ulama berbeda pendapat tentang tanggalnya",
-        baraah: "15 Sya'ban: Malam Nisfu Sya'ban (Malam Bara'ah); keutamaannya diperselisihkan ulama, dan dikatakan bahwa pada malam itu kiblat dipindahkan",
-        cres: "29 Sya'ban: Malam pemantauan hilal Ramadhan",
-        ram_start: "1 Ramadhan: Hari pertama Puasa",
-        badr: "17 Ramadhan: Perang Badar (2 H)",
-        fath: "20 Ramadhan: Pembebasan Mekah (8 H)",
-        qadr: "27 Ramadhan: Lailatul Qadr (bisa jadi malam ganjil mana pun dari sepuluh malam terakhir)",
-        f1: "1 Syawal: Idul Fitri Hari ke-1",
-        f2: "2 Syawal: Idul Fitri Hari ke-2",
-        f3: "3 Syawal: Idul Fitri Hari ke-3",
-        sq: "Dzulqa'dah: Bulan Haram",
-        sh: "Dzulhijjah: Bulan Haram",
-        tar: "8 Dzulhijjah: Hari Tarwiyah",
-        ara: "9 Dzulhijjah: Hari Arafah",
-        a1: "10 Dzulhijjah: Hari pertama Idul Adha, juga Hari Kurban",
-        a2: "11 Dzulhijjah: Hari kedua Idul Adha, hari Tasyrik pertama dan hari penyembelihan kedua",
-        a3: "12 Dzulhijjah: Hari ketiga Idul Adha, hari Tasyrik kedua dan hari penyembelihan ketiga",
-        a4: "13 Dzulhijjah: Hari keempat Idul Adha, hari Tasyrik ketiga dan hari penyembelihan keempat"
-      },
-      convLabel: "Konverter Tanggal",
-      convDay: "Hari",
-      convMonth: "Bulan",
-      convYear: "Tahun",
-      convYearHintG: "mis. 2026",
-      convYearHintH: "mis. 1448",
-      convG2H: "Masehi → Hijriah",
-      convH2G: "Hijriah → Masehi",
-      convSwap: "Tukar arah",
-      convPick: "Pilih dari kalender",
-      convNote: "Tanggal bisa berbeda satu atau dua hari dari yang sebenarnya.",
-      convNoDay: "Menurut hitungan, bulan ini tidak memiliki hari tersebut.",
-      convRange: "Tanggal ini tidak dapat dikonversi.",
-      markH: "H",
-      markG: "M",
-      eventsNote: "Hari dalam Islam (Arab) berlangsung dari terbenam matahari hingga terbenam berikutnya (dari azan Maghrib sampai akhir waktu Ashar hari berikutnya), karena pada dasarnya malam mendahului siang",
-      footer: "Referensi terpercaya. Diperbarui setiap hari.",
-      prayers: ["Subuh", "Terbit", "Dzuhur", "Ashar", "Maghrib", "Isya"],
-      language: "Bahasa",
-      refsLabel: "Referensi",
-      loading: "Memuat…",
-      loadError: "Bagian ini gagal dimuat.",
-      retry: "Coba lagi",
-      gradeLabel: "Derajat",
-      sourceLabel: "Sumber",
-      schoolStd: "Standar",
-      schoolHanafi: "Hanafi",
-      close: "Tutup dan kembali ke ensiklopedia",
-      cityChange: "Ubah",
-      citySearch: "Cari kota…",
-      deviceTz: "Zona waktu perangkat",
-      cityNone: "Kota tidak ditemukan — coba ketik namanya dalam bahasa Inggris.",
-      creditCities: "Data kota",
-      creditPrayer: "Perhitungan waktu shalat dan kiblat",
-      privacy: "Waktu shalat dan arah kiblat dihitung di perangkat Anda.\nHanya nama kota yang dicari yang dikirim ke Open-Meteo.",
-      qiblaLabel: "Arah Kiblat",
-      qiblaDeg: "Kiblat berada {deg}° dari utara sejati, searah jarum jam",
-      qiblaFor: "Dihitung untuk: {city}",
-      qiblaChange: "Anda dapat mengubah lokasi di kartu “{card}”",
-      qFaceSun: "Hadaplah matahari",
-      qFaceShadow: "Atau letakkan bayangan Anda di depan Anda",
-      qFaceMoon: "Hadaplah bulan",
-      qFacePolaris: "Hadaplah Bintang Utara (Polaris)",
-      qFaceSouth: "Hadaplah ke selatan seperti ditunjukkan rasi Salib Selatan",
-      qTurnRight: "lalu berputarlah {deg}° ke kanan",
-      qTurnLeft: "lalu berputarlah {deg}° ke kiri",
-      qTurnNone: "itulah arah kiblat",
-      qTurnBack: "lalu berbaliklah ke belakang",
-      qPolarisHow: "Untuk menemukannya, perpanjang garis melalui dua bintang di ujung «gayung» Biduk sekitar lima kali jarak keduanya.",
-      qSouthHow: "Perpanjang sumbu panjang Salib Selatan sekitar empat setengah kali panjangnya; titik itu adalah arah selatan.",
-      qLowStar: "Di dekat khatulistiwa titik ini rendah, dekat cakrawala.",
-      qRough: "Cara perkiraan",
-      qRoughSunN: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di selatan.",
-      qRoughSunS: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di utara.",
-      qRoughTropics: "Di antara garis balik, matahari tengah hari bisa berada di utara, di selatan, atau tepat di atas kepala, sehingga tidak dapat diandalkan untuk menentukan arah.",
-      qWatchN: "Dengan jam jarum: arahkan jarum pendek ke matahari; tengah-tengah antara jarum itu dan angka 12 menunjuk ke selatan.",
-      qWatchS: "Dengan jam jarum: arahkan angka 12 ke matahari; tengah-tengah antara angka 12 dan jarum pendek menunjuk ke utara.",
-      qWatchNote: "Gunakan waktu standar, bukan waktu musim panas; ketepatannya berkurang makin dekat ke khatulistiwa.",
-      qRoughThen: "Lalu tentukan kiblat dengan derajat di atas.",
-      qDialLabel: "Kiblat {deg}° dari utara",
-      qNorth: "U",
-      kaabaEvent: "Matahari tepat di atas Ka'bah (Rashdul Kiblat): saat itu bayangan benda menunjuk berlawanan dengan arah kiblat"
-    },
-    ur: {
-      dir: "rtl",
-      title: "روزانہ کی عکاسی",
-      quranLabel: "قرآني آیت",
-      hadithLabel: "حدیث",
-      prayerLabel: "نماز کے اوقات",
-      eventsLabel: "آنے والے واقعات",
-      methodLabel: "طریقہ",
-      madhabLabel: "مسلک",
-      locLabel: "مقام",
-      tzLabel: "ٹائم زون",
-      expected: "متوقع",
-      next: "اگلی",
-      todayLabel: "آج",
-      timeLeft: "{time} باقی",
-      months: ["محرم", "صفر", "ربیع الاول", "ربیع الثانی", "جمادی الاول", "جمادی الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعدہ", "ذوالحجہ"],
-      events: {
-        h_new: "1 محرم: حرمت والا مہینہ · اسلامی نیا سال",
-        tasua: "9 محرم: یوم تاسوعاء",
-        ashura: "10 محرم: یوم عاشوراء (اللہ نے موسیٰؑ کو نجات دی اور فرعون کو غرق کیا)",
-        mig_mecca: "27 صفر: ہجرتِ نبوی ﷺ مکہ سے مدینہ (بعض کتبِ سیرت کے مطابق)",
-        mawlid: "12 ربیع الاول: میلاد النبیؐ",
-        arrival: "12 ربیع الاول: رسول اللہ ﷺ کی مکہ سے ہجرت کر کے مدینہ آمد، اور اسی سال کو ہجری تقویم کا آغاز شمار کیا گیا",
-        isra: "27 رجب: حرمت والا مہینہ · اسراء و معراج، مشہور قول کے مطابق؛ تاریخ میں اہلِ علم کا اختلاف ہے",
-        baraah: "15 شعبان: شبِ برأت (نصف شعبان کی رات)؛ اس کی فضیلت میں اہلِ علم کا اختلاف ہے، اور کہا جاتا ہے کہ اسی رات قبلہ تبدیل ہوا",
-        cres: "29 شعبان: رمضان کا چاند دیکھنے کی رات",
-        ram_start: "1 رمضان: روزوں کا آغاز",
-        badr: "17 رمضان: غزوہ بدر (2 ھ)",
-        fath: "20 رمضان: فتح مکہ (8 ھ)",
-        qadr: "27 رمضان: لیلة القدر (آخری عشرے کی کوئی بھی طاق رات ہو سکتی ہے)",
-        f1: "1 شوال: عید الفطر پہلا دن",
-        f2: "2 شوال: عید الفطر دوسرا دن",
-        f3: "3 شوال: عید الفطر تیسرا دن",
-        sq: "ذوالقعدہ: حرمت والا مہینہ",
-        sh: "ذوالحجہ: حرمت والا مہینہ",
-        tar: "8 ذوالحجہ: یوم الترویہ",
-        ara: "9 ذوالحجہ: یوم عرفہ",
-        a1: "10 ذوالحجہ: عید الاضحی کا پہلا دن، اور یہی یوم النحر ہے",
-        a2: "11 ذوالحجہ: عید الاضحی کا دوسرا دن، ایامِ تشریق کا پہلا اور قربانی کا دوسرا دن",
-        a3: "12 ذوالحجہ: عید الاضحی کا تیسرا دن، ایامِ تشریق کا دوسرا اور قربانی کا تیسرا دن",
-        a4: "13 ذوالحجہ: عید الاضحی کا چوتھا دن، ایامِ تشریق کا تیسرا اور قربانی کا چوتھا دن"
-      },
-      convLabel: "تاریخ کی تبدیلی",
-      convDay: "دن",
-      convMonth: "مہینہ",
-      convYear: "سال",
-      convYearHintG: "مثلاً 2026",
-      convYearHintH: "مثلاً 1448",
-      convG2H: "عیسوی ← ہجری",
-      convH2G: "ہجری ← عیسوی",
-      convSwap: "سمت بدلیں",
-      convPick: "کیلنڈر سے منتخب کریں",
-      convNote: "تاریخ اصل سے ایک یا دو دن مختلف ہو سکتی ہے۔",
-      convNoDay: "حساب کے مطابق اس مہینے میں یہ دن نہیں ہے۔",
-      convRange: "اس تاریخ کو تبدیل نہیں کیا جا سکتا۔",
-      markH: "ھ",
-      markG: "ء",
-      eventsNote: "اسلامی (عربی) دن غروبِ آفتاب سے اگلے غروب تک ہوتا ہے (مغرب کی اذان سے اگلے دن عصر کے وقت کے اختتام تک)، کیونکہ اصل یہ ہے کہ رات دن سے پہلے آتی ہے",
-      footer: "روزانہ اپ ڈیٹ کیا جاتا ہے۔",
-      prayers: ["الفجر", "طلوع آفتاب", "ظهر", "عصر", "مغرب", "عشاء"],
-      language: "زبان",
-      refsLabel: "حوالہ جات",
-      loading: "لوڈ ہو رہا ہے…",
-      loadError: "یہ حصہ لوڈ نہیں ہو سکا۔",
-      retry: "دوبارہ کوشش کریں",
-      gradeLabel: "درجہ",
-      sourceLabel: "ماخذ",
-      schoolStd: "معیاری",
-      schoolHanafi: "حنفی",
-      close: "بند کریں اور انسائیکلوپیڈیا پر واپس جائیں",
-      cityChange: "تبدیل کریں",
-      citySearch: "شہر تلاش کریں…",
-      deviceTz: "ڈیوائس کا ٹائم زون",
-      cityNone: "شہر نہیں ملا — اس کا نام انگریزی میں لکھ کر دیکھیں۔",
-      creditCities: "شہروں کا ڈیٹا",
-      creditPrayer: "نماز کے اوقات اور قبلہ کا حساب",
-      privacy: "نماز کے اوقات اور قبلہ آپ کے آلے پر ہی نکالے جاتے ہیں۔\nOpen-Meteo کو صرف تلاش کیے گئے شہر کا نام بھیجا جاتا ہے۔",
-      qiblaLabel: "سمتِ قبلہ",
-      qiblaDeg: "قبلہ جغرافیائی شمال سے گھڑی کی سمت میں {deg}° پر ہے",
-      qiblaFor: "اس مقام کے لیے حساب: {city}",
-      qiblaChange: "مقام «{card}» والے کارڈ سے بدلا جا سکتا ہے",
-      qFaceSun: "سورج کی طرف رخ کریں",
-      qFaceShadow: "یا اپنا سایہ اپنے سامنے رکھیں",
-      qFaceMoon: "چاند کی طرف رخ کریں",
-      qFacePolaris: "قطبی ستارے کی طرف رخ کریں",
-      qFaceSouth: "جنوبی صلیب جس جنوب کی نشاندہی کرے، اس کی طرف رخ کریں",
-      qTurnRight: "پھر {deg}° دائیں مڑیں",
-      qTurnLeft: "پھر {deg}° بائیں مڑیں",
-      qTurnNone: "یہی قبلہ کی سمت ہے",
-      qTurnBack: "پھر پیچھے کی طرف مڑیں",
-      qPolarisHow: "اسے پانے کے لیے دبِ اکبر کے «چمچ» کے سرے والے دو ستاروں کو ملانے والی لکیر کو ان کے درمیانی فاصلے سے تقریباً پانچ گنا آگے بڑھائیں۔",
-      qSouthHow: "جنوبی صلیب کے لمبے محور کو اس کی لمبائی سے تقریباً ساڑھے چار گنا آگے بڑھائیں؛ وہ نقطہ جنوب ہے۔",
-      qLowStar: "خطِ استوا کے قریب یہ نقطہ نیچا، افق کے قریب ہوتا ہے۔",
-      qRough: "تقریبی طریقے",
-      qRoughSunN: "سورج تقریباً مشرق سے نکلتا اور مغرب میں ڈوبتا ہے؛ دوپہر کے وقت وہ جنوب میں ہوتا ہے۔",
-      qRoughSunS: "سورج تقریباً مشرق سے نکلتا اور مغرب میں ڈوبتا ہے؛ دوپہر کے وقت وہ شمال میں ہوتا ہے۔",
-      qRoughTropics: "خطِ سرطان اور خطِ جدی کے درمیان دوپہر کا سورج شمال، جنوب یا سر کے اوپر ہو سکتا ہے، اس لیے سمت معلوم کرنے کے لیے اس پر بھروسا نہیں کیا جا سکتا۔",
-      qWatchN: "سوئیوں والی گھڑی سے: گھنٹے کی سوئی سورج کی طرف کریں؛ اس کے اور 12 کے درمیان کا نصف جنوب کی طرف اشارہ کرتا ہے۔",
-      qWatchS: "سوئیوں والی گھڑی سے: 12 کو سورج کی طرف کریں؛ 12 اور گھنٹے کی سوئی کے درمیان کا نصف شمال کی طرف اشارہ کرتا ہے۔",
-      qWatchNote: "معیاری وقت استعمال کریں، گرمیوں کا وقت نہیں؛ خطِ استوا کے قریب اس کی درستی کم ہو جاتی ہے۔",
-      qRoughThen: "پھر اوپر دیے گئے درجوں سے قبلہ معلوم کریں۔",
-      qDialLabel: "قبلہ شمال سے {deg}°",
-      qNorth: "ش",
-      kaabaEvent: "سورج کا کعبہ کے عین اوپر ہونا: اس لمحے سائے قبلہ کی بالکل مخالف سمت میں ہوتے ہیں"
-    }
-  };
-
   // src/day/main.js
   var CONFIG = {
     S: { T: "th-v8", L: "ln-v8", M: "sm-v8", Q: "qd-v8", H: "hd-v8", CITY: "ct-v1" },
@@ -3304,9 +3567,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     // the cards enter one after another, this far apart
     CITY_SEARCH_DEBOUNCE_MS: 500,
     // the city search asks Open-Meteo once typing pauses this long
-    P_KEYS: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"],
-    P_NEXT_KEYS: ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"],
-    // Sunrise is shown but is not a prayer
     // Arabic Gregorian months also by their Levantine names (كانون الثاني …), from the browser's own
     // data for this locale; other languages: their own names only.
     CONV_SECOND_MONTHS: { ar: "ar-SY" },
@@ -3339,75 +3599,32 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       { id: "a4", d: 13, m: 11 }
     ]
   };
-  var METHOD_BY_COUNTRY = {
-    Egyptian: "EG SD LY SY LB IQ JO PS",
-    UmmAlQura: "SA YE BH OM",
-    Dubai: "AE",
-    Kuwait: "KW",
-    Qatar: "QA",
-    Turkey: "TR",
-    Tehran: "IR",
-    Karachi: "PK IN BD AF",
-    Singapore: "SG MY ID BN",
-    MoonsightingCommittee: "US CA GB"
-  };
-  var METHOD_OF = {};
-  Object.keys(METHOD_BY_COUNTRY).forEach((m) => METHOD_BY_COUNTRY[m].split(" ").forEach((cc) => {
-    METHOD_OF[cc] = m;
-  }));
-  var METHOD_NAMES = {
-    MuslimWorldLeague: ["رابطة العالم الإسلامي", "Muslim World League"],
-    Egyptian: ["الهيئة المصرية العامة للمساحة", "Egyptian General Authority of Survey"],
-    UmmAlQura: ["جامعة أم القرى، مكة المكرمة", "Umm al-Qura University, Makkah"],
-    Dubai: ["دبي", "Dubai"],
-    Kuwait: ["الكويت", "Kuwait"],
-    Qatar: ["قطر", "Qatar"],
-    Turkey: ["رئاسة الشؤون الدينية التركية (ديانت)", "Diyanet İşleri Başkanlığı, Turkey"],
-    Tehran: ["معهد الجيوفيزياء، جامعة طهران", "Institute of Geophysics, University of Tehran"],
-    Karachi: ["جامعة العلوم الإسلامية بكراتشي", "University of Islamic Sciences, Karachi"],
-    Singapore: ["مجلس الشؤون الإسلامية بسنغافورة", "Majlis Ugama Islam Singapura"],
-    MoonsightingCommittee: ["لجنة رؤية الهلال", "Moonsighting Committee Worldwide"]
-  };
-  var MAKKAH = {
-    cc: "SA",
-    lat: 21.4225,
-    lng: 39.8262,
-    tz: "Asia/Riyadh",
-    n: { ar: "مكة المكرمة", en: "Makkah", tr: "Mekke", id: "Makkah", ur: "مکہ مکرمہ" }
-  };
-  var pad = (n) => String(n).padStart(2, "0");
-  var ymdKey = (o) => `${o.y}-${pad(o.m)}-${pad(o.d)}`;
+  var pad3 = (n) => String(n).padStart(2, "0");
+  var ymdKey = (o) => `${o.y}-${pad3(o.m)}-${pad3(o.d)}`;
   var localYMD = (d = /* @__PURE__ */ new Date()) => ({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
-  function minutesNowIn(tz) {
-    try {
-      const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(/* @__PURE__ */ new Date());
-      return parseInt(p.find((x) => x.type === "hour").value, 10) * 60 + parseInt(p.find((x) => x.type === "minute").value, 10);
-    } catch (e) {
-      const n = /* @__PURE__ */ new Date();
-      return n.getHours() * 60 + n.getMinutes();
-    }
-  }
   function svgIcon(markup, classes2) {
     const icon = fromMarkup(markup);
     icon.setAttribute("class", classes2);
     return icon;
   }
   var DataStore = createStore();
+  var Choices = keptChoices(DataStore);
   var Hijri = {
     today: () => todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone),
     make(date, h, source, provisional) {
       const k = offsetFor(date, h, 3);
       return { date, today: h, source, provisional, k: k === null ? 0 : k };
     },
+    // local: calculated on this device, without the Worker.
     sync() {
       const date = this.today();
-      return this.make(date, fromCivil(date), SOURCES.CALC, false);
+      return { ...this.make(date, fromCivil(date), SOURCES.CALC, false), local: true };
     },
     async resolve() {
       const r = await get({ date: this.today() });
       if (r.error) console.warn("[hijri] calculated here:", r.error);
       if (r.outdated) console.warn("[hijri] this page's calc.js differs from the Worker's: rebuild and redeploy the page");
-      return this.make(r.date, r.h, r.source, r.provisional);
+      return { ...this.make(r.date, r.h, r.source, r.provisional), local: !!r.error };
     },
     label(h, lang) {
       return label(h.provisional ? "provisional" : h.source, lang);
@@ -3518,15 +3735,14 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     },
     // A picked city is kept on the device until another is picked, or "device time zone".
     get() {
-      const c = DataStore.get(CONFIG.S.CITY, null);
+      const c = Choices.get(CONFIG.S.CITY, null);
       return c && typeof c.lat === "number" && typeof c.lng === "number" && c.tz && c.cc ? c : this.auto();
     },
     picked() {
-      return !!DataStore.get(CONFIG.S.CITY, null);
+      return !!Choices.get(CONFIG.S.CITY, null);
     },
     set(c) {
-      if (c) DataStore.set(CONFIG.S.CITY, c);
-      else DataStore.remove(CONFIG.S.CITY);
+      Choices.set(CONFIG.S.CITY, c);
     },
     // The name in the page's language: the table has all five; a picked city keeps the name it was picked by.
     name(c, lang) {
@@ -3547,35 +3763,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       return [...out].slice(0, 6);
     },
     async search(q, lang) {
-      const lists = await Promise.all(this.variants(q).map((v) => fetchJson(`${CONFIG.API.CITY}?name=${encodeURIComponent(v)}&count=10&language=${lang}&format=json`).then((r) => r.results || [])));
+      const found = await answered(this.variants(q).map((v) => fetchJson(`${CONFIG.API.CITY}?name=${encodeURIComponent(v)}&count=10&language=${lang}&format=json`).then((r) => r.results || [])));
       const seen = /* @__PURE__ */ new Map();
-      lists.flat().forEach((p) => {
+      found.forEach((p) => {
         if (p && p.id != null && !seen.has(p.id) && typeof p.latitude === "number" && p.timezone && p.country_code) seen.set(p.id, p);
       });
       return [...seen.values()].sort((a, b) => (b.population || 0) - (a.population || 0)).slice(0, 10);
-    }
-  };
-  var Prayer2 = {
-    KEYS: { Fajr: "fajr", Sunrise: "sunrise", Dhuhr: "dhuhr", Asr: "asr", Maghrib: "maghrib", Isha: "isha" },
-    // Today in the city's own time zone; adhan reads the date's year, month and day.
-    todayIn(tz) {
-      const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(/* @__PURE__ */ new Date()).map((x) => [x.type, x.value]));
-      return new Date(+p.year, +p.month - 1, +p.day, 12);
-    },
-    times(city, school) {
-      const a = Adhan_exports, method = METHOD_OF[city.cc] || "MuslimWorldLeague";
-      const coords = new a.Coordinates(city.lat, city.lng), params = a.CalculationMethod[method]();
-      params.madhab = school === 1 ? a.Madhab.Hanafi : a.Madhab.Shafi;
-      params.highLatitudeRule = a.HighLatitudeRule.recommended(coords);
-      params.polarCircleResolution = a.PolarCircleResolution.AqrabYaum;
-      const t = new a.PrayerTimes(coords, this.todayIn(city.tz), params);
-      const hm = new Intl.DateTimeFormat("en-GB", { timeZone: city.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-      const timings = {};
-      Object.keys(this.KEYS).forEach((k) => {
-        const d = t[this.KEYS[k]];
-        timings[k] = d instanceof Date && !isNaN(d) ? hm.format(d) : "";
-      });
-      return { timings, tz: city.tz, method };
     }
   };
   var Qibla = {
@@ -3639,14 +3832,14 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     tokens: {},
     day: null,
     get lang() {
-      const l = DataStore.get(CONFIG.S.L, "ar");
+      const l = Choices.get(CONFIG.S.L, "ar");
       return DAY[l] ? l : "ar";
     },
     get school() {
-      return DataStore.get(CONFIG.S.M, 0) === 1 ? 1 : 0;
+      return Choices.get(CONFIG.S.M, 0) === 1 ? 1 : 0;
     },
     setLang(l) {
-      DataStore.set(CONFIG.S.L, l);
+      Choices.set(CONFIG.S.L, l);
       this.state.quran = null;
       this.state.hadith = null;
       this.state.err.quran = null;
@@ -3655,7 +3848,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       ["quran", "hadith"].forEach((n) => this.run(n));
     },
     setSchool(s) {
-      DataStore.set(CONFIG.S.M, s);
+      Choices.set(CONFIG.S.M, s);
       UI.renderSchool();
       this.run("prayer");
     },
@@ -3672,11 +3865,13 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
           rec = { day, id: Math.floor(Math.random() * 6236) + 1 };
           DataStore.set(CONFIG.S.Q, rec);
         }
-        return fetchJson(`${CONFIG.API.Q}/${rec.id}/editions/quran-uthmani,${CONFIG.EDITIONS.quran[lang]}`);
+        const r = await fetchJson(`${CONFIG.API.Q}/${rec.id}/editions/quran-uthmani,${CONFIG.EDITIONS.quran[lang]}`);
+        if (!isVerseAnswer(r)) throw new Error("Al Quran Cloud: unexpected answer");
+        return r;
       },
       hadith: (lang) => HE.daily(lang),
       async prayer() {
-        return Prayer2.times(City.get(), App.school);
+        return prayerTimes(City.get(), App.school);
       }
       // on the device: nothing is sent
     },
@@ -3688,7 +3883,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         if (this.tokens[name] !== id) return;
         this.state[name] = data;
         this.state.err[name] = null;
-        if (name === "prayer") this.prayerDay = Prayer2.todayIn(data.tz).getDate();
+        if (name === "prayer") this.prayerDay = todayIn2(data.tz).getDate();
       } catch (e) {
         if (this.tokens[name] !== id) return;
         console.error(`[${name}]`, e);
@@ -3702,23 +3897,48 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       this.state.hijri = Hijri.sync();
       Conv.follow();
       UI.render();
+      this.askHijri();
+      ["quran", "hadith", "prayer"].forEach((n) => this.run(n));
+    },
+    asked: 0,
+    // when the Worker was last asked
+    askHijri() {
+      this.asked = Date.now();
       Hijri.resolve().then((h) => {
         if (h.date !== Hijri.today()) return;
+        const now = this.state.hijri;
+        if (h.local && !now.local) return;
         this.state.hijri = h;
+        if (JSON.stringify(h) === JSON.stringify(now)) return;
         UI.renderHijri();
         UI.renderEvents();
         Conv.follow();
         Conv.render();
       }).catch((e) => console.error("[hijri]", e));
-      ["quran", "hadith", "prayer"].forEach((n) => this.run(n));
+    },
+    // Still waiting for Dar al-Ifta's date: ask again (why: 'tick', 'visible' or 'online').
+    askAgain(why) {
+      if (askHijriAgain(this.state.hijri, Date.now() - this.asked, why)) this.askHijri();
     },
     retry(name) {
       this.run(name);
     },
+    // Every 30s and on coming to the front: a new local day reloads; another city (the device's time
+    // zone, or one picked in another tab), another madhab (picked in another tab) or the city's own new
+    // day recalculates; else the NEXT highlight.
     tick() {
-      if (ymdKey(localYMD()) !== this.day) this.load();
-      else if (this.state.prayer && Prayer2.todayIn(this.state.prayer.tz).getDate() !== this.prayerDay) this.run("prayer");
+      if (ymdKey(localYMD()) !== this.day) {
+        this.load();
+        return;
+      }
+      this.askAgain("tick");
+      const p = this.state.prayer, changed = p && outdated(p, City.get(), this.school);
+      if (changed || p && todayIn2(p.tz).getDate() !== this.prayerDay) this.run("prayer");
       else UI.renderPrayers();
+      if (changed) {
+        UI.renderSchool();
+        UI.renderEvents();
+      }
     }
   };
   function cityLabel(c, lang) {
@@ -3746,21 +3966,29 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.search(), CONFIG.CITY_SEARCH_DEBOUNCE_MS);
       });
-      this.input.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") this.toggle(false);
+      this.box.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          this.toggle(false);
+        } else if (e.key === "ArrowDown" && e.target === this.input) {
+          e.preventDefault();
+          UI.targets["city-results"].firstElementChild.focus();
+        }
       });
     },
     toggle(on = !this.open) {
       this.open = on;
       this.box.hidden = !on;
       this.btn.setAttribute("aria-expanded", on);
+      this.token++;
+      clearTimeout(this.timer);
       if (on) {
         this.input.value = "";
         this.results = [];
         this.state = "";
         this.render();
         this.input.focus();
-      }
+      } else this.btn.focus();
     },
     async search() {
       const q = this.input.value.trim(), id = ++this.token;
@@ -3799,7 +4027,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       const L = UI.L, lang = App.lang, list = UI.targets["city-results"];
       this.input.placeholder = L.citySearch;
       this.input.setAttribute("aria-label", L.citySearch);
+      const count = !this.state && this.results.length ? fill(L.cityCount, { n: String(this.results.length) }) : "";
       UI.set("city-status", { loading: L.loading, none: L.cityNone, error: L.loadError }[this.state] || "");
+      $("city-count").textContent = count;
       const row = (label2, sub, on, pick) => {
         const b = fromMarkup(listItem({ role: "option", "aria-selected": String(on) }));
         b.append(el("span", "font-bold", label2));
@@ -3909,22 +4139,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       return this.dir === "g2h";
     },
     year() {
-      const v = toNumerals(this.y, "western").trim();
-      return /^\d+$/.test(v) ? parseInt(v, 10) : null;
+      return typedYear(this.y);
     },
-    // Days in the chosen month: Hijri 1–30 (the calculation says which 30ths exist); Gregorian by
-    // month and year — with no year yet, the most that month ever has (a leap year is one of four).
     days() {
-      if (!this.g) return 30;
-      if (!this.m) return 31;
-      const y = this.year(), last = (yy) => {
-        const t = /* @__PURE__ */ new Date(0);
-        t.setUTCFullYear(yy, this.m, 0);
-        return t.getUTCDate();
-      };
-      if (y !== null && y >= 1) return last(y);
-      const now = (/* @__PURE__ */ new Date()).getFullYear();
-      return Math.max(...[0, 1, 2, 3].map((i) => last(now + i)));
+      return monthDays(this.dir, this.m, this.year());
     },
     monthNames(lang) {
       return this.g ? gregorianMonthNames(lang, CONFIG.CONV_SECOND_MONTHS[lang]) : this.L.months;
@@ -3934,20 +4152,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     },
     // The answer: { alpha, iso, mark } or { error }, and the same date in the other calendar (carry).
     result(lang) {
-      const L = this.L, y = this.year();
-      if (this.y.trim() === "" || !this.d || !this.m) return null;
-      if (y === null || y < 1) return { error: L.convRange };
-      if (this.g) {
-        const civil2 = `${String(y).padStart(4, "0")}-${pad(this.m)}-${pad(this.d)}`, dt2 = parseYMD(civil2);
-        if (!dt2) return { error: L.convRange };
-        const h2 = fromCivil(civil2, this.k);
-        if (!h2 || h2.y < 1) return { error: L.convRange };
-        return { alpha: hijriLong(h2, L.months, { weekday: dt2, lang, mark: L.markH }), iso: numericDate(h2.y, h2.m, h2.d), mark: L.markH, carry: h2 };
-      }
-      const h = { y, m: this.m, d: this.d }, civil = toCivil(h, this.k);
-      if (!civil) return { error: this.d === 30 && toCivil({ ...h, d: 29 }, this.k) ? L.convNoDay : L.convRange };
-      const dt = parseYMD(civil), g = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
-      return { alpha: gregorianLong(dt, lang, { second: CONFIG.CONV_SECOND_MONTHS[lang], mark: L.markG }), iso: numericDate(g.y, g.m, g.d), mark: L.markG, carry: g };
+      const L = this.L, r = convert(this, this.k);
+      if (!r) return null;
+      if (r.error) return { error: L[r.error] };
+      const { date, carry } = r;
+      if (this.g) return { alpha: hijriLong(carry, L.months, { weekday: date, lang, mark: L.markH }), iso: numericDate(carry.y, carry.m, carry.d), mark: L.markH, carry };
+      return { alpha: gregorianLong(date, lang, { second: CONFIG.CONV_SECOND_MONTHS[lang], mark: L.markG }), iso: numericDate(carry.y, carry.m, carry.d), mark: L.markG, carry };
     },
     swap() {
       const r = this.result(App.lang);
@@ -3997,7 +4207,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       const r = this.result(lang), isoBox = UI.targets["conv-iso"], err = UI.targets["conv-error"];
       if (this.g) {
         const y = this.year();
-        box2.native.value = r && r.carry && y !== null ? `${String(y).padStart(4, "0")}-${pad(this.m)}-${pad(this.d)}` : "";
+        box2.native.value = r && r.carry && y !== null ? civilOf(y, this.m, this.d) : "";
       }
       UI.set("conv-alpha", r && !r.error ? r.alpha : "");
       if (r && !r.error) isoBox.replaceChildren(`${r.iso} ${r.mark}`);
@@ -4006,6 +4216,15 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       err.textContent = r && r.error ? r.error : "";
       UI.set("conv-source", `${label(SOURCES.CALC, lang)}${lang === "ur" ? "۔" : "."} ${L.convNote}`);
       Cols.queue();
+    }
+  };
+  var Bar = {
+    init() {
+      const bar = document.querySelector(".toolbar");
+      this.fit = fittingToolbar({ bar, fold: [{ dense: 1 }, { dense: 2 }] });
+      const queue = oncePerFrame(() => this.fit());
+      if (window.ResizeObserver) new ResizeObserver(queue).observe(bar);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
     }
   };
   var UI = {
@@ -4027,8 +4246,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       });
       Picker.init();
       setupClose($("btn-close"));
+      Bar.init();
       wireSettingsButtons($("btn-theme"), $("btn-numerals"), { lang: () => App.lang });
-      onNumeralsChange(() => Conv.render());
+      onNumeralsChange(() => {
+        Conv.render();
+        Bar.fit();
+      });
       watchNumerals(document.body, NUMERALS_SKIP);
       init();
       Cols.init();
@@ -4036,8 +4259,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       App.load();
       setInterval(() => App.tick(), 3e4);
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) App.tick();
+        if (!document.hidden) {
+          App.tick();
+          App.askAgain("visible");
+        }
       });
+      window.addEventListener("online", () => App.askAgain("online"));
     },
     settingsButtons() {
       drawSettingsButtons($("btn-theme"), $("btn-numerals"), App.lang);
@@ -4054,8 +4281,18 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       setStatus(line, {
         text: kind ? failed ? L.loadError : L.loading : "",
         error: failed,
-        retry: failed ? { label: L.retry, onClick: () => App.retry(name) } : null
+        retry: failed ? { label: L.retry, onClick: (e) => {
+          this.keepFocus(e.currentTarget);
+          App.retry(name);
+        } } : null
       });
+    },
+    // The retry button goes while it loads: focus on it moves to its card, not to the start of the page.
+    keepFocus(button) {
+      if (document.activeElement !== button) return;
+      const card = button.closest(".day-card");
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
     },
     reveal() {
       if (this.shown) return;
@@ -4075,6 +4312,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       setLabel(lb, `${L.language}: ${cur.textContent}`);
       this.settingsButtons();
       setLabel($("btn-close"), L.close);
+      Bar.fit();
       document.title = L.title;
       this.renderSchool();
       this.renderHijri();
@@ -4181,24 +4419,18 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         return;
       }
       const t = p.timings, tz = p.tz;
-      const toMin = (k) => {
-        const m = /(\d{1,2}):(\d{2})/.exec(t[k] || "");
-        return m ? +m[1] * 60 + +m[2] : null;
-      };
-      const now = minutesNowIn(tz);
-      let next = CONFIG.P_NEXT_KEYS.find((k) => toMin(k) !== null && toMin(k) > now);
-      if (!next) next = "Fajr";
-      grid.replaceChildren(...CONFIG.P_KEYS.map((k, i) => {
+      const next = nextPrayer(p);
+      grid.replaceChildren(...P_KEYS.map((k, i) => {
         const isNext = k === next, m = /(\d{1,2}):(\d{2})/.exec(t[k] || "");
         const box2 = isNext ? el("div", "flex flex-col items-center p-md next-prayer-highlight") : fromMarkup(box("inset", { class: "flex flex-col items-center" }));
         box2.append(
           el("span", `text-sm font-bold ${isNext ? "text-accent" : "text-muted"}`, L.prayers[i]),
           el("span", `text-base font-bold mt-xs ${isNext ? "text-accent" : "text-muted"}`, m ? m[0] : "—")
         );
-        if (isNext) box2.append(el("span", "text-sm mt-xs font-bold text-accent animate-pulse", L.next));
+        if (isNext) box2.append(el("span", "text-sm mt-xs font-bold text-accent", L.next));
         return box2;
       }));
-      const names = METHOD_NAMES[p.method];
+      const names = PRAYER_METHODS[p.method];
       this.set("meta-method", names ? names[lang === "ar" ? 0 : 1] : "—");
       let tzText = tz || "—";
       try {
@@ -4258,12 +4490,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       const today = parseYMD(h.date), city = City.get(), hm = new Intl.DateTimeFormat("en-GB", { timeZone: city.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
       const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
       list.replaceChildren(...all.map((e) => {
-        const row = e.isT ? el("div", "flex justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg") : fromMarkup(box("inset", { class: "flex justify-between items-center gap-md" }));
-        const left = el("div", "flex-1"), title = el("div", "flex items-center gap-sm");
+        const row = e.isT ? el("div", "flex flex-wrap justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg") : fromMarkup(box("inset", { class: "flex flex-wrap justify-between items-center gap-md" }));
+        const left = el("div", e.isT ? "event-name event-name-today" : "event-name"), title = el("div", e.isT ? "" : "flex items-center gap-sm");
         title.append(el("span", "text-base font-bold text-muted", e.kaaba ? L.kaabaEvent : L.events[e.id]));
-        if (e.isT) title.append(el("span", "bg-event text-page text-sm font-bold px-sm rounded-full", L.todayLabel));
+        if (e.isT) title.append(" ", el("span", "inline-block bg-event text-page text-sm font-bold px-sm ms-xs rounded-full whitespace-nowrap", L.todayLabel));
         left.append(title, el("span", "text-sm text-muted font-bold", hijriLong(e.kaaba ? e.hijri : { y: e.year, m: e.m + 1, d: e.d }, L.months)));
-        const right = el("div", "text-end");
+        const right = el("div", "text-end ms-auto");
         right.append(
           // a Hijri event's day is expected; the sun's moment is calculated, in the city's time
           el("span", "text-sm uppercase font-bold text-event block", e.kaaba ? hm.format(new Date(e.at.getTime() + 3e4)) : L.expected),
@@ -4272,7 +4504,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         );
         if (!e.isT) right.append(el("span", "text-sm text-muted block", fill(L.timeLeft, { time: timeLeft(today, e.date, lang) })));
         row.append(left, right);
-        return row;
+        const item = el("li", "grid");
+        item.append(row);
+        return item;
       }));
       Cols.queue();
     }

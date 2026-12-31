@@ -1,21 +1,23 @@
 // Daily Reflection's script (src/day.src.html), bundled into the page by scripts/build.js with
 // what it imports: the shared Hijri date (hijri/, ARCHITECTURE.md §5), Adhan (adhan-js, MIT,
-// Batoul Apps: prayer times calculated on the device, ARCHITECTURE.md §5) and the default-city
+// Batoul Apps: the qibla; the prayer times and the converter's calculation are in src/prayer.js,
+// calculated on the device, ARCHITECTURE.md §5) and the default-city
 // table (src/day-cities.json: every time zone's main city; the build keeps only the fields
 // used here), and where the sun and the moon are (sky.js) for the qibla card.
 import * as adhan from 'adhan';
+import * as Prayer from '../prayer.js';
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import * as HijriCalc from '../../hijri/calc.js';
 import * as HijriClient from '../../hijri/client.js';
 import DAY_CITIES from '../day-cities.json';
-import { $, arrowKeys, drawSettingsButtons, el, fromMarkup, reveal, selectOne, setLabel, setStatus, setSwitch, setupClose, wireMenu, wireSettingsButtons, wireSwitch } from '../page-chrome.js';
+import { $, arrowKeys, drawSettingsButtons, el, fittingToolbar, fromMarkup, reveal, selectOne, setLabel, setStatus, setSwitch, setupClose, wireMenu, wireSettingsButtons, wireSwitch } from '../page-chrome.js';
 import { box as componentBox, listItem } from '../components.js';
 import { oncePerFrame } from '../frame.js';
 import { createStore } from '../storage.js';
 import * as Sky from '../sky.js';
 import { fetchJson } from '../net.js';
 import { gregorianLong, gregorianMonthNames, hijriLong, listSep, numericDate, timeLeft, weekdayName } from '../dates.js';
-import { DAY as LOCALES } from '../locales.js';
+import { DAY as LOCALES, PRAYER_METHODS } from '../locales.js';
 import * as ICON from 'i360:icons';
 
 
@@ -36,8 +38,6 @@ const CONFIG = {
   EDITION_NAMES: { 'id.indonesian': 'Kementerian Agama RI' },
   REVEAL_STAGGER_MS: 120,   // the cards enter one after another, this far apart
   CITY_SEARCH_DEBOUNCE_MS: 500,   // the city search asks Open-Meteo once typing pauses this long
-  P_KEYS: ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
-  P_NEXT_KEYS: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],   // Sunrise is shown but is not a prayer
   // Arabic Gregorian months also by their Levantine names (كانون الثاني …), from the browser's own
   // data for this locale; other languages: their own names only.
   CONV_SECOND_MONTHS: { ar: 'ar-SY' },
@@ -56,40 +56,10 @@ const CONFIG = {
   ]
 };
 
-/* Prayer-time calculation (adhan-js, on the device): the method by the city's country, from Adhan's
-   own methods and recommendations only (ARCHITECTURE.md §5); every other country:
-   Muslim World League. Its name: Arabic on the Arabic page, the institution's English name otherwise. */
-const METHOD_BY_COUNTRY = {
-  Egyptian: 'EG SD LY SY LB IQ JO PS', UmmAlQura: 'SA YE BH OM', Dubai: 'AE', Kuwait: 'KW', Qatar: 'QA',
-  Turkey: 'TR', Tehran: 'IR', Karachi: 'PK IN BD AF', Singapore: 'SG MY ID BN', MoonsightingCommittee: 'US CA GB'
-};
-const METHOD_OF = {};
-Object.keys(METHOD_BY_COUNTRY).forEach(m => METHOD_BY_COUNTRY[m].split(' ').forEach(cc => { METHOD_OF[cc] = m; }));
-const METHOD_NAMES = {
-  MuslimWorldLeague: ['رابطة العالم الإسلامي', 'Muslim World League'],
-  Egyptian: ['الهيئة المصرية العامة للمساحة', 'Egyptian General Authority of Survey'],
-  UmmAlQura: ['جامعة أم القرى، مكة المكرمة', 'Umm al-Qura University, Makkah'],
-  Dubai: ['دبي', 'Dubai'], Kuwait: ['الكويت', 'Kuwait'], Qatar: ['قطر', 'Qatar'],
-  Turkey: ['رئاسة الشؤون الدينية التركية (ديانت)', 'Diyanet İşleri Başkanlığı, Turkey'],
-  Tehran: ['معهد الجيوفيزياء، جامعة طهران', 'Institute of Geophysics, University of Tehran'],
-  Karachi: ['جامعة العلوم الإسلامية بكراتشي', 'University of Islamic Sciences, Karachi'],
-  Singapore: ['مجلس الشؤون الإسلامية بسنغافورة', 'Majlis Ugama Islam Singapura'],
-  MoonsightingCommittee: ['لجنة رؤية الهلال', 'Moonsighting Committee Worldwide']
-};
-// No usable device time zone: Makkah.
-const MAKKAH = { cc: 'SA', lat: 21.4225, lng: 39.8262, tz: 'Asia/Riyadh',
-         n: { ar: 'مكة المكرمة', en: 'Makkah', tr: 'Mekke', id: 'Makkah', ur: 'مکہ مکرمہ' } };
-
 /* ---------- Small helpers ---------- */
 const pad = n => String(n).padStart(2, '0');
 const ymdKey = o => `${o.y}-${pad(o.m)}-${pad(o.d)}`;
 const localYMD = (d = new Date()) => ({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
-function minutesNowIn(tz) {
-  try {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
-    return parseInt(p.find(x => x.type === 'hour').value, 10) * 60 + parseInt(p.find(x => x.type === 'minute').value, 10);
-  } catch (e) { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
-}
 // An icon from 'i360:icons' as an element, with the page's size or place classes.
 function svgIcon(markup, classes) {
   const icon = fromMarkup(markup);
@@ -98,6 +68,7 @@ function svgIcon(markup, classes) {
 }
 
 const DataStore = createStore();   // src/storage.js — keys as they are (CONFIG.S)
+const Choices = Prayer.keptChoices(DataStore);   // language, madhab and city: kept even when storage can't
 
 /* ---------- Network: timeout, no retry on 4xx, bounded retries on network/5xx (src/net.js) ---------- */
 
@@ -112,12 +83,13 @@ const Hijri = {
     const k = HijriCalc.offsetFor(date, h, 3);
     return { date, today: h, source, provisional, k: k === null ? 0 : k };
   },
-  sync() { const date = this.today(); return this.make(date, HijriCalc.fromCivil(date), HijriCalc.SOURCES.CALC, false); },
+  // local: calculated on this device, without the Worker.
+  sync() { const date = this.today(); return { ...this.make(date, HijriCalc.fromCivil(date), HijriCalc.SOURCES.CALC, false), local: true }; },
   async resolve() {
     const r = await HijriClient.get({ date: this.today() });
     if (r.error) console.warn('[hijri] calculated here:', r.error);
     if (r.outdated) console.warn('[hijri] this page\'s calc.js differs from the Worker\'s: rebuild and redeploy the page');
-    return this.make(r.date, r.h, r.source, r.provisional);
+    return { ...this.make(r.date, r.h, r.source, r.provisional), local: !!r.error };
   },
   label(h, lang) { return HijriCalc.label(h.provisional ? 'provisional' : h.source, lang); },
   /* Next occurrence of every event within the coming year (the whole year), by walking
@@ -201,15 +173,15 @@ const City = {
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* no time zone: Makkah */ }
     const T = DAY_CITIES, id = T.zones[tz] ? tz : T.aliases[tz];
     const z = id && T.zones[id];
-    return z ? { cc: z.cc, lat: z.lat, lng: z.lng, tz: id, n: z.n } : MAKKAH;
+    return z ? { cc: z.cc, lat: z.lat, lng: z.lng, tz: id, n: z.n } : Prayer.MAKKAH;
   },
   // A picked city is kept on the device until another is picked, or "device time zone".
   get() {
-    const c = DataStore.get(CONFIG.S.CITY, null);
+    const c = Choices.get(CONFIG.S.CITY, null);
     return (c && typeof c.lat === 'number' && typeof c.lng === 'number' && c.tz && c.cc) ? c : this.auto();
   },
-  picked() { return !!DataStore.get(CONFIG.S.CITY, null); },
-  set(c) { if (c) DataStore.set(CONFIG.S.CITY, c); else DataStore.remove(CONFIG.S.CITY); },
+  picked() { return !!Choices.get(CONFIG.S.CITY, null); },
+  set(c) { Choices.set(CONFIG.S.CITY, c); },
   // The name in the page's language: the table has all five; a picked city keeps the name it was picked by.
   name(c, lang) { return (c.n && (c.n[lang] || c.n.en)) || c.name || '—'; },
   // Letters written more than one way, so a search finds the place whichever was typed:
@@ -225,34 +197,11 @@ const City = {
     return [...out].slice(0, 6);
   },
   async search(q, lang) {
-    const lists = await Promise.all(this.variants(q).map(v =>
+    const found = await Prayer.answered(this.variants(q).map(v =>
       fetchJson(`${CONFIG.API.CITY}?name=${encodeURIComponent(v)}&count=10&language=${lang}&format=json`).then(r => r.results || [])));
     const seen = new Map();
-    lists.flat().forEach(p => { if (p && p.id != null && !seen.has(p.id) && typeof p.latitude === 'number' && p.timezone && p.country_code) seen.set(p.id, p); });
+    found.forEach(p => { if (p && p.id != null && !seen.has(p.id) && typeof p.latitude === 'number' && p.timezone && p.country_code) seen.set(p.id, p); });
     return [...seen.values()].sort((a, b) => (b.population || 0) - (a.population || 0)).slice(0, 10);
-  }
-};
-
-/* ---------- Prayer times, calculated on the device (adhan-js) ---------- */
-const Prayer = {
-  KEYS: { Fajr: 'fajr', Sunrise: 'sunrise', Dhuhr: 'dhuhr', Asr: 'asr', Maghrib: 'maghrib', Isha: 'isha' },
-  // Today in the city's own time zone; adhan reads the date's year, month and day.
-  todayIn(tz) {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })
-      .formatToParts(new Date()).map(x => [x.type, x.value]));
-    return new Date(+p.year, +p.month - 1, +p.day, 12);
-  },
-  times(city, school) {
-    const a = adhan, method = METHOD_OF[city.cc] || 'MuslimWorldLeague';
-    const coords = new a.Coordinates(city.lat, city.lng), params = a.CalculationMethod[method]();
-    params.madhab = school === 1 ? a.Madhab.Hanafi : a.Madhab.Shafi;
-    params.highLatitudeRule = a.HighLatitudeRule.recommended(coords);        // high latitudes: Adhan's own rule
-    params.polarCircleResolution = a.PolarCircleResolution.AqrabYaum;         // no sunrise/sunset: the nearest day with both
-    const t = new a.PrayerTimes(coords, this.todayIn(city.tz), params);
-    const hm = new Intl.DateTimeFormat('en-GB', { timeZone: city.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    const timings = {};
-    Object.keys(this.KEYS).forEach(k => { const d = t[this.KEYS[k]]; timings[k] = (d instanceof Date && !isNaN(d)) ? hm.format(d) : ''; });
-    return { timings, tz: city.tz, method };
   }
 };
 
@@ -311,25 +260,27 @@ const App = {
   state: { quran: null, hadith: null, prayer: null, hijri: null, err: {} },
   tokens: {},
   day: null,
-  get lang() { const l = DataStore.get(CONFIG.S.L, 'ar'); return LOCALES[l] ? l : 'ar'; },
-  get school() { return DataStore.get(CONFIG.S.M, 0) === 1 ? 1 : 0; },
+  get lang() { const l = Choices.get(CONFIG.S.L, 'ar'); return LOCALES[l] ? l : 'ar'; },
+  get school() { return Choices.get(CONFIG.S.M, 0) === 1 ? 1 : 0; },
   setLang(l) {
-    DataStore.set(CONFIG.S.L, l);
+    Choices.set(CONFIG.S.L, l);
     this.state.quran = null; this.state.hadith = null; this.state.err.quran = null; this.state.err.hadith = null;
     UI.render();                                        // labels, dates and methods re-render from state
     ['quran', 'hadith'].forEach(n => this.run(n));      // only the language-dependent requests are repeated
   },
-  setSchool(s) { DataStore.set(CONFIG.S.M, s); UI.renderSchool(); this.run('prayer'); },
+  setSchool(s) { Choices.set(CONFIG.S.M, s); UI.renderSchool(); this.run('prayer'); },
   setCity(c) { City.set(c); this.run('prayer'); UI.renderEvents(); },
   loaders: {
     async quran(lang) {
       const day = ymdKey(localYMD());
       let rec = DataStore.get(CONFIG.S.Q);
       if (!rec || rec.day !== day) { rec = { day, id: Math.floor(Math.random() * 6236) + 1 }; DataStore.set(CONFIG.S.Q, rec); }
-      return fetchJson(`${CONFIG.API.Q}/${rec.id}/editions/quran-uthmani,${CONFIG.EDITIONS.quran[lang]}`);
+      const r = await fetchJson(`${CONFIG.API.Q}/${rec.id}/editions/quran-uthmani,${CONFIG.EDITIONS.quran[lang]}`);
+      if (!Prayer.isVerseAnswer(r)) throw new Error('Al Quran Cloud: unexpected answer');
+      return r;
     },
     hadith: lang => HE.daily(lang),
-    async prayer() { return Prayer.times(City.get(), App.school); }   // on the device: nothing is sent
+    async prayer() { return Prayer.prayerTimes(City.get(), App.school); }   // on the device: nothing is sent
   },
   async run(name) {
     const id = this.tokens[name] = (this.tokens[name] || 0) + 1;     // drop answers that arrive after a newer request
@@ -352,17 +303,34 @@ const App = {
     this.state.hijri = Hijri.sync();                       // instant offline answer...
     Conv.follow();
     UI.render();
-    Hijri.resolve().then(h => {                            // ...upgraded to Dar al-Ifta when it answers
-      if (h.date !== Hijri.today()) return;                // asked before midnight, answered after it: the new day has its own request
-      this.state.hijri = h; UI.renderHijri(); UI.renderEvents(); Conv.follow(); Conv.render();
-    }).catch(e => console.error('[hijri]', e));
+    this.askHijri();                                       // ...upgraded to Dar al-Ifta when it answers
     ['quran', 'hadith', 'prayer'].forEach(n => this.run(n));
   },
+  asked: 0,   // when the Worker was last asked
+  askHijri() {
+    this.asked = Date.now();
+    Hijri.resolve().then(h => {
+      if (h.date !== Hijri.today()) return;                // asked before midnight, answered after it: the new day has its own request
+      const now = this.state.hijri;
+      if (h.local && !now.local) return;                   // out of reach this time: the Worker's answer stays
+      this.state.hijri = h;
+      if (JSON.stringify(h) === JSON.stringify(now)) return;
+      UI.renderHijri(); UI.renderEvents(); Conv.follow(); Conv.render();
+    }).catch(e => console.error('[hijri]', e));
+  },
+  // Still waiting for Dar al-Ifta's date: ask again (why: 'tick', 'visible' or 'online').
+  askAgain(why) { if (Prayer.askHijriAgain(this.state.hijri, Date.now() - this.asked, why)) this.askHijri(); },
   retry(name) { this.run(name); },
-  tick() {                                                    // every 30s: new local day -> reload; otherwise refresh the NEXT highlight
-    if (ymdKey(localYMD()) !== this.day) this.load();
-    else if (this.state.prayer && Prayer.todayIn(this.state.prayer.tz).getDate() !== this.prayerDay) this.run('prayer');   // the city's own new day
+  // Every 30s and on coming to the front: a new local day reloads; another city (the device's time
+  // zone, or one picked in another tab), another madhab (picked in another tab) or the city's own new
+  // day recalculates; else the NEXT highlight.
+  tick() {
+    if (ymdKey(localYMD()) !== this.day) { this.load(); return; }
+    this.askAgain('tick');
+    const p = this.state.prayer, changed = p && Prayer.outdated(p, City.get(), this.school);
+    if (changed || (p && Prayer.todayIn(p.tz).getDate() !== this.prayerDay)) this.run('prayer');
     else UI.renderPrayers();
+    if (changed) { UI.renderSchool(); UI.renderEvents(); }
   }
 };
 
@@ -384,13 +352,19 @@ const Picker = {
     this.btn.addEventListener('click', () => this.toggle());
     arrowKeys(document.querySelector('[data-target="city-results"]'), { vertical: true });   // ↑ ↓ between the cities found
     this.input.addEventListener('input', () => { clearTimeout(this.timer); this.timer = setTimeout(() => this.search(), CONFIG.CITY_SEARCH_DEBOUNCE_MS); });
-    this.input.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.toggle(false); });
+    // From anywhere in the picker: Escape closes it; ↓ from the field goes to the first city.
+    this.box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); this.toggle(false); }
+      else if (e.key === 'ArrowDown' && e.target === this.input) { e.preventDefault(); UI.targets['city-results'].firstElementChild.focus(); }
+    });
   },
   toggle(on = !this.open) {
     this.open = on;
     this.box.hidden = !on;
     this.btn.setAttribute('aria-expanded', on);
+    this.token++; clearTimeout(this.timer);   // a search still waiting or under way is dropped
     if (on) { this.input.value = ''; this.results = []; this.state = ''; this.render(); this.input.focus(); }
+    else this.btn.focus();
   },
   async search() {
     const q = this.input.value.trim(), id = ++this.token;
@@ -416,7 +390,9 @@ const Picker = {
   render() {
     const L = UI.L, lang = App.lang, list = UI.targets['city-results'];
     this.input.placeholder = L.citySearch; this.input.setAttribute('aria-label', L.citySearch);
+    const count = !this.state && this.results.length ? fill(L.cityCount, { n: String(this.results.length) }) : '';
     UI.set('city-status', { loading: L.loading, none: L.cityNone, error: L.loadError }[this.state] || '');
+    $('city-count').textContent = count;   // heard, not seen (the announcer)
     const row = (label, sub, on, pick) => {
       const b = fromMarkup(listItem({ role: 'option', 'aria-selected': String(on) }));
       b.append(el('span', 'font-bold', label)); if (sub) b.append(el('span', 'text-sm ms-sm', sub));
@@ -505,38 +481,21 @@ const Conv = {
   },
   get k() { return App.state.hijri ? App.state.hijri.k : 0; },
   get g() { return this.dir === 'g2h'; },
-  year() { const v = i360Theme.toNumerals(this.y, 'western').trim(); return /^\d+$/.test(v) ? parseInt(v, 10) : null; },
-  // Days in the chosen month: Hijri 1–30 (the calculation says which 30ths exist); Gregorian by
-  // month and year — with no year yet, the most that month ever has (a leap year is one of four).
-  days() {
-    if (!this.g) return 30;
-    if (!this.m) return 31;
-    const y = this.year(), last = yy => { const t = new Date(0); t.setUTCFullYear(yy, this.m, 0); return t.getUTCDate(); };
-    if (y !== null && y >= 1) return last(y);
-    const now = new Date().getFullYear();
-    return Math.max(...[0, 1, 2, 3].map(i => last(now + i)));
-  },
+  year() { return Prayer.typedYear(this.y); },
+  days() { return Prayer.monthDays(this.dir, this.m, this.year()); },
   monthNames(lang) {
     return this.g ? gregorianMonthNames(lang, CONFIG.CONV_SECOND_MONTHS[lang]) : this.L.months;
   },
   get L() { return UI.L; },
   // The answer: { alpha, iso, mark } or { error }, and the same date in the other calendar (carry).
   result(lang) {
-    const L = this.L, y = this.year();
-    if (this.y.trim() === '' || !this.d || !this.m) return null;
-    if (y === null || y < 1) return { error: L.convRange };
-    if (this.g) {
-      const civil = `${String(y).padStart(4, '0')}-${pad(this.m)}-${pad(this.d)}`, dt = HijriCalc.parseYMD(civil);
-      if (!dt) return { error: L.convRange };                       // past the four-digit years
-      const h = HijriCalc.fromCivil(civil, this.k);
-      if (!h || h.y < 1) return { error: L.convRange };             // before 1 AH
-      return { alpha: hijriLong(h, L.months, { weekday: dt, lang, mark: L.markH }), iso: numericDate(h.y, h.m, h.d), mark: L.markH, carry: h };
-    }
-    const h = { y, m: this.m, d: this.d }, civil = HijriCalc.toCivil(h, this.k);
-    if (!civil) return { error: this.d === 30 && HijriCalc.toCivil({ ...h, d: 29 }, this.k) ? L.convNoDay : L.convRange };
-    const dt = HijriCalc.parseYMD(civil), g = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+    const L = this.L, r = Prayer.convert(this, this.k);
+    if (!r) return null;
+    if (r.error) return { error: L[r.error] };
+    const { date, carry } = r;
+    if (this.g) return { alpha: hijriLong(carry, L.months, { weekday: date, lang, mark: L.markH }), iso: numericDate(carry.y, carry.m, carry.d), mark: L.markH, carry };
     // The browser's own long date in the page's language; Arabic adds the Levantine month name.
-    return { alpha: gregorianLong(dt, lang, { second: CONFIG.CONV_SECOND_MONTHS[lang], mark: L.markG }), iso: numericDate(g.y, g.m, g.d), mark: L.markG, carry: g };
+    return { alpha: gregorianLong(date, lang, { second: CONFIG.CONV_SECOND_MONTHS[lang], mark: L.markG }), iso: numericDate(carry.y, carry.m, carry.d), mark: L.markG, carry };
   },
   swap() {
     const r = this.result(App.lang);
@@ -570,7 +529,7 @@ const Conv = {
     box.pick.hidden = !(this.g && this.canPick);
     setLabel(box.pickBtn, L.convPick);
     const r = this.result(lang), isoBox = UI.targets['conv-iso'], err = UI.targets['conv-error'];
-    if (this.g) { const y = this.year(); box.native.value = (r && r.carry && y !== null) ? `${String(y).padStart(4, '0')}-${pad(this.m)}-${pad(this.d)}` : ''; }
+    if (this.g) { const y = this.year(); box.native.value = (r && r.carry && y !== null) ? Prayer.civilOf(y, this.m, this.d) : ''; }
     UI.set('conv-alpha', r && !r.error ? r.alpha : '');
     // The numeric date left to right (year first) and the mark after it, at the line's end.
     if (r && !r.error) isoBox.replaceChildren(`${r.iso} ${r.mark}`); else isoBox.replaceChildren();
@@ -578,6 +537,19 @@ const Conv = {
     // The card's source line: the label, ending its sentence (Urdu: «۔»), then the note.
     UI.set('conv-source', `${HijriCalc.label(HijriCalc.SOURCES.CALC, lang)}${lang === 'ur' ? '۔' : '.'} ${L.convNote}`);
     Cols.queue();
+  }
+};
+
+
+/* ---------- The top bar ---------- */
+// Closer together when its row doesn't fit (large text on a narrow screen): the shared measured bar.
+const Bar = {
+  init() {
+    const bar = document.querySelector('.toolbar');
+    this.fit = fittingToolbar({ bar, fold: [{ dense: 1 }, { dense: 2 }] });
+    const queue = oncePerFrame(() => this.fit());
+    if (window.ResizeObserver) new ResizeObserver(queue).observe(bar);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   }
 };
 
@@ -594,15 +566,17 @@ const UI = {
     wireSwitch($('school'), (s) => { App.setSchool(s); });
     Picker.init();
     setupClose($('btn-close'));   // in the installed app, ✕ returns home (src/page-chrome.js)
+    Bar.init();
     wireSettingsButtons($('btn-theme'), $('btn-numerals'), { lang: () => App.lang });   // in the page's language
-    i360Theme.onNumeralsChange(() => Conv.render());
+    i360Theme.onNumeralsChange(() => { Conv.render(); Bar.fit(); });
     i360Theme.watchNumerals(document.body, NUMERALS_SKIP);   // converts the page now and on every change, after the button
     i360Theme.init();   // fresh theme.css in the background; the saved copy is already shown
     Cols.init();
     Conv.init();
     App.load();
     setInterval(() => App.tick(), 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) App.tick(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { App.tick(); App.askAgain('visible'); } });
+    window.addEventListener('online', () => App.askAgain('online'));
   },
   settingsButtons() { drawSettingsButtons($('btn-theme'), $('btn-numerals'), App.lang); },   // in the page's language
   set(t, v) { if (this.targets[t]) this.targets[t].textContent = v; },
@@ -611,7 +585,14 @@ const UI = {
     const line = document.querySelector(`[data-status="${name}"]`); if (!line) return;
     const L = this.L, failed = kind === 'error';
     setStatus(line, { text: kind ? (failed ? L.loadError : L.loading) : '', error: failed,
-      retry: failed ? { label: L.retry, onClick: () => App.retry(name) } : null });
+      retry: failed ? { label: L.retry, onClick: (e) => { this.keepFocus(e.currentTarget); App.retry(name); } } : null });
+  },
+  // The retry button goes while it loads: focus on it moves to its card, not to the start of the page.
+  keepFocus(button) {
+    if (document.activeElement !== button) return;
+    const card = button.closest('.day-card');
+    card.tabIndex = -1;
+    card.focus({ preventScroll: true });
   },
   reveal() {
     if (this.shown) return; this.shown = true;
@@ -627,6 +608,7 @@ const UI = {
     setLabel(lb, `${L.language}: ${cur.textContent}`);
     this.settingsButtons();   // their tooltips are in the page's language
     setLabel($('btn-close'), L.close);
+    Bar.fit();                // its title and language changed
     document.title = L.title;   // the tab name follows the language too
     this.renderSchool();
     this.renderHijri();
@@ -709,21 +691,18 @@ const UI = {
     const grid = this.targets['prayer-grid'];
     if (!p) { grid.replaceChildren(); this.set('meta-method', '—'); this.set('meta-timezone', '—'); return; }
     const t = p.timings, tz = p.tz;
-    const toMin = k => { const m = /(\d{1,2}):(\d{2})/.exec(t[k] || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
-    const now = minutesNowIn(tz);
-    let next = CONFIG.P_NEXT_KEYS.find(k => toMin(k) !== null && toMin(k) > now);
-    if (!next) next = 'Fajr';                                 // after Isha the next prayer is tomorrow's Fajr
-    grid.replaceChildren(...CONFIG.P_KEYS.map((k, i) => {
+    const next = Prayer.nextPrayer(p);
+    grid.replaceChildren(...Prayer.P_KEYS.map((k, i) => {
       const isNext = k === next, m = /(\d{1,2}):(\d{2})/.exec(t[k] || '');
       const box = isNext ? el('div', 'flex flex-col items-center p-md next-prayer-highlight')
         : fromMarkup(componentBox('inset', { class: 'flex flex-col items-center' }));
       box.append(
         el('span', `text-sm font-bold ${isNext ? 'text-accent' : 'text-muted'}`, L.prayers[i]),
         el('span', `text-base font-bold mt-xs ${isNext ? 'text-accent' : 'text-muted'}`, m ? m[0] : '—'));
-      if (isNext) box.append(el('span', 'text-sm mt-xs font-bold text-accent animate-pulse', L.next));
+      if (isNext) box.append(el('span', 'text-sm mt-xs font-bold text-accent', L.next));
       return box;
     }));
-    const names = METHOD_NAMES[p.method];
+    const names = PRAYER_METHODS[p.method];
     this.set('meta-method', names ? names[lang === 'ar' ? 0 : 1] : '—');
     let tzText = tz || '—';
     try { const n = new Intl.DateTimeFormat(lang, { timeZone: tz, timeZoneName: 'long' }).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); if (n) tzText = n.value; } catch (e) { /* localized name only; the raw IANA id stays as the fallback */ }
@@ -774,19 +753,22 @@ const UI = {
     const today = HijriCalc.parseYMD(h.date), city = City.get(), hm = new Intl.DateTimeFormat('en-GB', { timeZone: city.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const all = [...Hijri.events(h), ...Qibla.kaabaEvents(city, h)].sort((a, b) => a.date - b.date);
     list.replaceChildren(...all.map(e => {
-      const row = e.isT ? el('div', 'flex justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg')
-        : fromMarkup(componentBox('inset', { class: 'flex justify-between items-center gap-md' }));
-      const left = el('div', 'flex-1'), title = el('div', 'flex items-center gap-sm');
+      const row = e.isT ? el('div', 'flex flex-wrap justify-between items-center gap-md p-md border-2 border-event bg-event-bg rounded-lg')
+        : fromMarkup(componentBox('inset', { class: 'flex flex-wrap justify-between items-center gap-md' }));
+      // Today's badge flows after its title's words: beside them where it fits, else under them.
+      const left = el('div', e.isT ? 'event-name event-name-today' : 'event-name'), title = el('div', e.isT ? '' : 'flex items-center gap-sm');
       title.append(el('span', 'text-base font-bold text-muted', e.kaaba ? L.kaabaEvent : L.events[e.id]));
-      if (e.isT) title.append(el('span', 'bg-event text-page text-sm font-bold px-sm rounded-full', L.todayLabel));
+      if (e.isT) title.append(' ', el('span', 'inline-block bg-event text-page text-sm font-bold px-sm ms-xs rounded-full whitespace-nowrap', L.todayLabel));
       left.append(title, el('span', 'text-sm text-muted font-bold', hijriLong(e.kaaba ? e.hijri : { y: e.year, m: e.m + 1, d: e.d }, L.months)));
-      const right = el('div', 'text-end');
+      const right = el('div', 'text-end ms-auto');
       right.append(   // a Hijri event's day is expected; the sun's moment is calculated, in the city's time
         el('span', 'text-sm uppercase font-bold text-event block', e.kaaba ? hm.format(new Date(e.at.getTime() + 30000)) : L.expected),   // the sun's time to the nearest minute
         el('span', 'text-sm font-bold text-muted', gregorianLong(e.date, lang)));
       if (!e.isT) right.append(el('span', 'text-sm text-muted block', fill(L.timeLeft, { time: timeLeft(today, e.date, lang) })));
       row.append(left, right);
-      return row;
+      const item = el('li', 'grid');
+      item.append(row);
+      return item;
     }));
     Cols.queue();
   }

@@ -30,7 +30,9 @@ function openPanel() {
   renderPanel();
 }
 
-function closePanel() {
+// Focus inside the closing panel goes to `focusTarget`, not back to the page's start.
+function closePanel(focusTarget = btnPanel) {
+  if (sidePanel.contains(document.activeElement)) focusTarget.focus({ preventScroll: true });
   reveal(sidePanel, false);
   sidePanel.setAttribute('aria-hidden', 'true');
   btnPanel.setAttribute('aria-expanded', 'false');
@@ -46,7 +48,11 @@ async function jumpToElement(idx, target) {
     pinElement(target, remPx(0.75));
   }
   updateCounter(true);
-  if (panelCoversPage()) closePanel();
+  if (panelCoversPage()) {
+    const chosen = target || state.sheets[idx];
+    chosen.tabIndex = -1;   // focusable from the script only
+    closePanel(chosen);
+  }
 }
 
 // A contents or bookmark row (resultRow, inline): its text, then its page; `level` a heading's (1–4).
@@ -125,9 +131,12 @@ function enterReading() {
 function exitReading() {
   if (!document.body.classList.contains('reading')) return;
   const anchor = captureAnchor();
+  // Focus on the way out (or nowhere) goes back to the button that opened reading mode.
+  const refocus = document.activeElement === btnExitReading || document.activeElement === document.body;
   document.body.classList.remove('reading');
   fitToolbar();
   restoreAnchor(anchor);
+  if (refocus) (btnReading.offsetParent ? btnReading : btnMore).focus({ preventScroll: true });
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 }
 
@@ -159,7 +168,7 @@ function wirePanel() {
   btnPanel.addEventListener('click', () => {
     if (sidePanel.hasAttribute('data-shown')) closePanel(); else openPanel();
   });
-  btnPanelClose.addEventListener('click', closePanel);
+  btnPanelClose.addEventListener('click', () => closePanel());
   tabContents.addEventListener('click', () => { state.panelTab = 'contents'; renderPanel(); });
   arrowKeys(tabContents.parentElement, { select: true });   // ← → between the tabs, choosing as it goes
   tabBookmarks.addEventListener('click', () => { state.panelTab = 'bookmarks'; renderPanel(); });

@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import * as SearchCore from '../src/search-core.js';
 import * as BookFormat from '../src/book-format.js';
 import * as CseIndex from '../src/cse-index.js';
+import { hashText } from '../src/hash.js';
 
 // Cloudflare Workers static assets (Free plan): files per version, bytes per file.
 const MAX_FILES = 20000;
@@ -20,9 +21,7 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const CHUNK_BYTES = 256 * 1024;
 
 function keyFor(id, used) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  let key = (h >>> 0).toString(36);
+  let key = hashText(id);
   while (used.has(key)) key += 'x';
   used.add(key);
   return key;
@@ -76,10 +75,11 @@ async function writeBuild({ sources, outDir, buildId, passes = 8, chunkBytes = C
       curBytes += bytes;
     });
     flush();
+    const repeats = CseIndex.repeatedLabels(pages.map((p) => ({ vol: p.vol == null ? null : String(p.vol), label: p.label == null ? '' : String(p.label) })));
     catalogSources.push({
       key, id: s.id, url: s.url, links: s.links, type: s.type, title: s.title || null,
       fingerprint: s.fingerprint || null, ...(s.how ? { how: s.how } : {}),
-      firstPage: pageCount, pageCount: pages.length, chunks, usedBy: s.usedBy
+      firstPage: pageCount, pageCount: pages.length, chunks, usedBy: s.usedBy, ...(repeats.length ? { repeats } : {})
     });
     pageCount += pages.length;
   }

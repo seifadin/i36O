@@ -64,16 +64,37 @@ const styles = (file) => {
   return plain(file.endsWith('.html') ? [...t.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n') : t);
 };
 
-// What a fixed value looks like: a colour, a rem/px size, a transition's own time.
-const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g;
+// What a fixed value looks like: a colour (written out, or by a CSS name), a rem/px size, a transition's or
+// an animation's own time, a layer, a line height or an opacity of its own (0 and 1 choose nothing: none,
+// or the text's own height).
+const NAMED = 'aqua|black|blue|brown|crimson|cyan|gold|gr[ae]y|green|indigo|ivory|lime|magenta|maroon|navy|olive|orange|pink|purple|red|salmon|silver|tan|teal|tomato|turquoise|violet|white|yellow|(?:dark|deep|dim|light|medium|pale|slate)[a-z]+';
+const COLOUR = new RegExp(`#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(|(?<=(?:color|background|border[\\w-]*|outline|shadow|fill|stroke)\\s*:[^;{}]*)(?<![\\w-])(?:${NAMED})(?![\\w-])`, 'g');
 const SIZE = /(?<![\w.-])\d*\.?\d+(?:rem|px)\b/g;
-const SPEED = /transition[^;{}]*\b\d*\.?\d+m?s\b/g;
+const SPEED = /(?:transition|animation)[^;{}]*\b\d*\.?\d+m?s\b/g;
+const PLAIN_NUMBER = /(?<![\w-])(?:z-index\s*:\s*-?[\d.]+|(?:line-height|opacity)\s*:\s*(?![01]\s*(?:[;}]|$))\d*\.?\d+)(?=\s*(?:[;}!]|$))/g;
+// Spacing in em is a book page's alone, where it grows with the reader's text size (ADR 0052): the Reader's
+// rules for a page's own content.
+const EM_SPACING = /(?<![\w-])(?:margin|padding|gap|inset)[\w-]*\s*:[^;{}]*(?<![\w.-])\d*\.?\d+em\b/g;
+const BOOK_TEXT = /\.(?:page-(?:sheet|content|placeholder)|quran|footnotes|fn-|figure|page-original|untranscribed)/;
+const outsideBooks = (css) => css.replace(/([^{}]+)\{([^{}]*)\}/g, (rule, selector) => (selector.split(',').every((s) => BOOK_TEXT.test(s)) ? '' : rule));
 
 test('the checks see a planted value, and not a theme one or its built-in fallback', () => {
   const css = plain('.a { color: #fff; margin: 3px 1.5rem; transition: opacity 0.2s; } /* #000 4px */');
   assert.deepEqual([css.match(COLOUR), css.match(SIZE), css.match(SPEED)].map((m) => (m || []).length), [1, 2, 1]);
   const named = plain('.a { color: var(--i360-text, #0010CF); margin: var(--i360-space-sm, 0.5rem); transition: opacity var(--i360-speed); }');
   assert.deepEqual([named.match(COLOUR), named.match(SIZE), named.match(SPEED)], [null, null, null]);
+  const found = (css, re) => plain(css).match(re) || [];
+  for (const c of ['color: red', 'background: white', 'border-color: oklch(0.7 0.1 20)', 'border: var(--i360-line-width) solid black', 'fill: lightgray', 'outline: 0 auto Gray'.toLowerCase()]) {
+    assert.equal(found(`.a { ${c}; }`, COLOUR).length, 1, c);
+  }
+  assert.deepEqual(found('.red-x { color: var(--i360-text); background: currentColor; transition: color var(--i360-speed); border-color: ButtonText; }', COLOUR), [], 'a class, a property or a system colour named so');
+  assert.equal(found('.a { animation: q 3s; }', SPEED).length, 1);
+  assert.deepEqual(found('.a { animation: q var(--i360-speed-slow) infinite; }', SPEED), []);
+  assert.deepEqual(found('.a { z-index: 9999; line-height: 1.9; opacity: .35 }', PLAIN_NUMBER), ['z-index: 9999', 'line-height: 1.9', 'opacity: .35']);
+  assert.deepEqual(found('.a { z-index: var(--i360-layer-bar); line-height: 1; opacity: 0; } .b { line-height: 0 }', PLAIN_NUMBER), []);
+  assert.equal(found('.a { margin: 0 2em; }', EM_SPACING).length, 1);
+  assert.deepEqual(outsideBooks('.page-sheet p { margin: 1em 0; } .quran, .footnotes li { padding: 0.3em; }').match(EM_SPACING), null, 'in a book page');
+  assert.equal(outsideBooks('.page-sheet p, .toolbar { margin: 1em 0; }').match(EM_SPACING).length, 1, 'a rule that reaches outside one too');
 });
 
 test('every page and stylesheet is checked, and every listed one exists', () => {
@@ -100,10 +121,17 @@ test('no fixed sizes but the listed component sizes', () => {
   assert.deepEqual(ALLOWED.unlisted(['1px'], 'src/new.css'), ['1px'], 'a file not listed has nothing allowed');
 });
 
-test('transitions use the theme\'s speeds', () => {
+test('transitions and animations use the theme\'s speeds; layers, line heights and opacities are the theme\'s too', () => {
   for (const file of STYLED) {
-    const found = styles(file).match(SPEED) || [];
-    assert.deepEqual(found, [], `${file}: use --i360-speed / --i360-speed-quick`);
+    assert.deepEqual(styles(file).match(SPEED) || [], [], `${file}: use --i360-speed / --i360-speed-quick / …`);
+    assert.deepEqual(styles(file).match(PLAIN_NUMBER) || [], [], `${file}: use --i360-layer-…, --i360-line-height…, --i360-disabled-opacity`);
+  }
+});
+
+test('spacing in em only for a book page\'s own content', () => {
+  for (const file of STYLED) {
+    const css = file === 'src/reader.src.html' ? outsideBooks(styles(file)) : styles(file);
+    assert.deepEqual(css.match(EM_SPACING) || [], [], `${file}: use the theme's spacing (--i360-space-…)`);
   }
 });
 
@@ -112,6 +140,16 @@ test('the Tailwind configs offer only theme values', () => {
   assert.deepEqual(day.match(/['"`]\s*-?\d*\.?\d+(?:rem|px|em)|#[0-9a-fA-F]{3,8}\b|rgba?\(/g) || [], [], 'src/day.tailwind.js: v(\'…\') only');
   const app = plain(read(join(ROOT, 'tailwind.config.ts')).replace(/\/\/.*$/gm, ''));
   assert.deepEqual(app.match(/\d*\.?\d+(?:rem|px)\b|#[0-9a-fA-F]{3,8}\b|rgba?\(/g) || [], [], 'tailwind.config.ts: var(--i360-…, light value) only');
+});
+
+test('the Tailwind configs\' colours replace Tailwind\'s own palette, so no bg-white or text-gray-500 exists', async () => {
+  const { default: resolve } = await import('tailwindcss/resolveConfig.js');
+  const { default: day } = await import('../src/day.tailwind.js');
+  assert.deepEqual(Object.keys(resolve(day).theme.colors).filter((c) => !['transparent', 'current'].includes(c) && !JSON.stringify(day.theme.colors[c] || '').includes('--i360-')), []);
+  const app = read(join(ROOT, 'tailwind.config.ts'));
+  const extend = app.slice(app.indexOf('    extend: {'));
+  assert.ok(app.indexOf('    colors: {') > 0 && app.indexOf('    colors: {') < app.indexOf('    extend: {'), 'tailwind.config.ts: colors in the theme itself');
+  assert.doesNotMatch(extend, /\bcolors\s*:/, 'tailwind.config.ts: not under extend, which would keep the palette');
 });
 
 test('fixed sizes in class names are only the listed ones', () => {

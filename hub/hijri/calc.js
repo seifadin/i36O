@@ -15,7 +15,7 @@
 
    Change VERSION whenever behaviour or labels change: the Worker reports it,
    and a copy that doesn't match is flagged as out of date. */
-const VERSION = 3;                 // 3: toCivil, Hijri → civil (2026-11-15); 2: the 'provisional' label
+const VERSION = 4;                 // 4: a 30th measured in a month calculated as 29 days (2026-12-31); 3: toCivil, Hijri → civil (2026-11-15); 2: the 'provisional' label
 const CALENDAR = 'islamic';
 const SOURCES = Object.freeze({ DAR: 'dar', CALC: 'calc' });
 
@@ -116,13 +116,14 @@ function isHijri(h) {
 const same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
 
 // The day shift k such that fromCivil(civil, k) equals a known (e.g. Dar al-Ifta) date,
-// trying the nearest first; null if they are more than `max` days apart.
+// trying the nearest first; null if they are more than `max` days apart. A 30th of a month the
+// calculation gives 29 days has no equal: it is measured by the 29th, so the next day comes out as the 1st.
 function offsetFor(civil, hijri, max) {
   const limit = max === undefined ? 2 : max;
   for (let i = 0; i <= limit; i++) {
     for (const k of i === 0 ? [0] : [-i, i]) if (same(fromCivil(civil, k), hijri)) return k;
   }
-  return null;
+  return hijri.d === 30 && !toCivil(hijri) ? offsetFor(civil, { ...hijri, d: 29 }, max) : null;
 }
 
 // A known Hijri date moved forward n days by counting alone. A month has 29 or 30 days:

@@ -38,6 +38,7 @@
     .toolbar { flex-shrink: 0; z-index: var(--i360-layer-bar); }
 
     /* ---------- Tanzil ---------- */
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     /* Tanzil's own banner, linked to tanzil.net: its credit on every screen (its page shows its
        header only on wide ones). At its own width at most, centred. */
     .banner { flex-shrink: 0; display: block; border-bottom: var(--i360-line-width) solid var(--i360-border); }
@@ -52,12 +53,14 @@
     <!--@@TOOLBAR_START@@-->
       <!--@@SETTINGS_BUTTONS@@-->
       <!--@@DIVIDER@@-->
-      <!--@@BUTTON id="btn-exegesis" icon="exegesis" text="/*@@EXEGESIS@@*/" text-id="exegesis-label" disabled@@-->
+      <!--@@BUTTON id="btn-exegesis" icon="exegesis" text="/*@@WORD exegesis@@*/" text-id="exegesis-label" disabled@@-->
     <!--@@/TOOLBAR_START@@-->
-    <!--@@TOOLBAR_TITLE@@-->القرآن الكريم<!--@@/TOOLBAR_TITLE@@-->
+    <!--@@TOOLBAR_TITLE@@-->/*@@WORD title@@*/<!--@@/TOOLBAR_TITLE@@-->
   <!--@@/TOOLBAR@@-->
-  <a class="banner" id="banner" href="https://tanzil.net/" target="_blank" rel="noopener"><img src="/img/header.png" width="768" height="72" alt="/*@@TANZIL@@*/"></a>
-  <iframe class="tanzil" id="tanzil" title="مشروع تنزيل — القرآن الكريم"></iframe>
+  <main>
+  <a class="banner" id="banner" href="https://tanzil.net/" target="_blank" rel="noopener"><img src="/img/header.png" width="768" height="72" alt="/*@@WORD tanzil@@*/"></a>
+  <iframe class="tanzil" id="tanzil" title="/*@@WORD frameTitle@@*/"></iframe>
+  </main>
   <!--@@ANNOUNCER id="announce"@@-->
 
   <script>/*@@MAIN@@*/</script>

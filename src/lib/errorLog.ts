@@ -1,6 +1,7 @@
 import { deviceStore } from '@/lib/deviceStorage'
 import { buildDiagnosticContext, getOtaBuild } from '@/lib/feedbackReport'
 import { APP_KEYS } from '@i360/storage'
+import { numericDate } from '@i360/dates'
 
 // The last few errors, on this device only, for the bar's «الأخطاء الأخيرة» (OSRow.tsx): an update
 // rolled back, the data failing to load, the crash screen, any other unexpected error (the global
@@ -22,7 +23,7 @@ export interface LoggedError {
 }
 
 export const ERROR_LOG_MAX = 5
-export const ERROR_LOG_DAYS = 7
+const ERROR_LOG_DAYS = 7
 const MAX_AGE_MS = ERROR_LOG_DAYS * 24 * 60 * 60 * 1000
 
 const isLogged = (e: unknown): e is LoggedError =>
@@ -58,5 +59,5 @@ export function logError(kind: ErrorKind, subject: string, message: string, deta
 export function shortTime(iso: string): string {
   const d = new Date(iso)
   const two = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`
+  return `${numericDate(d.getFullYear(), d.getMonth() + 1, d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`
 }

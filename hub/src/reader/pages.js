@@ -4,6 +4,7 @@ import { el, fromMarkup, setLabel, setProgress, setSheet } from '../page-chrome.
 import { box } from '../components.js';
 import { wait } from '../net.js';
 import * as BookFormat from '../book-format.js';
+import { repeatedLabels } from '../cse-index.js';
 import * as marked from 'marked';
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import { oncePerFrame } from '../frame.js';
@@ -92,14 +93,8 @@ function renderNotices() {
         // "?" alone says little; name the page it follows.
         return prev && prev.label ? tr.after(pageLabelText(prev, tr)) : '؟';
       }).join(tr.listSep));
-    } else if (n.type === 'loadError') {
-      line.textContent = tr.loadError(n.message);
-    } else if (n.type === 'readError') {
-      line.textContent = tr.readError;
-    } else if (n.type === 'notInLibrary') {
-      line.textContent = tr.notInLibrary;
-    } else if (n.type === 'unverified') {
-      line.textContent = tr.unverified;
+    } else {
+      line.textContent = tr[n.type];   // the rest are one sentence each, named by their type
     }
     line.textContent = fmtNum(line.textContent);
     missingPagesText.appendChild(line);
@@ -202,6 +197,8 @@ function applyNumerals(root) {
   i360Theme.convertNumerals(root, { skip: 'pre, code, a:not(.fn-ref):not(.fn-back)', numerals: state.numerals });
 }
 
+const ARABIC_LETTER_RE = /[\u0621-\u064A\u0671-\u06D3]/;
+
 function wrapQuran(root) {
   for (const block of leafBlocks(root)) {
     const map = textMap(block);
@@ -221,6 +218,8 @@ function wrapQuran(root) {
     if (open != null) spans.push([open, txt.length]);
     for (let k = spans.length - 1; k >= 0; k--) {
       const span = el('span', 'quran');
+      // Arabic in any book: read in an Arabic voice and laid out right to left.
+      if (ARABIC_LETTER_RE.test(txt.slice(...spans[k]))) { span.lang = 'ar'; span.dir = 'rtl'; }
       wrapRange(map, spans[k][0], spans[k][1], span);
     }
   }
@@ -231,17 +230,12 @@ function linkFootnoteRefs(bodyRoot, idx, noteNumbers) {
   const seen = new Set();
   for (const block of leafBlocks(bodyRoot)) {
     const map = textMap(block);
-    const re = /\((\d{1,3})\)/g;
     const found = [];
-    let m;
-    while ((m = re.exec(map.text))) {
-      const before = map.text[m.index - 1];
-      // A footnote marker is glued to the word: كلمة(5). Verse numbers have a space.
-      if (before == null || /\s|\(/.test(before)) continue;
-      if (!noteNumbers.has(m[1])) continue;
+    for (const m of BookFormat.gluedMarkers(map.text)) {
+      if (!noteNumbers.has(m.n)) continue;
       const at = locate(map, m.index);
       if (at.node.parentElement && at.node.parentElement.closest('.quran, a')) continue;
-      found.push({ start: m.index, end: m.index + m[0].length, n: m[1] });
+      found.push({ start: m.index, end: m.index + m.length, n: m.n });
     }
     for (let k = found.length - 1; k >= 0; k--) {
       const f = found[k];
@@ -537,6 +531,7 @@ async function renderDocument(rawText, extraNotices, key, parsedAlready) {
   if (run !== buildRun) return;
   state.format = parsed.format;
   state.pages = parsed.pages;
+  state.repeats = new Set(repeatedLabels(parsed.pages));
   state.volumes = [...new Set(parsed.pages.filter((p) => p.vol != null).map((p) => p.vol))];
   state.multiVolume = state.volumes.length > 0;
   state.detectedDir = detectDirection(stripComments(rawText));

@@ -4,8 +4,9 @@ import type { Resource, Science, QuranEntry } from '@/api/dataSource'
 
 // What the app keeps of its data between starts. The sciences and the exegesis index are kept as
 // before (dataCache.tsx reuses them until Edition / Revision change); the settings (i360dbc) are
-// saved after every successful load but read only when a load fails: then the saved copy lets the
-// grid, link routing, search and the bot work while Baserow can't be reached (dataCache.tsx).
+// saved after every successful load but read only when a load fails or is slow: then the saved copy
+// lets the grid, link routing, search and the bot work while Baserow can't be reached or hasn't
+// answered yet (dataCache.tsx).
 
 // A missing or unreadable cache is treated as absent: a fresh fetch.
 export function loadCached<T>(cacheKey: string): T[] | null {

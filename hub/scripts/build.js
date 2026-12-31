@@ -24,7 +24,7 @@
 //   /*@@THEME_ORIGIN@@*/ the theme site's address (I360_THEME_ORIGIN to test
 //                        against another one)
 //   /*@@TAILWIND@@*/     Daily Reflection's Tailwind CSS (src/day.tailwind.js)
-//   /*@@EXEGESIS@@*/, /*@@TANZIL@@*/  the quran page's words (src/locales.js QURAN)
+//   /*@@WORD key@@*/     one of the page's words (src/locales.js; any number)
 //   <!--@@GHOST_BUTTON …@@-->  a shared component, written by scripts/placeholders.js (any number)
 //   <!--@@CSP@@-->       a Content-Security-Policy allowing only the page's
 //                        own inline scripts (by hash), so it must be made
@@ -42,7 +42,7 @@ import { fallbackCss } from '../theme/fallbacks.js';
 import { LIB_HOST, TANZIL_ORIGIN, THEME_ORIGIN as THEME_SITE } from '../src/sites.js';
 import { WORKER as HIJRI_WORKER } from '../hijri/client.js';
 import { checkInlineScripts } from './check-inline-scripts.js';
-import { QURAN } from '../src/locales.js';
+import { CSE, QURAN } from '../src/locales.js';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -109,9 +109,16 @@ function fill(html, placeholder, value) {
 // or images; fonts from the theme site; fetches only where connectSrc allows
 // (plus theme.css from the theme site). imgSrc / frameSrc: what a page may show
 // in <img> / <iframe> (none, unless it says).
-function buildPage({ src, out, main, connectSrc, fills = [], imgSrc = "'none'", frameSrc = "'none'" }) {
+// words: the page's section of src/locales.js, for the words in its HTML; one that isn't there, or isn't
+// plain text, stops the build.
+const wordInHtml = (words, key, src) => {
+  if (!Object.hasOwn(words, key) || typeof words[key] !== 'string') throw new Error(`${src}: no word "${key}" in src/locales.js`);
+  return words[key].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+};
+function buildPage({ src, out, main, connectSrc, fills = [], words = {}, imgSrc = "'none'", frameSrc = "'none'" }) {
   let html = writeComponents(read(src));
   for (const [placeholder, value] of fills) html = fill(html, placeholder, value);
+  html = html.replace(/\/\*@@WORD (\w+)@@\*\//g, (_, key) => wordInHtml(words, key, src));
   html = fill(html, '/*@@MAIN@@*/', main);
   // The shared stylesheet without the components this page doesn't use (scripts/css.js), read off
   // the page as it stands now: its markup, its own styles and its bundled script.
@@ -166,6 +173,7 @@ buildPage({
 buildPage({
   src: 'src/cse.src.html',
   out: '../public/cse/index.html',
+  words: CSE.ar,
   main: await bundle('src/cse/main.js'),
   connectSrc: `https://${LIB_HOST} http://localhost:* http://127.0.0.1:*`
 });
@@ -176,8 +184,7 @@ buildPage({
 buildPage({
   src: 'src/quran.src.html',
   out: 'quran/site/i360/index.html',
-  // Its text in the HTML from src/locales.js, the one place the page's words are written.
-  fills: [['/*@@EXEGESIS@@*/', QURAN.ar.exegesis], ['/*@@TANZIL@@*/', QURAN.ar.tanzil]],
+  words: QURAN.ar,
   main: await bundle('src/quran/main.js'),
   connectSrc: "'self'",
   imgSrc: "'self'",

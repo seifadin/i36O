@@ -5,7 +5,7 @@ import { oncePerFrame } from '../frame.js';
 import { CURRENT_PAGE_LINE, PIN_MAX_MS, PIN_MS, PIN_SETTLE_MS } from './constants.js';
 import { btnNavLeft, btnNavRight, fmtNum, pageNumInput, pagePos, pagesWrapper, state, t, toWestern, totalPagesLabel, viewerContainer, volSelect } from './state.js';
 import { updateNear } from './pages.js';
-import { queueSave, updateBookmarkButton } from './position.js';
+import { queueSave, toast, updateBookmarkButton } from './position.js';
 import { remPx } from './view.js';
 import { queueFitToolbar } from './panel.js';
 
@@ -169,8 +169,9 @@ function goEdge(last) {
 const leftDelta = () => (state.dir === 'rtl' ? 1 : -1);
 
 // allowAnyVolume: a "volume:page" value is honoured even if it can't be
-// checked against the current page (links opened before anything is shown).
-function findPage(input, allowAnyVolume) {
+// checked against the current page (links opened before anything is shown). exactOnly: -1 rather
+// than the nearest page when the book has no such number.
+function findPage(input, allowAnyVolume, exactOnly) {
   const raw = toWestern(String(input).trim()).replace(/^ص\s*/, '');
   if (!raw) return -1;
   // "(12)": the 12th page in the file, as shown beside the printed number.
@@ -181,7 +182,7 @@ function findPage(input, allowAnyVolume) {
   }
   if (state.format === 'plain') {
     const n = parseInt(raw, 10);
-    return n >= 1 && n <= state.pages.length ? n - 1 : 0;
+    return n >= 1 && n <= state.pages.length ? n - 1 : -1;
   }
 
   const cur = state.pages[state.currentIdx] || state.pages[0];
@@ -193,7 +194,7 @@ function findPage(input, allowAnyVolume) {
 
   const inVol = (p) => !state.multiVolume || p.vol === vol;
   const idx = state.pages.findIndex((p) => inVol(p) && p.label === label);
-  if (idx >= 0) return idx;
+  if (idx >= 0 || exactOnly) return idx;
 
   // Not printed (or missing): go to the nearest numbered page in the same volume.
   if (/^\d+$/.test(label)) {
@@ -209,8 +210,19 @@ function findPage(input, allowAnyVolume) {
   return -1;
 }
 
+let valueOnFocus = '';   // the page number as the field was entered
+
 function goToInput() {
-  const idx = findPage(pageNumInput.value);
+  // Unchanged: only leave the field. Jumping by the number would take a page whose number is printed
+  // twice to the first one.
+  if (pageNumInput.value === valueOnFocus) { pageNumInput.blur(); return; }
+  const typed = pageNumInput.value.trim();
+  const idx = findPage(typed);
+  const shown = state.pages[state.currentIdx];
+  // Say so when the book has no such page (the nearest one is shown, or the page stays).
+  if (typed && shown && typed !== counterValue(shown, state.currentIdx) && findPage(typed, false, true) < 0) {
+    toast(fmtNum(t().noSuchPage(typed)));
+  }
   if (idx >= 0) {
     scrollToSheet(idx);
     pageNumInput.blur();
@@ -260,7 +272,7 @@ function wireNav() {
     else if (e.key === 'Escape') { pageNumInput.blur(); updateCounter(true); }
   });
   pageNumInput.addEventListener('change', goToInput);
-  pageNumInput.addEventListener('focus', () => pageNumInput.select());
+  pageNumInput.addEventListener('focus', () => { valueOnFocus = pageNumInput.value; pageNumInput.select(); });
 
   pagesWrapper.addEventListener('click', (e) => {
     const a = e.target.closest('a.fn-ref, a.fn-back');

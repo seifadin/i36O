@@ -7,7 +7,7 @@ import * as CseView from '../cse-view.js';
 import { fetchWithTimeout } from '../net.js';
 import { LIB } from '../sites.js';
 import { $, IN_APP, el, fromMarkup, setChecked, setChipOn, setLabel, setPressed, setStatus, setupClose, wireMenu, wireSettingsButtons } from '../page-chrome.js';
-import { CLASS, box as componentBox, button, disclosure, listItem, resultRow } from '../components.js';
+import { CLASS, box as componentBox, button, disclosure, listItem, resultRow, statusLine } from '../components.js';
 import * as ICON from 'i360:icons';
 import { CSE as LOCALES } from '../locales.js';
 import { numericDate } from '../dates.js';
@@ -19,6 +19,7 @@ const DEFAULT_DATA = LIB;   // src/sites.js
 const BRAND = '\u2066i360\u200Eإ\u2069';   // kept "i360إ" in Arabic text (left-to-right isolate)
 const CONFIRM_BATCH = 8;   // candidate pages checked at once
 const FIRST_VERSES = 3;   // verse results shown before «المزيد»
+const QURAN_TIMEOUT_MS = 30000;   // a whole Quran file, on a slow phone network
 
 const form = $('search-form'), input = $('q');
 const btnExact = $('opt-exact'), btnWord = $('opt-word');
@@ -74,17 +75,28 @@ function showStatus(text, { error = false, retry = null } = {}) {
 class BuildGone extends Error {}
 
 async function fetchData(path, kind) {
-  // The limit covers waiting for the answer only (src/net.js), not reading a big part of the index.
   const fresh = path === 'latest.json' || path === MANIFEST_PATH;   // the files that name the others
-  const res = await fetchWithTimeout(state.dataBase + path, fresh ? { cache: 'no-cache' } : {});
-  if (res.status === 404 && path.startsWith('b/')) throw new BuildGone(path);
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${path}`);
-  return kind === 'bin' ? res.arrayBuffer() : res.json();
+  const options = fresh ? { cache: 'no-cache' } : {};
+  const read = (res) => {
+    if (res.status === 404 && path.startsWith('b/')) throw new BuildGone(path);
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${path}`);
+    return kind === 'bin' ? res.arrayBuffer() : res.json();
+  };
+  // For the Quran's files the limit covers reading them too, so a stalled one ends in an error. For
+  // the index it covers waiting for the answer only (src/net.js), not reading a big part of it.
+  if (path.startsWith('quran/')) return fetchWithTimeout(state.dataBase + path, { ...options, timeout: QURAN_TIMEOUT_MS }, read);
+  return read(await fetchWithTimeout(state.dataBase + path, options));
 }
 
-// Reads latest.json and, if the build changed, its catalog.
-// Returns true when a new catalog was loaded.
-async function loadCatalog() {
+// Reads latest.json and, if the build changed, its catalog. Returns true when a new catalog was
+// loaded. Callers that ask while it is being read (several open groups) share the one reading.
+let catalogLoad = null;
+function loadCatalog() {
+  if (!catalogLoad) catalogLoad = readCatalog().finally(() => { catalogLoad = null; });
+  return catalogLoad;
+}
+
+async function readCatalog() {
   const { buildId } = await fetchData('latest.json');
   if (state.catalog && state.catalog.buildId === buildId) return false;
   const catalog = await fetchData(`b/${buildId}/catalog.json`);
@@ -144,7 +156,23 @@ function tickFromChoice() {
   syncSciAll();
 }
 
-const sciMenu = wireMenu(btnSci, sciList, { focus: () => sciAll, onToggle: (open) => { if (open) tickFromChoice(); } });
+// The open list is no taller than the room below its top (a phone turned sideways), down to the
+// style's floor: its max-height reads where that top is. Where the floor is more than that room, the
+// page scrolls, at once, just far enough to show the list's end with its buttons; a list taller
+// than the window shows from its start.
+function fitSciList() {
+  sciList.style.setProperty('--sci-top', `${Math.max(0, sciList.getBoundingClientRect().top)}px`);
+  // A frame later: after the focus has gone into the list, which would scroll on its own.
+  requestAnimationFrame(() => {
+    if (sciList.hidden) return;
+    const scroller = $('scroller');
+    const list = sciList.getBoundingClientRect(), view = scroller.getBoundingClientRect();
+    const toEnd = list.bottom - view.bottom;
+    if (toEnd > 0) scroller.scrollTop += list.height > window.innerHeight ? Math.min(toEnd, list.top - view.top) : toEnd;
+  });
+}
+window.addEventListener('resize', () => { if (!sciList.hidden) fitSciList(); });
+const sciMenu = wireMenu(btnSci, sciList, { focus: () => sciAll, onToggle: (open) => { if (open) { tickFromChoice(); fitSciList(); } } });
 // «الكل»: with a dash or empty it ticks every science; ticked, it unticks them all.
 sciAll.addEventListener('click', () => {
   const on = sciAll.getAttribute('aria-checked') !== 'true';
@@ -186,12 +214,17 @@ async function quranManifest() {
 
 async function verseMatches(q) {
   if (!quran.verses) {
-    const m = await quranManifest();
-    const entry = m.tanzil && m.tanzil.texts && m.tanzil.texts.simple;
-    if (!entry) throw new Error('lib manifest: no «simple» text');
-    const { verses } = await fetchData(entry.file);
-    if (!Array.isArray(verses) || verses.length !== VERSES) throw new Error(`lib ${entry.file}: not ${VERSES} verses`);
-    quran.verses = verses;
+    try {
+      const m = await quranManifest();
+      const entry = m.tanzil && m.tanzil.texts && m.tanzil.texts.simple;
+      if (!entry) throw new Error('lib manifest: no «simple» text');
+      const { verses } = await fetchData(entry.file);
+      if (!Array.isArray(verses) || verses.length !== VERSES) throw new Error(`lib ${entry.file}: not ${VERSES} verses`);
+      quran.verses = verses;
+    } catch (err) {
+      quran.manifest = null;   // a retry reads it again: the file it named may be gone
+      throw err;
+    }
   }
   if (!quran.pages.has(state.exact)) quran.pages.set(state.exact, CseView.versePages(quran.verses, state.exact));
   return CseView.verseHits(quran.pages.get(state.exact), q, { exact: state.exact, word: state.word });
@@ -316,7 +349,7 @@ async function search(raw, { push = false } = {}) {
   barEl.hidden = true;
   syncAddress(q, push);
   setRobots(q);
-  document.title = q ? `${q} — البحث في ${BRAND}` : `البحث في ${BRAND}`;
+  document.title = T.docTitle(BRAND, q);
   if (!q) { showStatus(''); aboutEl.hidden = false; return; }
   aboutEl.hidden = true;
   if (SearchCore.normalizeQuery(q, false).length < CseIndex.MIN_QUERY) { showStatus(T.tooShort(CseIndex.MIN_QUERY)); return; }
@@ -339,31 +372,46 @@ async function search(raw, { push = false } = {}) {
   }
 }
 
+// The books' results show as soon as they are found; the Quran's verses, searched alongside, join
+// them when they arrive. «لا نتائج» only once both were searched.
 async function runSearch(run, q) {
   const searcher = newSearcher();   // one per search, so memory doesn't grow
   const opts = { exact: state.exact, word: state.word, snippetChars: 60, maxSnippets: 1 };
-  // The Quran's verses, alongside: a failure leaves the books' results as they were.
-  const versesFound = CseView.showVerses(state.sciences) ? verseMatches(q).catch(() => []) : Promise.resolve([]);
+  const buildId = state.catalog.buildId;
+  const verses = CseView.showVerses(state.sciences) ? verseMatches(q) : null;
+  if (verses) verses.catch(() => { /* addVerses says so */ });
   const gps = await searcher.candidates(q);
-  const vhits = await versesFound;
   if (run !== state.run) return;
   resultsEl.textContent = '';
+  expandedAll = false;
 
   const hits = new Map();   // gp → Promise<hit | null>, shared by groups that list the same source
-  const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length, vhits };
   const found = gps.length ? CseView.keepSciences(CseView.candidateGroups(searcher, gps), state.sciences) : [];
-  const majors = CseView.withVerses(found, vhits.length > 0, state.scienceList);
-  if (majors.length === 0) {
-    if (gps.length === 0) { showStatus(T.noResults); return; }
-    // Found, but only outside the chosen sciences.
-    showStatus(T.noResultsIn);
-    resultsEl.append(smallButton('search-all', T.searchAll, () => { state.sciences = null; showSciences(); search(input.value); }));
-    return;
-  }
-  for (const M of majors) {
+  const ctx = { run, q, searcher, opts, hits, buildId, gps, found, majors: [], groups: [], verses: 0, vhits: [],
+    versesState: verses ? 'pending' : 'done', note: null, searchAll: null, shown: false };
+  for (const M of found) {
     const m = makeMajor(ctx, M);
     ctx.majors.push(m);
     resultsEl.append(m.el);
+  }
+  showOutcome(ctx);
+  if (verses) await addVerses(ctx, verses);
+}
+
+// The status line and the bar over what is in so far.
+function showOutcome(ctx) {
+  if (ctx.majors.length === 0) {
+    if (ctx.versesState === 'pending') return;   // still «جارٍ البحث…»
+    // A search whose verses couldn't be searched isn't «no results»: its notice says so instead.
+    const done = ctx.versesState === 'done';
+    if (ctx.gps.length === 0) { showStatus(done ? T.noResults : ''); return; }
+    // Found, but only outside the chosen sciences.
+    showStatus(done ? T.noResultsIn : '');
+    if (!ctx.searchAll) {
+      ctx.searchAll = smallButton('search-all', T.searchAll, () => { state.sciences = null; showSciences(); search(input.value); });
+      resultsEl.append(ctx.searchAll);
+    }
+    return;
   }
   barEl.hidden = false;
   updateSummary(ctx);
@@ -371,9 +419,69 @@ async function runSearch(run, q) {
 
   // Everything starts collapsed, so every science found shows at once; a group is
   // checked only when opened, so its count stays approximate («≈») until then. A science that is
-  // the only one opens by itself (and a lone sub-group inside it — see makeMajor).
-  if (ctx.majors.length === 1) ctx.majors[0].el.open = true;
+  // the only one opens by itself (and a lone sub-group inside it — see makeMajor), when the results
+  // first show: one the visitor has closed stays closed as the verses arrive or fail.
+  if (!ctx.shown && ctx.majors.length === 1) ctx.majors[0].el.open = true;
+  ctx.shown = true;
   syncToggleAll();
+}
+
+// Waits for the verses, then adds them; when they can't be searched, says so, with a retry.
+async function addVerses(ctx, asked) {
+  let vhits;
+  try {
+    vhits = await asked;
+  } catch {
+    if (ctx.run !== state.run) return;
+    ctx.versesState = 'failed';
+    const held = !!ctx.note && document.activeElement === ctx.note;   // a retry from the keyboard
+    if (!ctx.note) {
+      ctx.note = fromMarkup(statusLine({ part: 'verses', class: 'status' }));
+      resultsEl.prepend(ctx.note);
+    }
+    setStatus(ctx.note, { text: T.versesError, error: true, retry: { label: T.retry, onClick: () => {
+      ctx.versesState = 'pending';
+      // The button goes while the verses are searched: the notice holds the focus till then.
+      if (ctx.note.contains(document.activeElement)) { ctx.note.tabIndex = -1; ctx.note.focus(); }
+      setStatus(ctx.note, { text: T.searching });
+      if (ctx.majors.length === 0) showStatus(T.searching);
+      addVerses(ctx, verseMatches(ctx.q));
+    } } });
+    showOutcome(ctx);
+    if (held) ctx.note.querySelector('[data-retry]').focus();
+    return;
+  }
+  if (ctx.run !== state.run) return;
+  ctx.versesState = 'done';
+  if (vhits.length) placeVerses(ctx, vhits);
+  showOutcome(ctx);
+  if (!ctx.note) return;
+  // The notice goes: its focus moves to the control that follows it (the search box if none does).
+  const held = document.activeElement === ctx.note;
+  const next = ctx.note.nextElementSibling;
+  ctx.note.remove();
+  if (held) ((next && (next.matches('button') ? next : next.querySelector('summary, a[href], button'))) || input).focus();
+}
+
+// The verses go inside the Quran's science, which is added in its place when no book is in it.
+function placeVerses(ctx, vhits) {
+  ctx.vhits = vhits;
+  ctx.verses = vhits.length;
+  const all = CseView.withVerses(ctx.found, true, state.scienceList);
+  const at = all.findIndex((M) => String(M.id) === CseView.QURAN_SCIENCE);
+  if (ctx.found.length === all.length) {
+    const m = ctx.majors[at];
+    m.verses = vhits.length;
+    m.body.prepend(makeVerseBlock(vhits));
+    updateMajor(m);
+    return;
+  }
+  if (ctx.searchAll) ctx.searchAll.remove();
+  const open = expandedAll && allOpen();
+  const m = makeMajor(ctx, all[at]);
+  m.el.open = open;   // after «توسيع الكل», it arrives open as the others are
+  resultsEl.insertBefore(m.el, ctx.majors[at] ? ctx.majors[at].el : null);
+  ctx.majors.splice(at, 0, m);
 }
 
 // A science or a group: a shared disclosure (the app's science rows) — its icon from the catalog,
@@ -390,7 +498,7 @@ function makeMajor(ctx, M) {
   // A science's groups, a line between each, as the app's rows.
   const body = fromMarkup(componentBox('rows', { class: 'major-body' }));
   const { box, count } = makeDisclosure(1, M.major, 'major', M.id, body);
-  const m = { el: box, count, groups: [], verses: 0 };
+  const m = { el: box, body, count, groups: [], verses: 0 };
   // The Quran's science: its verses first, as its source «المصحف».
   if (M.verses) { m.verses = ctx.vhits.length; body.append(makeVerseBlock(ctx.vhits)); }
   for (const U of M.units) {
@@ -460,7 +568,8 @@ function updateSummary(ctx) {
     for (const gp of pages) if (ctx.confirmed && ctx.confirmed.has(gp)) n++;
     if (n) showStatus(T.summary(fmtNum(n), fmtNum(ctx.groups.filter((g) => g.shown).length), true));
     else if (ctx.verses) showStatus(T.verses(fmtNum(ctx.verses)));   // the books had none after all; the verses stay
-    else { showStatus(T.noResults); barEl.hidden = true; }
+    else if (ctx.versesState === 'done') { showStatus(T.noResults); barEl.hidden = true; }
+    else showStatus(ctx.versesState === 'pending' ? T.searching : '');   // the verses aren't in yet, or their notice says why
   } else {
     showStatus(T.summary(fmtNum(pages.size), fmtNum(ctx.groups.length), false));
   }
@@ -472,6 +581,9 @@ function confirmPage(ctx, gp) {
       const hit = r[0] || null;
       if (hit) (ctx.confirmed || (ctx.confirmed = new Set())).add(gp);
       return hit;
+    }, (err) => {
+      ctx.hits.delete(gp);   // a retry checks the page again
+      throw err;
     }));
   }
   return ctx.hits.get(gp);
@@ -498,7 +610,13 @@ function loadMore(ctx, g) {
       g.done = g.next >= g.gps.length;
     } catch (err) {
       if (ctx.run !== state.run) return;
-      if (err instanceof BuildGone) { search(input.value); return; }
+      if (err instanceof BuildGone) {
+        // Search again only in another build: in the same one the file would be missing again.
+        await loadCatalog().catch(() => { /* reported below */ });
+        if (ctx.run !== state.run) return;
+        if (state.catalog.buildId !== ctx.buildId) search(input.value); else showGroupError(ctx, g);
+        return;
+      }
       showGroupError(ctx, g);
       return;
     } finally {
@@ -523,7 +641,23 @@ function drawFoot(ctx, g) {
 function showGroupError(ctx, g) {
   g.foot.textContent = '';
   g.foot.append(T.searchError);
-  g.foot.append(smallButton('', T.retry, () => loadMore(ctx, g)));
+  const retry = smallButton('', T.retry, () => retryGroup(ctx, g, retry));
+  g.foot.append(retry);
+}
+
+// Tries a group again. The button goes meanwhile, so focus that was on it waits on the group's foot,
+// then moves to the first new result, else the foot's button, else the group's heading.
+async function retryGroup(ctx, g, button) {
+  const held = document.activeElement === button;
+  if (held) { g.foot.tabIndex = -1; g.foot.focus(); }
+  const before = g.list.querySelectorAll('a').length;
+  await loadMore(ctx, g);
+  if (!held) return;
+  if (!g.foot.isConnected) { input.focus(); return; }   // searched again, in a new build
+  if (document.activeElement !== g.foot) return;   // the visitor has moved on
+  const next = g.list.querySelectorAll('a')[before] || g.foot.querySelector('button')
+    || (g.details ? g.el : g.major.el).querySelector('summary');
+  if (next) next.focus();
 }
 
 function sourceBlock(ctx, g, source) {
@@ -597,6 +731,7 @@ i360Theme.onNumeralsChange(({ numerals }) => {
 // — its icon and label say which, following groups opened or closed by hand too. Opening a group
 // loads its first step of results, as a tap does.
 const btnToggleAll = $('btn-toggle-all');
+let expandedAll = false;   // «توسيع الكل» was the last of the two used in this search
 const allOpen = () => { const ds = [...resultsEl.querySelectorAll('details')]; return ds.length > 0 && ds.every((d) => d.open); };
 function syncToggleAll() {
   const open = allOpen();
@@ -605,6 +740,7 @@ function syncToggleAll() {
 }
 btnToggleAll.addEventListener('click', () => {
   const open = !allOpen();
+  expandedAll = open;
   for (const d of resultsEl.querySelectorAll('details')) d.open = open;
   syncToggleAll();
 });

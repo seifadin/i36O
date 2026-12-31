@@ -9,6 +9,16 @@
    - Days 28–2: a scheduled check (every 30 minutes, from CHECK_FROM_HOUR Cairo
      time) asks Dar al-Ifta until its date differs from yesterday's — its site
      keeps yesterday's Hijri date for part of the day — then stops for the day.
+   - A reading is taken at once when it can follow the last confirmed date; any
+     other (still within MAX_OFFSET of the calculator) only when a later check the
+     same day reads it again, from FIRST_READ_HOUR: by then the site has changed
+     day, so the same stale page read twice isn't taken.
+   - A date taken before FIRST_READ_HOUR is read once more from then on: were the saved
+     date a day behind, yesterday's page could follow it. Another date still shown at
+     LAST_READ_HOUR replaces it (a wrong one shown for an hour or two doesn't), except a
+     30th or a new month's: on the sighting night that can be tomorrow's, shown early.
+     (On an ordinary evening the site doesn't move on: seen on 31 December 2026, up
+     to 23:15.)
    - Until then (the blind period) +1 fills the gap, except the day after the 29th
      (the 30th or the 1st): that day is calculated and marked provisional.
    - With nothing saved yet (first deploy), the first reading waits until
@@ -16,9 +26,12 @@
    - Dar al-Ifta's date is Egypt's (Cairo's civil date); a visitor's date is answered
      only within one day of Cairo's, which covers every time zone.
 
-   State, one KV key (STATE_KEY):
-     { anchor: {date, h}, previous: {date, h} | null, offset, checkedAt, error }
-   anchor = the last date confirmed from Dar al-Ifta (date = Cairo civil date). */
+   State, one KV key (STATE_KEY), written only when something but checkedAt changes:
+     { anchor: {date, h}, previous: {date, h} | null, offset, checkedAt, error, pending?: {date, h}, evening? }
+   anchor = the last date confirmed from Dar al-Ifta (date = Cairo civil date); pending =
+   a reading that couldn't follow it, waiting to be read again; evening = the last Cairo
+   date settled by a reading from FIRST_READ_HOUR on; checkedAt = the check that last wrote
+   the state. */
 
 import { fetchWithTimeout } from '../../src/net.js';
 import { toWestern } from '../../src/digits.js';
@@ -26,13 +39,15 @@ import { toWestern } from '../../src/digits.js';
 const CAIRO = 'Africa/Cairo';
 const STATE_KEY = 'state';
 const CHECK_FROM_HOUR = 12;          // Cairo hour from which Dar al-Ifta is asked (days 28–2); set from observation
-const FIRST_READ_HOUR = 21;          // with nothing saved yet, read only this late: by then the site has changed day,
-                                     // so the first reading isn't stale
+const FIRST_READ_HOUR = 21;          // by this hour the site has changed day, so a reading isn't stale: the earliest for
+                                     // the first one (nothing saved) and for taking one that can't follow
+const LAST_READ_HOUR = 23;           // another date read all evening replaces the day's own only from this hour
 const MAX_OFFSET = 3;                // furthest Dar al-Ifta is accepted from the calculator, in days
 const SITE = 'https://www.dar-alifta.org/en';
 const API = 'https://di107.dar-alifta.org/api/HijriDate?langID=1';
 const SITE_TIMEOUT_MS = 7000;
 const API_TIMEOUT_MS = 3000;
+const ASKED_GAP_MS = 5 * 60000;      // a check asked for by hand does nothing this soon after another
 const HEADERS = { Accept: 'text/html,application/json,text/plain,*/*', 'User-Agent': 'Mozilla/5.0 (compatible; dar-hijri-worker)' };
 
 const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -103,27 +118,43 @@ function cairoHour(now) {
   return parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: CAIRO, hour: '2-digit', hourCycle: 'h23' }).format(now), 10);
 }
 
+// Whether `next` can be the date n days after `from`: every month has 29 or 30 days.
+function follows(from, n, next) {
+  const months = (next.y - from.y) * 12 + next.m - from.m;
+  if (months === 0) return next.d - from.d === n;
+  const length = n - next.d + from.d;                                    // of the months passed, together
+  const first = from.d === 30 ? 30 : 29;
+  return months > 0 && length >= first + (months - 1) * 29 && length <= months * 30;
+}
+
+const sameDate = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
+const laterMonth = (a, b) => (a.y - b.y) * 12 + a.m - b.m > 0;           // a's month comes after b's
+
+// When each KV's Dar al-Ifta was last asked: an unchanged answer writes nothing, so the state
+// doesn't say. Kept as long as this copy of the Worker runs.
+const askedAt = new WeakMap();
+
 function createSource({ calc, fetch, kv }) {
   if (!calc || !fetch || !kv) throw new Error('createSource: calc, fetch and kv are required');
 
-  // The passed-in fetch, with a time limit for the answer (src/net.js, shared with the hub pages).
-  const get = (url, ms) => fetchWithTimeout(url, { timeout: ms, fetch, headers: HEADERS, redirect: 'follow' });
+  // The passed-in fetch, with a time limit for the whole answer, its text included (src/net.js,
+  // shared with the hub pages).
+  const get = (url, ms) => fetchWithTimeout(url, { timeout: ms, fetch, headers: HEADERS, redirect: 'follow' }, (r) => {
+    if (!r.ok) throw new Error(`status ${r.status}`);
+    return r.text();
+  });
 
   // Dar al-Ifta's date as shown now: the site first (it also shows its Gregorian date), then the API.
   async function readDar(cairoToday) {
     const attempts = [];
     try {
-      const r = await get(SITE, SITE_TIMEOUT_MS);
-      if (!r.ok) throw new Error(`status ${r.status}`);
-      const p = parseSite(await r.text());
+      const p = parseSite(await get(SITE, SITE_TIMEOUT_MS));
       if (!p) throw new Error('date not found in page');
       if (p.gregorian !== cairoToday) throw new Error(`page shows ${p.gregorian}, Cairo is on ${cairoToday}`);
       return { reading: p.h, via: 'site', attempts };
     } catch (e) { attempts.push(`site: ${why(e)}`); }
     try {
-      const r = await get(API, API_TIMEOUT_MS);
-      if (!r.ok) throw new Error(`status ${r.status}`);
-      const p = parseApi(await r.text());
+      const p = parseApi(await get(API, API_TIMEOUT_MS));
       if (!p) throw new Error('unexpected format');
       return { reading: p.h, via: 'api', attempts };
     } catch (e) { attempts.push(`api: ${why(e)}`); }
@@ -148,25 +179,35 @@ function createSource({ calc, fetch, kv }) {
   }
 
   // What a scheduled run should do today: nothing, or ask Dar al-Ifta.
-  function needsCheck(state, cairoToday) {
+  function needsCheck(state, cairoToday, now) {
     if (!state.anchor) return true;
-    if (state.anchor.date === cairoToday) return false;                // already confirmed today
+    if (state.anchor.date === cairoToday) return state.evening !== cairoToday && cairoHour(now) >= FIRST_READ_HOUR;   // confirmed today: only read once more in the evening
     const today = counted(state, cairoToday);
     return !today || today.d >= 28 || today.d <= 2;
   }
 
-  // One scheduled run (every 30 minutes). Returns what happened, for the log and the tests.
-  async function check(now) {
+  // Everything in the state that answers or later checks depend on.
+  const kept = (state) => JSON.stringify({ ...state, checkedAt: null });
+
+  // One run: scheduled (every 30 minutes) or `asked` for by hand. Returns what happened, for the
+  // log and the tests.
+  async function check(now, { asked = false } = {}) {
     const cairoToday = calc.todayIn(CAIRO, now);
     const state = await readState();
-    if (!needsCheck(state, cairoToday)) return { action: 'none', cairoToday };
+    if (!needsCheck(state, cairoToday, now)) return { action: 'none', cairoToday };
+    const last = Math.max(askedAt.get(kv) || 0, Date.parse(state.checkedAt) || 0);
+    if (asked && now.getTime() - last < ASKED_GAP_MS) return { action: 'recent', cairoToday };
 
     // Before the check hour the blind period's +1 stands; with nothing to compare with, wait longer.
     const yesterday = counted(state, calc.addDays(cairoToday, -1));
     if (cairoHour(now) < (yesterday ? CHECK_FROM_HOUR : FIRST_READ_HOUR)) return { action: 'wait', cairoToday };
 
+    askedAt.set(kv, now.getTime());
+    const before = kept(state);
     const { reading, via, attempts } = await readDar(cairoToday);
-    state.checkedAt = now.toISOString();
+    const evening = cairoHour(now) >= FIRST_READ_HOUR;
+    const again = state.anchor && state.anchor.date === cairoToday;      // today's date, read once more
+    const readTwice = cairoHour(now) >= (again ? LAST_READ_HOUR : FIRST_READ_HOUR) && !(again && reading.d === 30) && state.pending && state.pending.date === cairoToday && sameDate(state.pending.h, reading || {});
     let result;
     if (!reading || !calc.isHijri(reading)) {
       state.error = attempts.join('; ') || 'no reading';
@@ -174,17 +215,29 @@ function createSource({ calc, fetch, kv }) {
     } else if (calc.offsetFor(cairoToday, reading, MAX_OFFSET) === null) {
       state.error = `implausible date ${reading.d}/${reading.m}/${reading.y}`;
       result = { action: 'rejected', cairoToday, error: state.error };
-    } else if (yesterday && reading.y === yesterday.y && reading.m === yesterday.m && reading.d === yesterday.d) {
+    } else if (again && (sameDate(reading, state.anchor.h) || laterMonth(reading, state.anchor.h))) {
+      delete state.pending;
+      state.evening = cairoToday;
+      state.error = null;
+      result = { action: 'verified', cairoToday, via };
+    } else if (!again && yesterday && sameDate(reading, yesterday)) {
+      delete state.pending;
       state.error = null;
       result = { action: 'unchanged', cairoToday, via };                // Dar al-Ifta hasn't moved to today yet
+    } else if (state.anchor && !follows(state.anchor.h, calc.diffDays(state.anchor.date, cairoToday), reading) && !readTwice) {
+      state.pending = { date: cairoToday, h: reading };
+      state.error = `${reading.d}/${reading.m}/${reading.y} ${again ? 'isn\'t' : 'can\'t follow'} ${state.anchor.h.d}/${state.anchor.h.m}/${state.anchor.h.y}: waiting to read it again`;
+      result = { action: 'doubted', cairoToday, via, h: reading };
     } else {
-      state.previous = state.anchor;
+      delete state.pending;
+      if (!again) state.previous = state.anchor;
+      if (evening) state.evening = cairoToday;
       state.anchor = { date: cairoToday, h: reading };
       state.offset = calc.offsetFor(cairoToday, reading, MAX_OFFSET);
       state.error = null;
       result = { action: 'confirmed', cairoToday, via, h: reading };
     }
-    await kv.put(STATE_KEY, JSON.stringify(state));
+    if (kept(state) !== before) await kv.put(STATE_KEY, JSON.stringify({ ...state, checkedAt: now.toISOString() }));
     return result;
   }
 

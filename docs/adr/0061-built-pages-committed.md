@@ -19,4 +19,4 @@ The built pages stay in git, and the commit hook runs the hub build whenever a `
 
 ## Consequences
 
-A commit never holds a source without its output. The build is skipped, with a warning, while those folders hold changes left out of the commit.
+A pushed `vite` never holds a source without its output. The commit's build is skipped, with a warning, while those folders hold changes left out of the commit, so a single commit can; the push's comparison catches it.

@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { resolveOpenMethod, matchesWebList } from '@/hooks/usePlatform'
 import { openNewTab } from '@i360/platform'
 import { APP_HOST, SITE_FORWARDERS, TOOL_FORWARDERS } from '@i360/sites'
+import { wait } from '@i360/net'
 
 interface OpenContext {
   useWeb: boolean
@@ -38,9 +39,21 @@ export function ownPagePath(url: string): string | null {
   return OWN_PAGES.includes(page) ? `/${page}/index.html${u.search}${u.hash}` : null
 }
 
+// What should finish before this page is left for one of the app's own (nothing on it runs after):
+// useOtaHealth.ts's readiness check.
+let beforeLeaving: () => Promise<void> = () => Promise.resolve()
+export function setBeforeLeaving(work: () => Promise<void>): void {
+  beforeLeaving = work
+}
+
+// The longest the page waits for it: the call to the update plugin answers at once, and one that
+// never does must not leave a tap, and every tap after it, opening nothing.
+const LEAVING_WAIT_MS = 1000
+
 export async function openResource(url: string, ctx: OpenContext, kind: 'default' | 'bot' = 'default'): Promise<boolean> {
   const own = ownPagePath(url)
   if (own) {
+    await Promise.race([beforeLeaving(), wait(LEAVING_WAIT_MS)]).catch(() => {}) // the page opens all the same
     window.location.assign(own)
     return true
   }

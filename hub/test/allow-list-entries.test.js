@@ -44,7 +44,7 @@ const INSTALL = readFileSync(join(ROOT, 'docs/CONTRIBUTING.md'), 'utf8').split('
 function hooked() {
   const r = scratch();
   mkdirSync(join(r.dir, 'scripts'), { recursive: true });
-  for (const s of ['pre-commit-hook.sh', 'commit-msg-hook.sh', 'pre-push-hook.sh', 'prompt.sh', 'native-pattern.sh', 'fix-ci-scripts-exec-bit.sh', 'release-settings.sh', 'release-records.sh']) {
+  for (const s of ['pre-commit-hook.sh', 'commit-msg-hook.sh', 'pre-push-hook.sh', 'prompt.sh', 'native-pattern.sh', 'fix-ci-scripts-exec-bit.sh', 'release-settings.sh', 'release-records.sh', 'pending-release.sh']) {
     symlinkSync(join(ROOT, 'scripts', s), join(r.dir, 'scripts', s));
   }
   mkdirSync(join(r.dir, 'hub/scripts'), { recursive: true });

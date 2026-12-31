@@ -30,6 +30,7 @@ HOOKS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$HOOKS/scripts/release-settings.sh"
 # The records of what users last received (released_fingerprint, mark_released, push_released_tags,
 # use_store, native_fingerprint, store_fingerprint, store_differs, stores_due).
+source "$HOOKS/scripts/pending-release.sh"
 source "$HOOKS/scripts/release-records.sh"
 
 # The y/N questions: confirm "<question>" (one key: y, Y or «غ»; scripts/prompt.sh).
@@ -247,13 +248,13 @@ if [ "$(git rev-parse HEAD)" != "$LOCAL_SHA" ] || ! git diff --quiet HEAD \
 fi
 
 # --- Hub tests (ARCHITECTURE.md §7): when hub/ changes, or one of the app's files its guards read
-# (src/, tailwind.config.ts, the root package.json / lock), or scripts/ (its tests run the hooks and
+# (src/, tailwind.config.ts, the root package.json / lock), a built page (public/), or scripts/ (its tests run the hooks and
 # the release records) — `npm test` in hub/ —
 # ESLint, then the tests (Reader, CSE, Daily Reflection, book format, search, indexer,
 # theme, Hijri, built pages parse, and the shared-look guards over the app). A failure stops the push.
 # `npm ci` first if hub/node_modules is missing or hub/package-lock.json changed. About 25 s.
-if printf '%s\n' "$TEST_FILES" | grep -qE '^(hub/|src/|scripts/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
-  echo "→ hub/, the app or scripts/ changed — running the hub's tests..."
+if printf '%s\n' "$TEST_FILES" | grep -qE '^(hub/|src/|scripts/|public/(day|md|cse)/|tailwind\.config\.ts$|package(-lock)?\.json$)'; then
+  echo "→ hub/, the app, a built page or scripts/ changed — running the hub's tests..."
   if [ ! -d hub/node_modules ] || printf '%s\n' "$TEST_FILES" | grep -qx 'hub/package-lock.json'; then
     echo "  Installing the hub's packages (cd hub && npm ci)..."
     if ! (cd hub && npm ci --no-audit --no-fund); then
@@ -265,10 +266,29 @@ if printf '%s\n' "$TEST_FILES" | grep -qE '^(hub/|src/|scripts/|tailwind\.config
   if (cd hub && I360_ALLOW_LISTS_RECORD="$ALLOW_LISTS_DIR" npm test --silent) >"$HUB_TEST_LOG" 2>&1; then
     echo "✓ Hub tests passed."
     HUB_TESTED=true
+    # The built pages must be what their sources build: the commit hook builds them, but skips that when a
+    # commit leaves changes out. The checkout is the pushed commit's (above), so any difference is stale.
+    echo "→ Checking the built pages against their sources..."
+    if ! (cd hub && npm run build --silent) >"$HUB_TEST_LOG" 2>&1; then
+      tail -20 "$HUB_TEST_LOG"
+      echo "✗ The hub build failed — push stopped: nothing was pushed, published or released."
+      echo "  Full output: $HUB_TEST_LOG   (files it left half-built: git restore hub public docs/adr)"
+      rm -rf "$ALLOW_LISTS_DIR"
+      exit 1
+    fi
+    STALE=$(git status --porcelain -- hub public docs/adr)
+    if [ -n "$STALE" ]; then
+      printf '%s\n' "$STALE" | sed 's/^/    /'
+      echo "✗ The files above weren't built from this commit's sources — push stopped: nothing was pushed."
+      echo "  They are built now: commit them (git add -A && git commit) and push again."
+      rm -rf "$HUB_TEST_LOG" "$ALLOW_LISTS_DIR"
+      exit 1
+    fi
+    echo "✓ The built pages match their sources."
     rm -f "$HUB_TEST_LOG"
   else
-    if grep -q '^not ok' "$HUB_TEST_LOG"; then
-      grep -E -A6 '^not ok' "$HUB_TEST_LOG" | head -30
+    if grep -q '^✖ failing tests:' "$HUB_TEST_LOG"; then
+      sed -n '/^✖ failing tests:/,$p' "$HUB_TEST_LOG"   # Node's own list of every failure, at its end
     else
       tail -30 "$HUB_TEST_LOG"   # ESLint's findings (the tests didn't start)
     fi
@@ -415,15 +435,22 @@ publish_worker() {   # <row of WORKER_ROWS>
   fi
 }
 
+# A build without its settings works for nobody, and nothing later would notice (ARCHITECTURE.md §7).
+if ! MISSING_SETTINGS=$(node "$HOOKS/scripts/check-build-settings.mjs" 2>&1); then
+  printf '%s\n' "$MISSING_SETTINGS" | sed 's/^/    /'
+  echo "✗ The build settings above have no value in .env — push stopped: nothing was pushed or released."
+  exit 1
+fi
+
 # Build every time, for the fingerprints, the deploys and OTA below: only the build shows what
 # users would receive (ARCHITECTURE.md §7). A manual deploy still builds first.
 npm run build
 
-# The web (dist/ as built) and the phones (dist/ without the PWA screenshots, as OTA ships it)
+# The web (dist/ as built, and firebase.json: its headers and rewrites) and the phones (dist/ without the PWA screenshots, as OTA ships it)
 # differ when their fingerprints differ from their released/ tags.
 WEB_DIFFERS=false
 PHONES_DIFFER=false
-if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist) \
+if ! WEB_FP=$(cd hub && node scripts/fingerprint.js dir ../dist --config ../firebase.json) \
   || ! PHONES_FP=$(cd hub && node scripts/fingerprint.js dir ../dist --without "$SCREENSHOTS_DIR"); then
   echo "✗ The build's fingerprints couldn't be made — push stopped: nothing was pushed or released."
   exit 1
@@ -476,6 +503,12 @@ join_targets() {
   done
   printf '%s' "$out"
 }
+
+# Native files no store has yet (a declined store question, or a commit without one): said before every
+# release by OTA, since phones on the store's version run this bundle without them (ADR 0078).
+if [ "$OTA_WITH_RELEASE" = true ]; then
+  warn_waiting_native "$(node -p "require('./package.json').version")" "$LOCAL_SHA"
+fi
 
 RELEASE_TO_USERS=false
 if [ ${#RELEASE_TARGETS[@]} -eq 0 ]; then
@@ -572,9 +605,8 @@ if [ "$IS_NATIVE" = false ]; then
   fi
 else
   echo "→ Native change detected."
-  echo "  iOS: build & submit manually from the Mac VM — this Codespace"
-  echo "  (Linux) can never run Xcode/xcodebuild, so iOS is never part of"
-  echo "  this automated flow, regardless of what changed."
+  echo "  iOS: start Xcode Cloud's \"iOS Build & Release\" workflow by hand once this is"
+  echo "  pushed (ARCHITECTURE.md §7); a build made on the Mac goes to TestFlight only."
 
   # The release state written by pre-commit: used only if its version still matches
   # package.json (a commit may have been amended or reset); otherwise the manual prompt.
@@ -615,8 +647,8 @@ else
     echo "    npm run build && rm -rf dist/$SCREENSHOTS_DIR && env -u OTA_CHANNEL npx cap sync android"
     echo "    cd android && $STORE_LANES"
     if [ "$HAS_VALID_STATE" = true ]; then
-      echo "  The pending release state is preserved — this prompt will show"
-      echo "  the same version and Baserow string again on a later push."
+      echo "  The chosen version is kept. This question comes back with the next push that"
+      echo "  changes a native file; until then every release by OTA names what still waits."
     fi
   fi
 

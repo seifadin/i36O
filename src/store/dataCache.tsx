@@ -12,7 +12,7 @@ import { APP_KEYS, MD_READER_KEY } from '@i360/storage'
 import { exegesisRows, findExegesisUrl as findExegesisUrlFn } from '@i360/exegesis'
 import { deviceStore } from '@/lib/deviceStorage'
 import { hasChanged, commitBaseline } from '@/lib/changeBaseline'
-import { isNetworkFailure } from '@/lib/startupHealth'
+import { EmptyDataError, isNetworkFailure } from '@/lib/startupHealth'
 import { APP } from '@i360/locales'
 import { logError } from '@/lib/errorLog'
 import { loadCached, saveCached, saveResource, savedCopy } from '@/lib/savedData'
@@ -62,17 +62,24 @@ function collectIconNamesByTier(sciences: Science[]): Record<IconTier, Set<strin
 // Cache-or-fetch for the sciences and the Quran index (they differ only in
 // type, cache key and fetcher). Reuse the cache unless `changed` is true or no
 // cache exists yet; either way, whatever's returned becomes the new
-// cache baseline.
+// cache baseline. An empty list is never right: a kept one counts as no cache, so it is asked for
+// again, and a fetched one is never saved. For the sciences it is then a failed load (`needed`); the
+// app works without the exegesis index, so there the kept one stays, and `arrived` is false.
 async function resolveCached<T>(
   cacheKey: string,
   changed: boolean,
-  fetcher: () => Promise<T[]>
-): Promise<T[]> {
+  fetcher: () => Promise<T[]>,
+  needed = false
+): Promise<{ rows: T[]; arrived: boolean }> {
   const cached = loadCached<T>(cacheKey)
-  if (!changed && cached) return cached
+  if (!changed && cached?.length) return { rows: cached, arrived: true }
   const fresh = await fetcher()
+  if (fresh.length === 0) {
+    if (needed) throw new EmptyDataError('Baserow sent an empty sciences list')
+    return { rows: cached ?? [], arrived: false }
+  }
   saveCached(cacheKey, fresh)
-  return fresh
+  return { rows: fresh, arrived: true }
 }
 
 // Staged icon preloading by tier (ARCHITECTURE.md §6): Major now; Intermediate, then Minor, at idle
@@ -104,12 +111,17 @@ const BASELINES = [
 ] as const satisfies readonly { flag: keyof ChangeFlags; field: keyof Resource; key: string }[]
 
 // The last real failure, kept through retries until a success: user-facing text plus the
-// technical cause, so a bug report says WHAT failed; network: whether the connection was to blame
-// (for the OTA safety net, useOtaHealth.ts).
+// technical cause, so a bug report says WHAT failed; network: whether the connection or the data
+// source was to blame, not this build (isNetworkFailure; for the OTA safety net, useOtaHealth.ts).
 interface LoadFailure { message: string; detail: string; network: boolean }
 
 // While loading keeps failing, the next try after this long (ARCHITECTURE.md §6).
 const RETRY_INTERVAL_MS = 10000
+
+// How long a load is waited for before a saved copy is shown meanwhile (ARCHITECTURE.md §6): long
+// enough for a working connection to answer first, so nothing is swapped under the visitor, short
+// enough not to keep what the device already holds behind a spinner while Baserow is slow.
+const SAVED_COPY_AFTER_MS = 3000
 
 interface DataCacheContextType {
   resource: Resource | null
@@ -119,8 +131,9 @@ interface DataCacheContextType {
   error: string | null
   lastFailure: LoadFailure | null
   isRetrying: boolean
-  // Loading failed and the saved copy is shown (savedData.ts): the app works, but isn't fresh.
-  // `error` and `lastFailure` stay set meanwhile, so update health still waits for a real load.
+  // Loading failed, or is slow, and the saved copy is shown (savedData.ts): the app works, but isn't
+  // fresh. `loading`, `error` and `lastFailure` still tell of the real load, which alone decides
+  // update health.
   usingSavedCopy: boolean
   findExegesisUrl: (chapter: number, verse: number) => string | null
 }
@@ -149,7 +162,21 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
     let hasAttempted = false
     let showingCopy = false   // the saved copy is on screen (set once, until a real load)
 
-    // Session-level retry on top of fetchWithRetry (ARCHITECTURE.md §6): every RETRY_INTERVAL_MS until
+    // The saved copy, if there is one, keeps the app usable while the real load fails or is slow —
+    // no change notices, no new baselines (nothing fresh arrived); a real load replaces it.
+    function showSavedCopy(freshResource: Resource | null) {
+      if (cancelled || showingCopy) return
+      const copy = savedCopy(freshResource)
+      if (!copy) return
+      showingCopy = true
+      setResource(copy.resource)
+      setSciences(copy.sciences)
+      setQuran(copy.quran)
+      setUsingSavedCopy(true)
+      preloadIconsFor(copy.sciences)
+    }
+
+    // Session-level retry on top of fetchJson's own (ARCHITECTURE.md §6): every RETRY_INTERVAL_MS until
     // success, no reopening needed. The isFetching guard prevents overlap.
     async function init() {
       if (isFetching) return
@@ -162,22 +189,25 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
 
       let stage = 'i360dbc'
       let freshResource: Resource | null = null
+      const slow = setTimeout(() => showSavedCopy(freshResource), SAVED_COPY_AFTER_MS)
       try {
         // i360dbc — always fetched fresh (small, cheap), drives all change checks
         const resources = await fetchResources()
-        const globalResource = resources[0] ?? null
+        const globalResource = resources[0]
         if (cancelled) return
+        // An empty answer is a failed load, as an empty sciences list: nothing replaced or confirmed.
+        if (!globalResource) throw new EmptyDataError('Baserow sent no settings row')
         freshResource = globalResource
         setResource(globalResource)
         cacheMdReader(globalResource)
 
         const flags: ChangeFlags = { editionChanged: false, versionChanged: false, revisionChanged: false }
-        for (const b of BASELINES) flags[b.flag] = hasChanged(b.key, globalResource?.[b.field])
+        for (const b of BASELINES) flags[b.flag] = hasChanged(b.key, globalResource[b.field])
         stage = 'sciences/quran'
 
         // Sciences + Quran resolved concurrently — each independently cached-or-fetched
-        const [freshSciences, freshQuran] = await Promise.all([
-          resolveCached(APP_KEYS.cacheSciences, flags.editionChanged, fetchSciences),
+        const [{ rows: freshSciences }, { rows: freshQuran, arrived }] = await Promise.all([
+          resolveCached(APP_KEYS.cacheSciences, flags.editionChanged, fetchSciences, true),
           resolveCached(APP_KEYS.cacheQuran, flags.revisionChanged, fetchQuran),
         ])
         if (cancelled) return
@@ -186,8 +216,10 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
         cacheFeedbackMailto(freshSciences)
         // Everything the flags gate has loaded: only now record the new
         // baselines and surface the flags (no "new edition" notice for content
-        // that never arrived).
-        for (const b of BASELINES) commitBaseline(b.key, globalResource?.[b.field])
+        // that never arrived). An exegesis index that came empty keeps its old
+        // Revision, so the next start asks for it again.
+        if (!arrived) flags.revisionChanged = false
+        for (const b of BASELINES) if (arrived || b.flag !== 'revisionChanged') commitBaseline(b.key, globalResource[b.field])
         setChangeFlags(flags)
         setLastFailure(null)
         saveResource(globalResource)
@@ -212,17 +244,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
           })
           // Kept for «الأخطاء الأخيرة» as LoadFailureNotice would report it (the retries' repeats once).
           logError('dataLoad', APP.ar.reportDataLoad, APP.ar.loadError, `${APP.ar.loadError}\n\n${detail}`)
-          // The saved copy, if there is one, keeps the app usable meanwhile — no change notices,
-          // no new baselines (nothing fresh arrived); the retries go on and a real load replaces it.
-          const copy = showingCopy ? null : savedCopy(freshResource)
-          if (copy) {
-            showingCopy = true
-            setResource(copy.resource)
-            setSciences(copy.sciences)
-            setQuran(copy.quran)
-            setUsingSavedCopy(true)
-            preloadIconsFor(copy.sciences)
-          }
+          showSavedCopy(freshResource)   // the retries go on
           if (!retryTimer) {
             retryTimer = setInterval(() => {
               if (!cancelled) void init()
@@ -230,6 +252,7 @@ export function DataCacheProvider({ children }: { children: ReactNode }): JSX.El
           }
         }
       } finally {
+        clearTimeout(slow)
         isFetching = false
         if (!cancelled) setLoading(false)
       }

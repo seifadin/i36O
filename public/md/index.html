@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-ka992zmm/YUqGfDUGxL7OhOo9wCAjh1k1NT6YqAyNmk='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Agk6AV+u7DlqrPoQrGLkSevTdVxKEeG3Sr/m6fZFJOE=' 'sha256-efBi2y7+ySUWWKohc5Jn4LHKEBCYdWKsYYrc5yFlhp8='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -18,6 +18,7 @@
   --i360-surface: #FAF7F2;
   --i360-toolbar: #FAF7F2;
   --i360-border: #CBD5E1;
+  --i360-control-edge: #718cad;
   --i360-rule: #CBD5E1;
   --i360-text: #0010CF;
   --i360-heading: #0010CF;
@@ -26,8 +27,8 @@
   --i360-icon-hover: #0010CF;
   --i360-hover: #EEF2FF;
   --i360-active: #EEF2FF;
-  --i360-link: #2E8B57;
-  --i360-quran: #2E8B57;
+  --i360-link: #297b4d;
+  --i360-quran: #297b4d;
   --i360-quran-bg: rgba(46, 139, 87, 0.14);
   --i360-note: #2A35C4;
   --i360-code: #F1ECE2;
@@ -49,12 +50,12 @@
   --i360-focus-ring: 0 0 0 3px rgba(0, 16, 207, 0.25);
   --i360-danger: #b91c1c;
   --i360-overlay: rgba(0, 0, 0, 0.4);
-  --i360-hadith: #d97706;
+  --i360-hadith: #a35a05;
   --i360-hadith-bg: #fef3c7;
   --i360-prayer: #2563eb;
   --i360-prayer-bg: #dbeafe;
   --i360-event: #9333ea;
-  --i360-event-bg: #f3e8ff;
+  --i360-event-bg: #f5ecff;
   --i360-converter: #0f766e;
   --i360-converter-bg: #ccfbf1;
   --i360-font: 'Amiri', 'Traditional Arabic', serif;
@@ -88,9 +89,10 @@
   --i360-speed-quick: 0.15s;
   --i360-speed: 0.2s;
   --i360-speed-slow: 0.5s;
+  --i360-speed-progress: 1.2s;
+  --i360-speed-flash: 1.6s;
   --i360-layer-bar: 10;
   --i360-layer-menu: 20;
-  --i360-layer-panel: 30;
   --i360-layer-popup: 40;
   --i360-layer-dialog: 50;
   --i360-layer-toast: 60;
@@ -102,10 +104,11 @@
   --i360-surface: #fbf5e8;
   --i360-toolbar: #f6efdf;
   --i360-border: #d6c7a6;
+  --i360-control-edge: #9a8047;
   --i360-rule: #d6c7a6;
   --i360-text: #3b2f1e;
   --i360-heading: #2a2014;
-  --i360-muted: #7a6a50;
+  --i360-muted: #6e5f48;
   --i360-icon: #6b5a40;
   --i360-icon-hover: #2a2014;
   --i360-hover: #ebe0c6;
@@ -121,7 +124,7 @@
   --i360-quote: #f1e7d1;
   --i360-input: #fffaf0;
   --i360-focus: #a16207;
-  --i360-accent: #a16207;
+  --i360-accent: #8b5506;
   --i360-on-accent: #fffaf0;
   --i360-banner-bg: #f8e3d6;
   --i360-banner-border: #e8c0a8;
@@ -133,7 +136,7 @@
   --i360-focus-ring: 0 0 0 3px rgba(161, 98, 7, 0.25);
   --i360-danger: #b91c1c;
   --i360-overlay: rgba(0, 0, 0, 0.4);
-  --i360-hadith: #b45309;
+  --i360-hadith: #9d4808;
   --i360-hadith-bg: #fdecc8;
   --i360-prayer: #1d4ed8;
   --i360-prayer-bg: #dfe6f3;
@@ -149,6 +152,7 @@
   --i360-surface: #111827;
   --i360-toolbar: #111827;
   --i360-border: #334155;
+  --i360-control-edge: #566e90;
   --i360-rule: #334155;
   --i360-text: #e2e8f0;
   --i360-heading: #f8fafc;
@@ -259,7 +263,7 @@
     name.textContent = 'i360‎إ';
     link.href = SUPPORT_LINK;
     link.textContent = 'للمزيد';
-    link.style.cssText = 'color: var(--i360-link, #2E8B57); font-weight: 700;';
+    link.style.cssText = 'color: var(--i360-link, #297b4d); font-weight: 700;';
     note.appendChild(document.createTextNode('متصفحك قديم ولا يدعم الموسوعة الإسلامية '));
     note.appendChild(name);
     note.appendChild(document.createTextNode('؛ يُرجى استخدام متصفح أحدث. '));
@@ -382,7 +386,7 @@
 :is(.i360-btn, .i360-chip, .i360-list-item, .i360-switch-track, .i360-switch-side, .i360-tabs-tab):focus-visible,
 .i360-disclosure > summary:focus-visible,
 .i360-page :is(button, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: none;
+  outline: var(--i360-line-width-strong, 2px) solid transparent;
   box-shadow: 0 0 0 var(--i360-line-width-strong, 2px) var(--i360-bg, #FAF7F2), 0 0 0 calc(2 * var(--i360-line-width-strong, 2px)) var(--toolbar-focus);
 }
 .i360-btn-ghost:disabled { opacity: var(--i360-disabled-opacity, 0.4); cursor: default; }
@@ -415,7 +419,7 @@ svg[data-lucide] {
   gap: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem);
 }
 .toolbar-menu[hidden] { display: none; }
-.toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
+.toolbar-menu .tb-group { flex-wrap: wrap; justify-content: center; padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
 .toolbar-dense { --toolbar-button-min: 1.85rem; gap: 0; }
 .toolbar-dense :is(.tb-start, .tb-end, .tb-main) { gap: 0; }
 .toolbar-dense .tb-start > .divider { margin: 0; }
@@ -424,7 +428,7 @@ svg[data-lucide] {
 .toolbar-densest .i360-btn-ghost { padding: 0; }
 .toolbar-densest .tb-start > .divider { display: none; }
 .i360-field {
-  border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
+  border: var(--i360-line-width, 1px) solid var(--i360-control-edge, #718cad);
   border-radius: var(--i360-radius-lg, 0.5rem);
   background: var(--i360-input, #FAF7F2);
   color: var(--i360-text, #0010CF);
@@ -432,6 +436,7 @@ svg[data-lucide] {
   font-size: var(--i360-text-size, 1rem);
   outline: none;
 }
+.i360-field:focus, .i360-field:focus-within { outline: var(--i360-line-width-strong, 2px) solid transparent; }
 .i360-field-search { border-radius: var(--i360-radius-full, 999px); }
 div.i360-field-search { flex: 1 1 auto; min-inline-size: 0; }
 div.i360-field { display: flex; align-items: center; }
@@ -511,7 +516,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-tabs-tab[aria-selected="true"] { background: var(--i360-active, #EEF2FF); color: var(--i360-heading, #0010CF); }
 .i360-list-item-check, .i360-list-item-has-icon { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
 .i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
-.i360-list-item-icon { color: var(--i360-link, #2E8B57); }
+.i360-list-item-icon { color: var(--i360-link, #297b4d); }
 .i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-list-item-tick > svg { display: none; }
 .i360-list-item-check[aria-checked="false"] [data-tick="off"],
@@ -533,13 +538,13 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-progress-text { white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .i360-progress-track { display: block; flex: 1; min-width: 3rem; height: var(--i360-bar-width, 4px); background: var(--i360-rule, #CBD5E1); border-radius: var(--i360-radius-sm, 0.25rem); overflow: hidden; }
 .i360-progress-fill { display: block; height: 100%; width: 0; background: var(--i360-accent, #0010CF); transition: width var(--i360-speed, 0.2s) linear; }
-.i360-progress-indeterminate .i360-progress-fill { width: 30%; will-change: transform; animation: i360-progress-slide 1.2s ease-in-out infinite; }
+.i360-progress-indeterminate .i360-progress-fill { width: 30%; will-change: transform; animation: i360-progress-slide var(--i360-speed-progress, 1.2s) ease-in-out infinite; }
 [dir="rtl"] .i360-progress-indeterminate .i360-progress-fill { animation-name: i360-progress-slide-rtl; }
 [dir="rtl"] [dir="ltr"] .i360-progress-indeterminate .i360-progress-fill { animation-name: i360-progress-slide; }
 @keyframes i360-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
 @keyframes i360-progress-slide-rtl { from { transform: translateX(100%); } to { transform: translateX(-334%); } }
 @media (prefers-reduced-motion: reduce) {
-.i360-progress-indeterminate .i360-progress-fill { animation: none; width: 100%; opacity: 0.4; }
+.i360-progress-indeterminate .i360-progress-fill { animation: none; width: 100%; opacity: var(--i360-disabled-opacity, 0.4); }
 }
 .i360-fab {
   position: fixed;
@@ -705,6 +710,14 @@ html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; trans
 :is(.toolbar, .toolbar-menu) .i360-btn-icon { min-inline-size: var(--toolbar-button-h); }
 :is(.toolbar, .toolbar-menu) .i360-field { padding-block: 0; padding-inline: var(--i360-space-xs, 0.25rem); font-size: var(--i360-text-size-sm, 0.875rem); }
 div.i360-field > .i360-btn-ghost { min-block-size: 0; }
+@media (forced-colors: active) {
+.i360-tabs-tab[aria-selected="true"],
+  .i360-list-item:is([aria-selected="true"], [aria-current="true"]),
+  .i360-chip[aria-pressed="true"],
+  .i360-btn-ghost[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+:is(.i360-tabs-tab[aria-selected="true"], .i360-list-item:is([aria-selected="true"], [aria-current="true"]), .i360-chip[aria-pressed="true"]) * { background: none; color: inherit; }
+.i360-list-item:is([aria-selected="true"], [aria-current="true"]) mark { text-decoration: underline; }
+}
     .toolbar { z-index: var(--i360-layer-bar); }
     .tb-main > .divider { margin: 0; }
     .toolbar.acts-folded .tb-main > .divider { display: none; }
@@ -719,6 +732,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       white-space: nowrap;
     }
     .page-input { width: 3.4rem; }
+    body[dir="rtl"] #group-nav { flex-direction: row-reverse; }
     .vol-select { max-width: 5.5rem; }
     .status-icon { display: flex; align-items: center; gap: var(--i360-space-sm); padding: 0 var(--i360-space-xs); color: var(--i360-quran); font-size: var(--i360-text-size-sm); }
     .status-icon.offline { color: var(--i360-danger); }
@@ -875,7 +889,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .fn-back:hover, .fn-ref:hover { text-decoration: underline; }
     .fn-back { margin-inline-end: 0.3em; }
     .fn-ref { font-size: 0.78em; vertical-align: super; line-height: 0; }
-    .flash { animation: flash 1.6s ease-out; border-radius: var(--i360-radius-sm); }
+    .flash { animation: flash var(--i360-speed-flash) ease-out; border-radius: var(--i360-radius-sm); }
     @keyframes flash { 0%, 40% { background-color: var(--i360-highlight); } 100% { background-color: transparent; } }
     .page-placeholder {
       flex: 1;
@@ -944,7 +958,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     }
     .panel-tabs { flex: 1; }
     .panel-body { flex: 1; overflow-y: auto; padding: var(--i360-space-xs) 0; }
-    .panel-list { list-style: none; }
+    .panel-list { list-style: none; overflow-wrap: anywhere; }
     .bm-row { display: flex; align-items: center; }
     .bm-row .panel-item { flex: 1; }
     .exit-reading { display: none; }
@@ -1016,7 +1030,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       <button class="i360-btn-ghost" type="button" id="btn-close" hidden><svg data-icon="close" data-lucide="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
     </div>
 
-    <!-- The ⋮ menu: what doesn't fit on the bar folds into its slots (fittingToolbar, src/page-chrome.js). -->
+    <!-- The ⋮ menu: what doesn't fit on the bar folds into its slots (fittingToolbar, src/toolbar.js). -->
     <div class="i360-popup i360-popup-bar toolbar-menu" id="more-menu" role="group" aria-labelledby="btn-more" hidden>
       <template data-slot="volume"></template>
       <div class="tb-group" id="group-fold"><template data-slot="fold-row"></template></div>
@@ -1115,6 +1129,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       clearTimeout(backstop);
     }
   }
+  var httpError = (status) => Object.assign(new Error("HTTP " + status), { status });
 
   // src/digits.js
   var ZERO = { western: 48, arabic: 1632, persian: 1776 };
@@ -1558,14 +1573,15 @@ ${body}`;
   }
 
   // src/hash.js
-  function hashText(s) {
+  function hashNumber(s) {
     let h2 = 2166136261;
     for (let i = 0; i < s.length; i++) {
       h2 ^= s.charCodeAt(i);
       h2 = Math.imul(h2, 16777619);
     }
-    return (h2 >>> 0).toString(36);
+    return h2 >>> 0;
   }
+  var hashText = (s) => hashNumber(s).toString(36);
 
   // src/components.js
   var escapeText = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -1720,6 +1736,12 @@ ${body}`;
   var icon_bookLtr = '<svg data-icon="bookLtr" data-lucide="step-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"></path><path d="M21 20V4"></path></svg>';
 
   // src/menu.js
+  function keepOnScreen(menu) {
+    menu.style.translate = "";
+    const { left, right } = menu.getBoundingClientRect(), width = document.documentElement.clientWidth;
+    if (left < 0) menu.style.translate = `calc(${-left}px + var(--i360-space-sm))`;
+    else if (right > width) menu.style.translate = `calc(${width - right}px - var(--i360-space-sm))`;
+  }
   function wireMenu(button, menu, { focus = () => null, onToggle = () => {
   } } = {}) {
     const isOpen = () => !menu.hidden;
@@ -1729,6 +1751,7 @@ ${body}`;
       button.setAttribute("aria-expanded", open2 ? "true" : "false");
       onToggle(open2);
       if (open2) {
+        keepOnScreen(menu);
         const first = [...menu.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]")].find((c) => c.offsetParent);
         const target = focus() || first;
         if (target) target.focus();
@@ -1743,14 +1766,19 @@ ${body}`;
       e.stopPropagation();
       set(false, true);
     };
+    const onFocusIn = (e) => {
+      if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) set(false, false);
+    };
     button.addEventListener("click", onButton);
     document.addEventListener("click", onOutside);
+    document.addEventListener("focusin", onFocusIn);
     document.addEventListener("keydown", onEscape, true);
     return {
       close: (focusButton = false) => set(false, focusButton),
       dispose: () => {
         button.removeEventListener("click", onButton);
         document.removeEventListener("click", onOutside);
+        document.removeEventListener("focusin", onFocusIn);
         document.removeEventListener("keydown", onEscape, true);
       }
     };
@@ -1780,6 +1808,91 @@ ${body}`;
   }
   function reveal(el2, on) {
     el2.toggleAttribute("data-shown", !!on);
+  }
+
+  // src/toolbar.js
+  function inRow(node) {
+    if (node.hidden) return false;
+    const cs = getComputedStyle(node);
+    return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
+  }
+  function fittingToolbar({ bar, fold = [] }) {
+    const DENSE = ["toolbar-dense", "toolbar-densest"];
+    const levels = fold.map(({ items = [], to, hide = [], show = [], flag, dense }) => {
+      const changes = [];
+      if (items.length) {
+        const slot = bar.querySelector(`template[data-slot="${to}"]`);
+        if (!slot) throw new Error(`toolbar: no slot "${to}"`);
+        for (const id of items) {
+          const item = document.getElementById(id);
+          const home = document.createComment(id);
+          item.parentNode.insertBefore(home, item);
+          changes.push((folded) => {
+            if (folded) {
+              if (item.nextSibling !== slot) slot.parentNode.insertBefore(item, slot);
+            } else if (home.nextSibling !== item) home.parentNode.insertBefore(item, home.nextSibling);
+          });
+        }
+      }
+      for (const item of hide) changes.push((folded) => {
+        item.hidden = folded;
+      });
+      for (const item of show) changes.push((folded) => {
+        item.hidden = !folded;
+      });
+      if (flag) changes.push((folded) => bar.classList.toggle(flag, folded));
+      if (dense) changes.push((folded) => bar.classList.toggle(DENSE[dense - 1], folded));
+      return changes;
+    });
+    const done = levels.map(() => null);
+    const setLevel = (level) => levels.forEach((changes, i) => {
+      const folded = i < level;
+      if (done[i] === folded) return;
+      done[i] = folded;
+      for (const change of changes) change(folded);
+    });
+    const roomLeft = () => {
+      const cs = getComputedStyle(bar);
+      const parts = [...bar.children].filter(inRow);
+      let need = (parseFloat(cs.columnGap) || 0) * Math.max(0, parts.length - 1);
+      for (const part of parts) {
+        const ps = getComputedStyle(part);
+        if (parseFloat(ps.flexGrow) > 0) {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          need += range.getBoundingClientRect().width + parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight);
+        } else need += part.getBoundingClientRect().width;
+      }
+      return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need;
+    };
+    const setWidth = (value) => bar.style.setProperty("--toolbar-button-w", value);
+    const widen = (room) => {
+      const buttons = [...bar.querySelectorAll(`.${CLASS.ghostButton}`)].filter((b) => b.offsetParent && !b.closest(`.${CLASS.toolbarMenu}`));
+      if (!buttons.length || room <= 0) return;
+      const narrow = buttons.map((b) => b.getBoundingClientRect().width).sort((a, b) => a - b);
+      setWidth("var(--toolbar-h)");
+      const widest = Math.min(...buttons.map((b) => b.getBoundingClientRect().width));
+      let width = widest, sum = 0;
+      for (let k2 = 0; k2 < narrow.length; k2++) {
+        sum += narrow[k2];
+        const even = (room + sum) / (k2 + 1);
+        if (k2 + 1 === narrow.length || even <= narrow[k2 + 1]) {
+          width = Math.min(widest, even);
+          break;
+        }
+      }
+      setWidth(`${Math.floor(width * 10) / 10}px`);
+    };
+    return function fit2() {
+      setWidth("var(--toolbar-button-min)");
+      let room = 0;
+      for (let level = 0; level <= levels.length; level++) {
+        setLevel(level);
+        room = roomLeft();
+        if (room >= 0) break;
+      }
+      widen(room);
+    };
   }
 
   // src/page-chrome.js
@@ -1847,83 +1960,6 @@ ${body}`;
     if (percent == null) row.removeAttribute("aria-valuenow");
     else row.setAttribute("aria-valuenow", String(percent));
     row.setAttribute("aria-label", label);
-  }
-  function inRow(node) {
-    if (node.hidden) return false;
-    const cs = getComputedStyle(node);
-    return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
-  }
-  function fittingToolbar({ bar, fold = [] }) {
-    const DENSE = ["toolbar-dense", "toolbar-densest"];
-    const levels = fold.map(({ items = [], to, flag, dense }) => {
-      const changes = [];
-      if (items.length) {
-        const slot = bar.querySelector(`template[data-slot="${to}"]`);
-        if (!slot) throw new Error(`toolbar: no slot "${to}"`);
-        for (const id of items) {
-          const item = document.getElementById(id);
-          const home = document.createComment(id);
-          item.parentNode.insertBefore(home, item);
-          changes.push((folded) => {
-            if (folded) {
-              if (item.nextSibling !== slot) slot.parentNode.insertBefore(item, slot);
-            } else if (home.nextSibling !== item) home.parentNode.insertBefore(item, home.nextSibling);
-          });
-        }
-      }
-      if (flag) changes.push((folded) => bar.classList.toggle(flag, folded));
-      if (dense) changes.push((folded) => bar.classList.toggle(DENSE[dense - 1], folded));
-      return changes;
-    });
-    const done = levels.map(() => null);
-    const setLevel = (level) => levels.forEach((changes, i) => {
-      const folded = i < level;
-      if (done[i] === folded) return;
-      done[i] = folded;
-      for (const change of changes) change(folded);
-    });
-    const roomLeft = () => {
-      const cs = getComputedStyle(bar);
-      const parts = [...bar.children].filter(inRow);
-      let need = (parseFloat(cs.columnGap) || 0) * Math.max(0, parts.length - 1);
-      for (const part of parts) {
-        const ps = getComputedStyle(part);
-        if (parseFloat(ps.flexGrow) > 0) {
-          const range = document.createRange();
-          range.selectNodeContents(part);
-          need += range.getBoundingClientRect().width + parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight);
-        } else need += part.getBoundingClientRect().width;
-      }
-      return bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need;
-    };
-    const setWidth = (value) => bar.style.setProperty("--toolbar-button-w", value);
-    const widen = (room) => {
-      const buttons = [...bar.querySelectorAll(`.${CLASS.ghostButton}`)].filter((b) => b.offsetParent && !b.closest(`.${CLASS.toolbarMenu}`));
-      if (!buttons.length || room <= 0) return;
-      const narrow = buttons.map((b) => b.getBoundingClientRect().width).sort((a, b) => a - b);
-      setWidth("var(--toolbar-h)");
-      const widest = Math.min(...buttons.map((b) => b.getBoundingClientRect().width));
-      let width = widest, sum = 0;
-      for (let k2 = 0; k2 < narrow.length; k2++) {
-        sum += narrow[k2];
-        const even = (room + sum) / (k2 + 1);
-        if (k2 + 1 === narrow.length || even <= narrow[k2 + 1]) {
-          width = Math.min(widest, even);
-          break;
-        }
-      }
-      setWidth(`${Math.floor(width * 10) / 10}px`);
-    };
-    return function fit2() {
-      setWidth("var(--toolbar-button-min)");
-      let room = 0;
-      for (let level = 0; level <= levels.length; level++) {
-        setLevel(level);
-        room = roomLeft();
-        if (room >= 0) break;
-      }
-      widen(room);
-    };
   }
 
   // src/reader/constants.js
@@ -2012,8 +2048,13 @@ ${body}`;
       untranscribedWarn: (count, list) => `تنبيه: ${count} صفحة لم تُنسخ: ${list}`,
       untranscribedPage: "لم تُنسخ هذه الصفحة.",
       after: (label) => `بعد ${label}`,
-      loadError: (msg) => `تعذّر تحميل الملف: ${msg}`,
+      loadOffline: "تعذّر تحميل الملف. تحقق من الاتصال ثم أعد المحاولة.",
+      loadMissing: "لم يُعثر على هذا الملف في المكتبة.",
       readError: "تعذّر قراءة الملف.",
+      emptyFile: "هذا الملف فارغ.",
+      badEncoding: "تعذّرت قراءة نص هذا الملف: احفظه بترميز UTF-8 ثم افتحه من جديد.",
+      bookmarkFailed: "تعذّر حفظ العلامة: مساحة التخزين غير متاحة.",
+      noSuchPage: (p) => `لا توجد صفحة ${p} في هذا الكتاب`,
       emptyHint: "لا يوجد ملف مفتوح. اضغط «فتح ملف» لاختيار كتاب.",
       noResults: "0 من 0"
     },
@@ -2080,8 +2121,13 @@ ${body}`;
       untranscribedWarn: (count, list) => `Warning: ${count} page(s) not transcribed: ${list}`,
       untranscribedPage: "This page was not transcribed.",
       after: (label) => `after ${label}`,
-      loadError: (msg) => `Could not load the file: ${msg}`,
+      loadOffline: "Could not load the file. Check the connection and try again.",
+      loadMissing: "This file isn’t in the library.",
       readError: "Could not read the file.",
+      emptyFile: "This file is empty.",
+      badEncoding: "This file’s text could not be read: save it as UTF-8, then open it again.",
+      bookmarkFailed: "Could not save the bookmark: storage isn’t available.",
+      noSuchPage: (p) => `This book has no page ${p}`,
       emptyHint: "No file open. Press “Open file” to choose a book.",
       noResults: "0 of 0"
     }
@@ -2093,15 +2139,28 @@ ${body}`;
     VERSION: () => VERSION,
     createRenderer: () => createRenderer,
     escapeHtml: () => escapeHtml,
+    gluedMarkers: () => gluedMarkers,
     hasVisibleContent: () => hasVisibleContent,
     parseBook: () => parseBook,
     splitFootnotes: () => splitFootnotes,
     stripComments: () => stripComments,
     toWestern: () => toWestern
   });
-  var VERSION = 1;
+  var VERSION = 2;
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  function isOutsideLink(href) {
+    if (!/^https?:\/\//i.test(href)) return false;
+    let u;
+    try {
+      u = new URL(href);
+    } catch {
+      return false;
+    }
+    const host = u.hostname.replace(/\.$/, "");
+    if (/^(?:(?:.+\.)?localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1?\])$/i.test(host)) return false;
+    return u.origin !== globalThis.location?.origin;
   }
   var SAFE_RENDERER = {
     renderer: {
@@ -2111,7 +2170,7 @@ ${body}`;
       },
       link(token) {
         const text = this.parser.parseInline(token.tokens);
-        if (/^https?:\/\//i.test(token.href)) {
+        if (isOutsideLink(token.href)) {
           return `<a href="${escapeHtml(token.href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
         }
         return text;
@@ -2127,18 +2186,31 @@ ${body}`;
   function protectMarkdown(s) {
     return stripComments(s).replace(/\[/g, "\\[").replace(/([^\n])\n([ \t]*(?:-{3,}|={3,})[ \t]*)$/gm, "$1\n\n$2");
   }
+  var printedNumbers = (marked) => ({
+    renderer: {
+      listitem(item) {
+        const html = marked.Renderer.prototype.listitem.call(this, item);
+        const n = /^\s*(\d{1,9})[.)]/.exec(item.raw);
+        return n ? html.replace(/^<li>/, `<li value="${Number(n[1])}">`) : html;
+      }
+    }
+  });
   function createRenderer(marked) {
     const mdStandard = new marked.Marked({ gfm: true, breaks: false, async: false });
     const mdOcr = new marked.Marked({ gfm: true, breaks: true, async: false });
     mdStandard.use(SAFE_RENDERER);
     mdOcr.use(SAFE_RENDERER);
-    const md = (format) => format === "ocr" ? mdOcr : mdStandard;
+    const mdLegacy = new marked.Marked({ gfm: true, breaks: false, async: false });
+    mdLegacy.use(SAFE_RENDERER);
+    mdOcr.use(printedNumbers(marked));
+    mdLegacy.use(printedNumbers(marked));
+    const md = (format) => format === "ocr" ? mdOcr : format === "legacy" ? mdLegacy : mdStandard;
     return {
       block: (format, s) => md(format).parse(protectMarkdown(s)),
       inline: (format, s) => md(format).parseInline(protectMarkdown(s))
     };
   }
-  var PAGE_MARKER_RE = /^[ \t]*\[(?:ج[ \t]*([^\s\]]+)[ \t]+)?ص[ \t]*([^\]\n]*?)[ \t]*\]/gm;
+  var PAGE_MARKER_RE = /^[ \t]*\[(?:ج[ \t]*([^\s\]]+)[ \t]+)?ص(?=[^\S\n]|[-?؟0-9\u0660-\u0669\u06F0-\u06F9])[ \t]*([^\]\n]*?)[ \t]*\]/gm;
   function hasVisibleContent(s) {
     return stripComments(s).trim().length > 0;
   }
@@ -2163,7 +2235,7 @@ ${body}`;
         const start = m.index + m[0].length;
         const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
         const label = m[2].trim();
-        pages.push(makePage(label === "?" ? "untranscribed" : "page", m[1], label, text.slice(start, end)));
+        pages.push(makePage(label === "?" || label === "؟" ? "untranscribed" : "page", m[1], label === "؟" ? "?" : label, text.slice(start, end)));
       });
       return { format: "ocr", pages };
     }
@@ -2178,6 +2250,14 @@ ${body}`;
   var NOTE_START_RE = /^\((\d{1,3})\)\s*([\s\S]*)$|^(\d{1,3})\s*[-–]\s+([\s\S]*)$/;
   function toWesternNoteLine(line) {
     return line.replace(/^\(([\u0660-\u0669\u06F0-\u06F9]{1,3})\)/, (m, d) => `(${toWestern(d)})`);
+  }
+  function gluedMarkers(text) {
+    const found = [];
+    for (const run of text.matchAll(/[^\s(]((?:\(\d{1,3}\))+)/g)) {
+      let at2 = run.index + 1;
+      for (const m of run[1].matchAll(/\((\d{1,3})\)/g)) found.push({ index: at2 + m.index, length: m[0].length, n: m[1] });
+    }
+    return found;
   }
   function splitFootnotes(mdText) {
     const lines = stripComments(mdText).split("\n");
@@ -2205,6 +2285,9 @@ ${body}`;
         notes.push(cur);
       }
     }
+    const body = lines.slice(0, sep).join("\n");
+    const cited = new Set(gluedMarkers(toWestern(body)).map((m) => String(Number(m.n))));
+    const own = new Set(notes.filter((x2) => x2.n != null).map((x2) => String(Number(x2.n))));
     const out = [];
     for (const note of notes) {
       let rest = note;
@@ -2212,6 +2295,7 @@ ${body}`;
         out.push(rest);
         if (rest.n == null) break;
         const next = String(parseInt(rest.n, 10) + 1);
+        if (own.has(next) || !cited.has(next)) break;
         const re2 = new RegExp(`\\s\\(${next}\\)\\s`);
         const m = re2.exec(rest.md);
         if (!m) break;
@@ -2220,7 +2304,7 @@ ${body}`;
         rest = tail;
       }
     }
-    return { body: lines.slice(0, sep).join("\n"), notes: out };
+    return { body, notes: out };
   }
 
   // src/reader/state.js
@@ -2235,6 +2319,8 @@ ${body}`;
     // false while a book is being prepared (setSearchReady, pages.js)
     volumes: [],
     // distinct volume labels, in book order
+    repeats: /* @__PURE__ */ new Set(),
+    // printed numbers a volume has twice: named by place in the file (rules.js)
     detectedDir: "rtl",
     dir: "rtl",
     zoom: 1,
@@ -2381,6 +2467,137 @@ ${body}`;
   function showWhetherEmpty() {
     emptyStateEl.hidden = state.sheets.length > 0;
     btnSearchToggle.disabled = searchOff();
+  }
+
+  // src/search-core.js
+  var DROP_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F\u061C]/;
+  var INVISIBLE_RE = /[\u0640\u200B-\u200F\u061C]/;
+  var WORD_CHAR_RE = /[\p{L}\p{N}\p{M}]/u;
+  var LETTER_MAP = {
+    "أ": "ا",
+    "إ": "ا",
+    "آ": "ا",
+    "ٱ": "ا",
+    "ٲ": "ا",
+    "ٳ": "ا",
+    "ى": "ي",
+    "ی": "ي",
+    "ئ": "ي",
+    "ة": "ه",
+    "ؤ": "و",
+    "ک": "ك"
+  };
+  function normChar(c, exact) {
+    if (exact ? INVISIBLE_RE.test(c) : DROP_RE.test(c)) return "";
+    if (!exact && LETTER_MAP[c]) return LETTER_MAP[c];
+    const code = c.charCodeAt(0);
+    if (code >= 1632 && code <= 1641) return String(code - 1632);
+    if (code >= 1776 && code <= 1785) return String(code - 1776);
+    if (/\s/.test(c)) return " ";
+    const lower = c.toLowerCase();
+    return lower.length === 1 ? lower : c;
+  }
+  function isDropChar(c) {
+    return DROP_RE.test(c);
+  }
+  function normalizeQuery(q2, exact) {
+    let out = "";
+    for (const c of q2) {
+      const n = normChar(c, exact);
+      if (n === " " && (out === "" || out.endsWith(" "))) continue;
+      out += n;
+    }
+    return out.trim();
+  }
+  function createPage(exact) {
+    const page = { nodes: [], nodeStart: [], orig: "", norm: "", oNode: [], oOff: [] };
+    return {
+      page,
+      // Start a new paragraph: matches never cross it.
+      paragraph() {
+        if (page.norm && !page.norm.endsWith("\n")) {
+          page.norm += "\n";
+          page.oNode.push(-1);
+          page.oOff.push(-1);
+        }
+        if (page.orig) page.orig += "\n";
+      },
+      // A printed line break (<br>): read as a space.
+      lineBreak() {
+        if (page.norm && !page.norm.endsWith(" ") && !page.norm.endsWith("\n")) {
+          page.norm += " ";
+          page.oNode.push(-1);
+          page.oOff.push(-1);
+        }
+        page.orig += " ";
+      },
+      text(v, ref) {
+        const ni = page.nodes.length;
+        page.nodes.push(ref);
+        page.nodeStart.push(page.orig.length);
+        page.orig += v;
+        for (let k2 = 0; k2 < v.length; k2++) {
+          const n = normChar(v[k2], exact);
+          if (!n) continue;
+          if (n === " " && (page.norm === "" || page.norm.endsWith(" ") || page.norm.endsWith("\n"))) continue;
+          page.norm += n;
+          page.oNode.push(ni);
+          page.oOff.push(k2);
+        }
+      }
+    };
+  }
+  function findMatches(pages, q2, opts) {
+    const word = !!(opts && opts.word);
+    const max = opts && opts.max || Infinity;
+    const matches = [];
+    if (!q2) return matches;
+    outer:
+      for (const page of pages) {
+        let from = 0;
+        for (; ; ) {
+          const i = page.norm.indexOf(q2, from);
+          if (i < 0) break;
+          from = i + 1;
+          if (word) {
+            const before = page.norm[i - 1];
+            const after = page.norm[i + q2.length];
+            if (before && WORD_CHAR_RE.test(before) || after && WORD_CHAR_RE.test(after)) continue;
+          }
+          matches.push({ page, s: i, e: i + q2.length });
+          from = i + q2.length;
+          if (matches.length >= max) break outer;
+        }
+      }
+    return matches;
+  }
+  function snippet(m, chars) {
+    const p = m.page;
+    const a = p.nodeStart[p.oNode[m.s]] + p.oOff[m.s];
+    let b = p.nodeStart[p.oNode[m.e - 1]] + p.oOff[m.e - 1] + 1;
+    while (b < p.orig.length && new RegExp("\\p{M}", "u").test(p.orig[b])) b++;
+    const from = Math.max(0, a - chars);
+    const to = Math.min(p.orig.length, b + chars);
+    const clean = (s) => s.replace(/\s+/g, " ");
+    return {
+      before: (from > 0 ? "…" : "") + clean(p.orig.slice(from, a)),
+      hit: clean(p.orig.slice(a, b)),
+      after: clean(p.orig.slice(b, to)) + (to < p.orig.length ? "…" : "")
+    };
+  }
+
+  // src/cse-index.js
+  var isLabel = (l3) => l3 != null && l3 !== "" && l3 !== "-" && l3 !== "?";
+  var labelKey = (vol, label) => `${vol == null ? "" : vol}:${label}`;
+  function repeatedLabels(pages) {
+    const seen = /* @__PURE__ */ new Set(), repeats = /* @__PURE__ */ new Set();
+    for (const p of pages) {
+      if (!isLabel(p.label)) continue;
+      const key = labelKey(p.vol, p.label);
+      if (seen.has(key)) repeats.add(key);
+      else seen.add(key);
+    }
+    return [...repeats];
   }
 
   // node_modules/marked/lib/marked.esm.js
@@ -3753,123 +3970,6 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     };
   }
 
-  // src/search-core.js
-  var DROP_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F\u061C]/;
-  var INVISIBLE_RE = /[\u0640\u200B-\u200F\u061C]/;
-  var WORD_CHAR_RE = /[\p{L}\p{N}\p{M}]/u;
-  var LETTER_MAP = {
-    "أ": "ا",
-    "إ": "ا",
-    "آ": "ا",
-    "ٱ": "ا",
-    "ٲ": "ا",
-    "ٳ": "ا",
-    "ى": "ي",
-    "ی": "ي",
-    "ئ": "ي",
-    "ة": "ه",
-    "ؤ": "و",
-    "ک": "ك"
-  };
-  function normChar(c, exact) {
-    if (exact ? INVISIBLE_RE.test(c) : DROP_RE.test(c)) return "";
-    if (!exact && LETTER_MAP[c]) return LETTER_MAP[c];
-    const code = c.charCodeAt(0);
-    if (code >= 1632 && code <= 1641) return String(code - 1632);
-    if (code >= 1776 && code <= 1785) return String(code - 1776);
-    if (/\s/.test(c)) return " ";
-    const lower = c.toLowerCase();
-    return lower.length === 1 ? lower : c;
-  }
-  function isDropChar(c) {
-    return DROP_RE.test(c);
-  }
-  function normalizeQuery(q2, exact) {
-    let out = "";
-    for (const c of q2) {
-      const n = normChar(c, exact);
-      if (n === " " && (out === "" || out.endsWith(" "))) continue;
-      out += n;
-    }
-    return out.trim();
-  }
-  function createPage(exact) {
-    const page = { nodes: [], nodeStart: [], orig: "", norm: "", oNode: [], oOff: [] };
-    return {
-      page,
-      // Start a new paragraph: matches never cross it.
-      paragraph() {
-        if (page.norm && !page.norm.endsWith("\n")) {
-          page.norm += "\n";
-          page.oNode.push(-1);
-          page.oOff.push(-1);
-        }
-        if (page.orig) page.orig += "\n";
-      },
-      // A printed line break (<br>): read as a space.
-      lineBreak() {
-        if (page.norm && !page.norm.endsWith(" ") && !page.norm.endsWith("\n")) {
-          page.norm += " ";
-          page.oNode.push(-1);
-          page.oOff.push(-1);
-        }
-        page.orig += " ";
-      },
-      text(v, ref) {
-        const ni = page.nodes.length;
-        page.nodes.push(ref);
-        page.nodeStart.push(page.orig.length);
-        page.orig += v;
-        for (let k2 = 0; k2 < v.length; k2++) {
-          const n = normChar(v[k2], exact);
-          if (!n) continue;
-          if (n === " " && (page.norm === "" || page.norm.endsWith(" ") || page.norm.endsWith("\n"))) continue;
-          page.norm += n;
-          page.oNode.push(ni);
-          page.oOff.push(k2);
-        }
-      }
-    };
-  }
-  function findMatches(pages, q2, opts) {
-    const word = !!(opts && opts.word);
-    const max = opts && opts.max || Infinity;
-    const matches = [];
-    if (!q2) return matches;
-    outer:
-      for (const page of pages) {
-        let from = 0;
-        for (; ; ) {
-          const i = page.norm.indexOf(q2, from);
-          if (i < 0) break;
-          from = i + 1;
-          if (word) {
-            const before = page.norm[i - 1];
-            const after = page.norm[i + q2.length];
-            if (before && WORD_CHAR_RE.test(before) || after && WORD_CHAR_RE.test(after)) continue;
-          }
-          matches.push({ page, s: i, e: i + q2.length });
-          from = i + q2.length;
-          if (matches.length >= max) break outer;
-        }
-      }
-    return matches;
-  }
-  function snippet(m, chars) {
-    const p = m.page;
-    const a = p.nodeStart[p.oNode[m.s]] + p.oOff[m.s];
-    let b = p.nodeStart[p.oNode[m.e - 1]] + p.oOff[m.e - 1] + 1;
-    while (b < p.orig.length && new RegExp("\\p{M}", "u").test(p.orig[b])) b++;
-    const from = Math.max(0, a - chars);
-    const to = Math.min(p.orig.length, b + chars);
-    const clean = (s) => s.replace(/\s+/g, " ");
-    return {
-      before: (from > 0 ? "…" : "") + clean(p.orig.slice(from, a)),
-      hit: clean(p.orig.slice(a, b)),
-      after: clean(p.orig.slice(b, to)) + (to < p.orig.length ? "…" : "")
-    };
-  }
-
   // src/quran-format.js
   var QURAN_TYPES = Object.freeze(["simple", "simple-plain", "simple-min", "simple-clean", "uthmani", "uthmani-min"]);
   var SURAH_NAMES = Object.freeze([
@@ -4131,7 +4231,6 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       return { title: source.url, file: null };
     }
   }
-  var isLabel = (l3) => l3 != null && l3 !== "" && l3 !== "-" && l3 !== "?";
   function pageLabel(hit, lang2 = "ar") {
     const en = lang2 === "en";
     const p = en ? "p." : "ص";
@@ -4306,7 +4405,7 @@ ${link}` : line;
       return;
     }
     const total = search.matches.length >= SEARCH_MAX_MATCHES ? `${SEARCH_MAX_MATCHES}+` : search.matches.length;
-    searchCount.textContent = fmtNum(`${search.current + 1} ${state.dir === "rtl" ? "من" : "of"} ${total}`);
+    searchCount.textContent = fmtNum(`${search.current + 1} ${t().ofLabel} ${total}`);
   }
   function stepMatch(delta) {
     const n = search.matches.length;
@@ -4416,7 +4515,8 @@ ${link}` : line;
     setPressed(btnPanel, true);
     renderPanel();
   }
-  function closePanel() {
+  function closePanel(focusTarget = btnPanel) {
+    if (sidePanel.contains(document.activeElement)) focusTarget.focus({ preventScroll: true });
     reveal(sidePanel, false);
     sidePanel.setAttribute("aria-hidden", "true");
     btnPanel.setAttribute("aria-expanded", "false");
@@ -4432,7 +4532,11 @@ ${link}` : line;
       pinElement(target, remPx(0.75));
     }
     updateCounter(true);
-    if (panelCoversPage()) closePanel();
+    if (panelCoversPage()) {
+      const chosen = target || state.sheets[idx];
+      chosen.tabIndex = -1;
+      closePanel(chosen);
+    }
   }
   function panelItem(text, pageText, onClick, level) {
     const btn = fromMarkup(resultRow({ layout: "inline", class: "panel-item", text, where: pageText || void 0, level }));
@@ -4514,9 +4618,11 @@ ${link}` : line;
   function exitReading() {
     if (!document.body.classList.contains("reading")) return;
     const anchor = captureAnchor();
+    const refocus = document.activeElement === btnExitReading || document.activeElement === document.body;
     document.body.classList.remove("reading");
     fitToolbar();
     restoreAnchor(anchor);
+    if (refocus) (btnReading.offsetParent ? btnReading : btnMore).focus({ preventScroll: true });
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {
     });
   }
@@ -4534,7 +4640,7 @@ ${link}` : line;
       if (sidePanel.hasAttribute("data-shown")) closePanel();
       else openPanel();
     });
-    btnPanelClose.addEventListener("click", closePanel);
+    btnPanelClose.addEventListener("click", () => closePanel());
     tabContents.addEventListener("click", () => {
       state.panelTab = "contents";
       renderPanel();
@@ -4775,7 +4881,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     updateCounter(true);
   }
   var leftDelta = () => state.dir === "rtl" ? 1 : -1;
-  function findPage(input, allowAnyVolume) {
+  function findPage(input, allowAnyVolume, exactOnly) {
     const raw = toWestern2(String(input).trim()).replace(/^ص\s*/, "");
     if (!raw) return -1;
     const pm = /^\(\s*(\d+)\s*(?:\/\s*\d+\s*)?\)$/.exec(raw);
@@ -4785,7 +4891,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     }
     if (state.format === "plain") {
       const n = parseInt(raw, 10);
-      return n >= 1 && n <= state.pages.length ? n - 1 : 0;
+      return n >= 1 && n <= state.pages.length ? n - 1 : -1;
     }
     const cur = state.pages[state.currentIdx] || state.pages[0];
     let vol = cur ? cur.vol : null;
@@ -4798,7 +4904,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     if (label === "؟") label = "?";
     const inVol = (p) => !state.multiVolume || p.vol === vol;
     const idx = state.pages.findIndex((p) => inVol(p) && p.label === label);
-    if (idx >= 0) return idx;
+    if (idx >= 0 || exactOnly) return idx;
     if (/^\d+$/.test(label)) {
       const n = parseInt(label, 10);
       let best = -1, bestDiff = Infinity;
@@ -4814,8 +4920,18 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     }
     return -1;
   }
+  var valueOnFocus = "";
   function goToInput() {
-    const idx = findPage(pageNumInput.value);
+    if (pageNumInput.value === valueOnFocus) {
+      pageNumInput.blur();
+      return;
+    }
+    const typed = pageNumInput.value.trim();
+    const idx = findPage(typed);
+    const shown = state.pages[state.currentIdx];
+    if (typed && shown && typed !== counterValue(shown, state.currentIdx) && findPage(typed, false, true) < 0) {
+      toast(fmtNum(t().noSuchPage(typed)));
+    }
     if (idx >= 0) {
       scrollToSheet(idx);
       pageNumInput.blur();
@@ -4864,7 +4980,10 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       }
     });
     pageNumInput.addEventListener("change", goToInput);
-    pageNumInput.addEventListener("focus", () => pageNumInput.select());
+    pageNumInput.addEventListener("focus", () => {
+      valueOnFocus = pageNumInput.value;
+      pageNumInput.select();
+    });
     pagesWrapper.addEventListener("click", (e) => {
       const a = e.target.closest("a.fn-ref, a.fn-back");
       if (!a) return;
@@ -4872,6 +4991,40 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       const target = document.getElementById(a.dataset.target);
       if (target) revealElement(target);
     });
+  }
+
+  // src/reader/rules.js
+  function pageHash(page, idx, { format, multiVolume, repeats }) {
+    if (format === "plain" || !isLabel(page.label) || repeats.has(labelKey(page.vol, page.label))) return `#n=${idx + 1}`;
+    const v = multiVolume && page.vol != null ? `${page.vol}:${page.label}` : page.label;
+    return `#p=${encodeURIComponent(v)}`;
+  }
+  function bookmarkIndex(pages, b) {
+    if (!b) return -1;
+    const vol = b.vol == null ? null : b.vol;
+    const has = (p) => !!p && p.label === b.label && p.vol === vol;
+    if (isLabel(b.label)) {
+      if (has(pages[b.idx])) return b.idx;
+      const i = pages.findIndex(has);
+      if (i >= 0) return i;
+    }
+    return typeof b.idx === "number" && b.idx < pages.length ? b.idx : -1;
+  }
+  function pageWidthFor(avail, min, max) {
+    const width = Math.max(min, Math.min(max, avail));
+    return avail > 0 ? Math.min(avail, width) : width;
+  }
+  function textProblem(text) {
+    if (!text.replace(/\uFEFF/g, "").trim()) return "emptyFile";
+    const broken = (text.match(new RegExp("\\uFFFD|(?![\\t\\n\\r\\f\\v])\\p{Cc}", "gu")) || []).length;
+    return broken > 2 && broken * 100 > text.length ? "badEncoding" : null;
+  }
+  function latestOnly() {
+    let asked = 0;
+    return () => {
+      const mine = ++asked;
+      return () => mine === asked;
+    };
   }
 
   // src/reader/view.js
@@ -4895,6 +5048,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     btnTextLarger.innerHTML = `${tr.textLetter}<small>+</small>`;
     setLabel(btnNavLeft, isRtl ? tr.nextPage("←") : tr.prevPage("←"));
     setLabel(btnNavRight, isRtl ? tr.prevPage("→") : tr.nextPage("→"));
+    orderPageArrows(isRtl);
     setLabel(btnDirToggle, isRtl ? tr.dirRTL : tr.dirLTR);
     btnDirToggle.innerHTML = isRtl ? icon_bookRtl : icon_bookLtr;
     drawSettingsButtons(btnTheme, btnNumerals, lang());
@@ -4930,6 +5084,11 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     updateSearchCountDisplay();
     updateBookmarkButton();
     queueFitToolbar();
+  }
+  function orderPageArrows(isRtl) {
+    const group = btnNavLeft.parentElement;
+    const [first, last] = isRtl ? [btnNavRight, btnNavLeft] : [btnNavLeft, btnNavRight];
+    if (group.firstElementChild !== first) group.append(first, group.querySelector(".page-counter"), last);
   }
   function setTextScale(v) {
     const anchor = captureAnchor();
@@ -4967,7 +5126,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     return cssVarPx("--page-w") || cssVarPx("--page-max");
   }
   function updatePageWidth() {
-    const w = Math.max(cssVarPx("--page-min"), Math.min(cssVarPx("--page-max"), Math.floor(viewerInner().w)));
+    const w = pageWidthFor(Math.floor(viewerInner().w), cssVarPx("--page-min"), cssVarPx("--page-max"));
     document.documentElement.style.setProperty("--page-w", `${w}px`);
   }
   function captureAnchor() {
@@ -5128,12 +5287,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   }
   function hashFor(idx) {
     const p = state.pages[idx];
-    if (!p) return "";
-    if (state.format !== "plain" && p.label && p.label !== "-" && p.label !== "?") {
-      const v = state.multiVolume && p.vol != null ? `${p.vol}:${p.label}` : p.label;
-      return `#p=${encodeURIComponent(v)}`;
-    }
-    return `#n=${idx + 1}`;
+    return p ? pageHash(p, idx, state) : "";
   }
   function updateHash() {
     if (!isLinkable() || state.sheets.length === 0) return;
@@ -5219,14 +5373,9 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     if (list.length > 0) all[state.bookKey] = list;
     else delete all[state.bookKey];
     storeSet("bookmarks", all);
+    return JSON.stringify((storeGet("bookmarks", {}) || {})[state.bookKey] || []) === JSON.stringify(list);
   }
-  function resolveBookmark(b) {
-    if (b && b.label && b.label !== "-" && b.label !== "?") {
-      const i = state.pages.findIndex((p) => p.label === b.label && p.vol === (b.vol == null ? null : b.vol));
-      if (i >= 0) return i;
-    }
-    return b && typeof b.idx === "number" && b.idx < state.pages.length ? b.idx : -1;
-  }
+  var resolveBookmark = (b) => bookmarkIndex(state.pages, b);
   function bookmarkedSet() {
     return new Set(bookmarkList().map(resolveBookmark).filter((i) => i >= 0));
   }
@@ -5250,19 +5399,18 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     const at2 = list.findIndex((b) => resolveBookmark(b) === idx);
     if (at2 >= 0) {
       list.splice(at2, 1);
-      toast(t().bookmarkRemoved);
     } else {
       const p = state.pages[idx];
       list.push({ idx, vol: p.vol, label: p.label });
       list.sort((a, b) => resolveBookmark(a) - resolveBookmark(b));
-      toast(t().bookmarkAdded);
     }
-    saveBookmarks(list);
+    if (!saveBookmarks(list)) toast(t().bookmarkFailed);
+    else toast(at2 >= 0 ? t().bookmarkRemoved : t().bookmarkAdded);
     applyBookmarkRibbons();
     if (sidePanel.hasAttribute("data-shown") && state.panelTab === "bookmarks") renderPanel();
   }
   function removeBookmarkAt(idx) {
-    saveBookmarks(bookmarkList().filter((b) => resolveBookmark(b) !== idx));
+    if (!saveBookmarks(bookmarkList().filter((b) => resolveBookmark(b) !== idx))) toast(t().bookmarkFailed);
     applyBookmarkRibbons();
     renderPanel();
   }
@@ -5283,10 +5431,17 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   }
 
   // src/platform.js
+  function inIosApp() {
+    const cap = (
+      /** @type {{ Capacitor?: { getPlatform?: () => string } }} */
+      globalThis.Capacitor
+    );
+    return Boolean(cap && typeof cap.getPlatform === "function" && cap.getPlatform() === "ios");
+  }
   function openNewTab(url) {
     try {
       const win = window.open(url, "_blank");
-      if (!win) return false;
+      if (!win) return inIosApp();
       try {
         win.opener = null;
       } catch {
@@ -5409,14 +5564,8 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
           const prev = state.pages[i - 1];
           return prev && prev.label ? tr.after(pageLabelText(prev, tr)) : "؟";
         }).join(tr.listSep));
-      } else if (n.type === "loadError") {
-        line.textContent = tr.loadError(n.message);
-      } else if (n.type === "readError") {
-        line.textContent = tr.readError;
-      } else if (n.type === "notInLibrary") {
-        line.textContent = tr.notInLibrary;
-      } else if (n.type === "unverified") {
-        line.textContent = tr.unverified;
+      } else {
+        line.textContent = tr[n.type];
       }
       line.textContent = fmtNum(line.textContent);
       missingPagesText.appendChild(line);
@@ -5489,6 +5638,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   function applyNumerals2(root2) {
     convertNumerals(root2, { skip: "pre, code, a:not(.fn-ref):not(.fn-back)", numerals: state.numerals });
   }
+  var ARABIC_LETTER_RE = /[\u0621-\u064A\u0671-\u06D3]/;
   function wrapQuran(root2) {
     for (const block of leafBlocks(root2)) {
       const map = textMap(block);
@@ -5506,6 +5656,10 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       if (open2 != null) spans.push([open2, txt.length]);
       for (let k2 = spans.length - 1; k2 >= 0; k2--) {
         const span = el("span", "quran");
+        if (ARABIC_LETTER_RE.test(txt.slice(...spans[k2]))) {
+          span.lang = "ar";
+          span.dir = "rtl";
+        }
         wrapRange(map, spans[k2][0], spans[k2][1], span);
       }
     }
@@ -5515,16 +5669,12 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     const seen = /* @__PURE__ */ new Set();
     for (const block of leafBlocks(bodyRoot)) {
       const map = textMap(block);
-      const re2 = /\((\d{1,3})\)/g;
       const found = [];
-      let m;
-      while (m = re2.exec(map.text)) {
-        const before = map.text[m.index - 1];
-        if (before == null || /\s|\(/.test(before)) continue;
-        if (!noteNumbers.has(m[1])) continue;
+      for (const m of gluedMarkers(map.text)) {
+        if (!noteNumbers.has(m.n)) continue;
         const at2 = locate(map, m.index);
         if (at2.node.parentElement && at2.node.parentElement.closest(".quran, a")) continue;
-        found.push({ start: m.index, end: m.index + m[0].length, n: m[1] });
+        found.push({ start: m.index, end: m.index + m.length, n: m.n });
       }
       for (let k2 = found.length - 1; k2 >= 0; k2--) {
         const f = found[k2];
@@ -5771,6 +5921,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     if (run !== buildRun) return;
     state.format = parsed.format;
     state.pages = parsed.pages;
+    state.repeats = new Set(repeatedLabels(parsed.pages));
     state.volumes = [...new Set(parsed.pages.filter((p) => p.vol != null).map((p) => p.vol))];
     state.multiVolume = state.volumes.length > 0;
     state.detectedDir = detectDirection(stripComments2(rawText));
@@ -5833,6 +5984,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   }
 
   // src/reader/main.js
+  var askForBook = latestOnly();
   async function initApp() {
     void checkConnection();
     setupClose(btnClose);
@@ -5849,6 +6001,7 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
     setTextScale(TEXT_SCALES.includes(scale) ? scale : 1);
     setZoom(1, false);
     applyLocalization();
+    const wanted = askForBook();
     let fileUrl = new URLSearchParams(window.location.search).get("file");
     if (fileUrl && /^https?%3A/i.test(fileUrl)) {
       try {
@@ -5862,12 +6015,20 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
         try {
           showLoadProgress("downloading", 0, 0);
           const response = await fetchWithTimeout(own);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          if (!response.ok) throw httpError(response.status);
           const text = await response.text();
+          if (!wanted()) return;
+          const problem = textProblem(text);
+          if (problem) {
+            renderEmpty([{ type: problem }]);
+            return;
+          }
           state.bookLink = own;
           renderDocument(text, null, `url:${own}`);
         } catch (err) {
-          renderEmpty([{ type: "loadError", message: err && err.message ? err.message : String(err) }]);
+          if (!wanted()) return;
+          console.warn(err);
+          renderEmpty([{ type: err && err.status === 404 ? "loadMissing" : "loadOffline" }]);
           void checkConnection();
         }
         return;
@@ -5885,14 +6046,18 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
       let copy;
       const parts = [];
       try {
-        copy = await open(link, fetchWithTimeout, (done, total) => showLoadProgress("downloading", done, total), (c, text) => {
+        copy = await open(link, fetchWithTimeout, (done, total) => {
+          if (wanted()) showLoadProgress("downloading", done, total);
+        }, (c, text) => {
           parts[c] = parseBook2(text);
         });
       } catch {
+        if (!wanted()) return;
         renderEmpty([{ type: "unverified" }]);
         void checkConnection();
         return;
       }
+      if (!wanted()) return;
       if (!copy) {
         renderEmpty([{ type: "notInLibrary" }]);
         return;
@@ -5920,15 +6085,24 @@ ${fmtNum(t().position(idx + 1, state.pages.length))}`);
   fileInput.addEventListener("change", () => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
+    const wanted = askForBook();
     const reader = new FileReader();
     reader.onload = () => {
+      if (!wanted()) return;
       const text = String(reader.result);
+      const problem = textProblem(text);
+      if (problem) {
+        renderEmpty([{ type: problem }]);
+        return;
+      }
       state.libSource = null;
       state.bookLink = null;
       state.fileName = file.name;
       renderDocument(text, null, `file:${file.name}|${hashText(text.slice(0, 4e3))}`);
     };
-    reader.onerror = () => renderEmpty([{ type: "readError" }]);
+    reader.onerror = () => {
+      if (wanted()) renderEmpty([{ type: "readError" }]);
+    };
     reader.readAsText(file, "utf-8");
     fileInput.value = "";
   });

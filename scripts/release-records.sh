@@ -1,7 +1,7 @@
 # shellcheck shell=bash disable=SC2034
 # (sourced, not executed: the push hook's records of what users last received, ARCHITECTURE.md §7, What
 # users have; here, apart from the hook's steps, so hub/test/release-records.test.js runs them.)
-# Reads RELEASED_TAG (release-settings.sh), NATIVE_PATTERN (native-pattern.sh), LOCAL_SHA and STORE_FP;
+# Reads RELEASED_TAG (release-settings.sh), NATIVE_PATTERN (native-pattern.sh), HOOKS, LOCAL_SHA and STORE_FP;
 # mark_released adds to the hook's TAGS_TO_PUSH.
 
 # The stores' Fastlane lanes and records, named once.
@@ -58,6 +58,41 @@ native_fingerprint() {
   fi
   rm -f "$listing"
   return "$status"
+}
+
+# The native files that differ, in more than comments (hub/scripts/native-cosmetic.js), between the commit
+# a store version was built from and <commit>; one per line, none when they are the same. Fails when that
+# can't be told.
+waiting_native() {   # <the store version's tag> <commit>
+  local names files status=0
+  names=$(git diff --name-only "$1" "$2" 2>/dev/null) || return 1
+  mapfile -t files < <(printf '%s\n' "$names" | grep -E "$NATIVE_PATTERN" || true)
+  [ ${#files[@]} -gt 0 ] || return 0
+  names=$(node "${HOOKS:-.}/hub/scripts/native-cosmetic.js" "$1" "$2" "${files[@]}") || status=$?
+  [ "$status" -eq 0 ] && return 0                        # comments only
+  [ "$status" -eq 1 ] && [ -n "$names" ] || return 1     # it can't tell (2), or didn't run (1, nothing printed)
+  printf '%s\n' "$names"
+}
+
+# Says, before a release by OTA, which native changes no store has yet: against <version>'s own tag, or,
+# while no store has <version> (no phone runs it yet), the last store version's. Never stops the hook.
+# version_released: scripts/pending-release.sh.
+warn_waiting_native() {   # <package.json's version> <commit>
+  local tag="v$1" files=""
+  if version_released "$1"; then
+    git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git fetch -q origin "refs/tags/$tag:refs/tags/$tag" >/dev/null 2>&1 || true
+  else
+    echo "  ⚠ No store has version $1 yet: a release by OTA reaches no phone now (a phone takes only its own version's)."
+    tag=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$2" 2>/dev/null) || tag=""
+  fi
+  if [ -z "$tag" ] || ! files=$(waiting_native "$tag" "$2"); then
+    echo "  ⚠ Couldn't compare the native files with ${tag:-the last store version}: some may still wait for a store."
+  elif [ -n "$files" ]; then
+    echo "  ⚠ Native changes since $tag that no store has yet:"
+    printf '%s\n' "$files" | sed 's/^/      /'
+    echo "    Phones get this bundle without them: release it only if it doesn't need them."
+  fi
+  return 0
 }
 
 # What a store build ships: the native files and the web bundle (<native fingerprint> <bundle

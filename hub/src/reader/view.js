@@ -12,6 +12,7 @@ import { updateBookmarkButton } from './position.js';
 import { buildVolumeSelect, findCurrentIdx, pinElement, scrollToSheet, updateCounter } from './nav.js';
 import { queueFitToolbar, renderPanel } from './panel.js';
 import { performSearch, updateSearchCountDisplay } from './search.js';
+import { pageWidthFor } from './rules.js';
 
 /* ================================================================
    Localization and direction
@@ -39,6 +40,7 @@ function applyLocalization() {
   // In an RTL book the next page is to the left, as when turning an Arabic book's pages.
   setLabel(btnNavLeft, isRtl ? tr.nextPage('←') : tr.prevPage('←'));
   setLabel(btnNavRight, isRtl ? tr.prevPage('→') : tr.nextPage('→'));
+  orderPageArrows(isRtl);
   setLabel(btnDirToggle, isRtl ? tr.dirRTL : tr.dirLTR);
   btnDirToggle.innerHTML = isRtl ? ICON.bookRtl : ICON.bookLtr;
   drawSettingsButtons(btnTheme, btnNumerals, lang());
@@ -77,6 +79,14 @@ function applyLocalization() {
   updateSearchCountDisplay();
   updateBookmarkButton();
   queueFitToolbar();          // labels and language change the toolbar's width (once per frame, before it's drawn)
+}
+
+// Tab goes through the page arrows in reading order, so their order in the page follows the
+// language; on screen each keeps its side (reader.src.html).
+function orderPageArrows(isRtl) {
+  const group = btnNavLeft.parentElement;
+  const [first, last] = isRtl ? [btnNavRight, btnNavLeft] : [btnNavLeft, btnNavRight];
+  if (group.firstElementChild !== first) group.append(first, group.querySelector('.page-counter'), last);
 }
 
 /* ================================================================
@@ -132,7 +142,7 @@ function pageWidth() {
 }
 
 function updatePageWidth() {
-  const w = Math.max(cssVarPx('--page-min'), Math.min(cssVarPx('--page-max'), Math.floor(viewerInner().w)));
+  const w = pageWidthFor(Math.floor(viewerInner().w), cssVarPx('--page-min'), cssVarPx('--page-max'));
   document.documentElement.style.setProperty('--page-w', `${w}px`);
 }
 

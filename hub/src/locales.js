@@ -4,7 +4,9 @@
 // is the theme loader's (theme/site/theme-loader.js), and the Hijri date's labels are
 // hijri/calc.js's: both are shared beyond these pages. Each page picks its own language:
 // the Reader by the book's direction, Daily Reflection by the visitor's choice.
-// Bundled into each page by scripts/build.js; a page carries only its own section.
+// Bundled into each page by scripts/build.js; a page carries only its own section. Words that stand in a
+// page's HTML come from here too, by scripts/build.js's WORD placeholder; only a page's <title> and
+// description, and a language's own name in the language list, are written in the page.
 
 // The i360إ app (Arabic only): its home, search bar, science list, notices, crash screen and
 // reports. Its build keeps only this section.
@@ -17,6 +19,7 @@ export const APP = {
     // The search bar
     search: 'بحث',
     searchPlaceholder: 'بحث … أو الآية#.السورة#',
+    searchPlaceholderShort: 'الآية#.السورة#',   // where the full hint doesn't fit
     searchOptions: 'خيارات البحث',
     searchOnlyArmed: 'وضع البحث المباشر مفعّل، اضغط للإلغاء',
     verseDetected: 'تم اكتشاف رقم آية، اضغط للبحث العادي بدلاً من ذلك',
@@ -30,10 +33,11 @@ export const APP = {
     keyboard: 'لوحة المفاتيح',
     keyboardFailed: 'تعذّر فتح لوحة المفاتيح',
     // The science list
-    attachment: 'فتح الملحق',
     favourites: 'المفضلة',
-    addFavourite: 'إضافة إلى المفضلة',
-    removeFavourite: 'إزالة من المفضلة',
+    // A row's buttons, named with its resource for screen readers
+    attachmentOf: (name) => `فتح الملحق: ${name}`,
+    addFavouriteNamed: (name) => `إضافة إلى المفضلة: ${name}`,
+    removeFavouriteNamed: (name) => `إزالة من المفضلة: ${name}`,
     noFavourites: 'لا توجد مفضلة بعد. اضغط ☆ بجانب أي مورد لإضافته.',
     loading: 'جارٍ التحميل…',
     dataFresh: 'البيانات محدّثة',
@@ -88,7 +92,8 @@ export const APP = {
     huawei: 'هواوي',
     google: 'جوجل',
     openResources: 'فتح المصادر',     // the app/web switch: where a resource opens (its app or its site)
-    deviceServices: 'خدمات الجهاز'    // the Google/Huawei switch: the store, search and bot it uses
+    deviceServices: 'خدمات الجهاز',   // the Google/Huawei switch: the store, search and bot it uses
+    deviceServicesOf: (name) => `خدمات الجهاز: ${name}`   // the same, as a row in ⋮
   }
 };
 
@@ -120,11 +125,31 @@ export const CSE = {
     spots: (n) => `مواضع: ${n}`,
     openTitle: 'فتح في المصدر',
     openReader: 'فتح في القارئ',
-    about: (s, p, d) => `المصادر: ${s} · الصفحات: ${p} · آخر تحديث للفهرس: ${d}`
+    about: (s, p, d) => `المصادر: ${s} · الصفحات: ${p} · آخر تحديث للفهرس: ${d}`,
+    versesError: 'تعذّر البحث في آيات القرآن. تحقق من الاتصال ثم أعد المحاولة.',
+    docTitle: (brand, q) => (q ? `${q} — البحث في ${brand}` : `البحث في ${brand}`),
+    barTitle: 'البحث في',                     // followed by the name i360إ
+    close: 'إغلاق',
+    queryLabel: 'نص البحث',
+    queryHint: 'ابحث في نصوص الكتب…',
+    search: 'بحث',
+    exact: 'مطابقة التشكيل',
+    exactHint: 'بدون هذا الخيار يُتجاهل التشكيل وتُعامل أ/إ/آ كـ ا، وة كـ ه، وى كـ ي',
+    word: 'كلمة كاملة',
+    wordHint: 'تجاهل النتائج التي تقع داخل كلمة أطول',
+    // The science filter: its closed box («كل العلوم», «علمان», «3 علوم» for 3–10, «11 علمًا» from 11 on)
+    allSciences: 'كل العلوم',
+    sciences: (n) => (n === 2 ? 'علمان' : n <= 10 ? `${n} علوم` : `${n} علمًا`),
+    sciencesHint: 'العلوم التي يُبحث فيها',
+    all: 'الكل',
+    pickOne: 'اختر علمًا واحدًا على الأقل',
+    ok: 'موافق',
+    cancel: 'إلغاء',
+    quran: 'القرآن',                          // the Quran's science, when the list has no name for it
+    verseWhere: (surah, s, a) => `سورة ${surah} (${s}:${a})`
   }
 };
 
-// The Reader: Arabic for a right-to-left book, else English.
 // The quran page (quran.i36o.workers.dev/i360/): Arabic only, like the app.
 export const QURAN = {
   ar: {
@@ -134,10 +159,13 @@ export const QURAN = {
     notFound: 'لا يوجد تفسير لهذه الآية',
     openFailed: 'تعذّر فتح التفسير',
     unavailable: 'التفسير غير متاح الآن',
-    tanzil: 'مشروع تنزيل — tanzil.net'
+    tanzil: 'مشروع تنزيل — tanzil.net',
+    title: 'القرآن الكريم',
+    frameTitle: 'مشروع تنزيل — القرآن الكريم'
   }
 };
 
+// The Reader: Arabic for a right-to-left book, else English.
 export const READER = {
   ar: {
     appTitle: 'قارئ الماركداون',
@@ -202,8 +230,13 @@ export const READER = {
     untranscribedWarn: (count, list) => `تنبيه: ${count} صفحة لم تُنسخ: ${list}`,
     untranscribedPage: 'لم تُنسخ هذه الصفحة.',
     after: (label) => `بعد ${label}`,
-    loadError: (msg) => `تعذّر تحميل الملف: ${msg}`,
+    loadOffline: 'تعذّر تحميل الملف. تحقق من الاتصال ثم أعد المحاولة.',
+    loadMissing: 'لم يُعثر على هذا الملف في المكتبة.',
     readError: 'تعذّر قراءة الملف.',
+    emptyFile: 'هذا الملف فارغ.',
+    badEncoding: 'تعذّرت قراءة نص هذا الملف: احفظه بترميز UTF-8 ثم افتحه من جديد.',
+    bookmarkFailed: 'تعذّر حفظ العلامة: مساحة التخزين غير متاحة.',
+    noSuchPage: (p) => `لا توجد صفحة ${p} في هذا الكتاب`,
     emptyHint: 'لا يوجد ملف مفتوح. اضغط «فتح ملف» لاختيار كتاب.',
     noResults: '0 من 0'
   },
@@ -270,8 +303,13 @@ export const READER = {
     untranscribedWarn: (count, list) => `Warning: ${count} page(s) not transcribed: ${list}`,
     untranscribedPage: 'This page was not transcribed.',
     after: (label) => `after ${label}`,
-    loadError: (msg) => `Could not load the file: ${msg}`,
+    loadOffline: 'Could not load the file. Check the connection and try again.',
+    loadMissing: 'This file isn’t in the library.',
     readError: 'Could not read the file.',
+    emptyFile: 'This file is empty.',
+    badEncoding: 'This file’s text could not be read: save it as UTF-8, then open it again.',
+    bookmarkFailed: 'Could not save the bookmark: storage isn’t available.',
+    noSuchPage: (p) => `This book has no page ${p}`,
     emptyHint: 'No file open. Press “Open file” to choose a book.',
     noResults: '0 of 0'
   }
@@ -309,7 +347,7 @@ export const DAY = {
     language: 'اللغة', refsLabel: 'المراجع', loading: 'جارٍ التحميل…', loadError: 'تعذّر تحميل هذا القسم.', retry: 'إعادة المحاولة', gradeLabel: 'الدرجة', sourceLabel: 'المصدر',
     schoolStd: 'الجمهور', schoolHanafi: 'الحنفي',
     close: 'إغلاق والعودة إلى الموسوعة', cityChange: 'تغيير', citySearch: 'ابحث عن مدينة…', deviceTz: 'المنطقة الزمنية للجهاز',
-    cityNone: 'لم يُعثر على المدينة — جرّب كتابة اسمها بالإنجليزية.',
+    cityNone: 'لم يُعثر على المدينة — جرّب كتابة اسمها بالإنجليزية.', cityCount: 'عدد المدن: {n}',
     creditCities: 'بيانات المدن', creditPrayer: 'حساب مواقيت الصلاة والقبلة',
     privacy: 'تُحسَب مواقيت الصلاة والقبلة على جهازك.\nلا يُرسَل إلى Open-Meteo إلا اسم المدينة محل البحث.',
     qiblaLabel: "اتجاه القبلة", qiblaDeg: "القبلة على {deg}° من الشمال الجغرافي، مع اتجاه عقارب الساعة", qiblaFor: "الاتجاه محسوب لـ: {city}", qiblaChange: "يمكنك تغيير الموقع من بطاقة «{card}»", qFaceSun: "واجِه الشمس", qFaceShadow: "أو اجعل ظلّك أمامك", qFaceMoon: "واجِه القمر", qFacePolaris: "واجِه نجم القطب الشمالي", qFaceSouth: "واجِه جهة الجنوب التي يدل عليها الصليب الجنوبي", qTurnRight: "ثم استدر {deg}° إلى اليمين", qTurnLeft: "ثم استدر {deg}° إلى اليسار", qTurnNone: "فهي جهة القبلة", qTurnBack: "ثم استدر إلى الخلف", qPolarisHow: "تجده بمدّ الخط الواصل بين النجمين في طرف «مغرفة» الدب الأكبر نحو خمسة أضعاف المسافة بينهما.", qSouthHow: "مُدّ المحور الطويل للصليب الجنوبي نحو أربعة أضعاف ونصف طوله؛ تلك النقطة جهة الجنوب.", qLowStar: "قرب خط الاستواء تكون هذه الجهة منخفضة قريبة من الأفق.", qRough: "طرق تقريبية", qRoughSunN: "تشرق الشمس من جهة الشرق تقريبًا وتغرب من جهة الغرب، وتكون وقت الظهر جهة الجنوب.", qRoughSunS: "تشرق الشمس من جهة الشرق تقريبًا وتغرب من جهة الغرب، وتكون وقت الظهر جهة الشمال.", qRoughTropics: "بين المدارين قد تكون الشمس وقت الظهر شمالًا أو جنوبًا أو فوق الرأس، فلا يُعتمد عليها لمعرفة الجهات.", qWatchN: "بساعة ذات عقارب: وجّه عقرب الساعات نحو الشمس؛ فمنتصف الزاوية بينه وبين الرقم 12 يشير إلى الجنوب.", qWatchS: "بساعة ذات عقارب: وجّه الرقم 12 نحو الشمس؛ فمنتصف الزاوية بينه وبين عقرب الساعات يشير إلى الشمال.", qWatchNote: "اضبط الساعة على التوقيت الشتوي لا الصيفي، وتقل دقتها كلما اقتربت من خط الاستواء.", qRoughThen: "ثم خذ اتجاه القبلة بالدرجات المذكورة أعلاه.", qDialLabel: "القبلة على {deg}° من الشمال", qNorth: "ش", kaabaEvent: "تعامد الشمس على الكعبة: تشير ظلال الأشياء لحظتها إلى عكس جهة القبلة"
@@ -344,7 +382,7 @@ export const DAY = {
     language: 'Language', refsLabel: 'References', loading: 'Loading…', loadError: "Couldn't load this section.", retry: 'Retry', gradeLabel: 'Grade', sourceLabel: 'Source',
     schoolStd: 'Standard', schoolHanafi: 'Hanafi',
     close: 'Close and return to the encyclopedia', cityChange: 'Change', citySearch: 'Search for a city…', deviceTz: 'Device time zone',
-    cityNone: 'No city found — check the spelling.',
+    cityNone: 'No city found — check the spelling.', cityCount: 'Cities found: {n}',
     creditCities: 'City data', creditPrayer: 'Prayer-time and qibla calculation',
     privacy: 'Prayer times and the qibla are calculated on your device.\nOnly the name of the city being searched is sent to Open-Meteo.',
     qiblaLabel: "Qibla Direction", qiblaDeg: "The qibla is {deg}° from true north, clockwise", qiblaFor: "Calculated for: {city}", qiblaChange: "You can change the location in the “{card}” card", qFaceSun: "Face the sun", qFaceShadow: "Or put your shadow in front of you", qFaceMoon: "Face the moon", qFacePolaris: "Face the North Star", qFaceSouth: "Face south, as the Southern Cross shows it", qTurnRight: "then turn {deg}° to the right", qTurnLeft: "then turn {deg}° to the left", qTurnNone: "that is the qibla", qTurnBack: "then turn around", qPolarisHow: "To find it, extend the line through the two stars at the end of the Big Dipper's cup about five times the distance between them.", qSouthHow: "Extend the Southern Cross's long axis about four and a half times its length; that point is due south.", qLowStar: "Near the equator this point sits low, close to the horizon.", qRough: "Rough methods", qRoughSunN: "The sun rises roughly in the east and sets roughly in the west; at midday it is to the south.", qRoughSunS: "The sun rises roughly in the east and sets roughly in the west; at midday it is to the north.", qRoughTropics: "Between the tropics the midday sun can be north, south or overhead, so it can't be relied on for directions.", qWatchN: "With an analog watch: point the hour hand at the sun; halfway between it and 12 points south.", qWatchS: "With an analog watch: point 12 at the sun; halfway between 12 and the hour hand points north.", qWatchNote: "Use standard time, not daylight saving time; it gets less accurate nearer the equator.", qRoughThen: "Then take the qibla by the degrees above.", qDialLabel: "Qibla {deg}° from north", qNorth: "N", kaabaEvent: "The sun over the Kaaba: at that moment shadows point directly away from the qibla"
@@ -379,7 +417,7 @@ export const DAY = {
     language: 'Dil', refsLabel: 'Kaynakça', loading: 'Yükleniyor…', loadError: 'Bu bölüm yüklenemedi.', retry: 'Tekrar dene', gradeLabel: 'Derece', sourceLabel: 'Kaynak',
     schoolStd: 'Standart', schoolHanafi: 'Hanefi',
     close: 'Kapat ve ansiklopediye dön', cityChange: 'Değiştir', citySearch: 'Şehir ara…', deviceTz: 'Cihaz saat dilimi',
-    cityNone: 'Şehir bulunamadı — adını İngilizce yazmayı deneyin.',
+    cityNone: 'Şehir bulunamadı — adını İngilizce yazmayı deneyin.', cityCount: 'Bulunan şehir sayısı: {n}',
     creditCities: 'Şehir verileri', creditPrayer: 'Namaz vakti ve kıble hesaplaması',
     privacy: "Namaz vakitleri ve kıble cihazınızda hesaplanır.\nOpen-Meteo'ya yalnızca aranan şehrin adı gönderilir.",
     qiblaLabel: "Kıble Yönü", qiblaDeg: "Kıble, coğrafi kuzeyden saat yönünde {deg}°", qiblaFor: "Hesaplandığı yer: {city}", qiblaChange: "Konumu “{card}” kartından değiştirebilirsiniz", qFaceSun: "Güneşe dönün", qFaceShadow: "Ya da gölgenizi önünüze alın", qFaceMoon: "Aya dönün", qFacePolaris: "Kutup Yıldızı'na dönün", qFaceSouth: "Güney Haçı'nın gösterdiği güneye dönün", qTurnRight: "sonra {deg}° sağa dönün", qTurnLeft: "sonra {deg}° sola dönün", qTurnNone: "kıble bu yöndür", qTurnBack: "sonra arkanızı dönün", qPolarisHow: "Bulmak için Büyük Ayı'nın kepçesinin ucundaki iki yıldızı birleştiren çizgiyi, aralarındaki mesafenin yaklaşık beş katı uzatın.", qSouthHow: "Güney Haçı'nın uzun eksenini boyunun yaklaşık dört buçuk katı uzatın; o nokta güneydir.", qLowStar: "Ekvator yakınında bu nokta alçakta, ufka yakındır.", qRough: "Yaklaşık yöntemler", qRoughSunN: "Güneş kabaca doğudan doğar, batıdan batar; öğle vakti güneydedir.", qRoughSunS: "Güneş kabaca doğudan doğar, batıdan batar; öğle vakti kuzeydedir.", qRoughTropics: "Dönenceler arasında öğle güneşi kuzeyde, güneyde ya da tepede olabilir; yön bulmak için ona güvenilemez.", qWatchN: "Akrepli bir saatle: akrebi güneşe çevirin; akreple 12 arasındaki açının ortası güneyi gösterir.", qWatchS: "Akrepli bir saatle: 12'yi güneşe çevirin; 12 ile akrep arasındaki açının ortası kuzeyi gösterir.", qWatchNote: "Yaz saatini değil standart saati kullanın; ekvatora yaklaştıkça doğruluğu azalır.", qRoughThen: "Sonra kıbleyi yukarıdaki dereceyle bulun.", qDialLabel: "Kıble kuzeyden {deg}°", qNorth: "K", kaabaEvent: "Güneşin Kâbe üzerinde olması: o anda gölgeler kıblenin tam tersini gösterir"
@@ -414,7 +452,7 @@ export const DAY = {
     language: 'Bahasa', refsLabel: 'Referensi', loading: 'Memuat…', loadError: 'Bagian ini gagal dimuat.', retry: 'Coba lagi', gradeLabel: 'Derajat', sourceLabel: 'Sumber',
     schoolStd: 'Standar', schoolHanafi: 'Hanafi',
     close: 'Tutup dan kembali ke ensiklopedia', cityChange: 'Ubah', citySearch: 'Cari kota…', deviceTz: 'Zona waktu perangkat',
-    cityNone: 'Kota tidak ditemukan — coba ketik namanya dalam bahasa Inggris.',
+    cityNone: 'Kota tidak ditemukan — coba ketik namanya dalam bahasa Inggris.', cityCount: 'Jumlah kota: {n}',
     creditCities: 'Data kota', creditPrayer: 'Perhitungan waktu shalat dan kiblat',
     privacy: 'Waktu shalat dan arah kiblat dihitung di perangkat Anda.\nHanya nama kota yang dicari yang dikirim ke Open-Meteo.',
     qiblaLabel: "Arah Kiblat", qiblaDeg: "Kiblat berada {deg}° dari utara sejati, searah jarum jam", qiblaFor: "Dihitung untuk: {city}", qiblaChange: "Anda dapat mengubah lokasi di kartu “{card}”", qFaceSun: "Hadaplah matahari", qFaceShadow: "Atau letakkan bayangan Anda di depan Anda", qFaceMoon: "Hadaplah bulan", qFacePolaris: "Hadaplah Bintang Utara (Polaris)", qFaceSouth: "Hadaplah ke selatan seperti ditunjukkan rasi Salib Selatan", qTurnRight: "lalu berputarlah {deg}° ke kanan", qTurnLeft: "lalu berputarlah {deg}° ke kiri", qTurnNone: "itulah arah kiblat", qTurnBack: "lalu berbaliklah ke belakang", qPolarisHow: "Untuk menemukannya, perpanjang garis melalui dua bintang di ujung «gayung» Biduk sekitar lima kali jarak keduanya.", qSouthHow: "Perpanjang sumbu panjang Salib Selatan sekitar empat setengah kali panjangnya; titik itu adalah arah selatan.", qLowStar: "Di dekat khatulistiwa titik ini rendah, dekat cakrawala.", qRough: "Cara perkiraan", qRoughSunN: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di selatan.", qRoughSunS: "Matahari terbit kira-kira di timur dan terbenam di barat; pada tengah hari ia berada di utara.", qRoughTropics: "Di antara garis balik, matahari tengah hari bisa berada di utara, di selatan, atau tepat di atas kepala, sehingga tidak dapat diandalkan untuk menentukan arah.", qWatchN: "Dengan jam jarum: arahkan jarum pendek ke matahari; tengah-tengah antara jarum itu dan angka 12 menunjuk ke selatan.", qWatchS: "Dengan jam jarum: arahkan angka 12 ke matahari; tengah-tengah antara angka 12 dan jarum pendek menunjuk ke utara.", qWatchNote: "Gunakan waktu standar, bukan waktu musim panas; ketepatannya berkurang makin dekat ke khatulistiwa.", qRoughThen: "Lalu tentukan kiblat dengan derajat di atas.", qDialLabel: "Kiblat {deg}° dari utara", qNorth: "U", kaabaEvent: "Matahari tepat di atas Ka'bah (Rashdul Kiblat): saat itu bayangan benda menunjuk berlawanan dengan arah kiblat"
@@ -449,9 +487,28 @@ export const DAY = {
     language: 'زبان', refsLabel: 'حوالہ جات', loading: 'لوڈ ہو رہا ہے…', loadError: 'یہ حصہ لوڈ نہیں ہو سکا۔', retry: 'دوبارہ کوشش کریں', gradeLabel: 'درجہ', sourceLabel: 'ماخذ',
     schoolStd: 'معیاری', schoolHanafi: 'حنفی',
     close: 'بند کریں اور انسائیکلوپیڈیا پر واپس جائیں', cityChange: 'تبدیل کریں', citySearch: 'شہر تلاش کریں…', deviceTz: 'ڈیوائس کا ٹائم زون',
-    cityNone: 'شہر نہیں ملا — اس کا نام انگریزی میں لکھ کر دیکھیں۔',
+    cityNone: 'شہر نہیں ملا — اس کا نام انگریزی میں لکھ کر دیکھیں۔', cityCount: 'شہروں کی تعداد: {n}',
     creditCities: 'شہروں کا ڈیٹا', creditPrayer: 'نماز کے اوقات اور قبلہ کا حساب',
     privacy: 'نماز کے اوقات اور قبلہ آپ کے آلے پر ہی نکالے جاتے ہیں۔\nOpen-Meteo کو صرف تلاش کیے گئے شہر کا نام بھیجا جاتا ہے۔',
     qiblaLabel: "سمتِ قبلہ", qiblaDeg: "قبلہ جغرافیائی شمال سے گھڑی کی سمت میں {deg}° پر ہے", qiblaFor: "اس مقام کے لیے حساب: {city}", qiblaChange: "مقام «{card}» والے کارڈ سے بدلا جا سکتا ہے", qFaceSun: "سورج کی طرف رخ کریں", qFaceShadow: "یا اپنا سایہ اپنے سامنے رکھیں", qFaceMoon: "چاند کی طرف رخ کریں", qFacePolaris: "قطبی ستارے کی طرف رخ کریں", qFaceSouth: "جنوبی صلیب جس جنوب کی نشاندہی کرے، اس کی طرف رخ کریں", qTurnRight: "پھر {deg}° دائیں مڑیں", qTurnLeft: "پھر {deg}° بائیں مڑیں", qTurnNone: "یہی قبلہ کی سمت ہے", qTurnBack: "پھر پیچھے کی طرف مڑیں", qPolarisHow: "اسے پانے کے لیے دبِ اکبر کے «چمچ» کے سرے والے دو ستاروں کو ملانے والی لکیر کو ان کے درمیانی فاصلے سے تقریباً پانچ گنا آگے بڑھائیں۔", qSouthHow: "جنوبی صلیب کے لمبے محور کو اس کی لمبائی سے تقریباً ساڑھے چار گنا آگے بڑھائیں؛ وہ نقطہ جنوب ہے۔", qLowStar: "خطِ استوا کے قریب یہ نقطہ نیچا، افق کے قریب ہوتا ہے۔", qRough: "تقریبی طریقے", qRoughSunN: "سورج تقریباً مشرق سے نکلتا اور مغرب میں ڈوبتا ہے؛ دوپہر کے وقت وہ جنوب میں ہوتا ہے۔", qRoughSunS: "سورج تقریباً مشرق سے نکلتا اور مغرب میں ڈوبتا ہے؛ دوپہر کے وقت وہ شمال میں ہوتا ہے۔", qRoughTropics: "خطِ سرطان اور خطِ جدی کے درمیان دوپہر کا سورج شمال، جنوب یا سر کے اوپر ہو سکتا ہے، اس لیے سمت معلوم کرنے کے لیے اس پر بھروسا نہیں کیا جا سکتا۔", qWatchN: "سوئیوں والی گھڑی سے: گھنٹے کی سوئی سورج کی طرف کریں؛ اس کے اور 12 کے درمیان کا نصف جنوب کی طرف اشارہ کرتا ہے۔", qWatchS: "سوئیوں والی گھڑی سے: 12 کو سورج کی طرف کریں؛ 12 اور گھنٹے کی سوئی کے درمیان کا نصف شمال کی طرف اشارہ کرتا ہے۔", qWatchNote: "معیاری وقت استعمال کریں، گرمیوں کا وقت نہیں؛ خطِ استوا کے قریب اس کی درستی کم ہو جاتی ہے۔", qRoughThen: "پھر اوپر دیے گئے درجوں سے قبلہ معلوم کریں۔", qDialLabel: "قبلہ شمال سے {deg}°", qNorth: "ش", kaabaEvent: "سورج کا کعبہ کے عین اوپر ہونا: اس لمحے سائے قبلہ کی بالکل مخالف سمت میں ہوتے ہیں"
   }
 };
+
+// The prayer-time methods' names: Arabic on the Arabic page, the institution's own or English name on
+// the others (keys: Adhan's CalculationMethod).
+export const PRAYER_METHODS = {
+  MuslimWorldLeague: ['رابطة العالم الإسلامي', 'Muslim World League'],
+  Egyptian: ['الهيئة المصرية العامة للمساحة', 'Egyptian General Authority of Survey'],
+  UmmAlQura: ['جامعة أم القرى، مكة المكرمة', 'Umm al-Qura University, Makkah'],
+  Dubai: ['دبي', 'Dubai'],
+  Kuwait: ['الكويت', 'Kuwait'],
+  Qatar: ['قطر', 'Qatar'],
+  Turkey: ['رئاسة الشؤون الدينية التركية (ديانت)', 'Diyanet İşleri Başkanlığı, Turkey'],
+  Tehran: ['معهد الجيوفيزياء، جامعة طهران', 'Institute of Geophysics, University of Tehran'],
+  Karachi: ['جامعة العلوم الإسلامية بكراتشي', 'University of Islamic Sciences, Karachi'],
+  Singapore: ['مجلس الشؤون الإسلامية بسنغافورة', 'Majlis Ugama Islam Singapura'],
+  MoonsightingCommittee: ['لجنة رؤية الهلال', 'Moonsighting Committee Worldwide']
+};
+
+// Makkah, the city when the device's time zone names none.
+export const MAKKAH_NAMES = { ar: 'مكة المكرمة', en: 'Makkah', tr: 'Mekke', id: 'Makkah', ur: 'مکہ مکرمہ' };

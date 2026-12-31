@@ -27,7 +27,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 | 0019 | [runtimeVersion follows package.json's version](0019-runtime-version-from-package-json.md) | ota | 2026-09-03 | Accepted |
 | 0020 | [The version is asked at commit time](0020-version-asked-at-commit.md) | release | 2026-09-04 | Accepted |
 | 0021 | [The Hijri date comes from Dar al-Ifta, with a calculated fallback](0021-hijri-date-from-dar-al-ifta.md) | hijri | 2026-09-04 (one Worker for every page since 2026-10-19) | Accepted |
-| 0022 | [An update is confirmed only after a data load](0022-readiness-after-data-load.md) | ota | 2026-09-06 (the network rule 2026-11-16) | Accepted |
+| 0022 | [An update is confirmed only after a data load](0022-readiness-after-data-load.md) | ota | 2026-09-06 (the network rule 2026-11-16; leaving the page and the data address 2026-12-31) | Accepted |
 | 0023 | [The reachability check stays on the web](0023-reachability-check-kept-on-web.md) | app | 2026-09-09 | Accepted |
 | 0024 | [Nothing in the report path awaits before the clipboard write](0024-nothing-awaits-before-clipboard.md) | app | 2026-10-03 | Accepted |
 | 0025 | [Nothing inside the push hook runs git push](0025-nothing-in-push-hook-runs-git-push.md) | release | 2026-10-03 | Accepted |
@@ -45,7 +45,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 | 0037 | [The app's security policy is a meta tag written at build time](0037-csp-meta-tag-at-build.md) | app | 2026-10-21 | Accepted |
 | 0038 | [One release question; automatic for what nobody sees](0038-one-release-question.md) | release | 2026-10-21 (the Workers joined on 2026-11-30) | Accepted |
 | 0039 | [Dependency lines: the newest maintained line, moved deliberately](0039-dependency-lines.md) | repo | 2026-10-22 | Accepted |
-| 0040 | [Prayer times are calculated on the device](0040-prayer-times-on-device.md) | day | 2026-10-22 | Accepted |
+| 0040 | [Prayer times are calculated on the device](0040-prayer-times-on-device.md) | day | 2026-10-22 (Ramadan and polar days 2026-12-31) | Accepted |
 | 0041 | [The Reader's links open only the i360 library](0041-reader-opens-only-the-library.md) | reader | 2026-10-22 | Accepted |
 | 0042 | [Big books are built in slices; only nearby pages are rendered](0042-big-books-built-in-slices.md) | reader | 2026-10-22 (nearby pages 2026-10-26) | Accepted |
 | 0043 | [The connection is checked against lib, never navigator.onLine](0043-connection-checked-against-lib.md) | reader | 2026-10-22 | Accepted |
@@ -57,7 +57,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 | 0049 | [One shared list of build targets](0049-shared-build-targets.md) | repo | 2026-11-04 | Accepted |
 | 0050 | [Old browsers get a note, not a legacy build](0050-old-browsers-get-a-note.md) | app | 2026-11-04 | Accepted |
 | 0051 | [One safe-area rule, with a gap that follows the room](0051-one-safe-area-rule.md) | look | 2026-11-08 | Accepted |
-| 0052 | [Every value comes from the theme by name](0052-values-by-name-theme-scale.md) | look | 2026-11-14 | Accepted |
+| 0052 | [Every value comes from the theme by name](0052-values-by-name-theme-scale.md) | look | 2026-11-14 (`em` in book pages 2026-12-31) | Accepted |
 | 0053 | [The support site holds no synced content](0053-support-site-no-synced-content.md) | system | 2026-11-15 | Accepted |
 | 0054 | [Device storage holds JSON only](0054-device-storage-json-only.md) | app | 2026-11-16 | Accepted |
 | 0055 | [Code blocks follow the page's theme](0055-code-blocks-follow-theme.md) | look | 2026-11-16 | Accepted |
@@ -83,8 +83,9 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 | 0075 | [Controls size themselves, never shorter than a tap](0075-controls-size-themselves.md) | look | 2026-12-09 | Accepted |
 | 0076 | [Floating boxes are placed by their builder](0076-floating-boxes-placed-by-their-builder.md) | look | 2026-12-10 | Accepted |
 | 0077 | [New allow-list entries are approved through an inventory](0077-allow-list-entries-checked.md) | repo | 2026-12-19 | Accepted |
-| 0078 | [Each store records its build, and the release tags go out on every exit](0078-store-records-and-tags-on-every-exit.md) | release | 2026-12-19 | Accepted |
+| 0078 | [Each store records its build, and the release tags go out on every exit](0078-store-records-and-tags-on-every-exit.md) | release | 2026-12-19 (declined submissions 2026-12-31) | Accepted |
 | 0079 | [The bot follows the device's light or dark mode](0079-bot-follows-the-device.md) | bot | 2026-12-28 | Accepted |
+| 0080 | [The saved copy also shows while a load is slow](0080-saved-copy-while-a-load-is-slow.md) | data | 2026-12-31 | Accepted |
 
 ## By topic
 
@@ -97,7 +98,7 @@ Why the system is the way it is: one decision per file; a changed decision gets 
 - **cse:** [0026](0026-cse-trigram-index-ahead-of-time.md) · [0027](0027-cse-daily-link-diff.md) · [0029](0029-live-build-is-the-cache.md) · [0030](0030-translated-links-index-arabic-wikipedia.md) · [0045](0045-cse-results-collapsed.md)
 - **quran:** [0059](0059-tanzil-from-our-address.md)
 - **bot:** [0079](0079-bot-follows-the-device.md)
-- **data:** [0010](0010-baserow-columns-stay.md) · [0011](0011-client-keys-in-the-bundle.md) · [0028](0028-lib-on-cloudflare-workers.md) · [0069](0069-saved-settings-copy.md)
+- **data:** [0010](0010-baserow-columns-stay.md) · [0011](0011-client-keys-in-the-bundle.md) · [0028](0028-lib-on-cloudflare-workers.md) · [0069](0069-saved-settings-copy.md) · [0080](0080-saved-copy-while-a-load-is-slow.md)
 - **hijri:** [0021](0021-hijri-date-from-dar-al-ifta.md)
 - **release:** [0004](0004-fastlane-per-platform.md) · [0005](0005-android-versioncode-yyyydddhh.md) · [0006](0006-ios-user-script-sandboxing-off.md) · [0008](0008-releases-from-local-hooks.md) · [0013](0013-live-ios-build-from-xcode-cloud.md) · [0020](0020-version-asked-at-commit.md) · [0025](0025-nothing-in-push-hook-runs-git-push.md) · [0038](0038-one-release-question.md) · [0071](0071-fingerprints-decide-releases.md) · [0072](0072-native-changes-from-source-diff.md) · [0074](0074-changelog-from-commits.md) · [0078](0078-store-records-and-tags-on-every-exit.md)
 - **ota:** [0014](0014-ota-channel-one-command-prefix.md) · [0019](0019-runtime-version-from-package-json.md) · [0022](0022-readiness-after-data-load.md)

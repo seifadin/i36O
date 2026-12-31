@@ -1,7 +1,7 @@
 // The Reader, old vs new: the same steps on both, recording what a reader would see change
 // (the page shown, the page counter, the panel, search results, bookmarks, the address).
 // An Arabic and an English book opened from the device, on a phone (390 px) and a desktop (1280 px):
-// 4 cases × 17 steps; and books opened by link (?file=…, from a local lib site), where page links
+// 4 cases × 19 steps; and books opened by link (?file=…, from a local lib site), where page links
 // work: #p= in either numerals and with «ص», #n=, a missing page, a label that isn't a page (the
 // address then names the page shown), volumes, lettered pages, the address following the reading,
 // a reload, a link beating the saved position — 2 cases × 25 steps (+ page errors).

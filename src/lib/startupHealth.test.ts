@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { isNetworkFailure } from '@/lib/startupHealth'
+import { EmptyDataError, isNetworkFailure } from '@/lib/startupHealth'
 
 const err = (name: string, message: string) => Object.assign(new Error(message), { name })
 
@@ -11,6 +11,10 @@ describe('a data failure the network explains never rolls a good update back (AR
     expect(isNetworkFailure(new TypeError('NetworkError when attempting to fetch resource.'))).toBe(true)
     expect(isNetworkFailure(new Error('Baserow fetch failed: 503'))).toBe(true)
     expect(isNetworkFailure(new Error('Baserow fetch failed: 429'))).toBe(true)
+  })
+
+  test('an empty answer is the data source\'s fault, not the bundle\'s', () => {
+    expect(isNetworkFailure(new EmptyDataError('empty'))).toBe(true)
   })
 
   test('anything else still points at the bundle', () => {

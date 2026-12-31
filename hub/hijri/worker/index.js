@@ -9,7 +9,7 @@
 //   GET /calc.js, /client.js  the two shared files as they are (static assets, see wrangler.jsonc)
 //   GET /?debug=1          state, rules and a live reading of Dar al-Ifta
 //   GET /?check=1          run the scheduled check now (it asks Dar al-Ifta only when the
-//                          rules say so; useful right after a deploy)
+//                          rules say so and it wasn't just asked; useful right after a deploy)
 //   scheduled (every 30 minutes, see wrangler.jsonc): the check
 import * as calc from '../calc.js';
 import * as S from './source.js';
@@ -22,8 +22,9 @@ const CORS = {
   'Access-Control-Max-Age': '86400'
 };
 
-// A date from Dar al-Ifta (confirmed or counted) never changes, so the browser may keep it a
-// day; a provisional or calculated one may change soon.
+// A date from Dar al-Ifta (confirmed or counted) hardly ever changes (only when the evening's
+// reading corrects it, source.js), so the browser may keep it a day; a provisional or
+// calculated one may change soon.
 const maxAge = (a) => a.source === calc.SOURCES.DAR ? 86400 : (a.provisional ? 300 : 600);
 
 const json = (body, status = 200, cacheSeconds = 0) => new Response(JSON.stringify(body), {
@@ -57,7 +58,7 @@ export default {
       });
     }
 
-    if (url.searchParams.get('check') === '1') return json(await src.check(now));
+    if (url.searchParams.get('check') === '1') return json(await src.check(now, { asked: true }));
 
     const date = url.searchParams.get('date');
     if (date !== null) {

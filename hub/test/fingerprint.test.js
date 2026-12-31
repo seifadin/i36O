@@ -71,6 +71,18 @@ test('a built folder: source maps and the left-out paths count for nothing', () 
   assert.notEqual(dirFingerprint(dir, ['assets/screenshots']), without);
 });
 
+test('a built folder with its host\'s config: a header changed there alone is a difference; spacing is not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fp-config-'));
+  mkdirSync(join(dir, 'dist'));
+  writeFileSync(join(dir, 'dist/index.html'), '<p>a</p>');
+  const config = join(dir, 'firebase.json');
+  const at = (json) => { writeFileSync(config, json); return dirFingerprint(join(dir, 'dist'), [], config); };
+  const first = at('{"hosting":{"headers":[{"key":"X-Frame-Options","value":"DENY"}]}}');
+  assert.equal(at('{ "hosting": { "headers": [ { "value": "DENY", "key": "X-Frame-Options" } ] } }'), first);
+  assert.notEqual(at('{"hosting":{"headers":[{"key":"X-Frame-Options","value":"SAMEORIGIN"}]}}'), first);
+  assert.notEqual(dirFingerprint(join(dir, 'dist')), first, 'without the config');
+});
+
 test('a Worker: its config, publish script, served files and bundled code all count', async () => {
   const hub = mkdtempSync(join(tmpdir(), 'fp-hub-'));
   mkdirSync(join(hub, 'w/site'), { recursive: true });

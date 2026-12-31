@@ -20,21 +20,25 @@ export default {
     boxShadow: { none: 'none', page: v('page-shadow'), popup: v('popup-shadow') },
     // Speeds: the theme's (duration-quick, -normal, -slow; plain `transition` is quick).
     transitionDuration: { DEFAULT: v('speed-quick'), quick: v('speed-quick'), normal: v('speed'), slow: v('speed-slow') },
+    // The theme's colours, replacing Tailwind's palette.
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      quran: { DEFAULT: v('quran'), bg: v('quran-bg') },
+      hadith: { DEFAULT: v('hadith'), bg: v('hadith-bg') },
+      prayer: { DEFAULT: v('prayer'), bg: v('prayer-bg') },
+      event: { DEFAULT: v('event'), bg: v('event-bg') },
+      converter: { DEFAULT: v('converter'), bg: v('converter-bg') },
+      accent: v('accent'),
+      muted: v('muted'),
+      rule: v('rule'),
+      page: v('bg')
+    },
     extend: {
+      borderColor: { DEFAULT: v('border') },
       // Spacing: the theme's four steps (p-sm, gap-xs, …); Tailwind's numbers stay for sizes.
       spacing: { xs: v('space-xs'), sm: v('space-sm'), md: v('space-md'), lg: v('space-lg') },
-      lineHeight: { reading: v('line-height') },
-      colors: {
-        quran: { DEFAULT: v('quran'), bg: v('quran-bg') },
-        hadith: { DEFAULT: v('hadith'), bg: v('hadith-bg') },
-        prayer: { DEFAULT: v('prayer'), bg: v('prayer-bg') },
-        event: { DEFAULT: v('event'), bg: v('event-bg') },
-        converter: { DEFAULT: v('converter'), bg: v('converter-bg') },
-        accent: v('accent'),
-        muted: v('muted'),
-        rule: v('rule'),
-        page: v('bg')
-      }
+      lineHeight: { reading: v('line-height') }
     }
   }
 };

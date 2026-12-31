@@ -42,8 +42,7 @@ export function usePlatform() {
   useEffect(() => {
     const ua = navigator.userAgent
     const useHMS = /huawei|hmscore|harmony/i.test(ua)
-    const isChina = /china/i.test(navigator.language) ||
-      Intl.DateTimeFormat().resolvedOptions().timeZone.includes('Shanghai') ||
+    const isChina = Intl.DateTimeFormat().resolvedOptions().timeZone.includes('Shanghai') ||
       Intl.DateTimeFormat().resolvedOptions().timeZone.includes('Urumqi')
 
     setState({ isChina, useHMS })

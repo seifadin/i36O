@@ -70,7 +70,7 @@ export const DAY_CLOCK = { time: new Date('2027-01-05T08:00:00Z'), timezoneId: '
 // things the page reads. The exegesis index holds سورة يس only, so another verse has none.
 // down: 'health' — the lib site can't be read (tanzil's official embed instead, «تفسير» off);
 // 'exegesis' — tanzil works but the index can't be read.
-export const QURAN_EXEGESIS = Object.freeze([{ chapter: 36, verseMin: 1, verseMax: 83, url: 'https://example.org/exegesis/yasin', page: 5 }]);
+const QURAN_EXEGESIS = Object.freeze([{ chapter: 36, verseMin: 1, verseMax: 83, url: 'https://example.org/exegesis/yasin', page: 5 }]);
 const BANNER = 'iVBORw0KGgoAAAANSUhEUgAAAwAAAABICAAAAABkCc3OAAAApElEQVR42u3TAQkAAAgEMbV/sI9lDcEtwsF1Cv4aCTAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAuG4BsXoBWOySz6cAAAAASUVORK5CYII=';
 const TANZIL_STAND_IN = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Ya-Sin [36:12] - Tanzil Quran Navigator</title></head>'
   + '<body style="margin:0;font:20px serif"><p>إِنَّا نَحْنُ نُحْيِي الْمَوْتَىٰ وَنَكْتُبُ مَا قَدَّمُوا وَآثَارَهُمْ</p>'

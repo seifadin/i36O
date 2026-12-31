@@ -18,7 +18,7 @@ import { resolve } from 'node:path';
 export const COMMENT_LINE = /^\s*(\/\/.*|\/\*.*\*\/\s*|<!--.*-->\s*|#(\s.*)?)$/;
 
 /** Whether a `git diff -U0` text changes only whole-line comments and blank lines. */
-export function onlyComments(diff) {
+function onlyComments(diff) {
   for (const line of diff.split('\n')) {
     if (line.startsWith('Binary files ')) return false;
     if (line.startsWith('+++') || line.startsWith('---')) continue;

@@ -51,7 +51,7 @@ export interface Resource {
   Revision: string
   inWebList: string
   URIschemes: string
-  // The Reader's public address, a prefix ending in "?file=" (ARCHITECTURE.md §3). Not used by
+  // The Reader's public address, a prefix ending in "?file=" (ARCHITECTURE.md §5). Not used by
   // the app itself: saved on the device for the Reader's "copy link" (dataCache.tsx).
   MdReader: string
   // i360dbqEOF (kept in Baserow for old installs) isn't typed: nothing reads it.

@@ -11,7 +11,9 @@
 //
 //   node scripts/fingerprint.js workers                      a row per Worker, tab-separated:
 //                                                            id, label, host, publish script, check, fingerprint
-//   node scripts/fingerprint.js dir <folder> [--without <path>]   a built folder's (e.g. ../dist)
+//   node scripts/fingerprint.js dir <folder> [--without <path>] [--config <file>]   a built folder's (e.g.
+//                                                            ../dist), with the JSON its host serves it by
+//                                                            (../firebase.json: headers, rewrites)
 //   node scripts/fingerprint.js app-host                     the app's site (hub/src/sites.js)
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -81,12 +83,14 @@ export function digest(parts) {
   return h.digest('hex');
 }
 
-/** A built folder's fingerprint, leaving out source maps and the `without` paths (folders or files). */
-export function dirFingerprint(dir, without = []) {
+/** A built folder's fingerprint, leaving out source maps and the `without` paths (folders or files); with
+ * `config`, a JSON file's content too (its key order and spacing count for nothing). */
+export function dirFingerprint(dir, without = [], config = '') {
   const skip = without.map((w) => w.replace(/\/+$/, ''));
   const parts = filesUnder(dir)
     .filter((f) => !SOURCE_MAP.test(f) && !skip.some((w) => f === w || f.startsWith(`${w}/`)))
     .map((f) => [f, normalize(f, readFileSync(join(dir, f)))]);
+  if (config) parts.push(['config', JSON.stringify(sorted(parseJsonc(readFileSync(config, 'utf8'))))]);
   return digest(parts);
 }
 
@@ -146,11 +150,13 @@ async function main([command, ...args]) {
   } else if (command === 'dir' && args[0]) {
     const without = [];
     for (let i = 1; i < args.length; i++) if (args[i] === '--without' && args[i + 1]) without.push(args[++i]);
-    console.log(dirFingerprint(resolve(args[0]), without));
+    const config = args.indexOf('--config');
+    if (config !== -1 && !args[config + 1]) throw new Error('--config needs a file');
+    console.log(dirFingerprint(resolve(args[0]), without, config === -1 ? '' : resolve(args[config + 1])));
   } else if (command === 'app-host') {
     console.log(APP_HOST);
   } else {
-    console.error('usage: node scripts/fingerprint.js workers | dir <folder> [--without <path>] | app-host');
+    console.error('usage: node scripts/fingerprint.js workers | dir <folder> [--without <path>] [--config <file>] | app-host');
     process.exit(2);
   }
 }

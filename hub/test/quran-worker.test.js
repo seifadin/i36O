@@ -144,3 +144,40 @@ test('the Worker: anything else goes to tanzil.net unchanged; a redirect to tanz
   assert.equal(moved.status, 301);
   assert.equal(moved.headers.get('Location'), '/new?x=1');
 });
+
+test('the Worker: the two scripts are never passed to tanzil, however asked for', async (t) => {
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (req) => { sent.push(req.url); return new Response('tanzil'); });
+  const env = { LIB: { fetch: lib().libFetch } };
+  const asks = [['GET', '/php/get-aya.php'], ['PUT', '/php/search.php'], ['POST', '//php/get-aya.php'], ['GET', '/php//search.php'],
+    ['POST', '/php/search%2Ephp'], ['GET', '/php/get-aya.php/x']];
+  for (const [method, path] of asks) {
+    const res = await worker.fetch(new Request('https://quran.i36o.workers.dev' + path, { method }), env);
+    assert.equal(res.status, 405, `${method} ${path}`);
+  }
+  assert.deepEqual(sent, []);
+});
+
+test('the Worker: tanzil.net out of reach is a plain 502 and one log line', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Network connection lost.'); });
+  const log = t.mock.method(console, 'error', () => {});
+  const res = await worker.fetch(new Request('https://quran.i36o.workers.dev/res/x.js'), { LIB: { fetch: lib().libFetch } });
+  assert.equal(res.status, 502);
+  assert.equal(log.mock.callCount(), 1);
+});
+
+test('the Worker: a script is refused however its name is spelled; tanzil\'s other paths pass unchanged', async (t) => {
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (req) => { sent.push(new URL(req.url).pathname); return new Response('tanzil'); });
+  const env = { LIB: { fetch: lib().libFetch } };
+  const get = (path) => worker.fetch(new Request('https://quran.i36o.workers.dev' + path), env);
+  for (const path of ['/php/search.php%00', '/php/search.php%20', '/php/get-aya.php;x', '/php/search.php.', '/php/search.php%3Fx',
+    '/php/get-aya.php/%ff', '/php/search.php%', '/php/%zz/..%2Fsearch.php', '/php/search%252Ephp', '/php%25252Fget-aya.php',
+    '/x/..%2Fphp/search.php', '/php/x%2F..%2Fget-aya.php', '/php/.%2Fsearch.php', '/a%5Cphp%5Csearch.php']) {
+    assert.equal((await get(path)).status, 405, path);
+  }
+  assert.deepEqual(sent, []);
+  const others = ['/php/other.php', '/res/js/search.js', '/php/search', '/res/%E0%A4%A', '/trans/en.php', '/xphp/search.php', '/'];
+  for (const path of others) assert.equal((await get(path)).status, 200, path);
+  assert.deepEqual(sent, others);
+});

@@ -94,7 +94,7 @@ test('fonts: every file theme.css names is there, in a versioned folder, with it
     assert.match(fs.readFileSync(path.join(SITE, d, 'OFL.txt'), 'utf8'), /SIL Open Font License, Version 1\.1/);
   }
   assert.doesNotMatch(css, /KFGQPC/);
-  // block, not swap: no reflow when Amiri arrives (ARCHITECTURE.md §6)
+  // block, not swap: no reflow when Amiri arrives (ARCHITECTURE.md §8)
   const faces = css.match(/@font-face \{[^}]*\}/g);
   assert.equal(faces.length, 8);
   for (const f of faces) assert.match(f, /font-display: block;/);
@@ -477,4 +477,32 @@ test('botpress.css: the contrast guard sees text too close to its background', (
     `@media (max-width: 1px) { .bpModalTitle { color: ${bad}; } }`, `.bpModalTitle { color: ${bad}; &:hover { padding: 0; } }`]) {
     assert.ok(faults(`${botCss}\n${rule}`) > now, `let through: ${rule}`);
   }
+});
+
+test('theme.css: a text box\'s edge and a switch\'s track are seen in every theme (3:1), and text on the event tile is read (4.5:1)', () => {
+  const themes = themeBlocks(css);
+  assert.equal(themes.length, 3);
+  for (const { selector, vars } of themes) {
+    for (const on of ['--i360-bg', '--i360-input', '--i360-on-accent']) {
+      assert.ok(contrast(vars['--i360-control-edge'], vars[on]) >= 3, `${selector}: the edge on ${on}`);
+    }
+  }
+  assert.ok(contrast(themes[0].vars['--i360-muted'], themes[0].vars['--i360-event-bg']) >= 4.5);
+  assert.ok(contrast('#CBD5E1', themes[0].vars['--i360-bg']) < 3, 'the line\'s own colour, used before, is too faint');
+});
+
+test('theme.css: every text colour is read on the page, and on the frame round it (4.5:1), and every card\'s icon on its tile (3:1), in every theme', () => {
+  const TEXT = ['text', 'muted', 'link', 'quran', 'accent', 'danger', 'hadith', 'prayer', 'event', 'converter'];
+  const themes = themeBlocks(css);
+  // A tile's colour: as given, or a see-through one (rgba) laid on the page.
+  const solid = (v = '', page) => {
+    const [r, g, b, a] = (/^rgba\(([^)]*)\)$/.exec(v)?.[1] || '').split(',').map(Number);
+    return a === undefined ? v : `#${[r, g, b].map((c, i) => Math.round(c * a + parseInt(page.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - a)).toString(16).padStart(2, '0')).join('')}`;
+  };
+  assert.equal(solid('rgba(0, 0, 0, 0.5)', '#ffffff'), '#808080');
+  const faint = themes.flatMap(({ selector, vars }) => TEXT.flatMap((name) => [['bg', 4.5], ['frame', 4.5], ['input', 4.5], [`${name}-bg`, 3]]
+    .filter(([on, least]) => vars[`--i360-${on}`] && contrast(vars[`--i360-${name}`], solid(vars[`--i360-${on}`], vars['--i360-bg'])) < least)
+    .map(([on]) => `${selector}: ${name} on ${on}`)));
+  assert.deepEqual(faint, []);
+  assert.ok(contrast('#d97706', themes[0].vars['--i360-bg']) < 4.5, 'the hadith colour used before is too faint');
 });

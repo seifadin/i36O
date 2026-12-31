@@ -125,4 +125,4 @@ function pruneUnused(css, page) {
     .filter((p) => p.trim()).join('\n');
 }
 
-export { COMPONENTS, componentOf, componentClassesIn, sharedClasses, classPattern, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, stripComments, pruneUnused };
+export { COMPONENTS, componentOf, sharedClasses, classPattern, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, stripComments, pruneUnused };

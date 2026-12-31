@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { OtaKit } from '@otakit/capacitor-updater'
 import { useDataCache } from '@/store/dataCache'
-import { hadUnrecoveredStartupError, likelyGenuineDataFailure, SAFETY_NET_DELAY_MS } from '@/lib/startupHealth'
+import { confirmableWithoutData, hadUnrecoveredStartupError, likelyGenuineDataFailure, SAFETY_NET_DELAY_MS } from '@/lib/startupHealth'
+import { setBeforeLeaving } from '@/lib/openResource'
 import { isNewFailure, markFailureSeen } from '@/lib/otaFailureNotice'
 import { logError } from '@/lib/errorLog'
 import { APP } from '@i360/locales'
@@ -18,35 +19,44 @@ export function useOtaHealth(): { rollbackDetails: string | null; dismissRollbac
   useEffect(() => { latest.current = { loading, lastFailure } }, [loading, lastFailure])
 
   const notified = useRef(false)
-  const notifyReadyOnce = useCallback(() => {
-    if (notified.current) return
+  const notifyReadyOnce = useCallback((): Promise<unknown> => {
+    if (notified.current) return Promise.resolve()
     notified.current = true
     // Can reject; unhandled, it would trip the startup error guard.
-    OtaKit.notifyAppReady().catch(() => {})
+    return OtaKit.notifyAppReady().catch(() => {})
   }, [])
 
   // Ready = data settled successfully, with no unrecovered JS error so far.
   useEffect(() => {
     if (loading || error || hadUnrecoveredStartupError()) return
-    notifyReadyOnce()
+    void notifyReadyOnce() // never rejects
   }, [loading, error, notifyReadyOnce])
+
+  // Leaving for one of the app's own pages ends this page and its safety net below, so the net's
+  // rule is applied first (openResource.ts waits for it).
+  useEffect(() => {
+    setBeforeLeaving(async () => {
+      const { loading: stillLoading, lastFailure: failed } = latest.current
+      if (confirmableWithoutData(stillLoading, failed)) await notifyReadyOnce()
+    })
+  }, [notifyReadyOnce])
 
   // Safety net, shortly before appReadyTimeout (ota-timing.json): if the
   // failure looks like connectivity rather than this bundle, confirm anyway,
   // so a good bundle isn't rolled back over a dead or slow network. A load
-  // still on its way, or one that failed only for network reasons, confirms
-  // the bundle (unless a JS error happened); otherwise the device and the data
-  // source are checked (ARCHITECTURE.md §6).
+  // still on its way, or one that failed only for network or data source reasons, confirms
+  // the bundle; otherwise the device and the data source are checked
+  // (ARCHITECTURE.md §6). After a JS error, or with no data address (startupHealth.ts), never.
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (notified.current) return
+      if (notified.current || hadUnrecoveredStartupError()) return
       const { loading: stillLoading, lastFailure: failed } = latest.current
-      if (!hadUnrecoveredStartupError() && ((stillLoading && !failed) || failed?.network)) {
-        notifyReadyOnce()
+      if (confirmableWithoutData(stillLoading, failed)) {
+        void notifyReadyOnce()
         return
       }
       void likelyGenuineDataFailure().then(genuine => { // never rejects
-        if (!genuine) notifyReadyOnce()
+        if (!genuine && !hadUnrecoveredStartupError()) void notifyReadyOnce() // an error may come while it asks
       })
     }, SAFETY_NET_DELAY_MS)
     return () => clearTimeout(timer)

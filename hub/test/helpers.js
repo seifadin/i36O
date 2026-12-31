@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import * as espree from 'espree';
 import { allowedOk } from '../scripts/list-allow-lists.js';
 
+// The built pages, from hub/: each page source's name and the file its build writes (scripts/build.js).
+export const BUILT = { reader: '../public/md/index.html', cse: '../public/cse/index.html', day: '../public/day/index.html', quran: 'quran/site/i360/index.html' };
+
 // Shared by the tests: a stand-in for a fetch() answer (status, headers, body).
 // body: an object (json() gives it back as it is, text() its JSON), a string or a Buffer (both
 // read as the answer's bytes). text: the answer's text when it differs from body's JSON.

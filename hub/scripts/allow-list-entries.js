@@ -40,10 +40,10 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { INVENTORY, readInventory } from './list-allow-lists.js';
 
-export const TRAILER = 'Allow-list-entry';
+const TRAILER = 'Allow-list-entry';
 
 /** A reason the entries can't be read exactly. */
-export class Doubt extends Error {}
+class Doubt extends Error {}
 
 // --- Reading versions from git.
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
@@ -82,7 +82,7 @@ export const line = (e) => `${e.file}: ${e.list} ${e.scope ? `${e.scope} ` : ''}
 
 /** The entries of `rev` (':' the index) held more often than in any of `parents`; `whole`: `rev`'s
  *  inventory must be the whole file list-allow-lists.js writes now (the commit being made or pushed). */
-export function newEntries(rev, parents, whole = true) {
+function newEntries(rev, parents, whole = true) {
   const now = treeEntries(rev, false, whole);
   const most = new Map();
   for (const p of parents) for (const [k, n] of count(treeEntries(p, true))) most.set(k, Math.max(most.get(k) || 0, n));

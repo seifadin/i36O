@@ -12,7 +12,7 @@ a file = calls in that script or React uses in that app file.
 
 | Builder | What | Placeholder | Class | React twin | Used by |
 |---|---|---|---|---|---|
-| `announcer` | A hidden announcer | `ANNOUNCER` | `.sr-only` | `Announcer` | quran page ×1; src/components/SearchBar.tsx ×1 |
+| `announcer` | A hidden announcer | `ANNOUNCER` | `.sr-only` | `Announcer` | day page ×1; quran page ×1; src/components/ScienceGrid.tsx ×1; src/components/SearchBar.tsx ×1 |
 | `box('card')` | A box around a section | `CARD` | `.i360-card` | — | day page ×6; hub/src/reader/pages.js ×2 |
 | `box('inset')` | A box inside a section | `INSET` | `.i360-inset` | — | day page ×4; hub/src/day/main.js ×2 |
 | `box('popup')` | A pop-up: a list, a dialog or a tooltip | `POPUP` | `.i360-popup` | `Popup` | cse page ×1; day page ×1; reader page ×1; src/components/Dialog.tsx ×1; src/components/OSRow.tsx ×2; src/components/ScienceGrid.tsx ×1 |
@@ -37,15 +37,17 @@ a file = calls in that script or React uses in that app file.
 | `field` | A field | `FIELD` | `.i360-field` `.i360-field-search` | `SearchField` | cse page ×1; day page ×4; reader page ×3; src/components/SearchBar.tsx ×1 |
 | `floatingButton` | A floating button | `FLOATING_BUTTON` | `.i360-fab` `.i360-fab-top-end` | — | reader page ×1 |
 | `ghostButton` | A ghost button | `GHOST_BUTTON` | `.i360-btn-ghost` | `GhostButton` | cse page ×1; day page ×2; reader page ×23; hub/src/reader/panel.js ×1; src/components/OSRow.tsx ×3; src/components/ScienceGrid.tsx ×2; src/components/SearchBar.tsx ×4 |
-| `listItem` | One row of a list | `LIST_ITEM` | `.i360-list-item` | `ListItem` | cse page ×1; day page ×5; hub/src/cse/main.js ×1; hub/src/day/main.js ×1; src/components/OSRow.tsx ×2; src/components/RecentErrors.tsx ×1; src/components/ScienceGrid.tsx ×1 |
+| `listItem` | One row of a list | `LIST_ITEM` | `.i360-list-item` | `ListItem` | cse page ×1; day page ×5; hub/src/cse/main.js ×1; hub/src/day/main.js ×1; src/components/OSRow.tsx ×6; src/components/RecentErrors.tsx ×1; src/components/ScienceGrid.tsx ×1 |
 | `nativePicker` | A browser's own picker | `NATIVE_PICKER` | `.i360-picker` | — | day page ×1; reader page ×1 |
 | `progressRow` | A progress row | `PROGRESS_ROW` | `.i360-progress` | — | reader page ×1 |
 | `resultRow` | A result row | — | `.i360-list-item` `.i360-result` `.i360-result-stacked` | — | hub/src/cse/main.js ×2; hub/src/reader/panel.js ×1; hub/src/reader/search.js ×1 |
 | `settingsButtons` | The theme and numerals buttons | `SETTINGS_BUTTONS` | `.i360-btn-ghost` | `SettingsButtons` | cse page ×1; day page ×1; quran page ×1; reader page ×1; src/components/OSRow.tsx ×1 |
-| `statusLine` | A status line | `STATUS_LINE` | `.i360-status` | `StatusLine` | cse page ×1; day page ×3; src/components/ScienceGrid.tsx ×2 |
+| `statusLine` | A status line | `STATUS_LINE` | `.i360-status` | `StatusLine` | cse page ×1; day page ×3; hub/src/cse/main.js ×2; src/components/ScienceGrid.tsx ×2 |
 | `tabs` | Tabs | `TABS` | `.i360-tabs` | — | reader page ×1 |
 | `toggleSwitch` | A switch | `TOGGLE_SWITCH` | `.i360-switch` | `ToggleSwitch` | day page ×1; src/components/OSRow.tsx ×1 |
 | `toolbarTitle` | The page's name on its toolbar | `TOOLBAR_TITLE` | `.tb-title` | — | cse page ×1; day page ×1; quran page ×1; reader page ×1 |
+| — | app-only | — | — | `HiddenHeading` | src/pages/Home.tsx ×1 |
+| — | app-only | — | — | `ToolbarFolding` | src/components/OSRow.tsx ×1 |
 
 ## 2. The app's own components
 
@@ -86,6 +88,6 @@ builds by itself. (Daily Reflection's Tailwind utilities and classes added only 
 | Page | Own classes |
 |---|---|
 | cse | `.about` `.bar-btns` `.direct` `.file` `.group-foot` `.hit` `.inter-body` `.options` `.results-bar` `.sci-actions` `.sci-hint` `.sci-list` `.sci-rows` `.scroller` `.search-form` `.sep` `.source` `.source-name` `.status` |
-| day | `.cards` `.cards-col` `.cards-wide` `.conv-error` `.conv-field` `.conv-field-month` `.conv-field-year` `.conv-fields` `.conv-pick` `.day-card` `.events-grid` `.lang-list` `.lang-wrap` `.layout-stable` `.next-prayer-highlight` `.page` `.prayer-settings` `.qibla-arm` `.qibla-body` `.qibla-dial` `.qibla-hub` `.qibla-kaaba` `.qibla-mark` `.qibla-moon` `.qibla-needle` `.qibla-north` `.qibla-star` `.qibla-sun` `.qibla-text` `.quran-verse` `.tracking-widest` `.two-cols` |
+| day | `.card-name` `.cards` `.cards-col` `.cards-wide` `.conv-error` `.conv-field` `.conv-field-month` `.conv-field-year` `.conv-fields` `.conv-head` `.conv-pick` `.day-card` `.event-name` `.event-name-today` `.events-grid` `.lang-list` `.lang-wrap` `.layout-stable` `.madhab-row` `.next-prayer-highlight` `.page` `.prayer-settings` `.qibla-arm` `.qibla-body` `.qibla-dial` `.qibla-hub` `.qibla-kaaba` `.qibla-mark` `.qibla-moon` `.qibla-needle` `.qibla-north` `.qibla-star` `.qibla-sun` `.qibla-text` `.quran-verse` `.tracking-widest` `.two-cols` |
 | quran | `.banner` `.tanzil` |
 | reader | `.acts-folded` `.bm-row` `.empty-state` `.exit-reading` `.figure-label` `.flash` `.fn-back` `.fn-note` `.fn-ref` `.folded` `.footnotes` `.footnotes-list` `.markdown-body` `.missing-pages-banner` `.missing-pages-text` `.no-head` `.no-total` `.nopos` `.notitle` `.offline` `.page-content` `.page-counter` `.page-input` `.page-number-footer` `.page-placeholder` `.page-pos` `.page-sheet` `.pages-wrapper` `.panel-body` `.panel-head` `.panel-item` `.panel-list` `.panel-tabs` `.progress` `.quran` `.reading` `.res-more` `.search-count` `.search-popup` `.search-results` `.search-row` `.search-tools` `.side-panel` `.status-icon` `.status-text` `.sublist` `.table-wrap` `.toast` `.viewer-container` `.vol-select` |

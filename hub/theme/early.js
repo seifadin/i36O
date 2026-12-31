@@ -68,7 +68,7 @@
     name.textContent = 'i360‎إ';
     link.href = SUPPORT_LINK;
     link.textContent = 'للمزيد';
-    link.style.cssText = 'color: var(--i360-link, #2E8B57); font-weight: 700;';
+    link.style.cssText = 'color: var(--i360-link, #297b4d); font-weight: 700;';
     note.appendChild(document.createTextNode('متصفحك قديم ولا يدعم الموسوعة الإسلامية '));
     note.appendChild(name);
     note.appendChild(document.createTextNode('؛ يُرجى استخدام متصفح أحدث. '));

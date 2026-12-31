@@ -149,7 +149,7 @@ function updateSearchCountDisplay() {
     return;
   }
   const total = search.matches.length >= SEARCH_MAX_MATCHES ? `${SEARCH_MAX_MATCHES}+` : search.matches.length;
-  searchCount.textContent = fmtNum(`${search.current + 1} ${state.dir === 'rtl' ? 'من' : 'of'} ${total}`);
+  searchCount.textContent = fmtNum(`${search.current + 1} ${t().ofLabel} ${total}`);
 }
 
 function stepMatch(delta) {

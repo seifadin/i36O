@@ -1,6 +1,7 @@
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { forwardRef, useLayoutEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react'
 import { ICON } from '@/lib/icons'
 import { SWITCH_KEYS } from '@i360/components'
+import { fittingToolbar } from '@i360/toolbar'
 
 // The app's shared components (their look: hub/src/page-chrome.css). Each writes exactly the
 // structure of its hub builder in hub/src/components.js — the same element, own classes and fixed
@@ -83,10 +84,74 @@ export function Announcer({ className, children, ...rest }: BoxProps) {
   return <span className={cx('sr-only', className)} role="status" aria-live="polite" {...rest}>{children}</span>
 }
 
+// The screen's heading for screen readers only, hidden as the announcer's words are (the app's alone:
+// the pages' headings are drawn).
+export function HiddenHeading({ children }: { children: ReactNode }) {
+  return <h1 className="sr-only">{children}</h1>
+}
+
 // A toolbar (hub: box('toolbar')): the app's is the bottom one (variant 'bottom'); its parts below.
 // `highlight`: the highlight's colour (data-highlight; the bar while it simulates a phone).
-export function Toolbar({ variant, highlight, className, children, ...rest }: BoxProps & { variant?: 'sticky' | 'bottom'; highlight?: boolean }) {
-  return <div className={cx(variant ? `toolbar toolbar-${variant}` : 'toolbar', className)} data-highlight={highlight ? '' : undefined} {...rest}>{children}</div>
+export const Toolbar = forwardRef<HTMLDivElement, BoxProps & { variant?: 'sticky' | 'bottom'; highlight?: boolean }>(function Toolbar({ variant, highlight, className, children, ...rest }, ref) {
+  return <div ref={ref} className={cx(variant ? `toolbar toolbar-${variant}` : 'toolbar', className)} data-highlight={highlight ? '' : undefined} {...rest}>{children}</div>
+})
+
+// The bottom bar folds by measurement, as the hub pages' bars do (fittingToolbar; ARCHITECTURE.md
+// §8), as far as its width and the text size ask, in this order: theme and numerals leave it; a
+// tighter spacing; the middle store switch leaves it; the tightest. What leaves stands as a row in
+// ⋮. The elements by id, in the bar and in the menu (OSRow.tsx, which owns them: nothing moves, only
+// `hidden` is set). `middle` names which store switch there is, '' for none; `changes` differs
+// whenever something on the bar may have changed its width. Draws nothing: placed after the bar and
+// the menu, so both are there as its effects run.
+export function ToolbarFolding({ barRef, menuRef, moreRef, middle, changes }: {
+  barRef: RefObject<HTMLElement | null>; menuRef: RefObject<HTMLElement | null>; moreRef: RefObject<HTMLElement | null>
+  middle: string; changes: string
+}): null {
+  const refit = useRef<() => void>(() => {})
+
+  // A new helper whenever the middle switch comes or goes: its element is another then. Its first
+  // fit sets every level, so nothing the last one hid stays hidden.
+  useLayoutEffect(() => {
+    const bar = barRef.current, menu = menuRef.current
+    if (!bar || !menu) return
+    const find = (root: HTMLElement, id: string) => root.querySelector<HTMLElement>(`#${id}`)
+    const both = (...found: (HTMLElement | null)[]) => found.filter((e) => e !== null)
+    const store = find(bar, 'bar-store'), storeRow = find(menu, 'more-store')
+    const fit = fittingToolbar({ bar, fold: [
+      { hide: both(find(bar, 'btn-theme'), find(bar, 'btn-numerals')), show: both(find(menu, 'more-theme'), find(menu, 'more-numerals')) },
+      { dense: 1 },
+      ...(store && storeRow ? [{ hide: [store], show: [storeRow] }] : []),
+      { dense: 2 },
+    ] })
+    // Focus on something that folded away (or unfolded out of the menu) moves to ⋮. A fit tries
+    // every level from the first, so a menu row is hidden for a moment, which takes its focus: given
+    // back.
+    refit.current = () => {
+      const held = document.activeElement as HTMLElement | null
+      fit()
+      if (!held || !(bar.contains(held) || menu.contains(held))) return
+      if (held.closest('[hidden]:not(#more-menu)')) moreRef.current?.focus()
+      else if (document.activeElement !== held) held.focus()
+    }
+    refit.current()
+
+    let live = true
+    let frame = 0
+    // At most once a frame.
+    const watch = new ResizeObserver(() => {
+      frame ||= requestAnimationFrame(() => { frame = 0; refit.current() })
+    })
+    watch.observe(bar)
+    void document.fonts.ready.then(() => { if (live) refit.current() }) // never rejects, by spec
+    return () => {
+      live = false
+      watch.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [barRef, menuRef, moreRef, middle])
+
+  useLayoutEffect(() => { refit.current() }, [changes])
+  return null
 }
 
 // A toolbar's start (hub: box('toolbarStart')): its settings — ⋮, theme, numerals.

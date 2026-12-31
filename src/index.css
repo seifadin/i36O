@@ -12,10 +12,29 @@
   }
 
   /* ⚠️ The text colour on html/body, not the universal * selector: set on every element, it would
-     stop icons inheriting their button's colour. */
+     stop icons inheriting their button's colour. The theme's background too, so the page has it
+     before the app's script draws anything (no white start in sepia or dark). */
   html,
   body {
-    @apply text-brand-blue;
+    @apply text-brand-blue bg-brand-ivory;
+  }
+
+  /* The search box's hint, where even the short one is wider than the box: cut at its end by an
+     ellipsis, never through a sign (SearchBar.tsx). */
+  #i360-search {
+    text-overflow: ellipsis;
+  }
+
+  /* Large text on a narrow screen: once the box would be narrower than this, the assistant's and the
+     keyboard's buttons go under it (their row wraps), and it takes the whole width. */
+  .search-row > div.i360-field-search {
+    flex-basis: calc(9 * var(--i360-icon-size, 1.25rem));   /* its two buttons and a few words */
+  }
+
+  /* Empty, the box gives its hint the whole room: the browser's clear button, unseen until there is
+     text, would still hold a part of it. */
+  #i360-search:placeholder-shown::-webkit-search-cancel-button {
+    display: none;
   }
 
   /* Every icon (lucide-react draws them as svg.lucide) at the theme's one icon size, whatever

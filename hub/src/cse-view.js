@@ -3,7 +3,8 @@
    here, so it can be tested in Node. An ES module (bundled into
    the CSE page). */
 import { LIB_HOST } from './sites.js';
-import { num, searchPage } from './cse-index.js';
+import { isLabel, labelKey, num, searchPage } from './cse-index.js';
+import { CSE } from './locales.js';
 import * as SearchCore from './search-core.js';
 import { SURAH_NAMES, verseRef } from './quran-format.js';
 import { dataIcon } from './components.js';
@@ -64,8 +65,6 @@ function sourceName(source, counts) {
 
 /* ---------------- Pages ---------------- */
 
-const isLabel = (l) => l != null && l !== '' && l !== '-' && l !== '?';
-
 // "ص 804" (printed page), "ج 2 ص 804", "ص (804)" (position in the file,
 // as the Reader shows it), or '' for a one-page source. lang 'en' (the Reader's
 // citation of a left-to-right book): "p. 804", "vol. 2, p. 804", "p. (804)".
@@ -83,9 +82,11 @@ function pageLabel(hit, lang = 'ar') {
 const fragment = (s) => encodeURIComponent(s).replace(/-/g, '%2D').replace(/,/g, '%2C');
 
 // The Reader at a page of a book, by its link (our copy is found from
-// it): #p=<printed page> ("vol:page" in a multi-volume book), or #n=<position>.
+// it): #p=<printed page> ("vol:page" in a multi-volume book), or #n=<position> — also for a printed
+// number the volume has twice (the catalog's `repeats`), which would open the first of them.
 function readerLink(link, hit) {
-  const at = isLabel(hit.label) ? `#p=${encodeURIComponent(hit.vol ? `${hit.vol}:${hit.label}` : hit.label)}` : `#n=${hit.local + 1}`;
+  const named = isLabel(hit.label) && !(hit.source.repeats || []).includes(labelKey(hit.vol, hit.label));
+  const at = named ? `#p=${encodeURIComponent(hit.vol ? `${hit.vol}:${hit.label}` : hit.label)}` : `#n=${hit.local + 1}`;
   return `${READER}?file=${encodeURIComponent(link)}${at}`;
 }
 
@@ -193,10 +194,10 @@ function pickSciences(ids, list) {
 // The closed box's words: «كل العلوم», the one science's name, «علمان», «3 علوم» (3–10) or
 // «11 علمًا» (11 or more) — Arabic counting; the page writes the digits as its numerals.
 function filterLabel(ids, list) {
-  if (!ids) return 'كل العلوم';
-  if (ids.length === 1) { const s = list.find((x) => x.id === ids[0]); return s ? s.name : 'كل العلوم'; }
-  if (ids.length === 2) return 'علمان';
-  return ids.length <= 10 ? `${ids.length} علوم` : `${ids.length} علمًا`;
+  const words = CSE.ar;
+  if (!ids) return words.allSciences;
+  if (ids.length === 1) { const s = list.find((x) => x.id === ids[0]); return s ? s.name : words.allSciences; }
+  return words.sciences(ids.length);
 }
 
 // The groups of the chosen sciences only (candidateGroups' majors); all of them when ids is null.
@@ -250,11 +251,11 @@ function withVerses(majors, hasVerses, list) {
   if (!hasVerses) return majors;
   if (majors.some((M) => String(M.id) === QURAN_SCIENCE)) return majors.map((M) => (String(M.id) === QURAN_SCIENCE ? { ...M, verses: true } : M));
   const s = list.find((x) => x.id === QURAN_SCIENCE);
-  return [...majors, { major: s ? s.name : 'القرآن', id: QURAN_SCIENCE, units: [], verses: true }].sort((a, b) => num(a.id) - num(b.id));
+  return [...majors, { major: s ? s.name : CSE.ar.quran, id: QURAN_SCIENCE, units: [], verses: true }].sort((a, b) => num(a.id) - num(b.id));
 }
 
 // A verse as Daily Reflection names one: «سورة البقرة (2:255)».
-const verseWhere = (h) => `سورة ${SURAH_NAMES[h.sura - 1]} (${h.sura}:${h.aya})`;
+const verseWhere = (h) => CSE.ar.verseWhere(SURAH_NAMES[h.sura - 1], h.sura, h.aya);
 
 /* ---------------- Address ----------------
    ?q=…&exact=1&word=1&s=1,3 — a search that can be shared (s: the chosen sciences, by

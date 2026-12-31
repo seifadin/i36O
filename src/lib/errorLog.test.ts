@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { APP_KEYS } from '@i360/storage'
+import { numericDate } from '@i360/dates'
 
 // The report's context and the running version, fixed (feedbackReport.ts reads the device).
 let ota: string | null = '0.14.0+otk.abc'
@@ -69,8 +70,8 @@ describe('«الأخطاء الأخيرة»: the last few errors, a week, kept a
     expect(recentErrors(at(0).getTime())).toEqual([])
   })
 
-  test('its time as the list shows it: yyyy-mm-dd hh:mm, the device\'s own time, 24 h', () => {
+  test('its time as the list shows it: yyyy-mm-dd hh:mm, the date held year first in any numerals, the device\'s own time, 24 h', () => {
     const local = new Date(2026, 11, 10, 13, 42)
-    expect(shortTime(local.toISOString())).toBe('2026-12-10 13:42')
+    expect(shortTime(local.toISOString())).toBe(`${numericDate(2026, 12, 10)} 13:42`)
   })
 })

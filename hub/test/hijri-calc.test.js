@@ -43,6 +43,17 @@ test('offsetFor: measures the shift to a known date', () => {
   assert.equal(HC.offsetFor('2026-10-19', { y: 1448, m: 5, d: 20 }), null);
 });
 
+test('offsetFor: Dar al-Ifta\'s 30th in a month calculated as 29 days, and the 1st after it', () => {
+  const first = HC.toCivil({ y: 1448, m: 12, d: 1 });                     // the 1st of Dhu al-Hijjah, after 29 days
+  assert.deepEqual(HC.fromCivil(HC.addDays(first, -1)), { y: 1448, m: 11, d: 29 });
+  assert.equal(HC.toCivil({ y: 1448, m: 11, d: 30 }), null);
+  const k = HC.offsetFor(first, { y: 1448, m: 11, d: 30 });
+  assert.equal(k, -1);
+  assert.deepEqual(HC.fromCivil(HC.addDays(first, 1), k), { y: 1448, m: 12, d: 1 });
+  assert.equal(HC.offsetFor(HC.addDays(first, 9), { y: 1448, m: 11, d: 30 }), null, 'still refused when too far');
+  assert.equal(HC.offsetFor(HC.addDays(HC.toCivil({ y: 1448, m: 5, d: 30 }), -4), { y: 1448, m: 5, d: 30 }), null, 'a month of 30 days has its own 30th');
+});
+
 test('countForward: after a 30th comes the 1st', () => {
   assert.deepEqual(HC.countForward({ y: 1448, m: 5, d: 30 }, 0), { y: 1448, m: 5, d: 30 });
   assert.deepEqual(HC.countForward({ y: 1448, m: 5, d: 30 }, 1), { y: 1448, m: 6, d: 1 });

@@ -25,6 +25,7 @@ HOOKS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$HOOKS/scripts/prompt.sh"
 
 source "$HOOKS/scripts/native-pattern.sh"
+source "$HOOKS/scripts/pending-release.sh"
 source "$HOOKS/scripts/fix-ci-scripts-exec-bit.sh"
 
 STAGED_FILES=$(git diff --cached --name-only)
@@ -184,18 +185,23 @@ fi
 STATE_FILE="$REPO_ROOT/.git/i360-pending-release.json"
 CURRENT_VERSION=$(node -p "require('./package.json').version")
 
-# A saved state is valid only while its version matches package.json.
-if [ -f "$STATE_FILE" ]; then
-  if ! STATE_VERSION=$(node -p "try { require('$STATE_FILE').version } catch { '' }" 2>&1); then
-    echo "  ⚠ Could not run node to read $STATE_FILE ($STATE_VERSION) —"
-    echo "    treating as no saved version, falling back to a fresh prompt."
-    STATE_VERSION=""
-  fi
-  if [ "$STATE_VERSION" = "$CURRENT_VERSION" ]; then
-    # Already decided for this version: no second prompt.
-    exit 0
-  fi
-fi
+# A version already chosen for the next store release is kept, said and asked, never in silence; one that
+# a store version was already built from is a leftover (scripts/pending-release.sh): a new one is asked for.
+case "$(pending_version "$STATE_FILE" "$CURRENT_VERSION")" in
+  waiting)
+    echo "→ Native change staged. Version $CURRENT_VERSION is already chosen for the next store release."
+    if ! { : < /dev/tty; } 2>/dev/null; then
+      echo "  No terminal to ask in: it is kept."
+      exit 0
+    fi
+    if confirm "Keep $CURRENT_VERSION? (n: it is in a store already, so this change needs a new one)"; then
+      exit 0
+    fi
+    ;;
+  released)
+    echo "→ Version $CURRENT_VERSION is already in a store: its leftover release state is not used."
+    ;;
+esac
 
 echo
 echo "→ Native-relevant change staged (android/, ios/, capacitor.config.ts,"

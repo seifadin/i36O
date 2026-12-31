@@ -61,6 +61,9 @@
     }
     /* Their look and size: .i360-field in a bar (src/page-chrome.css); here, their widths. */
     .page-input { width: 3.4rem; }
+    /* The arrows keep their sides on screen; in Arabic the page has them right first, for Tab
+       (orderPageArrows, src/reader/view.js). */
+    body[dir="rtl"] #group-nav { flex-direction: row-reverse; }
     .vol-select { max-width: 5.5rem; }
 
     /* Connection: green online (the theme's Quran green, in every theme), red offline (live). Its words show only inside the ⋮ menu. */
@@ -254,7 +257,7 @@
     .fn-back:hover, .fn-ref:hover { text-decoration: underline; }
     .fn-back { margin-inline-end: 0.3em; }
     .fn-ref { font-size: 0.78em; vertical-align: super; line-height: 0; }
-    .flash { animation: flash 1.6s ease-out; border-radius: var(--i360-radius-sm); }
+    .flash { animation: flash var(--i360-speed-flash) ease-out; border-radius: var(--i360-radius-sm); }
     @keyframes flash { 0%, 40% { background-color: var(--i360-highlight); } 100% { background-color: transparent; } }
 
     .page-placeholder {
@@ -334,7 +337,7 @@
     .panel-tabs { flex: 1; }   /* its look: .i360-tabs */
     /* Its close and remove buttons: ghost buttons (.i360-btn-ghost). */
     .panel-body { flex: 1; overflow-y: auto; padding: var(--i360-space-xs) 0; }
-    .panel-list { list-style: none; }
+    .panel-list { list-style: none; overflow-wrap: anywhere; }   /* a very long word wraps, not scrolls */
     .bm-row { display: flex; align-items: center; }
     .bm-row .panel-item { flex: 1; }
 
@@ -410,7 +413,7 @@
       <!--@@GHOST_BUTTON id="btn-close" icon="close" hidden@@-->
     <!--@@/TOOLBAR_END@@-->
 
-    <!-- The ⋮ menu: what doesn't fit on the bar folds into its slots (fittingToolbar, src/page-chrome.js). -->
+    <!-- The ⋮ menu: what doesn't fit on the bar folds into its slots (fittingToolbar, src/toolbar.js). -->
     <!--@@TOOLBAR_MENU id="more-menu" role="group" aria-labelledby="btn-more" hidden@@-->
       <template data-slot="volume"></template>
       <!--@@TOOLBAR_GROUP id="group-fold"@@--><template data-slot="fold-row"></template><!--@@/TOOLBAR_GROUP@@-->

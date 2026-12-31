@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ICON, THEME_ICON } from '@/lib/icons'
-import { ListItem, Popup, Rows, Toolbar, GhostButton, ToolbarStart, SettingsButtons, ToggleSwitch } from '@/components/shared'
+import { ListItem, Popup, Rows, Toolbar, GhostButton, ToolbarStart, SettingsButtons, ToggleSwitch, ToolbarFolding } from '@/components/shared'
 import type { Numerals, ThemeChoice } from '@i360/theme-loader'
 import { dayFirstToNumeric } from '@i360/dates'
 import { getOtaBuild } from '@/lib/feedbackReport'
@@ -20,11 +20,11 @@ import { APP } from '@i360/locales'
 
 const T = APP.ar
 
-// Layout order: OS_WebToggle (leftmost) → MobileServicesToggle → [NumeralsButton,
+// Layout order: OS_WebToggle (leftmost) → the middle switch → [data sign, ★, NumeralsButton,
 // ThemeButton, ⋮] (rightmost group)
 // RTL rule used throughout this project: first item in HTML = rightmost visually,
 // last item in HTML = leftmost visually. So HTML order here is:
-// ⋮, ThemeButton, NumeralsButton, MobileServicesToggle, OS_WebToggle.
+// ⋮, ThemeButton, NumeralsButton, ★, data sign, the middle switch, OS_WebToggle.
 // The theme/numerals pair keeps the order of every i360 page (theme to the right
 // of numerals, ARCHITECTURE.md §8) and the hub's Arabic labels and icons.
 
@@ -70,8 +70,9 @@ function useMouseHover() {
   }] as const
 }
 
-// The data sign, always on the bar (as the Reader's connection sign): loading, fresh
-// (database-check, green), the saved copy shown because loading failed (database-x, red), or
+// The data sign, always on the bar (as the Reader's connection sign): loading (also while a saved
+// copy is shown ahead of a slow answer), fresh (database-check, green), the saved copy shown because
+// loading failed (database-x, red), or
 // — while the 10 s retries try again — retrying (the turning loading icon, muted, as the grid's
 // own «إعادة المحاولة…» line): green fresh, muted and turning working, red not refreshed.
 // A tap shows its note; once loading has failed it opens the failure's details and report instead.
@@ -81,7 +82,7 @@ function DataSign() {
   const [hover, hoverHandlers] = useMouseHover()
   const [detailsOpen, setDetailsOpen] = useState(false)
   const failed = usingSavedCopy || lastFailure !== null
-  const state = loading ? (failed ? 'retrying' : 'loading') : failed ? 'saved' : 'fresh'
+  const state = loading ? (lastFailure ? 'retrying' : 'loading') : failed ? 'saved' : 'fresh'
   const text = {
     loading: T.loading,
     retrying: T.retrying,
@@ -94,7 +95,7 @@ function DataSign() {
   return (
     <span className="relative flex items-center" {...hoverHandlers}>
       <GhostButton icon={<Icon className={colour} />} aria-label={text}
-        onClick={() => { if (failed) setDetailsOpen(true); else flashTooltip(true) }} />
+        onClick={() => { if (lastFailure) setDetailsOpen(true); else flashTooltip(true) }} />
       <BarTooltip text={text} show={showTooltip || hover} />
       {lastFailure && (
         <LoadFailureNotice failure={usingSavedCopy ? { ...lastFailure, message: T.dataSaved } : lastFailure}
@@ -113,14 +114,15 @@ function DataSign() {
 // switch carries the accessible name (ToggleSwitch: a two-way one the choice it makes, as «فتح المصادر»;
 // the three-way one the choice made). The two-way ones show only the chosen side's icon (labels:
 // 'chosen'), as the three-way one beside them does.
-function SwitchItem({ states, position, label, tooltip, sides, sideNames, labels, icon, onToggle, tooltipEdge }: {
-  states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; labels?: 'both' | 'chosen'; icon?: React.ReactNode
+function SwitchItem({ id, states, position, label, tooltip, sides, sideNames, labels, icon, onToggle, tooltipEdge }: {
+  id?: string; states: 2 | 3; position: 0 | 1 | 2; label: string; tooltip: string; sides?: [React.ReactNode, React.ReactNode]; sideNames?: [string, string]; labels?: 'both' | 'chosen'; icon?: React.ReactNode
   onToggle: () => void; tooltipEdge?: 'end'
 }) {
   const [showTooltip, flashTooltip] = useBriefly(false, BRIEF_MS)
   const [hover, hoverHandlers] = useMouseHover()
   return (
-    <span className="relative flex items-center" {...hoverHandlers}>
+    // Folded away (ToolbarFolding sets `hidden`), it must win over `flex`.
+    <span id={id} className="relative flex items-center [&[hidden]]:hidden" {...hoverHandlers}>
       <ToggleSwitch states={states} position={position} label={label} sides={sides} sideNames={sideNames} labels={labels} icon={icon} onToggle={() => { onToggle(); flashTooltip(true) }} />
       <BarTooltip text={tooltip} show={showTooltip || hover} edge={tooltipEdge} />
     </span>
@@ -209,12 +211,19 @@ export default function OSRow() {
     else setState({ useHMS: false, simIOS: false }) // Apple → Google
   }
 
+  // The bar folds by measurement (ToolbarFolding); what leaves it stands as a row in ⋮.
+  const barRef = useRef<HTMLDivElement>(null)
+  const middle = showBinaryServicesToggle ? 'hms' : isSimulating ? 'sim' : ''
+  const themeLabel = i360Theme.themeLabel(choice)
+  const numeralsSample = i360Theme.NUMERALS_SAMPLE[numerals]
+  const numeralsLabel = i360Theme.numeralsLabel(numerals)
+
   return (
     // The bar, and the favourites menu's place just above it — outside the bar, so the menu's rows keep
     // their own look, not the bar's buttons'; from the screen's start edge, so a long list or message
     // keeps the screen's width and wraps inside it.
     <div className="relative">
-      <Toolbar variant="bottom" highlight={isSimulating} className="justify-between">
+      <Toolbar ref={barRef} variant="bottom" highlight={isSimulating} className="justify-between">
 
         {/* Right group: ⋮ — rightmost (first in HTML for RTL) — then
             the shared theme's theme and numerals buttons, the order of every i360
@@ -227,8 +236,8 @@ export default function OSRow() {
         <ToolbarStart>
           <GhostButton ref={moreRef} icon={<ICON.menu />} label={T.more} aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" />
           <SettingsButtons
-            themeIcon={<ThemeIcon />} themeLabel={i360Theme.themeLabel(choice)} onTheme={() => { i360Theme.cycle() }}
-            numeralsSample={i360Theme.NUMERALS_SAMPLE[numerals]} numeralsLabel={i360Theme.numeralsLabel(numerals)} onNumerals={() => { i360Theme.cycleNumerals() }}
+            themeIcon={<ThemeIcon />} themeLabel={themeLabel} onTheme={() => { i360Theme.cycle() }}
+            numeralsSample={numeralsSample} numeralsLabel={numeralsLabel} onNumerals={() => { i360Theme.cycleNumerals() }}
           />
           <GhostButton ref={starRef} icon={<ICON.favourite />} label={T.favourites} aria-haspopup="true" aria-expanded="false" aria-controls="favourites-menu" />
           <DataSign />
@@ -237,6 +246,7 @@ export default function OSRow() {
         {/* Middle — real Android: the binary Google/Huawei switch */}
         {showBinaryServicesToggle && (
           <SwitchItem
+            id="bar-store"
             states={2} position={state.useHMS ? 1 : 0} sides={[<GoogleIcon />, <HuaweiIcon />]} sideNames={[T.google, T.huawei]} labels="chosen"
             label={T.deviceServices} tooltip={hmsAriaLabel}
             onToggle={() => setState({ useHMS: !state.useHMS })}
@@ -250,6 +260,7 @@ export default function OSRow() {
             keeping the simulation visually honest regardless of target. */}
         {isSimulating && (
           <SwitchItem
+            id="bar-store"
             states={3} position={simPosition} icon={simIcon}
             label={simAriaLabel} tooltip={simAriaLabel}
             onToggle={cycleSimTarget}
@@ -291,12 +302,24 @@ export default function OSRow() {
         />
       </Toolbar>
       <div ref={menuPlace} hidden />
-      <Popup ref={moreMenuRef} id="more-menu" place="above" hidden role="group" aria-label={T.more} className="w-max">
+      <Popup ref={moreMenuRef} id="more-menu" place="above" hidden role="group" aria-label={T.more} className="max-h-[60vh] w-max max-w-[calc(100vw-2*var(--safe-gap))] overflow-y-auto">
         <Rows>
           <ListItem onClick={() => { closeMore.current?.(); setErrorsOpen(true) }}>{T.recentErrors}</ListItem>
           <ListItem onClick={() => { closeMore.current?.(); setVersionOpen(true) }}>{T.appInfo}</ListItem>
+          {/* What the bar folds away. `hidden` is constant, so React leaves it to the bar's folding.
+              A tap keeps the menu open, to go on cycling. */}
+          <ListItem id="more-theme" hidden icon={<ThemeIcon />} onClick={() => { i360Theme.cycle() }}>{themeLabel}</ListItem>
+          <ListItem id="more-numerals" hidden data-i360-digits="keep" icon={<span className="font-bold">{numeralsSample}</span>} onClick={() => { i360Theme.cycleNumerals() }}>{numeralsLabel}</ListItem>
+          {showBinaryServicesToggle && (
+            <ListItem key="hms" id="more-store" hidden icon={state.useHMS ? <HuaweiIcon /> : <GoogleIcon />} onClick={() => setState({ useHMS: !state.useHMS })}>{T.deviceServicesOf(hmsAriaLabel)}</ListItem>
+          )}
+          {isSimulating && (
+            <ListItem key="sim" id="more-store" hidden icon={simIcon} onClick={cycleSimTarget}>{T.deviceServicesOf(simAriaLabel)}</ListItem>
+          )}
         </Rows>
       </Popup>
+      <ToolbarFolding barRef={barRef} menuRef={moreMenuRef} moreRef={moreRef} middle={middle}
+        changes={`${choice} ${numerals} ${state.useWeb} ${state.useHMS} ${state.simIOS}`} />
       <RecentErrors open={errorsOpen} onClose={() => setErrorsOpen(false)} />
     </div>
   )

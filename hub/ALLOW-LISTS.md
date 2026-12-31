@@ -6,8 +6,8 @@ A new line is an exception, which only the maintainer decides (ARCHITECTURE.md Â
 detail; docs/CONTRIBUTING.md, Commits).
 
 ```text
-["hub/test/components.test.js","HELPER_STATES","page-chrome.js","toolbar-dense",true]
-["hub/test/components.test.js","HELPER_STATES","page-chrome.js","toolbar-densest",true]
+["hub/test/components.test.js","HELPER_STATES","toolbar.js","toolbar-dense",true]
+["hub/test/components.test.js","HELPER_STATES","toolbar.js","toolbar-densest",true]
 ["hub/test/icons.test.js","DISTINCT","","available / online",true]
 ["hub/test/icons.test.js","DISTINCT","","offline / unavailable",true]
 ["hub/test/no-hardcoded.test.js","ALLOWED","src/cse.src.html","1.5rem",true]

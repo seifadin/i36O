@@ -157,3 +157,163 @@ test('with nothing saved, answers are calculated and not marked provisional', as
   const a = await src.answer('2026-10-19', cairo('2026-10-19', '10:00'));
   assert.deepEqual(a, { date: '2026-10-19', h: calc.fromCivil('2026-10-19'), source: 'calc', provisional: false });
 });
+
+// A KV that counts its writes.
+function countingKV(initial) {
+  const kv = fakeKV(initial), put = kv.put;
+  kv.puts = 0;
+  kv.put = async (k, v) => { kv.puts++; await put(k, v); };
+  return kv;
+}
+
+test('a date that can\'t follow yesterday\'s is taken only when read again from 21:00 (no longer at the next check)', async () => {
+  let shows = { h: J(30), gregorian: '2026-11-08' };          // yesterday was the 27th: today can't be the 30th
+  const before = state({ date: '2026-11-07', h: J(27) });
+  const kv = countingKV(before), src = S.createSource({ calc, fetch: fakeDar(() => shows), kv });
+  for (const time of ['12:00', '12:30', '13:00', '20:30']) {   // the same stale page, again and again
+    assert.equal((await src.check(cairo('2026-11-08', time))).action, 'doubted', time);
+  }
+  assert.equal(kv.puts, 1);
+  assert.deepEqual((await src.readState()).anchor, before.anchor);
+  assert.deepEqual((await src.answer('2026-11-08', cairo('2026-11-08', '20:35'))).h, J(28));
+  shows = { h: J(29), gregorian: '2026-11-08' };              // another one at 21:00: not yet read twice
+  assert.equal((await src.check(cairo('2026-11-08', '21:00'))).action, 'doubted');
+  assert.equal((await src.check(cairo('2026-11-08', '21:30'))).action, 'confirmed');
+  const after = await src.readState();
+  assert.deepEqual(after.anchor, { date: '2026-11-08', h: J(29) });
+  assert.equal(after.pending, undefined);
+});
+
+test('a correction read by day lands at the first evening check; a reading left waiting ends with its day', async () => {
+  const pending = { date: '2026-11-07', h: J(30) };
+  const kv = fakeKV({ ...state({ date: '2026-11-07', h: J(27) }), pending });
+  const src = S.createSource({ calc, fetch: fakeDar(() => ({ h: J(30), gregorian: '2026-11-08' })), kv });
+  assert.equal((await src.check(cairo('2026-11-08', '21:00'))).action, 'doubted');     // yesterday's doesn't count
+  assert.equal((await src.check(cairo('2026-11-08', '21:30'))).action, 'confirmed');
+  const kv2 = fakeKV(state({ date: '2026-11-07', h: J(27) }));
+  const src2 = S.createSource({ calc, fetch: fakeDar(() => ({ h: J(29), gregorian: '2026-11-08' })), kv: kv2 });
+  assert.equal((await src2.check(cairo('2026-11-08', '12:00'))).action, 'doubted');
+  assert.equal((await src2.check(cairo('2026-11-08', '21:00'))).action, 'confirmed');
+});
+
+test('a next date is taken at once, also after Dar al-Ifta was out of reach for days', async () => {
+  const kv = fakeKV(state({ date: '2026-11-05', h: J(25) }));
+  const src = S.createSource({ calc, fetch: fakeDar(() => ({ h: J2(1), gregorian: '2026-11-11' })), kv });
+  assert.equal((await src.check(cairo('2026-11-11', '21:00'))).action, 'confirmed');   // a 30-day month, six days on
+});
+
+test('a stalled answer ends at the time limit, and the API is tried', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = [];
+  const fetch = async (url) => { calls.push(url); return { ok: true, status: 200, text: () => new Promise(() => {}) }; };
+  const src = S.createSource({ calc, fetch, kv: fakeKV(state({ date: '2026-11-07', h: J(27) })) });
+  let result;
+  src.check(cairo('2026-11-08', '12:00')).then((r) => { result = r; });
+  for (let i = 0; i < 50 && !result; i++) { await new Promise((r) => setImmediate(r)); t.mock.timers.tick(1000); }
+  assert.equal(result && result.action, 'failed');
+  assert.deepEqual(calls, [S.SITE, S.API]);
+});
+
+test('an asked-for check does nothing minutes after another; a scheduled one always runs', async () => {
+  const dar = fakeDar(() => ({ h: J(27), gregorian: '2026-11-08' }));   // unchanged: nothing to write
+  const kv = countingKV(state({ date: '2026-11-07', h: J(27) }));
+  const src = S.createSource({ calc, fetch: dar, kv });
+  assert.equal((await src.check(cairo('2026-11-08', '12:00'), { asked: true })).action, 'unchanged');
+  assert.equal((await src.check(cairo('2026-11-08', '12:02'), { asked: true })).action, 'recent');
+  assert.equal(dar.calls.length, 1);
+  assert.equal((await src.check(cairo('2026-11-08', '12:06'), { asked: true })).action, 'unchanged');
+  assert.equal((await src.check(cairo('2026-11-08', '12:07'))).action, 'unchanged');
+  assert.equal(dar.calls.length, 3);
+  assert.equal(kv.puts, 0);
+});
+
+test('the state is written only when something in it changes', async () => {
+  const kv = countingKV(state({ date: '2026-11-07', h: J(27) }));
+  const src = S.createSource({ calc, fetch: fakeDar(() => 503), kv });
+  await src.check(cairo('2026-11-08', '12:00'));
+  await src.check(cairo('2026-11-08', '12:30'));               // the same failure again
+  assert.equal(kv.puts, 1);
+  assert.equal((await src.check(cairo('2026-11-08', '12:31'), { asked: true })).action, 'recent');   // remembered, though nothing was written for it
+});
+
+test('a saved date a day behind is put right the same evening, whenever the site changes its day', async () => {
+  // Truly the 29th on 8 November; the saved date has the 27th on the 7th, so yesterday's page (the 28th) follows it.
+  for (const change of ['11:00', '12:00', '14:00', '20:00']) {
+    const kv = countingKV(state({ date: '2026-11-07', h: J(27) })), now = { time: '' };
+    const dar = fakeDar(() => ({ h: J(now.time < change ? 28 : 29), gregorian: '2026-11-08' }));
+    const src = S.createSource({ calc, fetch: dar, kv });
+    for (let m = 12 * 60; m < 24 * 60; m += 30) {
+      now.time = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      await src.check(cairo('2026-11-08', now.time));
+    }
+    const after = await src.readState();
+    assert.deepEqual(after.anchor, { date: '2026-11-08', h: J(29) }, `the site changes at ${change}`);
+    assert.equal(after.pending, undefined);
+    assert.ok(kv.puts <= 4, `${kv.puts} writes`);
+    assert.deepEqual((await src.answer('2026-11-08', cairo('2026-11-08', '23:45'))).h, J(29));
+  }
+});
+
+test('a 30th is taken the day it is shown, in a month calculated as 29 days too', async () => {
+  const day = calc.toCivil({ y: 1448, m: 12, d: 1 }), h = (d) => ({ y: 1448, m: 11, d });
+  const src = S.createSource({ calc, fetch: fakeDar(() => ({ h: h(30), gregorian: day })), kv: countingKV(state({ date: calc.addDays(day, -1), h: h(29) })) });
+  assert.equal((await src.check(cairo(day, '12:00'))).action, 'confirmed');
+  const answer = await src.answer(day, cairo(day, '12:30'));
+  assert.deepEqual([answer.h, answer.provisional], [h(30), false]);
+});
+
+test('in the evening a new month is never taken as a correction: on the sighting night it can be tomorrow\'s', async () => {
+  const kv = countingKV(state({ date: '2026-11-08', h: J(28) })), now = { time: '', date: '2026-11-09' };
+  // Truly the 29th on 9 November and the 1st on the 10th; the site shows the new month from 20:00 on the 9th.
+  const next = { y: 1448, m: 6, d: 1 };
+  const dar = fakeDar(() => ({ h: now.date === '2026-11-09' && now.time < '20:00' ? J(29) : next, gregorian: now.date }));
+  const src = S.createSource({ calc, fetch: dar, kv });
+  for (now.date of ['2026-11-09', '2026-11-10']) for (let m = 12 * 60; m < 24 * 60; m += 30) {
+    now.time = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    await src.check(cairo(now.date, now.time));
+    assert.deepEqual((await src.answer(now.date, cairo(now.date, now.time))).h, now.date === '2026-11-09' ? J(29) : next, `${now.date} ${now.time}`);
+  }
+});
+
+test('in the evening a 30th isn\'t taken for the 29th either: it can be tomorrow\'s', async () => {
+  const kv = countingKV(state({ date: '2026-11-08', h: J(28) })), now = { time: '', date: '' };
+  const dar = fakeDar(() => ({ h: now.date === '2026-11-09' && now.time < '20:30' ? J(29) : J(30), gregorian: now.date }));
+  const src = S.createSource({ calc, fetch: dar, kv });
+  for (now.date of ['2026-11-09', '2026-11-10']) for (let m = 12 * 60; m < 24 * 60; m += 30) {
+    now.time = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    await src.check(cairo(now.date, now.time));
+    assert.deepEqual((await src.answer(now.date, cairo(now.date, now.time))).h, now.date === '2026-11-09' ? J(29) : J(30), `${now.date} ${now.time}`);
+  }
+});
+
+test('an evening reading that fails or can\'t be right changes nothing, and is tried again; a state kept by an earlier version too', async () => {
+  let shows = null;
+  const kv = countingKV(state({ date: '2026-11-08', h: J(28) }));            // without `evening`
+  const src = S.createSource({ calc, fetch: fakeDar(() => { if (!shows) throw new Error('down'); return shows; }), kv });
+  assert.equal((await src.check(cairo('2026-11-08', '21:00'))).action, 'failed');
+  shows = { h: { y: 1448, m: 9, d: 1 }, gregorian: '2026-11-08' };
+  assert.equal((await src.check(cairo('2026-11-08', '21:30'))).action, 'rejected');
+  assert.deepEqual((await src.readState()).anchor, { date: '2026-11-08', h: J(28) });
+  shows = { h: J(28), gregorian: '2026-11-08' };
+  assert.equal((await src.check(cairo('2026-11-08', '22:00'))).action, 'verified');
+  assert.equal((await src.check(cairo('2026-11-08', '22:30'))).action, 'none');
+});
+
+test('a right date is read once more in the evening, and then no more; an odd date shown for two hours then changes nothing', async () => {
+  let shows = { h: J(28), gregorian: '2026-11-08' };
+  const kv = countingKV(state({ date: '2026-11-07', h: J(27) })), dar = fakeDar(() => shows);
+  const src = S.createSource({ calc, fetch: dar, kv });
+  assert.equal((await src.check(cairo('2026-11-08', '12:00'))).action, 'confirmed');
+  assert.equal((await src.check(cairo('2026-11-08', '20:30'))).action, 'none');
+  shows = { h: J(30), gregorian: '2026-11-08' };
+  assert.equal((await src.check(cairo('2026-11-08', '21:00'))).action, 'doubted');
+  assert.deepEqual((await src.readState()).anchor.h, J(28));
+  assert.equal((await src.check(cairo('2026-11-08', '21:30'))).action, 'doubted');
+  assert.equal((await src.check(cairo('2026-11-08', '22:30'))).action, 'doubted');
+  assert.deepEqual((await src.readState()).anchor.h, J(28));
+  shows = { h: J(28), gregorian: '2026-11-08' };
+  assert.equal((await src.check(cairo('2026-11-08', '23:00'))).action, 'verified');
+  assert.equal((await src.check(cairo('2026-11-08', '23:30'))).action, 'none');
+  assert.equal(dar.calls.length, 5);
+  assert.deepEqual((await src.readState()).previous, { date: '2026-11-07', h: J(27) });
+});

@@ -36,7 +36,7 @@ export const label = (ref) => (ref === WORK ? 'working copy' : `${ref} (${shortS
 // A version's content name: a ref's tree, or the working copy's files as they are on disk
 // (tracked and new, not ignored), written to a throwaway index so the real one is untouched.
 const keys = new Map();
-export function contentKey(ref) {
+function contentKey(ref) {
   if (!keys.has(ref)) {
     if (ref !== WORK) keys.set(ref, git('rev-parse', `${ref}^{tree}`).slice(0, 12));
     else {

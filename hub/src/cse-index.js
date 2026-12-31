@@ -12,7 +12,9 @@
 
    Published layout (under one build folder, so files never mix builds):
      latest.json                     { buildId }
-     b/<buildId>/catalog.json        sources, groups, page ranges
+     b/<buildId>/catalog.json        sources, groups, page ranges, and per source
+                                     `repeats`: the printed page numbers that occur
+                                     twice in a volume (none: the field is left out)
      b/<buildId>/index/<sss>.bin     trigram shards (sss = shard, 3 hex digits)
      b/<buildId>/text/<key>/<n>.json page text, a chunk of pages per file
 
@@ -20,6 +22,7 @@
    printed line break. Matches never cross paragraphs (as in the Reader).
    An ES module (bundled into the CSE page, imported by the indexer). */
 import * as SearchCore from './search-core.js';
+import { hashNumber } from './hash.js';
 
 // A Baserow ID as a number for sorting (strings and numbers both arrive, ARCHITECTURE.md §5); a missing one sorts last.
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? Infinity : Number(v));
@@ -65,12 +68,26 @@ function trigrams(norm) {
   return out;
 }
 
-// FNV-1a over UTF-16 code units: the shard a trigram lives in.
-function shardOf(tri) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < tri.length; i++) { h ^= tri.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return (h >>> 0) % SHARDS;
+/* ---------------- Page labels ---------------- */
+
+// Whether a page has a printed number that can name it ('-': none printed, '?': not transcribed).
+const isLabel = (l) => l != null && l !== '' && l !== '-' && l !== '?';
+const labelKey = (vol, label) => `${vol == null ? '' : vol}:${label}`;
+
+// The printed numbers that name more than one page of a volume (front matter and body both from 1,
+// say), as labelKey()s: such a page is named by its place in the file instead.
+function repeatedLabels(pages) {
+  const seen = new Set(), repeats = new Set();
+  for (const p of pages) {
+    if (!isLabel(p.label)) continue;
+    const key = labelKey(p.vol, p.label);
+    if (seen.has(key)) repeats.add(key); else seen.add(key);
+  }
+  return [...repeats];
 }
+
+// The shard a trigram lives in: by its fingerprint (src/hash.js).
+const shardOf = (tri) => hashNumber(tri) % SHARDS;
 const shardName = (n) => n.toString(16).padStart(3, '0');
 
 /* ---------------- Query ---------------- */
@@ -214,9 +231,14 @@ function createSearcher(catalog, load) {
     return c;
   }
 
+  // A chunk that failed to load is forgotten, so a retry asks for it again.
   function chunk(source, c) {
     const key = `${source.key}/${c}`;
-    if (!chunkCache.has(key)) chunkCache.set(key, Promise.resolve(load(`text/${source.key}/${c}.json`)));
+    if (!chunkCache.has(key)) {
+      const asked = Promise.resolve(load(`text/${source.key}/${c}.json`));
+      chunkCache.set(key, asked);
+      asked.catch(() => chunkCache.delete(key));
+    }
     return chunkCache.get(key);
   }
 
@@ -289,4 +311,4 @@ function groupResults(hits) {
   }));
 }
 
-export { FORMAT, SHARDS, MIN_QUERY, searchPage, trigrams, shardOf, shardName, queryTrigrams, intersect, encodeShard, decodeShard, createSearcher, groupResults, num };
+export { FORMAT, SHARDS, MIN_QUERY, isLabel, labelKey, repeatedLabels, searchPage, trigrams, shardOf, shardName, queryTrigrams, intersect, encodeShard, decodeShard, createSearcher, groupResults, num };

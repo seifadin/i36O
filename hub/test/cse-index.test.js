@@ -115,3 +115,26 @@ test('a written build finds exactly what SearchCore finds on every page', async 
   assert.match(hit.snippets[0].hit, /رَبِّ العالمين|رب العالمين/);
   assert.deepEqual(await searcher.candidates('في'), [], 'too short: nothing looked up');
 });
+
+// The values the index was written with before src/hash.js: published shards depend on them.
+test('a trigram keeps its shard', () => {
+  assert.deepEqual(['الل', 'abc', ' من', '١٢٣', 'the'].map(CI.shardOf), [966, 267, 152, 779, 540]);
+});
+
+test('a build lists the page numbers a volume has twice, and only for such a source', async () => {
+  const page = (label, vol = null) => ({ label, vol, paras: ['نص الصفحة'] });
+  const source = (id, pages) => ({ id, url: id, links: [], type: 'djvu-txt', usedBy: [], loadPages: async () => pages });
+  const { catalog } = await writeBuild({ sources: [
+    source('archive:a/x', [page('1'), page('2'), page('1'), page('-'), page('-')]),
+    source('archive:b/y', [page('1', '1'), page('1', '2')])
+  ], outDir: mkdtempSync(join(tmpdir(), 'cse-')), buildId: 't2', passes: 1 });
+  assert.deepEqual(catalog.sources.map((s) => s.repeats), [[':1'], undefined]);
+});
+
+test('a chunk that failed to load is asked for again', async () => {
+  let asked = 0;
+  const load = async () => { asked++; if (asked === 1) throw new Error('offline'); return { pages: [{ label: '1', vol: null, paras: ['الحمد لله'] }] }; };
+  const searcher = CI.createSearcher({ sources: [{ key: 'k', firstPage: 0, chunks: [0] }] }, load);
+  await assert.rejects(searcher.confirm([0], 'الحمد'), /offline/);
+  assert.equal((await searcher.confirm([0], 'الحمد')).length, 1);
+});

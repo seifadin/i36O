@@ -12,7 +12,7 @@ import { join } from 'node:path';
 const ROOT = join(import.meta.dirname, '../..');
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
 // The hook's own settings and records, as it sources them.
-const PRELUDE = ['release-settings.sh', 'native-pattern.sh', 'release-records.sh'].map((f) => `source '${join(ROOT, 'scripts', f)}'`).join('\n');
+const PRELUDE = [`HOOKS='${ROOT}'`, ...['release-settings.sh', 'native-pattern.sh', 'release-records.sh', 'pending-release.sh'].map((f) => `source '${join(ROOT, 'scripts', f)}'`)].join('\n');
 const GIT_ID = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
 
 // A scratch repo whose `git push` only writes its arguments to .pushed (every other git command is git's).
@@ -106,5 +106,50 @@ test('the moved tags are pushed on every exit — success, an error, a stop, a C
   const r = scratch();
   await hookRun(r, 'exit 1');
   assert.equal(await pushed(r, 2000), '', 'no tag moved: nothing pushed');
+  r.done();
+});
+
+test('a version chosen for a native change waits until a store version is built from it, then is a leftover', () => {
+  const r = scratch();
+  const state = join(r.dir, '.git/i360-pending-release.json');
+  const at = (version) => r.ok(`pending_version '${state}' ${version}`);
+  assert.equal(at('0.14.0'), 'none', 'no file');
+  writeFileSync(state, JSON.stringify({ version: '0.14.0', whatsNew: 'x' }));
+  assert.equal(at('0.14.0'), 'waiting');
+  assert.equal(at('0.15.0'), 'none', 'package.json has moved on');
+  r.ok('git tag v0.14.0');
+  assert.equal(at('0.14.0'), 'released', 'a release by hand or of iOS only left it behind');
+  writeFileSync(state, '{ not json');
+  assert.equal(at('0.14.0'), 'none', 'unreadable: a new version is asked for');
+  r.done();
+});
+
+test('native changes no store has: named since the store version\'s tag, comments and other files aside', () => {
+  const r = scratch();
+  r.ok('mkdir -p android && printf "a\\n" > android/a.gradle && printf "b\\n" > android/b.gradle && git add -A && git commit -qm native && git tag v1.0.0');
+  const waiting = () => r.ok('waiting_native v1.0.0 HEAD');
+  assert.equal(waiting(), '');
+  r.ok('echo c >> notes.txt && printf "// a comment\\na\\n" > android/a.gradle && git commit -qam other');
+  assert.equal(waiting(), '', 'a comment, and a file that is not native');
+  r.ok('echo d >> android/b.gradle && git commit -qam native2 && echo e >> notes.txt && git commit -qam js');
+  assert.equal(waiting(), 'android/b.gradle', 'still named after a later commit without native files');
+  r.done();
+});
+
+test('before a release by OTA: what waits is named against the last store version, and a version no store has is said', () => {
+  const r = scratch();
+  const said = (version) => r.ok(`warn_waiting_native ${version} HEAD`);
+  assert.match(said('1.0.0'), /No store has version 1\.0\.0 yet.*\n.*Couldn't compare .* the last store version/, 'no store version at all');
+  r.ok('mkdir android && echo a > android/a.gradle && git add -A && git commit -qm native && git tag v1.0.0');
+  assert.equal(said('1.0.0'), '', 'the store has it all');
+  // The usual case (a native commit raises the version; the store question is then declined)
+  r.ok('echo b >> android/a.gradle && git commit -qam native2');
+  const next = said('1.1.0');
+  assert.match(next, /No store has version 1\.1\.0 yet: a release by OTA reaches no phone/);
+  assert.match(next, /Native changes since v1\.0\.0 that no store has yet:\n\s+android\/a\.gradle/);
+  // The version kept: named, and nothing about another version
+  assert.match(said('1.0.0'), /^⚠ Native changes since v1\.0\.0/);
+  // A comparison that can't be made is said, never taken for "nothing waits"
+  assert.match(r.ok('HOOKS=/nowhere; warn_waiting_native 1.0.0 HEAD 2>/dev/null'), /Couldn't compare the native files with v1\.0\.0/);
   r.done();
 });

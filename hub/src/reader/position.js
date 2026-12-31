@@ -9,6 +9,7 @@ import { btnBookmark, fmtNum, lang, sidePanel, state, storeGet, storeSet, t, toW
 import { captureAnchor, restoreAnchor } from './view.js';
 import { findCurrentIdx, findPage, scrollToSheet, updateCounter } from './nav.js';
 import { renderPanel } from './panel.js';
+import { bookmarkIndex, pageHash } from './rules.js';
 
 /* ================================================================
    Toast: a short message at the bottom (copy link, bookmarks), shown for the shared brief time
@@ -66,7 +67,7 @@ async function restorePosition() {
 
 /* ================================================================
    Links to a page: #p=45, #p=2:45 (volume:page), #n=12 (12th page in
-   the file, for pages without a printed number). Only for books opened
+   the file, for pages without a printed number or with one that repeats). Only for books opened
    by link (?file=…), since a local file can't be linked to.
    ================================================================ */
 function isLinkable() {
@@ -93,12 +94,7 @@ function hashNamesPage() {
 
 function hashFor(idx) {
   const p = state.pages[idx];
-  if (!p) return '';
-  if (state.format !== 'plain' && p.label && p.label !== '-' && p.label !== '?') {
-    const v = state.multiVolume && p.vol != null ? `${p.vol}:${p.label}` : p.label;
-    return `#p=${encodeURIComponent(v)}`;
-  }
-  return `#n=${idx + 1}`;
+  return p ? pageHash(p, idx, state) : '';
 }
 
 function updateHash() {
@@ -182,7 +178,8 @@ async function copyCitation() {
 
 /* ================================================================
    Page bookmarks, per book on this device. Stored by printed page
-   (volume + label) so they survive a re-export; position as fallback.
+   (volume + label) so they survive a re-export, and by position, which
+   tells apart pages whose number repeats.
    ================================================================ */
 function bookmarkList() {
   if (!state.bookKey) return [];
@@ -195,15 +192,11 @@ function saveBookmarks(list) {
   const all = storeGet('bookmarks', {}) || {};
   if (list.length > 0) all[state.bookKey] = list; else delete all[state.bookKey];
   storeSet('bookmarks', all);
+  // The store says nothing when it is off or full: read back what it holds.
+  return JSON.stringify((storeGet('bookmarks', {}) || {})[state.bookKey] || []) === JSON.stringify(list);
 }
 
-function resolveBookmark(b) {
-  if (b && b.label && b.label !== '-' && b.label !== '?') {
-    const i = state.pages.findIndex((p) => p.label === b.label && p.vol === (b.vol == null ? null : b.vol));
-    if (i >= 0) return i;
-  }
-  return b && typeof b.idx === 'number' && b.idx < state.pages.length ? b.idx : -1;
-}
+const resolveBookmark = (b) => bookmarkIndex(state.pages, b);
 
 function bookmarkedSet() {
   return new Set(bookmarkList().map(resolveBookmark).filter((i) => i >= 0));
@@ -231,20 +224,19 @@ function toggleBookmark() {
   const at = list.findIndex((b) => resolveBookmark(b) === idx);
   if (at >= 0) {
     list.splice(at, 1);
-    toast(t().bookmarkRemoved);
   } else {
     const p = state.pages[idx];
     list.push({ idx, vol: p.vol, label: p.label });
     list.sort((a, b) => resolveBookmark(a) - resolveBookmark(b));
-    toast(t().bookmarkAdded);
   }
-  saveBookmarks(list);
+  if (!saveBookmarks(list)) toast(t().bookmarkFailed);
+  else toast(at >= 0 ? t().bookmarkRemoved : t().bookmarkAdded);
   applyBookmarkRibbons();
   if (sidePanel.hasAttribute('data-shown') && state.panelTab === 'bookmarks') renderPanel();
 }
 
 function removeBookmarkAt(idx) {
-  saveBookmarks(bookmarkList().filter((b) => resolveBookmark(b) !== idx));
+  if (!saveBookmarks(bookmarkList().filter((b) => resolveBookmark(b) !== idx))) toast(t().bookmarkFailed);
   applyBookmarkRibbons();
   renderPanel();
 }
@@ -264,4 +256,4 @@ function wirePosition() {
   btnBookmark.addEventListener('click', toggleBookmark);
 }
 
-export { applyBookmarkRibbons, bookmarkedSet, copyCitation, copyPageLink, hashNamesPage, hashTargetIdx, isLinkable, queueSave, removeBookmarkAt, restorePosition, saveNow, shareLink, updateBookmarkButton, wirePosition };
+export { applyBookmarkRibbons, bookmarkedSet, copyCitation, copyPageLink, hashNamesPage, hashTargetIdx, isLinkable, queueSave, removeBookmarkAt, restorePosition, saveNow, shareLink, toast, updateBookmarkButton, wirePosition };

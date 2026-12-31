@@ -9,8 +9,11 @@
 //                                      served, 503 {ok: false, error} when not (the page then shows
 //                                      tanzil's official embed instead)
 //   /i360/exegesis                     the exegesis index (src/exegesis.js's rows) for «تفسير»
+//                                      Any other method, or another spelling of their path (a
+//                                      doubled slash, say): 405, never passed on to tanzil.net
 //   anything else                      tanzil.net, passed through unchanged; a redirect to
-//                                      tanzil.net is pointed back at this address
+//                                      tanzil.net is pointed back at this address; 502 when
+//                                      tanzil.net can't be reached
 //
 // The lib site is reached through a service binding (wrangler.jsonc, LIB): a Worker can't fetch
 // another workers.dev Worker of the same account over the Internet (Cloudflare error 1042).
@@ -52,8 +55,33 @@ const orFailed = async (route, answer) => {
 // The exegesis index may be kept a few minutes: it changes only when the indexer publishes.
 const EXEGESIS_CACHE_SECONDS = 300;
 
+// tanzil's two data scripts. A server may read other spellings of a path as the same script
+// (escaped characters, once or more, doubled slashes, "." and "..", anything after the name), so any
+// path that names one counts as it.
+const SCRIPT = /(^|\/)php\/(get-aya|search)\.php/;
+const ESCAPES_MAX = 5;   // times a path is read again for escaped escapes
+function namesScript(pathname) {
+  let path = pathname;
+  // Byte by byte, so a broken escape stays as it is and the rest is still read.
+  for (let i = 0; i < ESCAPES_MAX; i++) path = path.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  path = path.replace(/[\\/]+/g, '/').toLowerCase();
+  const parts = [];
+  for (const part of path.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part !== '.') parts.push(part);
+  }
+  return SCRIPT.test(path) || SCRIPT.test(parts.join('/'));
+}
+const notAllowed = () => new Response('i360 quran Worker: method not allowed', { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
+
 async function passThrough(request, url) {
-  const upstream = await fetch(new Request(TANZIL_ORIGIN + url.pathname + url.search, request));
+  let upstream;
+  try {
+    upstream = await fetch(new Request(TANZIL_ORIGIN + url.pathname + url.search, request));
+  } catch (err) {
+    logFailure('pass-through', err);
+    return new Response('i360 quran Worker: tanzil.net could not be reached', { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
   const headers = new Headers(upstream.headers);
   const location = headers.get('Location');
   if (location && location.startsWith(TANZIL_ORIGIN)) headers.set('Location', location.slice(TANZIL_ORIGIN.length) || '/');
@@ -76,6 +104,7 @@ export default {
     if (request.method === 'POST' && url.pathname === '/php/search.php') {
       return orFailed('search', async () => tanzilAnswer(await s.search(await request.formData()), 'text/plain; charset=utf-8'));
     }
+    if (namesScript(url.pathname)) return notAllowed();
     return passThrough(request, url);
   }
 };

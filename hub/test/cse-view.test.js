@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as CseView from '../src/cse-view.js';
 import * as CseIndex from '../src/cse-index.js';
+import { CSE } from '../src/locales.js';
 
 const catalog = {
   sources: [
@@ -190,4 +191,20 @@ test('verses go inside the Quran\'s science, added when only verses matched', ()
   const onlyHadith = CseView.withVerses([books[1]], true, list);
   assert.deepEqual(onlyHadith.map((M) => [M.id, M.major, !!M.verses]), [['1', 'القرآن', true], ['2', 'الحديث', false]], 'added, named as the filter names it, in ID order');
   assert.equal(CseView.withVerses([], true, [])[0].major, 'القرآن', 'a name even without the list');
+});
+
+test('a result on a page whose number repeats opens by its place in the file', () => {
+  const source = { ...S('a'), links: [S('a').url], repeats: [':2', '2:5'] };
+  const at = (label, vol, local) => CseView.resultLink({ source, label, vol, local }, 'q', '').split('#')[1];
+  assert.equal(at('2', null, 4), 'n=5');
+  assert.equal(at('3', null, 5), 'p=3');
+  assert.equal(at('5', '2', 6), 'n=7');
+  assert.equal(at('5', '1', 7), 'p=1%3A5');
+});
+
+test('the filter, the verse and the Quran\'s science are named by the page\'s words', () => {
+  assert.equal(CseView.filterLabel(null, []), CSE.ar.allSciences);
+  assert.equal(CseView.filterLabel(['1', '2', '3'], []), CSE.ar.sciences(3));
+  assert.equal(CseView.verseWhere({ sura: 2, aya: 255 }), 'سورة البقرة (2:255)');
+  assert.equal(CseView.withVerses([], true, [])[0].major, CSE.ar.quran);
 });

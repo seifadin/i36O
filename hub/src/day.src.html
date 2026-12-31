@@ -17,9 +17,8 @@
        pages); the cards: --i360-bg. */
     /* Fonts from the shared theme: Amiri for every language, Amiri Quran for the verse. */
     body { font-family: var(--i360-font); background-color: var(--i360-frame); color: var(--i360-text); transition: all var(--i360-speed) ease; margin: 0; padding: 0; overflow-x: hidden; overflow-wrap: break-word; }
-    /* The verse: Amiri Quran, right to left in every language (its text is always Arabic). */
+    /* The verse: Amiri Quran; marked Arabic and right to left in every language (its text is always Arabic). */
     .quran-verse { font-family: var(--i360-font-quran); }
-    [dir="ltr"] .quran-verse { direction: rtl; }
     /* Sizes, spacing, corners, lines and shadows: the shared theme's only (src/day.tailwind.js).
        Amiri has only regular (400) and bold (700), so only those are used. No extra letter
        spacing in Arabic script: it pulls joined letters apart. */
@@ -41,7 +40,7 @@
     .tb-title { margin: 0; }
     .lang-wrap { position: relative; flex-shrink: 0; }
     /* The language list (its look and place: .i360-popup, below its button; each language: .i360-list-item). */
-    .lang-list { min-width: 11rem; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .lang-list { min-width: min(11rem, 100vw - 2 * var(--i360-space-md)); display: flex; flex-direction: column; gap: var(--i360-space-xs); }
     .lang-list[hidden] { display: none; }
     /* Its padding: .safe-area .safe-area-top-bar (page-chrome.css). */
     .page { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
@@ -63,6 +62,18 @@
     .cards-wide { grid-column: 1 / -1; width: 100%; max-width: var(--col); justify-self: center; min-width: 0; box-sizing: border-box; }
     body.two-cols .cards-wide { max-width: calc(2 * var(--col) + var(--col-gap)); }
     .events-grid { display: grid; gap: var(--i360-space-md); grid-template-columns: var(--two-at-most); }
+    /* An event's name keeps a readable width (in em: it follows the text); its date drops under it
+       where both don't fit. Today's, with its badge, keeps more. */
+    .event-name { flex: 1 1 8em; min-width: 0; }
+    .event-name-today { flex-basis: 10em; }
+    /* Large text on a narrow screen: a card's name drops under its icon and the madhab's two words
+       onto their own lines; a word still too long for its row breaks there, rather than widen the
+       page (inherited from the page's own rows: a shared component keeps its look). */
+    .card-name, #school { flex-wrap: wrap; }
+    .card-name, .day-card h2, #school, #school .i360-switch-side, #conv-swap { min-width: 0; }
+    .card-name, .conv-head, .madhab-row { overflow-wrap: anywhere; }
+    #school, #conv-swap { max-width: 100%; }
+    .events-grid > li { min-width: 0; overflow-wrap: anywhere; }
     /* The prayer card's settings, in rows: location beside method, time zone beside madhab, where two
        columns of at least half --col-min fit; else one under the other. Never more than two. */
     .prayer-settings { display: grid; align-items: center; gap: var(--i360-space-xs) var(--i360-space-md);
@@ -72,7 +83,7 @@
     /* The qibla card: the dial (a map seen from above, north up; never mirrored) and its words. Each
        arm is the dial's full square turned to a direction (--a); what it holds sits at its top. */
     .qibla-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--i360-space-lg); }
-    .qibla-dial { position: relative; flex: none; width: 12rem; aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-sizing: border-box; }
+    .qibla-dial { position: relative; flex: none; width: min(12rem, 100%); aspect-ratio: 1; border-radius: 50%; margin-inline: auto; box-sizing: border-box; overflow: clip; }
     .qibla-text { flex: 1 1 var(--col-min); min-width: 0; }
     .qibla-north { position: absolute; top: calc(var(--i360-space-md) + var(--i360-space-sm));   /* inside the ring's marks */ left: 50%; transform: translateX(-50%); line-height: 1; }
     .qibla-arm { position: absolute; inset: 0; transform: rotate(var(--a, 0deg)); }
@@ -134,17 +145,17 @@
   <main id="cards" class="cards">
     <div class="cards-col" id="col-a">
     <!--@@CARD id="quran-card" class="day-card" data-reveal="slow"@@-->
-      <!--@@CARD_HEADER tone="quran" icon="verse" data-i18n="quranLabel" text="Quranic Verse" class="mb-md"@@-->
+      <!--@@CARD_HEADER tone="quran" icon="verse" data-i18n="quranLabel" text="Quranic Verse" class="card-name mb-md"@@-->
       <div class="space-y-md">
-        <p data-target="quran-arabic" class="quran-verse text-lg leading-reading font-bold text-justify mb-md"></p>
+        <p data-target="quran-arabic" lang="ar" dir="rtl" class="quran-verse text-lg leading-reading font-bold text-justify mb-md"></p>
         <p data-target="quran-translation" class="text-base leading-reading italic text-muted text-justify"></p>
       </div>
-      <!--@@CARD_FOOTER tone="quran" part="quran" citation reference="text" source="link" source-text="AlQuran.cloud" source-href="https://alquran.cloud/" class="mt-md"@@-->
       <!--@@STATUS_LINE part="quran" class="mt-md"@@-->
+      <!--@@CARD_FOOTER tone="quran" part="quran" citation reference="text" source="link" source-text="AlQuran.cloud" source-href="https://alquran.cloud/" class="mt-md"@@-->
     <!--@@/CARD@@-->
 
     <!--@@CARD id="hadith-card" class="day-card" data-reveal="slow"@@-->
-      <!--@@CARD_HEADER tone="hadith" icon="hadith" data-i18n="hadithLabel" text="Hadith" class="mb-md"@@-->
+      <!--@@CARD_HEADER tone="hadith" icon="hadith" data-i18n="hadithLabel" text="Hadith" class="card-name mb-md"@@-->
       <div class="space-y-md">
         <p data-target="hadith-title" class="text-base font-bold text-muted"></p>
         <div class="space-y-sm">
@@ -152,16 +163,16 @@
           <p data-target="hadith-text" class="leading-reading text-base text-muted font-bold text-justify"></p>
         </div>
       </div>
-      <!--@@CARD_FOOTER tone="hadith" part="hadith" citation reference="details" reference-i18n="refsLabel" source="link" source-text="HadeethEnc.com" source-href="https://hadeethenc.com/" class="mt-md"@@-->
       <!--@@STATUS_LINE part="hadith" class="mt-md"@@-->
+      <!--@@CARD_FOOTER tone="hadith" part="hadith" citation reference="details" reference-i18n="refsLabel" source="link" source-text="HadeethEnc.com" source-href="https://hadeethenc.com/" class="mt-md"@@-->
     <!--@@/CARD@@-->
 
     </div>
     <div class="cards-col" id="col-b">
     <!--@@CARD id="converter-card" class="day-card" data-reveal="slow"@@-->
       <!-- The card's name, and the direction switch at the other end of the same row (wraps under it if the row is too narrow). -->
-      <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
-        <!--@@CARD_HEADER tone="converter" icon="converter" data-i18n="convLabel" text="Date Converter"@@-->
+      <div class="conv-head flex flex-wrap items-center justify-between gap-sm mb-md">
+        <!--@@CARD_HEADER tone="converter" icon="converter" data-i18n="convLabel" text="Date Converter" class="card-name"@@-->
         <!--@@BUTTON id="conv-swap" icon="swap" text-id="conv-dir"@@-->
       </div>
       <!--@@INSET class="flex flex-col gap-md"@@-->
@@ -193,7 +204,7 @@
     <!--@@/CARD@@-->
 
     <!--@@CARD id="prayer-card" class="day-card" data-reveal="slow"@@-->
-      <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="mb-md"@@-->
+      <!--@@CARD_HEADER tone="prayer" icon="prayerTimes" data-i18n="prayerLabel" text="Prayer Times" class="card-name mb-md"@@-->
       <div data-target="prayer-grid" class="grid grid-cols-3 gap-sm mb-md"></div>
       <!--@@INSET@@-->
         <div class="prayer-settings text-sm text-muted">
@@ -201,7 +212,7 @@
             <!--@@BUTTON id="city-change" small data-i18n="cityChange" aria-controls="city-picker" aria-expanded="false"@@--></p>
           <p><span class="font-bold" data-i18n="methodLabel">Method:</span> <span data-target="meta-method">…</span></p>
           <p><span class="font-bold" data-i18n="tzLabel">Timezone:</span> <span data-target="meta-timezone">…</span></p>
-          <p class="flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
+          <p class="madhab-row flex flex-wrap items-center gap-xs"><span class="font-bold" id="madhab-label" data-i18n="madhabLabel">Madhab:</span>
             <!--@@TOGGLE_SWITCH id="school" states="2" labelledby="madhab-label" side0="Standard" side0-i18n="schoolStd" side1="Hanafi" side1-i18n="schoolHanafi"@@-->
           </p>
         </div>
@@ -210,6 +221,7 @@
       <!--@@INSET id="city-picker" class="flex mt-md flex-col gap-sm" hidden@@-->
         <!--@@FIELD kind="search" id="city-search" class="w-full"@@-->
         <p data-target="city-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
+        <!--@@ANNOUNCER id="city-count"@@-->
         <div data-target="city-results" class="flex flex-col gap-xs" role="listbox"></div>
       <!--@@/INSET@@-->
       <!--@@STATUS_LINE part="prayer" class="mt-md"@@-->
@@ -219,7 +231,7 @@
     <!-- The qibla: no compass, no GPS — the prayer card's city, and the sun, the moon or a star now
          (sky.js). The dial on one side, the words on the other; stacked where they don't fit. -->
     <!--@@CARD id="qibla-card" class="cards-wide day-card" data-reveal="slow"@@-->
-      <!--@@CARD_HEADER tone="prayer" icon="qibla" data-i18n="qiblaLabel" text="Qibla Direction" class="mb-md"@@-->
+      <!--@@CARD_HEADER tone="prayer" icon="qibla" data-i18n="qiblaLabel" text="Qibla Direction" class="card-name mb-md"@@-->
       <div class="qibla-body">
         <div class="qibla-dial border-2 border-rule" data-target="qibla-dial" role="img" dir="ltr">
           <span class="qibla-north text-sm font-bold text-muted" data-i18n="qNorth">N</span>
@@ -238,9 +250,9 @@
       <!--@@CARD_FOOTER tone="prayer" part="qibla" citation="1" class="mt-md"@@-->
     <!--@@/CARD@@-->
     <!--@@CARD id="events-card" class="cards-wide day-card" data-reveal="slow"@@-->
-      <!--@@CARD_HEADER tone="event" icon="events" data-i18n="eventsLabel" text="Upcoming Events" class="mb-md"@@-->
+      <!--@@CARD_HEADER tone="event" icon="events" data-i18n="eventsLabel" text="Upcoming Events" class="card-name mb-md"@@-->
       <p data-target="events-note" class="text-sm text-muted mb-md"></p>
-      <div data-target="events-list" class="events-grid"></div>
+      <ul data-target="events-list" class="events-grid" role="list"></ul>
     <!--@@/CARD@@-->
   </main>
   </div>

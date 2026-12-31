@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qUkVwjUphCUijN+9vjIKGTd36Dm5NuzUwOi51AEjPfo=' 'sha256-uzJeZp1OaJff3SsCBw5Hdgzk2Q+cZP4fk2swS9hb+3g='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Agk6AV+u7DlqrPoQrGLkSevTdVxKEeG3Sr/m6fZFJOE=' 'sha256-l4H7E7ArQL+mVmi+2kAvPsoOTLCEbkl9ESiCmDn72tA='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev http://localhost:* http://127.0.0.1:*; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>البحث في &#x2066;i360إ&#x2069;</title>
   <meta name="description" content="ابحث في نصوص الكتب والمقالات المرتبطة بالموسوعة الإسلامية i360إ، مرتبةً حسب العلوم الشرعية.">
@@ -19,6 +19,7 @@
   --i360-surface: #FAF7F2;
   --i360-toolbar: #FAF7F2;
   --i360-border: #CBD5E1;
+  --i360-control-edge: #718cad;
   --i360-rule: #CBD5E1;
   --i360-text: #0010CF;
   --i360-heading: #0010CF;
@@ -27,8 +28,8 @@
   --i360-icon-hover: #0010CF;
   --i360-hover: #EEF2FF;
   --i360-active: #EEF2FF;
-  --i360-link: #2E8B57;
-  --i360-quran: #2E8B57;
+  --i360-link: #297b4d;
+  --i360-quran: #297b4d;
   --i360-quran-bg: rgba(46, 139, 87, 0.14);
   --i360-note: #2A35C4;
   --i360-code: #F1ECE2;
@@ -50,12 +51,12 @@
   --i360-focus-ring: 0 0 0 3px rgba(0, 16, 207, 0.25);
   --i360-danger: #b91c1c;
   --i360-overlay: rgba(0, 0, 0, 0.4);
-  --i360-hadith: #d97706;
+  --i360-hadith: #a35a05;
   --i360-hadith-bg: #fef3c7;
   --i360-prayer: #2563eb;
   --i360-prayer-bg: #dbeafe;
   --i360-event: #9333ea;
-  --i360-event-bg: #f3e8ff;
+  --i360-event-bg: #f5ecff;
   --i360-converter: #0f766e;
   --i360-converter-bg: #ccfbf1;
   --i360-font: 'Amiri', 'Traditional Arabic', serif;
@@ -89,9 +90,10 @@
   --i360-speed-quick: 0.15s;
   --i360-speed: 0.2s;
   --i360-speed-slow: 0.5s;
+  --i360-speed-progress: 1.2s;
+  --i360-speed-flash: 1.6s;
   --i360-layer-bar: 10;
   --i360-layer-menu: 20;
-  --i360-layer-panel: 30;
   --i360-layer-popup: 40;
   --i360-layer-dialog: 50;
   --i360-layer-toast: 60;
@@ -103,10 +105,11 @@
   --i360-surface: #fbf5e8;
   --i360-toolbar: #f6efdf;
   --i360-border: #d6c7a6;
+  --i360-control-edge: #9a8047;
   --i360-rule: #d6c7a6;
   --i360-text: #3b2f1e;
   --i360-heading: #2a2014;
-  --i360-muted: #7a6a50;
+  --i360-muted: #6e5f48;
   --i360-icon: #6b5a40;
   --i360-icon-hover: #2a2014;
   --i360-hover: #ebe0c6;
@@ -122,7 +125,7 @@
   --i360-quote: #f1e7d1;
   --i360-input: #fffaf0;
   --i360-focus: #a16207;
-  --i360-accent: #a16207;
+  --i360-accent: #8b5506;
   --i360-on-accent: #fffaf0;
   --i360-banner-bg: #f8e3d6;
   --i360-banner-border: #e8c0a8;
@@ -134,7 +137,7 @@
   --i360-focus-ring: 0 0 0 3px rgba(161, 98, 7, 0.25);
   --i360-danger: #b91c1c;
   --i360-overlay: rgba(0, 0, 0, 0.4);
-  --i360-hadith: #b45309;
+  --i360-hadith: #9d4808;
   --i360-hadith-bg: #fdecc8;
   --i360-prayer: #1d4ed8;
   --i360-prayer-bg: #dfe6f3;
@@ -150,6 +153,7 @@
   --i360-surface: #111827;
   --i360-toolbar: #111827;
   --i360-border: #334155;
+  --i360-control-edge: #566e90;
   --i360-rule: #334155;
   --i360-text: #e2e8f0;
   --i360-heading: #f8fafc;
@@ -260,7 +264,7 @@
     name.textContent = 'i360‎إ';
     link.href = SUPPORT_LINK;
     link.textContent = 'للمزيد';
-    link.style.cssText = 'color: var(--i360-link, #2E8B57); font-weight: 700;';
+    link.style.cssText = 'color: var(--i360-link, #297b4d); font-weight: 700;';
     note.appendChild(document.createTextNode('متصفحك قديم ولا يدعم الموسوعة الإسلامية '));
     note.appendChild(name);
     note.appendChild(document.createTextNode('؛ يُرجى استخدام متصفح أحدث. '));
@@ -382,7 +386,7 @@
 :is(.i360-btn, .i360-chip, .i360-list-item, .i360-switch-track, .i360-switch-side, .i360-tabs-tab):focus-visible,
 .i360-disclosure > summary:focus-visible,
 .i360-page :is(button, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: none;
+  outline: var(--i360-line-width-strong, 2px) solid transparent;
   box-shadow: 0 0 0 var(--i360-line-width-strong, 2px) var(--i360-bg, #FAF7F2), 0 0 0 calc(2 * var(--i360-line-width-strong, 2px)) var(--toolbar-focus);
 }
 .i360-btn-ghost:disabled { opacity: var(--i360-disabled-opacity, 0.4); cursor: default; }
@@ -415,7 +419,7 @@ svg[data-lucide] {
   gap: var(--i360-space-xs, 0.25rem) var(--i360-space-sm, 0.5rem);
 }
 .toolbar-menu[hidden] { display: none; }
-.toolbar-menu .tb-group { padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
+.toolbar-menu .tb-group { flex-wrap: wrap; justify-content: center; padding: var(--i360-space-xs, 0.25rem); border: var(--i360-line-width, 1px) solid var(--toolbar-line); border-radius: var(--i360-radius-lg, 0.5rem); }
 .toolbar-dense { --toolbar-button-min: 1.85rem; gap: 0; }
 .toolbar-dense :is(.tb-start, .tb-end, .tb-main) { gap: 0; }
 .toolbar-dense .tb-start > .divider { margin: 0; }
@@ -424,7 +428,7 @@ svg[data-lucide] {
 .toolbar-densest .i360-btn-ghost { padding: 0; }
 .toolbar-densest .tb-start > .divider { display: none; }
 .i360-field {
-  border: var(--i360-line-width, 1px) solid var(--i360-border, #CBD5E1);
+  border: var(--i360-line-width, 1px) solid var(--i360-control-edge, #718cad);
   border-radius: var(--i360-radius-lg, 0.5rem);
   background: var(--i360-input, #FAF7F2);
   color: var(--i360-text, #0010CF);
@@ -432,6 +436,7 @@ svg[data-lucide] {
   font-size: var(--i360-text-size, 1rem);
   outline: none;
 }
+.i360-field:focus, .i360-field:focus-within { outline: var(--i360-line-width-strong, 2px) solid transparent; }
 .i360-field-search { border-radius: var(--i360-radius-full, 999px); }
 div.i360-field-search { flex: 1 1 auto; min-inline-size: 0; }
 div.i360-field { display: flex; align-items: center; }
@@ -496,7 +501,7 @@ div.i360-field > .i360-btn-ghost { height: auto; min-width: 0; padding: var(--i3
 .i360-list-item[aria-selected="true"] { background: var(--i360-accent, #0010CF); color: var(--i360-on-accent, #FAF7F2); }
 .i360-list-item-check, .i360-list-item-has-icon { display: flex; align-items: center; gap: var(--i360-space-sm, 0.5rem); }
 .i360-list-item-tick, .i360-list-item-icon { display: inline-flex; flex: none; }
-.i360-list-item-icon { color: var(--i360-link, #2E8B57); }
+.i360-list-item-icon { color: var(--i360-link, #297b4d); }
 .i360-list-item-tick > svg, .i360-list-item-icon > svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-list-item-tick > svg { display: none; }
 .i360-list-item-check[aria-checked="false"] [data-tick="off"],
@@ -599,7 +604,7 @@ html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; trans
 .i360-disclosure-chevron, .i360-disclosure-icon { display: inline-flex; flex-shrink: 0; }
 .i360-disclosure-chevron svg, .i360-disclosure-icon svg { width: var(--i360-icon-size, 1.25rem); height: var(--i360-icon-size, 1.25rem); }
 .i360-disclosure-inline .i360-disclosure-chevron svg { width: var(--i360-icon-size-inline, 1em); height: var(--i360-icon-size-inline, 1em); }
-.i360-disclosure-icon { color: var(--i360-link, #2E8B57); }
+.i360-disclosure-icon { color: var(--i360-link, #297b4d); }
 .i360-disclosure:not([open]) > summary .i360-disclosure-chevron > :last-child,
 .i360-disclosure[open] > summary .i360-disclosure-chevron > :first-child { display: none; }
 .i360-disclosure-chevron > :first-child { transform: scaleX(-1); }
@@ -671,14 +676,29 @@ html[dir="ltr"] .i360-popup-tooltip.i360-popup-end { left: auto; right: 0; trans
 :is(.toolbar, .toolbar-menu) .i360-btn-icon { min-inline-size: var(--toolbar-button-h); }
 :is(.toolbar, .toolbar-menu) .i360-field { padding-block: 0; padding-inline: var(--i360-space-xs, 0.25rem); font-size: var(--i360-text-size-sm, 0.875rem); }
 div.i360-field > .i360-btn-ghost { min-block-size: 0; }
+@media (forced-colors: active) {
+.i360-tabs-tab[aria-selected="true"],
+  .i360-list-item:is([aria-selected="true"], [aria-current="true"]),
+  .i360-chip[aria-pressed="true"],
+  .i360-btn-ghost[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+:is(.i360-tabs-tab[aria-selected="true"], .i360-list-item:is([aria-selected="true"], [aria-current="true"]), .i360-chip[aria-pressed="true"]) * { background: none; color: inherit; }
+.i360-list-item:is([aria-selected="true"], [aria-current="true"]) mark { text-decoration: underline; }
+}
     .toolbar { flex-shrink: 0; z-index: var(--i360-layer-bar); }
     main { width: var(--page-w); max-width: 100%; margin: 0 auto; }
     .search-form { display: flex; gap: var(--i360-space-sm); }
     .options { position: relative; display: flex; flex-wrap: wrap; gap: var(--i360-space-sm); margin-top: var(--i360-space-sm); }
-    .sci-list { min-width: 14rem; max-height: 70vh; display: flex; flex-direction: column; gap: var(--i360-space-xs); }
+    .sci-list {
+      --sci-row: calc(var(--i360-text-size) * var(--i360-line-height-ui) + 2 * var(--i360-space-sm));
+      --sci-floor: calc(8 * var(--sci-row) + 6 * var(--i360-space-xs));
+      min-width: min(14rem, 100vw - 2 * var(--i360-space-md)); display: flex; flex-direction: column; gap: var(--i360-space-xs);
+      max-height: max(var(--sci-floor), min(70vh, calc(100vh - var(--sci-top) - var(--safe-gap) - env(safe-area-inset-bottom))));
+    }
+    @supports (height: 100dvh) {
+      .sci-list { max-height: max(var(--sci-floor), min(70vh, calc(100dvh - var(--sci-top) - var(--safe-gap) - env(safe-area-inset-bottom)))); }
+    }
     .sci-list[hidden] { display: none; }
     .sci-rows {
-      --sci-row: calc(var(--i360-text-size) * var(--i360-line-height-ui) + 2 * var(--i360-space-sm));
       display: flex; flex-direction: column; gap: var(--i360-space-xs);
       flex: 1 1 auto; min-height: 0; overflow-y: auto;
       max-height: calc(10 * var(--sci-row) + 9 * var(--i360-space-xs));
@@ -693,6 +713,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     .results-bar .status { margin-top: 0; }
     .bar-btns { display: flex; gap: var(--i360-space-sm); }
     #results { margin-top: var(--i360-space-md); }
+    #results > .status { margin-bottom: var(--i360-space-md); }
     .direct { padding: 0 var(--safe-gap) var(--i360-space-sm); padding-inline-start: calc(var(--safe-gap) * 2); }
     .inter-body { padding: 0 var(--safe-gap) var(--i360-space-sm); padding-inline-start: calc(var(--safe-gap) * 3); }
     .source { padding-top: var(--i360-space-sm); }
@@ -1183,6 +1204,16 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     };
   }
 
+  // src/hash.js
+  function hashNumber(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
   // src/cse-index.js
   var num = (v) => v === "" || v == null || Number.isNaN(Number(v)) ? Infinity : Number(v);
   var FORMAT = 1;
@@ -1208,14 +1239,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     }
     return false;
   }
-  function shardOf(tri) {
-    let h = 2166136261;
-    for (let i = 0; i < tri.length; i++) {
-      h ^= tri.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0) % SHARDS;
-  }
+  var isLabel = (l) => l != null && l !== "" && l !== "-" && l !== "?";
+  var labelKey = (vol, label) => `${vol == null ? "" : vol}:${label}`;
+  var shardOf = (tri) => hashNumber(tri) % SHARDS;
   var shardName = (n) => n.toString(16).padStart(3, "0");
   function queryTrigrams(raw) {
     const q = normalizeQuery(raw, false);
@@ -1327,7 +1353,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     }
     function chunk(source, c) {
       const key = `${source.key}/${c}`;
-      if (!chunkCache.has(key)) chunkCache.set(key, Promise.resolve(load(`text/${source.key}/${c}.json`)));
+      if (!chunkCache.has(key)) {
+        const asked = Promise.resolve(load(`text/${source.key}/${c}.json`));
+        chunkCache.set(key, asked);
+        asked.catch(() => chunkCache.delete(key));
+      }
       return chunkCache.get(key);
     }
     async function candidates(raw) {
@@ -1377,6 +1407,61 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   });
   var LIB_HOST = "lib.i36o.workers.dev";
   var LIB = `https://${LIB_HOST}/`;
+
+  // src/locales.js
+  var CSE = {
+    ar: {
+      tooShort: (n) => `اكتب ${n} أحرف على الأقل.`,
+      loadingIndex: "جارٍ تحميل الفهرس…",
+      searching: "جارٍ البحث…",
+      noResults: "لا نتائج.",
+      noResultsIn: "لا نتائج في العلوم المختارة.",
+      searchAll: "ابحث في كل العلوم",
+      noMatches: "لا توجد نتائج مطابقة",
+      mushaf: "المصحف",
+      verses: (n) => `الآيات: ${n}`,
+      openExegesis: "تفسير الآية",
+      noExegesis: "لا يوجد تفسير لهذه الآية",
+      exegesisError: "تعذّر فتح التفسير. تحقق من الاتصال ثم أعد المحاولة.",
+      loadError: "تعذّر تحميل الفهرس. تحقق من الاتصال ثم أعد المحاولة.",
+      searchError: "تعذّر إكمال البحث. تحقق من الاتصال ثم أعد المحاولة.",
+      retry: "إعادة المحاولة",
+      summary: (pages, groups, exact) => `الصفحات: ${exact ? "" : "≈ "}${pages} · المجموعات: ${groups}`,
+      approxTitle: "عدد تقريبي للصفحات؛ يصبح دقيقًا بعد فحص المجموعة",
+      exactTitle: "عدد الصفحات المطابقة",
+      more: "المزيد",
+      expandAll: "توسيع الكل",
+      collapseAll: "طي الكل",
+      checking: "جارٍ الفحص…",
+      spots: (n) => `مواضع: ${n}`,
+      openTitle: "فتح في المصدر",
+      openReader: "فتح في القارئ",
+      about: (s, p, d) => `المصادر: ${s} · الصفحات: ${p} · آخر تحديث للفهرس: ${d}`,
+      versesError: "تعذّر البحث في آيات القرآن. تحقق من الاتصال ثم أعد المحاولة.",
+      docTitle: (brand, q) => q ? `${q} — البحث في ${brand}` : `البحث في ${brand}`,
+      barTitle: "البحث في",
+      // followed by the name i360إ
+      close: "إغلاق",
+      queryLabel: "نص البحث",
+      queryHint: "ابحث في نصوص الكتب…",
+      search: "بحث",
+      exact: "مطابقة التشكيل",
+      exactHint: "بدون هذا الخيار يُتجاهل التشكيل وتُعامل أ/إ/آ كـ ا، وة كـ ه، وى كـ ي",
+      word: "كلمة كاملة",
+      wordHint: "تجاهل النتائج التي تقع داخل كلمة أطول",
+      // The science filter: its closed box («كل العلوم», «علمان», «3 علوم» for 3–10, «11 علمًا» from 11 on)
+      allSciences: "كل العلوم",
+      sciences: (n) => n === 2 ? "علمان" : n <= 10 ? `${n} علوم` : `${n} علمًا`,
+      sciencesHint: "العلوم التي يُبحث فيها",
+      all: "الكل",
+      pickOne: "اختر علمًا واحدًا على الأقل",
+      ok: "موافق",
+      cancel: "إلغاء",
+      quran: "القرآن",
+      // the Quran's science, when the list has no name for it
+      verseWhere: (surah, s, a) => `سورة ${surah} (${s}:${a})`
+    }
+  };
 
   // src/quran-format.js
   var VERSES = 6236;
@@ -1777,6 +1862,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     converter: { tile: "bg-converter-bg text-converter", text: "text-converter" },
     event: { tile: "bg-event-bg text-event", text: "text-event" }
   });
+  function statusLine(a = {}) {
+    if (!a.part && !a.id) throw new Error("a status line needs its part or id");
+    const icon = a.icon ? `<span class="i360-status-icon" aria-hidden="true">${a.icon}</span>` : "";
+    return `<div class="${classes("i360-status", a.class)}"${attributes({ id: a.id, role: "status", "aria-live": "polite", "data-status": a.part, "data-status-keep": a.keep })}${a.keep ? "" : " hidden"}>${icon}<span data-status-text>${escapeText(a.text ?? "")}</span>${button({ small: true, text: "", "data-retry": true, hidden: true })}</div>`;
+  }
   var CLASS = Object.freeze({
     banner: BOXES.banner.cls,
     card: BOXES.card.cls,
@@ -1828,7 +1918,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       return { title: source.url, file: null };
     }
   }
-  var isLabel = (l) => l != null && l !== "" && l !== "-" && l !== "?";
   function pageLabel(hit, lang = "ar") {
     const en = lang === "en";
     const p = en ? "p." : "ص";
@@ -1840,7 +1929,8 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   }
   var fragment = (s) => encodeURIComponent(s).replace(/-/g, "%2D").replace(/,/g, "%2C");
   function readerLink(link, hit) {
-    const at = isLabel(hit.label) ? `#p=${encodeURIComponent(hit.vol ? `${hit.vol}:${hit.label}` : hit.label)}` : `#n=${hit.local + 1}`;
+    const named = isLabel(hit.label) && !(hit.source.repeats || []).includes(labelKey(hit.vol, hit.label));
+    const at = named ? `#p=${encodeURIComponent(hit.vol ? `${hit.vol}:${hit.label}` : hit.label)}` : `#n=${hit.local + 1}`;
     return `${READER}?file=${encodeURIComponent(link)}${at}`;
   }
   function resultLink(hit, query, hitText) {
@@ -1903,13 +1993,13 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     return kept.length === 0 || kept.length === list.length ? null : kept.sort((a, b) => num(a) - num(b));
   }
   function filterLabel(ids, list) {
-    if (!ids) return "كل العلوم";
+    const words = CSE.ar;
+    if (!ids) return words.allSciences;
     if (ids.length === 1) {
       const s = list.find((x) => x.id === ids[0]);
-      return s ? s.name : "كل العلوم";
+      return s ? s.name : words.allSciences;
     }
-    if (ids.length === 2) return "علمان";
-    return ids.length <= 10 ? `${ids.length} علوم` : `${ids.length} علمًا`;
+    return words.sciences(ids.length);
   }
   function keepSciences(majors, ids) {
     if (!ids) return majors;
@@ -1940,9 +2030,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     if (!hasVerses) return majors;
     if (majors.some((M) => String(M.id) === QURAN_SCIENCE)) return majors.map((M) => String(M.id) === QURAN_SCIENCE ? { ...M, verses: true } : M);
     const s = list.find((x) => x.id === QURAN_SCIENCE);
-    return [...majors, { major: s ? s.name : "القرآن", id: QURAN_SCIENCE, units: [], verses: true }].sort((a, b) => num(a.id) - num(b.id));
+    return [...majors, { major: s ? s.name : CSE.ar.quran, id: QURAN_SCIENCE, units: [], verses: true }].sort((a, b) => num(a.id) - num(b.id));
   }
-  var verseWhere = (h) => `سورة ${SURAH_NAMES[h.sura - 1]} (${h.sura}:${h.aya})`;
+  var verseWhere = (h) => CSE.ar.verseWhere(SURAH_NAMES[h.sura - 1], h.sura, h.aya);
   function readAddress(search2, hostname, protocol) {
     const p = new URLSearchParams(search2);
     const local = protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]");
@@ -1981,6 +2071,12 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var icon_tickMixed = '<svg data-icon="tickMixed" data-lucide="square-minus" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M8 12h8"></path></svg>';
 
   // src/menu.js
+  function keepOnScreen(menu) {
+    menu.style.translate = "";
+    const { left, right } = menu.getBoundingClientRect(), width = document.documentElement.clientWidth;
+    if (left < 0) menu.style.translate = `calc(${-left}px + var(--i360-space-sm))`;
+    else if (right > width) menu.style.translate = `calc(${width - right}px - var(--i360-space-sm))`;
+  }
   function wireMenu(button2, menu, { focus = () => null, onToggle = () => {
   } } = {}) {
     const isOpen = () => !menu.hidden;
@@ -1990,6 +2086,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       button2.setAttribute("aria-expanded", open ? "true" : "false");
       onToggle(open);
       if (open) {
+        keepOnScreen(menu);
         const first = [...menu.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]")].find((c) => c.offsetParent);
         const target = focus() || first;
         if (target) target.focus();
@@ -2004,14 +2101,19 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       e.stopPropagation();
       set(false, true);
     };
+    const onFocusIn = (e) => {
+      if (isOpen() && !menu.contains(e.target) && !button2.contains(e.target)) set(false, false);
+    };
     button2.addEventListener("click", onButton);
     document.addEventListener("click", onOutside);
+    document.addEventListener("focusin", onFocusIn);
     document.addEventListener("keydown", onEscape, true);
     return {
       close: (focusButton = false) => set(false, focusButton),
       dispose: () => {
         button2.removeEventListener("click", onButton);
         document.removeEventListener("click", onOutside);
+        document.removeEventListener("focusin", onFocusIn);
         document.removeEventListener("keydown", onEscape, true);
       }
     };
@@ -2086,38 +2188,6 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     if (!line.hasAttribute("data-status-keep")) line.hidden = !text && !retry;
   }
 
-  // src/locales.js
-  var CSE = {
-    ar: {
-      tooShort: (n) => `اكتب ${n} أحرف على الأقل.`,
-      loadingIndex: "جارٍ تحميل الفهرس…",
-      searching: "جارٍ البحث…",
-      noResults: "لا نتائج.",
-      noResultsIn: "لا نتائج في العلوم المختارة.",
-      searchAll: "ابحث في كل العلوم",
-      noMatches: "لا توجد نتائج مطابقة",
-      mushaf: "المصحف",
-      verses: (n) => `الآيات: ${n}`,
-      openExegesis: "تفسير الآية",
-      noExegesis: "لا يوجد تفسير لهذه الآية",
-      exegesisError: "تعذّر فتح التفسير. تحقق من الاتصال ثم أعد المحاولة.",
-      loadError: "تعذّر تحميل الفهرس. تحقق من الاتصال ثم أعد المحاولة.",
-      searchError: "تعذّر إكمال البحث. تحقق من الاتصال ثم أعد المحاولة.",
-      retry: "إعادة المحاولة",
-      summary: (pages, groups, exact) => `الصفحات: ${exact ? "" : "≈ "}${pages} · المجموعات: ${groups}`,
-      approxTitle: "عدد تقريبي للصفحات؛ يصبح دقيقًا بعد فحص المجموعة",
-      exactTitle: "عدد الصفحات المطابقة",
-      more: "المزيد",
-      expandAll: "توسيع الكل",
-      collapseAll: "طي الكل",
-      checking: "جارٍ الفحص…",
-      spots: (n) => `مواضع: ${n}`,
-      openTitle: "فتح في المصدر",
-      openReader: "فتح في القارئ",
-      about: (s, p, d) => `المصادر: ${s} · الصفحات: ${p} · آخر تحديث للفهرس: ${d}`
-    }
-  };
-
   // src/dates.js
   var LRI = "⁦";
   var PDI = "⁩";
@@ -2147,6 +2217,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   var BRAND = "⁦i360‎إ⁩";
   var CONFIRM_BATCH = 8;
   var FIRST_VERSES = 3;
+  var QURAN_TIMEOUT_MS = 3e4;
   var form = $("search-form");
   var input = $("q");
   var btnExact = $("opt-exact");
@@ -2199,12 +2270,23 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   };
   async function fetchData(path, kind) {
     const fresh = path === "latest.json" || path === MANIFEST_PATH;
-    const res = await fetchWithTimeout(state.dataBase + path, fresh ? { cache: "no-cache" } : {});
-    if (res.status === 404 && path.startsWith("b/")) throw new BuildGone(path);
-    if (!res.ok) throw new Error(`HTTP ${res.status} ${path}`);
-    return kind === "bin" ? res.arrayBuffer() : res.json();
+    const options = fresh ? { cache: "no-cache" } : {};
+    const read = (res) => {
+      if (res.status === 404 && path.startsWith("b/")) throw new BuildGone(path);
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${path}`);
+      return kind === "bin" ? res.arrayBuffer() : res.json();
+    };
+    if (path.startsWith("quran/")) return fetchWithTimeout(state.dataBase + path, { ...options, timeout: QURAN_TIMEOUT_MS }, read);
+    return read(await fetchWithTimeout(state.dataBase + path, options));
   }
-  async function loadCatalog() {
+  var catalogLoad = null;
+  function loadCatalog() {
+    if (!catalogLoad) catalogLoad = readCatalog().finally(() => {
+      catalogLoad = null;
+    });
+    return catalogLoad;
+  }
+  async function readCatalog() {
     const { buildId } = await fetchData("latest.json");
     if (state.catalog && state.catalog.buildId === buildId) return false;
     const catalog = await fetchData(`b/${buildId}/catalog.json`);
@@ -2252,8 +2334,24 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     for (const r of sciRows.children) setChecked(r, !chosen || chosen.has(r.dataset.id));
     syncSciAll();
   }
+  function fitSciList() {
+    sciList.style.setProperty("--sci-top", `${Math.max(0, sciList.getBoundingClientRect().top)}px`);
+    requestAnimationFrame(() => {
+      if (sciList.hidden) return;
+      const scroller = $("scroller");
+      const list = sciList.getBoundingClientRect(), view = scroller.getBoundingClientRect();
+      const toEnd = list.bottom - view.bottom;
+      if (toEnd > 0) scroller.scrollTop += list.height > window.innerHeight ? Math.min(toEnd, list.top - view.top) : toEnd;
+    });
+  }
+  window.addEventListener("resize", () => {
+    if (!sciList.hidden) fitSciList();
+  });
   var sciMenu = wireMenu(btnSci, sciList, { focus: () => sciAll, onToggle: (open) => {
-    if (open) tickFromChoice();
+    if (open) {
+      tickFromChoice();
+      fitSciList();
+    }
   } });
   sciAll.addEventListener("click", () => {
     const on = sciAll.getAttribute("aria-checked") !== "true";
@@ -2286,12 +2384,17 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   }
   async function verseMatches(q) {
     if (!quran.verses) {
-      const m = await quranManifest();
-      const entry = m.tanzil && m.tanzil.texts && m.tanzil.texts.simple;
-      if (!entry) throw new Error("lib manifest: no «simple» text");
-      const { verses } = await fetchData(entry.file);
-      if (!Array.isArray(verses) || verses.length !== VERSES) throw new Error(`lib ${entry.file}: not ${VERSES} verses`);
-      quran.verses = verses;
+      try {
+        const m = await quranManifest();
+        const entry = m.tanzil && m.tanzil.texts && m.tanzil.texts.simple;
+        if (!entry) throw new Error("lib manifest: no «simple» text");
+        const { verses } = await fetchData(entry.file);
+        if (!Array.isArray(verses) || verses.length !== VERSES) throw new Error(`lib ${entry.file}: not ${VERSES} verses`);
+        quran.verses = verses;
+      } catch (err) {
+        quran.manifest = null;
+        throw err;
+      }
     }
     if (!quran.pages.has(state.exact)) quran.pages.set(state.exact, versePages(quran.verses, state.exact));
     return verseHits(quran.pages.get(state.exact), q, { exact: state.exact, word: state.word });
@@ -2413,7 +2516,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     barEl.hidden = true;
     syncAddress(q, push);
     setRobots(q);
-    document.title = q ? `${q} — البحث في ${BRAND}` : `البحث في ${BRAND}`;
+    document.title = T.docTitle(BRAND, q);
     if (!q) {
       showStatus("");
       aboutEl.hidden = false;
@@ -2450,38 +2553,122 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   async function runSearch(run, q) {
     const searcher = newSearcher();
     const opts = { exact: state.exact, word: state.word, snippetChars: 60, maxSnippets: 1 };
-    const versesFound = showVerses(state.sciences) ? verseMatches(q).catch(() => []) : Promise.resolve([]);
+    const buildId = state.catalog.buildId;
+    const verses = showVerses(state.sciences) ? verseMatches(q) : null;
+    if (verses) verses.catch(() => {
+    });
     const gps = await searcher.candidates(q);
-    const vhits = await versesFound;
     if (run !== state.run) return;
     resultsEl.textContent = "";
+    expandedAll = false;
     const hits = /* @__PURE__ */ new Map();
-    const ctx = { run, q, searcher, opts, hits, majors: [], groups: [], verses: vhits.length, vhits };
     const found = gps.length ? keepSciences(candidateGroups(searcher, gps), state.sciences) : [];
-    const majors = withVerses(found, vhits.length > 0, state.scienceList);
-    if (majors.length === 0) {
-      if (gps.length === 0) {
-        showStatus(T.noResults);
-        return;
-      }
-      showStatus(T.noResultsIn);
-      resultsEl.append(smallButton("search-all", T.searchAll, () => {
-        state.sciences = null;
-        showSciences();
-        search(input.value);
-      }));
-      return;
-    }
-    for (const M of majors) {
+    const ctx = {
+      run,
+      q,
+      searcher,
+      opts,
+      hits,
+      buildId,
+      gps,
+      found,
+      majors: [],
+      groups: [],
+      verses: 0,
+      vhits: [],
+      versesState: verses ? "pending" : "done",
+      note: null,
+      searchAll: null,
+      shown: false
+    };
+    for (const M of found) {
       const m = makeMajor(ctx, M);
       ctx.majors.push(m);
       resultsEl.append(m.el);
     }
+    showOutcome(ctx);
+    if (verses) await addVerses(ctx, verses);
+  }
+  function showOutcome(ctx) {
+    if (ctx.majors.length === 0) {
+      if (ctx.versesState === "pending") return;
+      const done = ctx.versesState === "done";
+      if (ctx.gps.length === 0) {
+        showStatus(done ? T.noResults : "");
+        return;
+      }
+      showStatus(done ? T.noResultsIn : "");
+      if (!ctx.searchAll) {
+        ctx.searchAll = smallButton("search-all", T.searchAll, () => {
+          state.sciences = null;
+          showSciences();
+          search(input.value);
+        });
+        resultsEl.append(ctx.searchAll);
+      }
+      return;
+    }
     barEl.hidden = false;
     updateSummary(ctx);
     applyNumerals2();
-    if (ctx.majors.length === 1) ctx.majors[0].el.open = true;
+    if (!ctx.shown && ctx.majors.length === 1) ctx.majors[0].el.open = true;
+    ctx.shown = true;
     syncToggleAll();
+  }
+  async function addVerses(ctx, asked) {
+    let vhits;
+    try {
+      vhits = await asked;
+    } catch {
+      if (ctx.run !== state.run) return;
+      ctx.versesState = "failed";
+      const held2 = !!ctx.note && document.activeElement === ctx.note;
+      if (!ctx.note) {
+        ctx.note = fromMarkup(statusLine({ part: "verses", class: "status" }));
+        resultsEl.prepend(ctx.note);
+      }
+      setStatus(ctx.note, { text: T.versesError, error: true, retry: { label: T.retry, onClick: () => {
+        ctx.versesState = "pending";
+        if (ctx.note.contains(document.activeElement)) {
+          ctx.note.tabIndex = -1;
+          ctx.note.focus();
+        }
+        setStatus(ctx.note, { text: T.searching });
+        if (ctx.majors.length === 0) showStatus(T.searching);
+        addVerses(ctx, verseMatches(ctx.q));
+      } } });
+      showOutcome(ctx);
+      if (held2) ctx.note.querySelector("[data-retry]").focus();
+      return;
+    }
+    if (ctx.run !== state.run) return;
+    ctx.versesState = "done";
+    if (vhits.length) placeVerses(ctx, vhits);
+    showOutcome(ctx);
+    if (!ctx.note) return;
+    const held = document.activeElement === ctx.note;
+    const next = ctx.note.nextElementSibling;
+    ctx.note.remove();
+    if (held) (next && (next.matches("button") ? next : next.querySelector("summary, a[href], button")) || input).focus();
+  }
+  function placeVerses(ctx, vhits) {
+    ctx.vhits = vhits;
+    ctx.verses = vhits.length;
+    const all = withVerses(ctx.found, true, state.scienceList);
+    const at = all.findIndex((M) => String(M.id) === QURAN_SCIENCE);
+    if (ctx.found.length === all.length) {
+      const m2 = ctx.majors[at];
+      m2.verses = vhits.length;
+      m2.body.prepend(makeVerseBlock(vhits));
+      updateMajor(m2);
+      return;
+    }
+    if (ctx.searchAll) ctx.searchAll.remove();
+    const open = expandedAll && allOpen();
+    const m = makeMajor(ctx, all[at]);
+    m.el.open = open;
+    resultsEl.insertBefore(m.el, ctx.majors[at] ? ctx.majors[at].el : null);
+    ctx.majors.splice(at, 0, m);
   }
   var CHEVRONS = { closed: icon_collapsed, open: icon_expanded };
   function makeDisclosure(level, name, iconLevel, id, body) {
@@ -2493,7 +2680,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   function makeMajor(ctx, M) {
     const body = fromMarkup(box("rows", { class: "major-body" }));
     const { box: box2, count } = makeDisclosure(1, M.major, "major", M.id, body);
-    const m = { el: box2, count, groups: [], verses: 0 };
+    const m = { el: box2, body, count, groups: [], verses: 0 };
     if (M.verses) {
       m.verses = ctx.vhits.length;
       body.append(makeVerseBlock(ctx.vhits));
@@ -2557,10 +2744,10 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       for (const gp of pages) if (ctx.confirmed && ctx.confirmed.has(gp)) n++;
       if (n) showStatus(T.summary(fmtNum(n), fmtNum(ctx.groups.filter((g) => g.shown).length), true));
       else if (ctx.verses) showStatus(T.verses(fmtNum(ctx.verses)));
-      else {
+      else if (ctx.versesState === "done") {
         showStatus(T.noResults);
         barEl.hidden = true;
-      }
+      } else showStatus(ctx.versesState === "pending" ? T.searching : "");
     } else {
       showStatus(T.summary(fmtNum(pages.size), fmtNum(ctx.groups.length), false));
     }
@@ -2571,6 +2758,9 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
         const hit = r[0] || null;
         if (hit) (ctx.confirmed || (ctx.confirmed = /* @__PURE__ */ new Set())).add(gp);
         return hit;
+      }, (err) => {
+        ctx.hits.delete(gp);
+        throw err;
       }));
     }
     return ctx.hits.get(gp);
@@ -2598,7 +2788,11 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
       } catch (err) {
         if (ctx.run !== state.run) return;
         if (err instanceof BuildGone) {
-          search(input.value);
+          await loadCatalog().catch(() => {
+          });
+          if (ctx.run !== state.run) return;
+          if (state.catalog.buildId !== ctx.buildId) search(input.value);
+          else showGroupError(ctx, g);
           return;
         }
         showGroupError(ctx, g);
@@ -2626,7 +2820,25 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   function showGroupError(ctx, g) {
     g.foot.textContent = "";
     g.foot.append(T.searchError);
-    g.foot.append(smallButton("", T.retry, () => loadMore(ctx, g)));
+    const retry = smallButton("", T.retry, () => retryGroup(ctx, g, retry));
+    g.foot.append(retry);
+  }
+  async function retryGroup(ctx, g, button2) {
+    const held = document.activeElement === button2;
+    if (held) {
+      g.foot.tabIndex = -1;
+      g.foot.focus();
+    }
+    const before = g.list.querySelectorAll("a").length;
+    await loadMore(ctx, g);
+    if (!held) return;
+    if (!g.foot.isConnected) {
+      input.focus();
+      return;
+    }
+    if (document.activeElement !== g.foot) return;
+    const next = g.list.querySelectorAll("a")[before] || g.foot.querySelector("button") || (g.details ? g.el : g.major.el).querySelector("summary");
+    if (next) next.focus();
   }
   function sourceBlock(ctx, g, source) {
     if (g.sources.has(source.key)) return g.sources.get(source.key);
@@ -2692,6 +2904,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
     applyNumerals2();
   });
   var btnToggleAll = $("btn-toggle-all");
+  var expandedAll = false;
   var allOpen = () => {
     const ds = [...resultsEl.querySelectorAll("details")];
     return ds.length > 0 && ds.every((d) => d.open);
@@ -2703,6 +2916,7 @@ div.i360-field > .i360-btn-ghost { min-block-size: 0; }
   }
   btnToggleAll.addEventListener("click", () => {
     const open = !allOpen();
+    expandedAll = open;
     for (const d of resultsEl.querySelectorAll("details")) d.open = open;
     syncToggleAll();
   });

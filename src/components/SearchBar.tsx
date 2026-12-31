@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ICON } from '@/lib/icons'
 import { useAppState } from '@/store/appState'
 import { useDataCache } from '@/store/dataCache'
@@ -57,12 +57,33 @@ export default function SearchBar() {
   // exegesis path, which is a synchronous local lookup with no "in flight" state.
   const [searchPhase, setSearchPhase] = useState<SearchPhase>(null)
 
+  // The field's hint: the short one where the full one doesn't fit, measured — the full one drawn
+  // off-screen beside the field, in its font, against the room inside the field, its own padding
+  // taken off. A hint wider than the room ends in an ellipsis (index.css).
+  const hintRef = useRef<HTMLSpanElement>(null)
+  const [shortHint, setShortHint] = useState(false)
+  useLayoutEffect(() => {
+    const hint = hintRef.current
+    const input = hint?.parentElement?.querySelector('input')
+    if (!hint || !input) return
+    // Watched: the field's width, and the hint's own (the font arriving, a larger text size).
+    const watch = new ResizeObserver(() => {
+      const { paddingLeft, paddingRight } = getComputedStyle(input)
+      const room = input.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight)
+      setShortHint(hint.getBoundingClientRect().width > room)
+    })
+    watch.observe(input)
+    watch.observe(hint)
+    return () => watch.disconnect()
+  }, [])
+
   const trimmed = query.trim()
   // chapter.verse may be typed in any of the three digit sets (Arabic
   // keyboards often give ٠١٢٣ by default), and with the Arabic decimal
   // separator ٫ — read as Western digits and a dot (ARCHITECTURE.md §6).
-  // Only the exegesis check uses this; a search sends what was typed.
-  const exegesisTerm = i360Theme.toNumerals(trimmed, 'western').replace(/٫/g, '.')
+  // Invisible direction marks, which a pasted reference often carries, are left out. Only the
+  // exegesis check uses this; a search sends what was typed.
+  const exegesisTerm = i360Theme.toNumerals(query.replace(/\p{Bidi_Control}/gu, '').trim(), 'western').replace(/٫/g, '.')
   const isExegesisMatch = EXEGESIS_PATTERN.test(exegesisTerm)
 
   function handleSearchIconTap() {
@@ -199,7 +220,7 @@ export default function SearchBar() {
   )
 
   // Separate from the button label above: covers only the genuinely
-  // transient/ephemeral events (500ms flashes, in-flight phases, plus
+  // transient/ephemeral events (brief flashes, in-flight phases, plus
   // Bot/Keyboard's own failures) that need proactive announcement
   // regardless of what currently has focus — e.g. an "invalid input"
   // flash appears on THIS icon after tapping Submit, a different button,
@@ -213,7 +234,7 @@ export default function SearchBar() {
   )
 
   return (
-    <div className="flex items-center gap-sm safe-sides py-sm bg-brand-ivory border-b border-brand-border">
+    <div className="search-row flex flex-wrap items-center gap-sm safe-sides py-sm bg-brand-ivory border-b border-brand-border">
       {/* Visually hidden, announces the transient states above regardless
           of which element currently has focus. role="status" + explicit
           aria-live="polite" together for the broadest, most reliable
@@ -252,24 +273,30 @@ export default function SearchBar() {
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-          placeholder={T.searchPlaceholder}
+          placeholder={shortHint ? T.searchPlaceholderShort : T.searchPlaceholder}
           aria-label={T.search}
           // The standard form pattern: many screen readers announce
           // "invalid entry" when a focused field has aria-invalid
-          // true. Only ever true for the same brief 500ms window the
+          // true. Only ever true for the same brief window (BRIEF_MS) the
           // invalid-input flash shows, then clears itself with it.
           aria-invalid={flash === 'invalid'}
           dir="rtl"
         />
+        <span ref={hintRef} aria-hidden="true" className="absolute -top-[9999px] -left-[9999px] whitespace-nowrap pointer-events-none">
+          {T.searchPlaceholder}
+        </span>
         {/* Search icon inside input on LEFT (last in RTL flex = leftmost) */}
         <GhostButton onClick={handleSubmit} label={T.search} icon={<ICON.search />} />
       </FieldBox>
 
-      {/* Bot — outside input LEFT */}
-      <GhostButton onClick={handleBot} disabled={!botUrl} label={T.assistant} icon={botFailed ? <ICON.openFailed /> : <ICON.assistant />} />
+      {/* Together, so large text puts both under the box (index.css), at the same end */}
+      <div className="flex items-center gap-sm ms-auto">
+        {/* Bot — outside input LEFT */}
+        <GhostButton onClick={handleBot} disabled={!botUrl} label={T.assistant} icon={botFailed ? <ICON.openFailed /> : <ICON.assistant />} />
 
-      {/* Keyboard — leftmost */}
-      <GhostButton onClick={handleKeyboard} disabled={!keyboardUrl} label={T.keyboard} icon={keyboardFailed ? <ICON.openFailed /> : <ICON.keyboard />} />
+        {/* Keyboard — leftmost */}
+        <GhostButton onClick={handleKeyboard} disabled={!keyboardUrl} label={T.keyboard} icon={keyboardFailed ? <ICON.openFailed /> : <ICON.keyboard />} />
+      </div>
     </div>
   )
 }

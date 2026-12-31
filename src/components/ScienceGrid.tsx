@@ -15,7 +15,7 @@ import { APP } from '@i360/locales'
 import Dialog from '@/components/Dialog'
 import { LoadFailureNotice } from '@/components/ReportNotice'
 import { createPortal } from 'react-dom'
-import { Banner, Disclosure, EmptyState, GhostButton, ListItem, Popup, Rows, StatusLine, Toast } from '@/components/shared'
+import { Announcer, Banner, Disclosure, EmptyState, GhostButton, ListItem, Popup, Rows, StatusLine, Toast } from '@/components/shared'
 
 const T = APP.ar
 
@@ -47,7 +47,16 @@ function DynamicIcon({ name }: { name: string }) {
 // keeping the shared gap from them, clear of any safe-area inset (safe-sides), one gap more per
 // level down; its text each level's size, never bigger than the app's title (the disclosure's own,
 // capped by Home.tsx's --text-cap).
-const HEAD = { 1: 'safe-sides', 2: 'safe-sides [--safe-level:2]' } as const
+// A name keeps its words whole and breaks only a word longer than the room it has (Home.tsx): its
+// text may then be narrower than that word ([&>span:last-child]:min-w-0).
+const HEAD = { 1: 'safe-sides [&>span:last-child]:min-w-0', 2: 'safe-sides [--safe-level:2] [&>span:last-child]:min-w-0' } as const
+
+// A science row's indent, before it: its words 3 gaps in under a group, 2 under a major; and the
+// room left beside it, the most its name takes.
+const INDENT = {
+  nested: 'ms-[calc(var(--safe-gap)*3-var(--i360-space-sm,0.5rem))] max-w-[calc(100%-var(--safe-gap)*3+var(--i360-space-sm,0.5rem))]',
+  direct: 'ms-[calc(var(--safe-gap)*2-var(--i360-space-sm,0.5rem))] max-w-[calc(100%-var(--safe-gap)*2+var(--i360-space-sm,0.5rem))]',
+} as const
 
 // One expandable row of the science list: what it holds, a line between each.
 function ScienceRow({ level, label, icon, open, onToggle, children }: {
@@ -78,40 +87,44 @@ function MinorButton({
   starred: boolean
   onTap: (science: Science) => void
   onAppendixTap: (science: Science) => void
-  onStarTap: (science: Science) => void
+  onStarTap: (science: Science, star: HTMLElement) => void
 }) {
   return (
     // The app's own row, built from shared parts: the list item (the science's icon and name) and its
     // ghost buttons. The row clears the screen's edges (safe-sides at level 0: the insets alone); a
-    // nested science sits one step further in.
-    <div className="flex w-full items-center safe-sides [--safe-level:0]">
+    // nested science sits one step further in. Where the name's longest word and the buttons don't
+    // fit side by side, the buttons go under the name, at the row's end. A word longer than the row
+    // breaks (the list's own, Home.tsx; here for the favourites menu, drawn outside it).
+    <div data-science-row="" className="flex w-full flex-wrap items-center safe-sides [--safe-level:0] break-words">
       <ListItem
         onClick={() => onTap(science)}
         icon={science.ScienceMinorIcon ? <DynamicIcon name={science.ScienceMinorIcon} /> : undefined}
-        className={`flex-1 ${indent === 'nested' ? 'ms-[calc(var(--safe-gap)*3-var(--i360-space-sm,0.5rem))]' : 'ms-[calc(var(--safe-gap)*2-var(--i360-space-sm,0.5rem))]'}`}
+        className={`flex-1 [&>span:last-child]:min-w-0 ${INDENT[indent]}`}
       >
         {science.ScienceMinor_Ar}
       </ListItem>
-      {science.WebAppendix && (
-        <GhostButton
-          // stopPropagation isn't actually needed here — this is a sibling
-          // of the row button, not nested inside it, so there's no bubbling
-          // "row tap" to prevent — but kept explicit anyway since it costs
-          // nothing and removes any doubt for a future reader.
-          onClick={e => { e.stopPropagation(); onAppendixTap(science) }}
-          label={T.attachment}
-          icon={<ICON.attachment />}
-        />
-      )}
-      {/* ☆ on every row (muted), ★ in the accent once starred: the row's end, after the paperclip. Its
-          label says its state (add / remove), not aria-pressed — never both — so no pressed fill either. */}
-      {science.ScienceMinor_En && (
-        <GhostButton
-          onClick={() => onStarTap(science)}
-          label={starred ? T.removeFavourite : T.addFavourite}
-          icon={<ICON.favourite className={starred ? 'fill-current text-brand-blue' : 'text-brand-muted'} />}
-        />
-      )}
+      <div className="ms-auto flex items-center">
+        {science.WebAppendix && (
+          <GhostButton
+            // stopPropagation isn't actually needed here — this is a sibling
+            // of the row button, not nested inside it, so there's no bubbling
+            // "row tap" to prevent — but kept explicit anyway since it costs
+            // nothing and removes any doubt for a future reader.
+            onClick={e => { e.stopPropagation(); onAppendixTap(science) }}
+            label={T.attachmentOf(science.ScienceMinor_Ar)}
+            icon={<ICON.attachment />}
+          />
+        )}
+        {/* ☆ on every row (muted), ★ in the accent once starred: the row's end, after the paperclip. Its
+            label says its state (add / remove), not aria-pressed — never both — so no pressed fill either. */}
+        {science.ScienceMinor_En && (
+          <GhostButton
+            onClick={e => onStarTap(science, e.currentTarget)}
+            label={starred ? T.removeFavouriteNamed(science.ScienceMinor_Ar) : T.addFavouriteNamed(science.ScienceMinor_Ar)}
+            icon={<ICON.favourite className={starred ? 'fill-current text-brand-blue' : 'text-brand-muted'} />}
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -154,6 +167,15 @@ export default function ScienceGrid() {
     .filter(sc => sc.ScienceMinor_En && favourites.has(sc.ScienceMinor_En)), [groups, favourites])
   const isStarred = (sc: Science) => !!sc.ScienceMinor_En && favourites.has(sc.ScienceMinor_En)
   const starTap = (sc: Science) => { if (sc.ScienceMinor_En) toggle(sc.ScienceMinor_En) }
+
+  // A star taken off in the favourites menu drops its row, and the focus with it: first moved to
+  // the next row's star (its last button: a second press takes off another, never opens a site),
+  // else to the menu's button.
+  function unstar(sc: Science, star: HTMLElement) {
+    const next = star.closest('[data-science-row]')?.nextElementSibling?.querySelector<HTMLElement>('button:last-child')
+    ;(next ?? document.querySelector<HTMLElement>('[aria-controls="favourites-menu"]'))?.focus()
+    starTap(sc)
+  }
 
   function resolveUrl(science: Science): string {
     if (computeIsGMSorApple(state.useWeb, state.isChina, state.useHMS, state.simIOS)) {
@@ -227,7 +249,7 @@ export default function ScienceGrid() {
                 starred
                 onTap={x => { closeList.current?.(); void handleMinorTap(x) }}
                 onAppendixTap={x => { closeList.current?.(); void handleAppendixTap(x) }}
-                onStarTap={starTap}
+                onStarTap={unstar}
               />
             ))}
           </Rows>
@@ -236,10 +258,15 @@ export default function ScienceGrid() {
     menuHost,
   )
 
-  if (loading && !lastFailure) {
-    // First load, no failure yet: the shared status line, not a button (nothing to report).
+  // A failed load, said to screen readers: first in each of the returns below, so the region is there
+  // before the words are, and the words stay through the retries (said once).
+  const announcer = <Announcer>{lastFailure && !usingSavedCopy ? lastFailure.message : ''}</Announcer>
+
+  if (loading && !lastFailure && !usingSavedCopy) {
+    // First load, no failure or saved copy yet: the shared status line, not a button (nothing to report).
     return (
       <>
+        {announcer}
         <StatusLine id="grid-loading" keep icon={<ICON.loading className="animate-spin" />} className="m-md justify-center">{T.loading}</StatusLine>
         {favouritesMenu}
       </>
@@ -253,6 +280,7 @@ export default function ScienceGrid() {
     // closed at once after reporting.
     return (
       <>
+        {announcer}
         {/* Retrying and failed: the shared notice, as the hub pages' errors — a button, as tapping it
             opens the details; while retrying, its spinner and words. */}
         <Banner onClick={() => setErrorDialogOpen(true)} className="m-md flex w-[calc(100%-2*var(--i360-space-md,1rem))] items-center justify-center gap-sm">
@@ -267,6 +295,7 @@ export default function ScienceGrid() {
 
   return (
     <Fragment>
+      {announcer}
       {checking && <StatusPill busy text={T.checkingSite} />}
       {checkFlash && <StatusPill text={T.siteAvailable} />}
       <Dialog

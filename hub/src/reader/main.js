@@ -4,7 +4,7 @@
 // defines its own functions; this file opens files, starts the Reader, and hooks the parts up in order.
 import * as i360Theme from '../../theme/site/theme-loader.js';
 import * as LibCopy from '../lib-copy.js';
-import { fetchWithTimeout } from '../net.js';
+import { fetchWithTimeout, httpError } from '../net.js';
 import { hashText } from '../hash.js';
 import { setPressed, setupClose } from '../page-chrome.js';
 import { TEXT_SCALES } from './constants.js';
@@ -16,6 +16,11 @@ import { applyLocalization, setTextScale, setZoom, updatePageWidth, wireView } f
 import { wireNav } from './nav.js';
 import { fitToolbar, wirePanel } from './panel.js';
 import { wireSearch } from './search.js';
+import { latestOnly, textProblem } from './rules.js';
+
+// The book last asked for: an answer about an earlier one (a slow link, say, after a file was
+// chosen from the device) is ignored.
+const askForBook = latestOnly();
 
 /* ================================================================
    Opening files
@@ -47,6 +52,7 @@ async function initApp() {
   setZoom(1, false);
   applyLocalization();
 
+  const wanted = askForBook();
   let fileUrl = new URLSearchParams(window.location.search).get('file');
   // A link that passed through a forwarding address can arrive encoded twice
   // ("https%3A%2F%2F…" after the normal decoding): decode it once more.
@@ -61,12 +67,17 @@ async function initApp() {
         showLoadProgress('downloading', 0, 0);
         // The limit covers waiting for the answer only, so a big book is never cut off mid-download.
         const response = await fetchWithTimeout(own);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) throw httpError(response.status);
         const text = await response.text();
+        if (!wanted()) return;
+        const problem = textProblem(text);
+        if (problem) { renderEmpty([{ type: problem }]); return; }
         state.bookLink = own;
         renderDocument(text, null, `url:${own}`);
       } catch (err) {
-        renderEmpty([{ type: 'loadError', message: err && err.message ? err.message : String(err) }]);
+        if (!wanted()) return;
+        console.warn(err);   // the raw reason, for whoever looks; the notice says it in words
+        renderEmpty([{ type: err && err.status === 404 ? 'loadMissing' : 'loadOffline' }]);
         void checkConnection();
       }
       return;
@@ -80,12 +91,14 @@ async function initApp() {
     // book at the end (the same shared parseBook; the same pages — test/lib-copy.test.js).
     const parts = [];
     try {
-      copy = await LibCopy.open(link, fetchWithTimeout, (done, total) => showLoadProgress('downloading', done, total), (c, text) => { parts[c] = parseBook(text); });
+      copy = await LibCopy.open(link, fetchWithTimeout, (done, total) => { if (wanted()) showLoadProgress('downloading', done, total); }, (c, text) => { parts[c] = parseBook(text); });
     } catch {
+      if (!wanted()) return;
       renderEmpty([{ type: 'unverified' }]);   // the lib site couldn't be asked
       void checkConnection();
       return;
     }
+    if (!wanted()) return;
     if (!copy) { renderEmpty([{ type: 'notInLibrary' }]); return; }
     renderEmpty([]);
     state.libSource = copy.source;
@@ -116,9 +129,13 @@ btnOpenFile.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', () => {
   const file = fileInput.files && fileInput.files[0];
   if (!file) return;
+  const wanted = askForBook();
   const reader = new FileReader();
   reader.onload = () => {
+    if (!wanted()) return;
     const text = String(reader.result);
+    const problem = textProblem(text);
+    if (problem) { renderEmpty([{ type: problem }]); return; }
     // Name plus the book's opening text: a re-export of the same book keeps
     // its place, two different books with the same file name don't mix.
     state.libSource = null;
@@ -126,7 +143,7 @@ fileInput.addEventListener('change', () => {
     state.fileName = file.name;
     renderDocument(text, null, `file:${file.name}|${hashText(text.slice(0, 4000))}`);
   };
-  reader.onerror = () => renderEmpty([{ type: 'readError' }]);
+  reader.onerror = () => { if (wanted()) renderEmpty([{ type: 'readError' }]); };
   reader.readAsText(file, 'utf-8');
   fileInput.value = '';   // choosing the same file again still reloads it
 });

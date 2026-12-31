@@ -3,6 +3,7 @@ import OSRow from '@/components/OSRow'
 import SearchBar from '@/components/SearchBar'
 import ScienceGrid from '@/components/ScienceGrid'
 import OrnamentDivider from '@/components/OrnamentDivider'
+import { HiddenHeading } from '@/components/shared'
 import { APP } from '@i360/locales'
 
 // Header sizing (ARCHITECTURE.md §6, §8): the header is drawn, off-screen, at each of the theme's four text
@@ -121,13 +122,17 @@ export default function Home() {
         </div>
       ))}
 
+      {/* The screen's heading, for screen readers to jump to; the header below is its drawing, hidden
+          from them so the name is read once. */}
+      <HiddenHeading>{APP.ar.title}</HiddenHeading>
+
       {/* App header — framed by classical ornate Arabic parentheses
           (U+FD3F / U+FD3E), not the earlier hand-drawn star flanking —
           those are removed. DOM order for RTL (first = rightmost):
           FD3F, icon, title, FD3E → visual right-to-left: FD3F icon title FD3E
           Sized by headerStep (see HEADER_STEPS above) on the row itself; the
           logo is in em, so the whole header stays proportional at every step. */}
-      <div ref={headerRef} className={`flex items-center justify-center gap-sm bg-brand-ivory safe-sides py-sm shadow-toolbar shrink-0 ${headerStep} font-bold text-brand-blue`}>
+      <div ref={headerRef} aria-hidden="true" className={`flex items-center justify-center gap-sm bg-brand-ivory safe-sides py-sm shadow-toolbar shrink-0 ${headerStep} font-bold text-brand-blue`}>
         <span aria-hidden="true">&#xFD3F;</span>
         <img
           {...LOGO}
@@ -143,8 +148,9 @@ export default function Home() {
       {/* Science accordion — scrollable. Normal flex flow — search bar +
           OSRow are ordinary siblings below, so this simply ends where they
           begin. No measured/guessed padding needed, unlike the reverted
-          fixed-positioning attempt. */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto">
+          fixed-positioning attempt. A word in a name longer than its room breaks, never scrolling the
+          list sideways. */}
+      <main ref={mainRef} className="flex-1 overflow-y-auto break-words">
         <ScienceGrid />
       </main>
 

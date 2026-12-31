@@ -212,3 +212,39 @@ test('the CSE\'s catalog carries each science\'s and group\'s icon, and a change
     for (const r of ROWS) { delete r.ScienceMajorIcon; delete r.ScienceIntermediateIcon; }
   }
 });
+
+test('a new book format rereads only the book files: the others keep their text, even when down, and a build is published', async () => {
+  const dir = setup();
+  const state = { calls: [], md5: 'a1', archiveDown: false, archiveDownloads: 0, mdDown: false };
+  const fetchFn = async (url, o) => {
+    if (url !== 'https://example.org/notes.md') return services(state)(url, o);
+    if (state.mdDown) throw new TypeError('fetch failed');
+    return reply(200, null, { etag: '"1"' }, '[ص 1]\nملاحظات');
+  };
+  const run = (buildId, logs = []) => idx.run({ fetchFn, key: 'K', rootDir: dir, archivePages: fakeArchive(state), passes: 1, buildId, log: (s) => logs.push(s), previous: 'dist' });
+  ROWS.push(row(4, '2', 'الحديث', '', '', 'ملاحظات', 'https://example.org/notes.md'));
+  try {
+    await run('one');
+    const file = join(dir, 'dist', 'b', 'one', 'catalog.json');
+    const old = JSON.parse(readFileSync(file, 'utf8'));
+    writeFileSync(file, JSON.stringify({ ...old, bookFormat: old.bookFormat - 1 }));
+    state.archiveDown = true; state.mdDown = true;
+    const logs = [];
+    const r = await run('two', logs);
+    assert.ok(r.report.status.reused.some((s) => s.id.startsWith('archive:')), 'the archive book keeps its text');
+    assert.deepEqual(r.report.status.failed.map((s) => s.url), ['https://example.org/notes.md'], 'a book file is read again');
+    assert.ok(logs.some((l) => /another book format: the text of book files/.test(l)));
+    assert.equal(r.changed, true);
+    assert.equal(r.catalog.bookFormat, old.bookFormat);
+
+    // A changed archive book that is down keeps its old text too («stale»).
+    const two = join(dir, 'dist', 'b', 'two', 'catalog.json');
+    writeFileSync(two, JSON.stringify({ ...JSON.parse(readFileSync(two, 'utf8')), bookFormat: old.bookFormat - 1 }));
+    state.md5 = 'b2';
+    const r3 = await run('three');
+    assert.equal(r3.report.status.stale.length, 1);
+    assert.equal((await search(join(dir, 'dist'), 'إنما الأعمال')).hits.length, 1);
+  } finally {
+    ROWS.pop();
+  }
+});

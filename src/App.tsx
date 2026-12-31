@@ -42,7 +42,7 @@ function AppShell() {
 
   // Stable, so Dialog's focus/keydown effect doesn't re-run on every render.
   // needsPrivacyNotice is cleared too, or the effect above would reopen the
-  // dialog on every retry cycle (ARCHITECTURE.md §7).
+  // dialog on every retry cycle (ARCHITECTURE.md §6).
   const handlePrivacyClose = useCallback(() => {
     deviceStore.set(APP_KEYS.privacy, '1')
     setNeedsPrivacyNotice(false)

@@ -24,8 +24,9 @@ const get = async (env, query) => {
 };
 
 const today = () => calc.todayIn(S.CAIRO);
-// A confirmed date for today, mid-month, so counting covers yesterday and tomorrow too.
-const midMonth = () => ({ anchor: { date: today(), h: { y: 1448, m: 5, d: 10 } }, previous: null, offset: -1, checkedAt: null, error: null });
+// A confirmed date for today, mid-month, so counting covers yesterday and tomorrow too; the evening's
+// reading done, so nothing is left to ask at any hour of the run.
+const midMonth = () => ({ anchor: { date: today(), h: { y: 1448, m: 5, d: 10 } }, previous: null, offset: -1, checkedAt: null, error: null, evening: today() });
 
 test('?date= answers with the contract client.js reads, cached a day when from Dar al-Ifta', async () => {
   darDown();
@@ -95,4 +96,10 @@ test('the Worker serves the real shared files: hijri/site/ links to them', () =>
   }
   // client.js imports net.js from beside itself: in the repo that is a link to src/net.js too.
   assert.equal(realpathSync(join(import.meta.dirname, '../hijri/net.js')), realpathSync(join(import.meta.dirname, '../src/net.js')));
+});
+
+test('?check=1 does nothing when the last check is minutes old', async () => {
+  globalThis.fetch = async () => { throw new Error('Dar al-Ifta must not be asked again so soon'); };
+  const env = { HIJRI: fakeKV({ anchor: null, previous: null, offset: null, checkedAt: new Date().toISOString(), error: null }) };
+  assert.equal((await get(env, '?check=1')).body.action, 'recent');
 });

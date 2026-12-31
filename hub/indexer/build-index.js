@@ -49,11 +49,7 @@ import { LIB as LIB_URL, LIB_HOST } from '../src/sites.js';
 const EXTRACTOR_VERSION = 1;
 const CONCURRENCY = 3;
 
-const cacheKey = (id) => {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return `${(h >>> 0).toString(36)}-${id.length}`;
-};
+const cacheKey = (id) => `${hashText(id)}-${id.length}`;
 
 // A source's pages, kept in the work folder for the rest of the run.
 function writeWork(dir, id, pages) {
@@ -78,8 +74,12 @@ function liveLoader(fetchFn, previous) {
 /* ---------------- The previous build ----------------
    Read from the lib site (fetchFn) or a local build folder. null when there
    is none yet (first run) or it can't be read — then everything is
-   downloaded. Its text is reusable only if made by the same extractor and
-   book format. */
+   downloaded. Its text is reusable only if made by the same extractor; a
+   book file's (.md, _ocr.md) only if by the same book format too. */
+// Whether a source's text is split by the book format (extract.bookPages()): the others' text
+// doesn't change with it, so it is kept, also while their site can't be reached.
+const fromBookFile = (s) => s.type === 'md' || s.type === 'md-ocr';
+
 async function readPrevious({ fetchFn, previous, log }) {
   const fromDir = previous && previous !== 'lib';
   const load = liveLoader(fetchFn, previous);
@@ -88,12 +88,18 @@ async function readPrevious({ fetchFn, previous, log }) {
     const { buildId } = await load('latest.json');
     const catalog = await load(`b/${buildId}/catalog.json`);
     const v = versionsNow();
-    const usable = catalog.extractor === v.extractor && catalog.bookFormat === v.bookFormat;
-    log(`Previous build ${buildId} (${where}): ${catalog.sources.length} sources${usable ? '' : ', made by another extractor or book format: its text is not reused'}.`);
+    const usable = catalog.extractor === v.extractor;
+    const sameFormat = catalog.bookFormat === v.bookFormat;
+    const note = !usable ? ', made by another extractor: its text is not reused'
+      : sameFormat ? '' : ', made by another book format: the text of book files (.md) is not reused';
+    log(`Previous build ${buildId} (${where}): ${catalog.sources.length} sources${note}.`);
     const byId = new Map(catalog.sources.map((s) => [s.id, s]));
     return {
       catalog, usable,
-      get: (id) => (usable ? byId.get(id) || null : null),
+      get(id) {
+        const s = usable ? byId.get(id) : null;
+        return s && (sameFormat || !fromBookFile(s)) ? s : null;
+      },
       // All of a source's pages, chunk by chunk.
       async pages(s) {
         const parts = await Promise.all(s.chunks.map((_, c) => load(`b/${buildId}/text/${s.key}/${c}.json`)));

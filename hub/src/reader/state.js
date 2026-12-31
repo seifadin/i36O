@@ -19,6 +19,7 @@ const state = {
   sheets: [],             // matching <article> elements
   searchReady: true,      // false while a book is being prepared (setSearchReady, pages.js)
   volumes: [],            // distinct volume labels, in book order
+  repeats: new Set(),     // printed numbers a volume has twice: named by place in the file (rules.js)
   detectedDir: 'rtl',
   dir: 'rtl',
   zoom: 1,

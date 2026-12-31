@@ -18,7 +18,7 @@ import { join } from 'node:path';
 const REPO = join(import.meta.dirname, '..', '..');
 export const OUT = join(REPO, 'CHANGELOG.md');
 // The last commit the hand-written record covers (2026-11-30); generated entries start after it.
-export const RECORD_END = 'cbea67ec';
+const RECORD_END = 'cbea67ec';
 export const SKIP = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'changelog-skip.json'), 'utf8'));
 export const TRAILER_VALUES = ['Changed', 'Removed', 'Security', 'skip'];
 const ORDER = ['Added', 'Changed', 'Removed', 'Fixed', 'Security'];
@@ -28,7 +28,7 @@ export const END = '<!-- changelog:record — the hand-written record, up to 202
 const git = (...args) => execFileSync('git', args, { cwd: REPO, encoding: 'utf8' });
 
 // The commits after the record up to `to`, oldest first: { hash, date, subject, trailer }.
-export function readCommits(to = 'HEAD') {
+function readCommits(to = 'HEAD') {
   const raw = git('log', '--reverse', '--date=short',
     '--format=%H%x1f%ad%x1f%s%x1f%(trailers:key=Changelog,valueonly,separator=%x2c)%x1e', `${RECORD_END}..${to}`);
   return raw.split('\x1e').map((r) => r.trim()).filter(Boolean).map((r) => {
@@ -38,7 +38,7 @@ export function readCommits(to = 'HEAD') {
 }
 
 // The store versions after the record, oldest first: { name, hash, date }.
-export function readVersions(to = 'HEAD') {
+function readVersions(to = 'HEAD') {
   const names = git('tag', '--list', 'v*', '--merged', to, '--sort=v:refname').split('\n').filter(Boolean);
   return names
     .filter((name) => /^v\d+\.\d+\.\d+$/.test(name))

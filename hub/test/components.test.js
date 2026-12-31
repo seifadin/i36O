@@ -8,12 +8,11 @@ import path from 'path';
 import * as C from '../src/components.js';
 import { writeComponents } from '../scripts/placeholders.js';
 import { sharedClasses, classPattern } from '../scripts/css.js';
-import { stringsOf, exceptions, planted } from './helpers.js';
+import { BUILT, stringsOf, exceptions, planted } from './helpers.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const PAGES = fs.readdirSync(SRC).filter((f) => f.endsWith('.src.html'));
-const BUILT = ['../public/md/index.html', '../public/cse/index.html', '../public/day/index.html', 'quran/site/i360/index.html'];
 const SVG = (m) => `<svg data-icon="${m}" data-lucide="x" viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>`;
 const CHEVRONS = { closed: SVG('l'), open: SVG('d') };
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -22,12 +21,12 @@ const markup = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, 
 
 // Every shared component's class — its own, a part's, a modifier's: read from the shared stylesheet,
 // plus the ones only a builder writes (CLASS), one list for every guard (scripts/css.js, sharedClasses).
-// Only the builders write them; the page helpers (src/page-chrome.js) set the states listed below.
+// Only the builders write them; the toolbar's helper (src/toolbar.js) sets the states listed below.
 const CLASSES = sharedClasses(read('src/page-chrome.css'), C.CLASS);
 const COMPONENT_CLASS = classPattern(CLASSES.filter((c) => c !== 'toolbar'));
 // The states a page helper sets on a built component, per script: fittingToolbar's density steps.
 const HELPER_STATES = exceptions(import.meta.url, 'HELPER_STATES', {
-  'page-chrome.js': {
+  'toolbar.js': {
     'toolbar-dense': [true, 'fittingToolbar sets the toolbar\'s first dense step while its row doesn\'t fit (its style: page-chrome.css)'],
     'toolbar-densest': [true, 'fittingToolbar sets the toolbar\'s densest step while the first still doesn\'t fit (its style: page-chrome.css)']
   }
@@ -75,8 +74,8 @@ test('components: no page script writes a shared component\'s class itself — i
   }
   assert.deepEqual(HELPER_STATES.scopes().filter((f) => !scripts.includes(f)), [], 'HELPER_STATES names a script that isn\'t there');
   // Planted: a state not listed is written by hand; a listed one no longer set is reported.
-  assert.deepEqual(handWritten("bar.classList.add('toolbar-sticky');", HELPER_STATES.keys('page-chrome.js')), ['toolbar-sticky']);
-  assert.deepEqual(HELPER_STATES.unused(['toolbar-dense'], 'page-chrome.js'), ['toolbar-densest']);
+  assert.deepEqual(handWritten("bar.classList.add('toolbar-sticky');", HELPER_STATES.keys('toolbar.js')), ['toolbar-sticky']);
+  assert.deepEqual(HELPER_STATES.unused(['toolbar-dense'], 'toolbar.js'), ['toolbar-densest']);
 });
 
 // A page script (src/<page>/…) finds a component by its class (CLASS in components.js, for
@@ -117,14 +116,14 @@ test('components: the class guard sees every shared class — a planted one of e
   for (const c of CLASSES.filter((x) => x !== 'toolbar')) assert.deepEqual(handWritten(`el.className = '${c}';`), [c], c);
   assert.deepEqual(handWritten("el.className = 'i360-btnx search-btn';"), [], 'a longer or a page\'s own name is not a component class');
   assert.deepEqual(handWritten("// don't\nconst a = `<b>${x}</b>`; el.className = 'i360-chip'; /* it's */"), ['i360-chip'], 'a quote in a comment or a template doesn\'t hide one');
-  assert.deepEqual(handWritten("bar.classList.add('toolbar-dense');", HELPER_STATES.keys('page-chrome.js')), [], 'a helper state, where it is allowed');
+  assert.deepEqual(handWritten("bar.classList.add('toolbar-dense');", HELPER_STATES.keys('toolbar.js')), [], 'a helper state, where it is allowed');
   assert.deepEqual(handWritten('el.className = `i360-btn-${kind}`;'), ['i360-btn-'], 'a class built from a template');
 });
 
 test('components: every built page\'s toolbar buttons, titles and dividers have the builders\' structure', () => {
   const BUTTON = /<button class="i360-btn-ghost(?: [a-z0-9-]+)*" type="button"(?: (?:id|title|aria-label|dir|aria-controls|aria-haspopup|aria-expanded|aria-pressed)="[^"]*")*(?: disabled)?(?: hidden)?>((?:<svg data-icon="[A-Za-z.]+" data-lucide="[a-z0-9-]+" viewBox="0 0 24 24" aria-hidden="true">[\s\S]*?<\/svg>)?(?:<span(?: id="[^"]*")?>[^<]*<\/span>)?(?:<svg[\s\S]*?<\/svg>)?)<\/button>/g;
   let buttons = 0;
-  for (const rel of BUILT) {
+  for (const rel of Object.values(BUILT)) {
     const html = markup(read(rel));
     const all = html.match(/<button class="i360-btn-ghost[\s\S]*?<\/button>/g) || [];
     const shaped = html.match(BUTTON) || [];
