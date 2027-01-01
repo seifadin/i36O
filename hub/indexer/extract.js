@@ -56,7 +56,9 @@ function htmlToParas(html, { skipClass = [] } = {}) {
     cur.text += t;
   };
 
-  const re = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!doctype[^>]*>|<\/?([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/gi;
+  // An attribute's value is read one way only (quoted, or else bare): two ways double the work for
+  // every attribute of a broken tag, without end.
+  const re = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!doctype[^>]*>|<\/?([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"(?=[\s/>])|'[^']*'(?=[\s/>])|(?!"[^"]*"[\s/>]|'[^']*'[\s/>])[^\s>]+))?)*)\s*(\/?)>/gi;
   let last = 0, m;
   while ((m = re.exec(html))) {
     if (m.index > last && !skipping()) {

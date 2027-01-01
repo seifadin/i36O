@@ -190,9 +190,10 @@ test('a rerun checks only new links and the ones that failed; --all checks every
   const calls = [];
   const r = await inv.run({ fetchFn: fakeFetch(calls, { goldenDown: false }), key: 'KEY', outDir: out, log: () => {} });
   const checked = calls.filter((c) => !c[1].startsWith('https://api.baserow.io/')).map((c) => c[1]);
-  assert.ok(!checked.includes('https://archive.org/metadata/bukhari'), 'a source that worked is not checked again');
+  const asked = new Set(checked);
+  assert.ok(!asked.has('https://archive.org/metadata/bukhari'), 'a source that worked is not checked again');
   assert.ok(!checked.some((u) => u.includes('example.org/notes.txt')));
-  assert.ok(checked.includes('https://archive.org/metadata/golden'), 'a failed source is checked again');
+  assert.ok(asked.has('https://archive.org/metadata/golden'), 'a failed source is checked again');
   assert.ok(checked.some((u) => u.includes('gone.example')));
   const golden = r.sources.find((s) => s.item === 'golden');
   assert.equal(golden.probe.ok, true);

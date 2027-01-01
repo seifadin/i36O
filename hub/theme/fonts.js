@@ -129,7 +129,8 @@ function fontsSection(entries) {
 function rangesFromCss(css, p, version) {
   const out = {};
   for (const f of files(p)) {
-    const m = new RegExp(`url\\(fonts/${p.dir}/${version.replace(/\./g, '\\.')}/${f.name}\\)[^;]*;\\s*unicode-range:\\s*([^;]+);`).exec(css);
+    const at = css.indexOf(`url(fonts/${p.dir}/${version}/${f.name})`);
+    const m = at < 0 ? null : /^[^;]*;\s*unicode-range:\s*([^;]+);/.exec(css.slice(at));
     if (!m) throw new Error(`theme.css: no @font-face for fonts/${p.dir}/${version}/${f.name}`);
     out[`${f.s}-${f.w}`] = m[1].trim();
   }

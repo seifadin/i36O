@@ -398,7 +398,7 @@ function largestCell(list) {
   return sizes.length ? fmtSize(Math.max(...sizes)) : (list.length ? 'unknown' : '—');
 }
 
-const cell = (s) => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const cell = (s) => String(s == null ? '' : s).replace(/[\\|]/g, '\\$&').replace(/\n/g, ' ');
 
 function summary(inv) {
   const L = [];

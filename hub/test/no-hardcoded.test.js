@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { stringsOf, exceptions } from './helpers.js';
+import { stringsOf, exceptions, markupOf } from './helpers.js';
 
 const HUB = join(import.meta.dirname, '..');
 const ROOT = join(HUB, '..');
@@ -179,7 +179,7 @@ test('fixed sizes in class names are only the listed ones', () => {
 // own [...] classes are checked above). Computed values (`${w}px`) are theirs to write.
 const SCRIPT_FIXED = /(?<![\w.-])\d*\.?\d+(?:rem|px)\b|#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(/g;
 const fixedIn = (strings) => strings.flatMap((s) => s.replace(/var\(--i360-[a-z0-9-]+,\s*(?:[^()]|\([^()]*\))+\)/g, 'var()').replace(/[\w-]+-\[[^\]\s]*\]/g, '').match(SCRIPT_FIXED) || []);
-const inlineStyles = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '').match(/<[a-z][^>]*\sstyle="[^"]*"/g) || [];
+const inlineStyles = (html) => markupOf(html, { withoutComments: true }).match(/<[a-z][^>]*\sstyle="[^"]*"/g) || [];
 
 test('no inline style in a page source, no fixed value in a page script or builder', () => {
   for (const f of filesIn('src', /\.src\.html$/)) assert.deepEqual(inlineStyles(read(join(HUB, f))), [], `${f}: a class with its rule in the page's <style>`);

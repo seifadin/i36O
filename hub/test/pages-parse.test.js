@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkInlineScripts } from '../scripts/check-inline-scripts.js';
+import { checkInlineScripts, inlineScripts, scriptsIn } from '../scripts/check-inline-scripts.js';
 import { BUILT } from './helpers.js';
 
-const hashesOf = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`).sort();
+const hashesOf = (html) => inlineScripts(html).map((code) => `'sha256-${createHash('sha256').update(code, 'utf8').digest('base64')}'`).sort();
 const allowedBy = (html) => ((/http-equiv="Content-Security-Policy" content="[^"]*?script-src ([^;"]*)/.exec(html) || [])[1] || '').split(' ').sort();
 
 for (const [page, file] of Object.entries(BUILT)) {
@@ -25,6 +25,14 @@ for (const [page, file] of Object.entries(BUILT)) {
 test('the check catches a script that does not parse', () => {
   assert.throws(() => checkInlineScripts('<script>if (a) { b(); }\nc();\nelse d();</script>', 'x'), /x: inline script 1 doesn't parse/);
   assert.equal(checkInlineScripts('<script>if (a) { b(); } else d();</script>', 'x'), 1);
+});
+
+test('a page\'s scripts are read as a browser does', () => {
+  for (const [html, want] of [['<script>a()</script>', [['', 'a()']]], ['<SCRIPT>a()</SCRIPT >', [['', 'a()']]], ['<!-- the <script defer> tag --><script>a()</script>', [['', 'a()']]],
+    ['<script src = "x.js"></script>', [['src = "x.js"', '']]], ['<p></p><script src="x.js">', [['src="x.js"', '']]], ['<script>"<!--"</script><script>b()</script>', [['', '"<!--"'], ['', 'b()']]], ['<!--><script>a()</script><!-- -->', [['', 'a()']]], ['<p>', []]]) {
+    assert.deepEqual(scriptsIn(html).map((s) => [s.attrs, s.code]), want, html);
+  }
+  assert.deepEqual(inlineScripts('<script defer>a()</script><script>b()</script>'), ['b()']);
 });
 
 test('the policy check sees a script changed after its build', () => {

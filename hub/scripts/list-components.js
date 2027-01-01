@@ -74,7 +74,7 @@ function ownClasses(row) {
   // A container's own class, not the sample's variant, place or edge (every pop-up names one).
   const k = row.startsWith('box:') ? C.BOXES[row.slice(4)] : null;
   const modifiers = new Set(k ? [...(k.variants || []), ...(k.places || []), ...(k.edges || [])].map((m) => `${k.cls}-${m}`) : []);
-  return (cls ? cls[1].split(/\s+/) : []).filter((c) => !modifiers.has(c) && new RegExp(`\\.${c.replace(/[-]/g, '\\-')}(?![\\w-])`).test(PAGE_CHROME));
+  return (cls ? cls[1].split(/\s+/) : []).filter((c) => !modifiers.has(c) && new RegExp(`\\.${c}(?![\\w-])`).test(PAGE_CHROME));
 }
 
 // The app's shared React components and the hub builder each one twins ("(hub: …)" in its comment).
@@ -159,10 +159,10 @@ function appComponents() {
 function pageClasses(page) {
   const styles = [...pageHtml(page).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
   const found = new Set([...styles.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
-  return [...found].filter((c) => !new RegExp(`\\.${c.replace(/-/g, '\\-')}(?![\\w-])`).test(PAGE_CHROME)).sort();
+  return [...found].filter((c) => !new RegExp(`\\.${c}(?![\\w-])`).test(PAGE_CHROME)).sort();
 }
 
-const cell = (s) => String(s).replaceAll('|', '\\|');
+const cell = (s) => String(s).replace(/[\\|]/g, '\\$&');
 
 function inventory() {
   const desc = descriptions();

@@ -13,6 +13,11 @@ test('decision records: docs/adr/README.md is up to date (else run `npm run adrs
   assert.equal(fs.readFileSync(OUT, 'utf8'), adrIndex(), 'docs/adr/README.md is out of date: run `npm run adrs` in hub/');
 });
 
+test('decision records: a bar or a backslash in a title stays in its own cell', () => {
+  const index = adrIndex([{ ...records()[0], title: 'a | b \\| c' }]);
+  assert.ok(index.includes('[a \\| b \\\\\\| c]('), index);
+});
+
 test('decision records: a broken record is reported', () => {
   const good = records()[0];
   const broken = { ...good, number: '0009', status: 'Maybe', topic: 'nowhere', text: good.text.replace('\n## Alternatives\n', '\n') };

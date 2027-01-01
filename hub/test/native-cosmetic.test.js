@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { COMMENT_LINE } from '../scripts/native-cosmetic.js';
+import { isCommentLine } from '../scripts/native-cosmetic.js';
 
 const SCRIPT = join(import.meta.dirname, '../scripts/native-cosmetic.js');
 
@@ -27,8 +27,8 @@ const yes = (path, a, b) => assert.equal(staged(path, a, b), 0, `${path}: should
 const no = (path, a, b) => assert.equal(staged(path, a, b), 1, `${path}: should be a real change`);
 
 test('the one comment pattern: //, one-line /* */ and <!-- -->, # with a space', () => {
-  for (const l of ['// a', '  //', '/* a */', '<!-- a -->', '# a', '#', '\t# a']) assert.ok(COMMENT_LINE.test(l), l);
-  for (const l of ['#if DEBUG', '#!/bin/sh', '#import x', 'a = 1 // b', '/* a', ' * b', 'let x = 1', '<x/> <!-- a -->']) assert.ok(!COMMENT_LINE.test(l), l);
+  for (const l of ['// a', '  //', '/* a */', '<!-- a -->', '# a', '#', '\t# a']) assert.ok(isCommentLine(l), l);
+  for (const l of ['#if DEBUG', '#!/bin/sh', '#import x', 'a = 1 // b', '/* a', ' * b', 'let x = 1', '<x/> <!-- a -->', '<!-- a --> <x/> <!-- b -->', '/* a */ x(); /* b */', '/*/', '<!-->', '// a\rcode()', '# a\rb=c', '// a\u2028b()']) assert.ok(!isCommentLine(l), l);
 });
 
 test('whole-line comments, in any file type, are comments only', () => {

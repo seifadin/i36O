@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as LOCALES from '../src/locales.js';
-import { stringsOf } from './helpers.js';
+import { markupOf, stringsOf, withoutParts } from './helpers.js';
 
 const SRC = join(import.meta.dirname, '../src');
 const PAGES = ['APP', 'CSE', 'QURAN', 'READER', 'DAY'];
@@ -59,9 +59,16 @@ test('no hub page, script or shared module writes its words itself', () => {
 
 // A page's HTML: its <title> and description (what a search engine or a share shows, read without its
 // script) and each language's own name in the language list (lang="…") are written there; nothing else is.
-const written = (html) => html
-  .replace(/<!--(?!@@)[\s\S]*?-->/g, '').replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '')
-  .replace(/<title>[^<]*<\/title>|<meta\b[^>]*>/g, '').replace(/<!--@@LIST_ITEM\b[^@]*\blang="[^@]*@@-->/g, '');
+const written = (html) => withoutParts(html, ({ comment, tag }) => (tag ? ['style', 'script', 'title', 'meta'].includes(tag)
+  : !comment.startsWith('@@') || /^@@LIST_ITEM\b[^@]*\blang="[^@]*@@$/.test(comment)));
+
+test('the parts of a page left out are the ones named, and nothing else', () => {
+  for (const [html, left] of [['a<style>b</style>c<script>"</b>"</script>d', 'acd'], ['<STYLE>x</STYLE>a', 'a'], ['<script>"<!--"</script>a<!-- b -->', 'a<!-- b -->'], ['<!-- <style> -->a<style>b</style>', '<!-- <style> -->a'], ['<p class="<style>">a</p>', '<p class="<style>">a</p>']]) {
+    assert.equal(markupOf(html), left, html);
+  }
+  assert.equal(markupOf('a<!-- <b> -->c<script>1</script>', { withoutComments: true }), 'ac');
+  assert.equal(withoutParts('<div>a<div>b</div>c</div>d<meta x>e', ({ tag }) => ['div', 'meta'].includes(tag)), 'de');
+});
 
 test('no page source writes a word in its HTML', () => {
   const pages = readdirSync(SRC).filter((f) => f.endsWith('.src.html'));

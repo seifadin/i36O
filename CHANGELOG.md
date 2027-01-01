@@ -28,6 +28,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Fixed
 
+- prayer times in Ramadan and the far north and south, safer updates, large text fits (2026-12-31)
 - the assistant's text is readable everywhere, on a device in dark mode too (2026-12-27)
 
 <!-- changelog:record — the hand-written record, up to 2026-12-02, below -->

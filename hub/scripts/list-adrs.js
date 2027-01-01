@@ -53,7 +53,7 @@ export function problems(list = records()) {
   return out;
 }
 
-const cell = (s) => s.replace(/\|/g, '\\|');
+const cell = (s) => s.replace(/[\\|]/g, '\\$&');
 
 export function adrIndex(list = records()) {
   const lines = [

@@ -9,7 +9,7 @@
    the Reader, imported by the indexer). The Markdown parser
    (marked) is passed in; its only import is the shared digit converter. */
 import { toWestern } from './digits.js';
-export const VERSION = 2;
+export const VERSION = 3;
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,9 +22,10 @@ function escapeHtml(s) {
    - HTML comments (running headers, notes) are removed before parsing;
    - any other raw HTML is shown as text, never run — except <br>, which
      the OCR engine uses for a line break inside a table cell;
-   - "[" is escaped, so "[القيامة: 22–23](5)" can't turn into a link;
+   - "[" is escaped, also after a backslash, so "[القيامة: 22–23](5)" can't turn into a link;
    - only bare http(s) URLs become links, never one to this computer or
-     to the page's own address.
+     to the page's own address;
+   - text nested deeper than MAX_NESTING, or that the parser fails on, is shown as it is written.
    In the book formats a list item keeps its printed number.
    Line breaks: the OCR engine joins the printed lines of a paragraph
    into one line, so any single line break left in its export is a real
@@ -45,6 +46,8 @@ function isOutsideLink(href) {
 
 const SAFE_RENDERER = {
   renderer: {
+    // After a tag such as <kbd> or <code> the parser takes the text as escaped already; it isn't.
+    text(token) { token.escaped = false; return false; },
     html(token) {
       if (/^<br\s*\/?>$/i.test(token.text.trim())) return '<br>';
       return escapeHtml(token.text);
@@ -60,13 +63,21 @@ const SAFE_RENDERER = {
   }
 };
 
+// The text without its HTML comments; one that never ends is text.
 function stripComments(s) {
-  return s.replace(/<!--[\s\S]*?-->/g, '');
+  let out = '', at = 0;
+  for (;;) {
+    const open = s.indexOf('<!--', at), end = open < 0 ? -1 : s.indexOf('-->', open + 4);
+    if (end < 0) return out + s.slice(at);
+    out += s.slice(at, open);
+    at = end + 3;
+  }
 }
 
 function protectMarkdown(s) {
   return stripComments(s)
-    .replace(/\[/g, '\\[')
+    // A backslash the book prints before it stays, escaped too: alone it would free the bracket.
+    .replace(/\\+\[?|\[/g, (m) => (m.endsWith('[') ? `${m.slice(0, -1)}${m.length % 2 ? '' : '\\'}\\[` : m))
     // A "---" or "===" line right under text would turn that text into a
     // heading (setext). Book text never means that: keep it a separator.
     .replace(/([^\n])\n([ \t]*(?:-{3,}|={3,})[ \t]*)$/gm, '$1\n\n$2');
@@ -84,6 +95,17 @@ const printedNumbers = (marked) => ({
   }
 });
 
+// Quotes or lists one inside the other, on one line or by indent (two spaces a level): past this many
+// the parser slows down, then fails, at a depth that depends on the browser. Neither a rule (- - -, also
+// inside a quote or an item) nor a line that only starts far from the margin is nesting: an indent counts
+// only where as many lines as it has levels start with a mark.
+const MAX_NESTING = 100;
+const MARKER = '(?:>|(?:[-*+]|\\d{1,9}[.)])(?=[ \\t]))';
+const DEEP_LINE = new RegExp(`^(?!(?:[ \\t]*(?:>|\\d{1,9}[.)])){0,9}[ \\t]*(?:(?:-[ \\t]*)+|(?:\\*[ \\t]*)+)$)(?:[ \\t]*${MARKER}){${MAX_NESTING}}`, 'm');
+const FAR_LINE = new RegExp(`^(?:[ \\t]*>)*[ \\t]{${2 * MAX_NESTING}}[ \\t]*${MARKER}`, 'm');
+const MARKED_LINE = new RegExp(`^[ \\t]*${MARKER}`, 'gm');
+const tooDeep = (text) => DEEP_LINE.test(text) || (FAR_LINE.test(text) && text.match(MARKED_LINE).length > MAX_NESTING);
+
 // marked: the marked library (import * as marked from 'marked').
 // format: 'ocr' | 'legacy' | 'plain', from parseBook.
 function createRenderer(marked) {
@@ -96,9 +118,14 @@ function createRenderer(marked) {
   mdOcr.use(printedNumbers(marked));
   mdLegacy.use(printedNumbers(marked));
   const md = (format) => (format === 'ocr' ? mdOcr : format === 'legacy' ? mdLegacy : mdStandard);
+  const asWritten = (s) => escapeHtml(stripComments(s).trim()).replace(/\n/g, '<br>');
+  const or = (render, plain) => { try { return render(); } catch (e) { console.error('book text not formatted:', e); return plain(); } };
   return {
-    block: (format, s) => md(format).parse(protectMarkdown(s)),
-    inline: (format, s) => md(format).parseInline(protectMarkdown(s))
+    block: (format, s) => {
+      const plain = () => `<p>${asWritten(s)}</p>\n`;
+      return or(() => { const text = protectMarkdown(s); return tooDeep(text) ? plain() : md(format).parse(text); }, plain);
+    },
+    inline: (format, s) => or(() => md(format).parseInline(protectMarkdown(s)), () => asWritten(s))
   };
 }
 

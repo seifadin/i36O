@@ -41,7 +41,7 @@ import * as esbuild from 'esbuild';
 import { fallbackCss } from '../theme/fallbacks.js';
 import { LIB_HOST, TANZIL_ORIGIN, THEME_ORIGIN as THEME_SITE } from '../src/sites.js';
 import { WORKER as HIJRI_WORKER } from '../hijri/client.js';
-import { checkInlineScripts } from './check-inline-scripts.js';
+import { checkInlineScripts, inlineScripts, scriptsIn } from './check-inline-scripts.js';
 import { CSE, QURAN } from '../src/locales.js';
 
 const root = join(import.meta.dirname, '..');
@@ -132,9 +132,8 @@ function buildPage({ src, out, main, connectSrc, fills = [], words = {}, imgSrc 
   if (/fonts\.googleapis|fonts\.gstatic/.test(html)) throw new Error(`${src}: Google Fonts left in the page: fonts come from the theme site`);
   if (connectSrc !== '*') connectSrc = connectSrc === "'none'" ? THEME_ORIGIN : `${THEME_ORIGIN} ${connectSrc}`;
   checkInlineScripts(html, src);   // a script that doesn't parse stops the build (scripts/check-inline-scripts.js)
-  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((m) => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
-  if (/<script\b[^>]*\bsrc=/i.test(html.replace(/<script>[\s\S]*?<\/script>/g, ''))) {
+  const hashes = inlineScripts(html).map((code) => `'sha256-${createHash('sha256').update(code, 'utf8').digest('base64')}'`);
+  if (scriptsIn(html).some((s) => /\bsrc\s*=/i.test(s.attrs))) {
     throw new Error(`${src}: external <script src> found: the CSP would block it`);
   }
   const csp = [

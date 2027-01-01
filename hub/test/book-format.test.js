@@ -53,6 +53,55 @@ test('rendering: comments hidden, no live HTML or links, <br> kept, OCR line bre
   assert.ok(!/<h2>/.test(r.block('ocr', 'نص\n---')));
 });
 
+test('comments: each removed up to its own end; one that never ends stays text', () => {
+  for (const [s, left] of [['', ''], ['أ', 'أ'], ['أ<!-- ب -->ج', 'أج'], ['<!--a--><!--b-->c', 'c'], ['<!-->x-->y', 'y'], ['<!--->x-->y', 'y'], ['<!---->y', 'y'],
+    ['a<!-- b', 'a<!-- b'], ['a<!-- b --> c <!-- d', 'a c <!-- d'], ['<!<!-- a -->-- b -->', '<!-- b -->'], ['<!-- a\nb -->\nc', '\nc'], ['--><!--', '--><!--']]) {
+    assert.equal(BF.stripComments(s), left, s);
+  }
+});
+
+test('a bracket is never a link, whatever the book prints before it; a printed backslash is shown', () => {
+  for (const [s, shown] of [['[نص](https://a.b/)', '[نص]('], ['\\[نص](https://a.b/)', '\\[نص]('], ['\\\\[نص](https://a.b/)', '\\[نص]('], ['\\\\\\[نص](https://a.b/)', '\\\\[نص](']]) {
+    const html = BF.createRenderer(marked).block('ocr', s);
+    assert.ok(html.startsWith(`<p>${shown}<a href="https://a.b/"`), `${s} → ${html}`);
+  }
+});
+
+test('text built to be slow is quick; text nested too deep is shown as written', (t) => {
+  const said = t.mock.method(console, 'error', () => {});
+  const r = BF.createRenderer(marked);
+  const steps = (n, before = '') => Array.from({ length: n }, (_, i) => `${before}${' '.repeat(2 * i)}- a`).join('\n');
+  for (const s of ['*a '.repeat(10000), '_a'.repeat(10000), '*'.repeat(10000) + 'a', '~~a~'.repeat(10000), '<!--'.repeat(10000), '![a'.repeat(5000), '[``a'.repeat(5000), '\\'.repeat(100000), '>'.repeat(1500), '- '.repeat(1500) + 'a', '+ '.repeat(1500) + 'a', '- * '.repeat(750) + 'a', steps(800), steps(800, '> ')]) {
+    const start = performance.now();
+    r.block('plain', s);
+    assert.ok(performance.now() - start < 2000, `${s.slice(0, 12)}…: ${Math.round(performance.now() - start)} ms`);
+  }
+  const deep = '>'.repeat(20000);
+  assert.equal(r.block('ocr', `<!-- x -->${deep} <b>أ</b>\nب`), `<p>${'&gt;'.repeat(20000)} &lt;b&gt;أ&lt;/b&gt;<br>ب</p>\n`);
+  assert.match(r.block('ocr', `${'> '.repeat(20)}أ`), /^(<blockquote>\n){20}/, 'ordinary nesting is drawn');
+  assert.match(r.block('ocr', steps(40)), /^(<ul>\n<li>a){2}/, 'an ordinary list is drawn');
+  for (const rule of ['- '.repeat(150), `> ${'- '.repeat(150)}`, `1. ${'* '.repeat(150)}`]) assert.match(r.block('ocr', rule), /<hr>/, 'a long rule is a rule');
+  assert.match(r.block('ocr', `**أ**\n\n${' '.repeat(205)}- ب`), /<strong>أ/, 'a line far from the margin is not nesting');
+  assert.equal(said.mock.callCount(), 0, 'each is seen before the parser fails on it');
+});
+
+test('text the parser fails on is shown as written, and the error said', (t) => {
+  const said = t.mock.method(console, 'error', () => {});
+  const r = BF.createRenderer({ ...marked, Marked: class { use() {} parse() { throw new Error('x'); } parseInline() { throw new Error('x'); } } });
+  assert.equal(r.block('ocr', 'أ **ب**\nج'), '<p>أ **ب**<br>ج</p>\n');
+  assert.equal(r.inline('ocr', '<i>'), '&lt;i&gt;');
+  assert.equal(said.mock.callCount(), 2);
+});
+
+test('raw HTML is text wherever it stands, also after a tag whose text the parser takes as escaped', () => {
+  const r = BF.createRenderer(marked);
+  for (const open of ['<kbd>', '<code>', '<pre>', '<script>', '<KBD>', 'x <kbd>', '<b>']) for (const bad of ['<img/src=x onerror=alert(1)>', '<meta/http-equiv=refresh content=0;url=//e.v>', '<style/x>', '<a/href=//e.v>نص</a>', '<form/action=//e.v>']) {
+    for (const format of ['ocr', 'legacy', 'plain']) for (const html of [r.block(format, `${open}${bad}`), r.inline(format, `${open}${bad}`)]) {
+      assert.doesNotMatch(html, /<(?!\/?(p|br)>)/, `${open}${bad} → ${html}`);
+    }
+  }
+});
+
 test('digits', () => {
   assert.equal(BF.toWestern('ص ١٢ و ۳۴'), 'ص 12 و 34');
   assert.equal(BF.escapeHtml('<a href="x">'), '&lt;a href=&quot;x&quot;&gt;');
@@ -72,8 +121,9 @@ test('a marker needs a space or a digit after «ص»; a bracketed word or [ص: 2
 test('book formats keep the number printed on a list line; plain Markdown keeps standard lists', () => {
   const r = BF.createRenderer(marked);
   for (const format of ['ocr', 'legacy']) {
-    const html = r.block(format, '3. ثالث\n\n8) ثامن\n\n- أ\n  5. فرع');
+    const html = r.block(format, '3. ثالث\n\n8) ثامن\n\n- أ\n\n  5. فرع');
     assert.deepEqual([...html.matchAll(/<li value="(\d+)">/g)].map((m) => m[1]), ['3', '8', '5'], format);
+    assert.match(r.block(format, '- أ\n  5. فرع'), /أ(<br>|\n)5\. فرع/, 'right under a line of text, not a list of its own (CommonMark): the number is shown all the same');
   }
   assert.ok(!r.block('plain', '3. ثالث\n\n8. ثامن').includes('value='));
 });

@@ -86,6 +86,13 @@ function setup() {
   return indexer;
 }
 
+test('a tag broken in the middle of its attributes is read quickly, and whole tags as they are', () => {
+  const start = performance.now();
+  ex.htmlToParas('<a\t!=' + '""\t!='.repeat(5000));
+  assert.ok(performance.now() - start < 2000, `${Math.round(performance.now() - start)} ms`);
+  assert.deepEqual(ex.htmlToParas('<p class="a b" id=\'c d\' x=1 y>نص <b title="a > b">ثان</b><br/>سطر</p><div data-x="" hidden>آخر</div>'), ['نص ثان\nسطر', 'آخر']);
+});
+
 test('HTML → paragraphs: blocks, <br>, entities, skipped elements', () => {
   assert.deepEqual(ex.htmlToParas('<p>أ <b>ب</b><br>ج &amp; د&#160;هـ</p><script>x</script><ul><li>و</li><li>ز<ul><li>ح</li></ul></li></ul>'),
     [`أ ب\nج & د${String.fromCharCode(160)}هـ`, 'و', 'ز', 'ح'], '&#160; stays a no-break space, as in the Reader');

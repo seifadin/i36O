@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as espree from 'espree';
+import { Parser } from 'htmlparser2';
 import { allowedOk } from '../scripts/list-allow-lists.js';
 
 // The built pages, from hub/: each page source's name and the file its build writes (scripts/build.js).
@@ -24,6 +25,24 @@ export function reply(status, body, headers = {}, text) {
     arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)
   };
 }
+
+// A page's HTML without some of its parts, the rest untouched: cut({ comment }) or cut({ tag })
+// says which go, an element with all it holds. Read by an HTML parser: a pattern can't tell
+// a comment in a script from one in the page.
+export function withoutParts(html, cut) {
+  let out = '', at = 0, open = null;
+  const drop = (from, to) => { out += html.slice(at, from); at = to; };
+  const parser = new Parser({
+    oncomment: (comment) => { if (!open && cut({ comment })) drop(parser.startIndex, parser.endIndex + 1); },
+    onopentag: (tag) => { if (!open && cut({ tag })) open = { tag, from: parser.startIndex, depth: 0 }; else if (open && tag === open.tag) open.depth++; },
+    onclosetag: (tag) => { if (open && tag === open.tag && !open.depth--) { drop(open.from, parser.endIndex + 1); open = null; } }
+  });
+  parser.end(html);
+  return out + html.slice(at);
+}
+// What a page writes as markup: no style, no script; withoutComments: no comment either.
+const NOT_MARKUP = ['style', 'script'];
+export const markupOf = (html, { withoutComments = false } = {}) => withoutParts(html, ({ comment, tag }) => (tag ? NOT_MARKUP.includes(tag) : withoutComments && comment !== undefined));
 
 // The text of every string and template literal in a script, read by ESLint's own parser: a regex
 // can't tell a quote in a comment, a regex literal or a template from a string's own (a stray

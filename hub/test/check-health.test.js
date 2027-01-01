@@ -34,6 +34,7 @@ async function check(over, key = 'read-only-key') {
   const failures = await run({ fetch: s.fetch, key, now: new Date('2026-11-29T08:00:00Z'), log: (l) => lines.push(l) });
   return { failures, lines, calls: s.calls };
 }
+const hostOf = (call) => new URL(call.url).host;
 const line = (lines, name) => lines.find((l) => l.slice(2).startsWith(name));
 
 test('health check: every service answering → no failures, one line each and a summary', async () => {
@@ -46,8 +47,8 @@ test('health check: every service answering → no failures, one line each and a
   assert.equal(lines.at(-1), `All ${CHECKS.length} checks answered.`);
   // The Hijri Worker is asked for Cairo's day; Baserow with the key; the forwarder without following it.
   assert.ok(calls.some((c) => c.url === 'https://dar-hijri.i36o.workers.dev/?date=2026-11-29'));
-  assert.equal(calls.find((c) => c.url.includes('api.baserow.io')).init.headers.Authorization, 'Token read-only-key');
-  assert.equal(calls.find((c) => c.url.includes('i360-e.web.app')).init.redirect, 'manual');
+  assert.equal(calls.find((c) => hostOf(c) === 'api.baserow.io').init.headers.Authorization, 'Token read-only-key');
+  assert.equal(calls.find((c) => hostOf(c) === 'i360-e.web.app').init.redirect, 'manual');
 });
 
 test('health check: a service answering 5xx is tried again, then counted as a failure', async () => {
@@ -105,7 +106,7 @@ test('health check: without BASEROW_KEY the Baserow check is skipped with a warn
   const { failures, lines, calls } = await check({}, '');
   assert.equal(failures, 0);
   assert.equal(line(lines, 'Baserow'), '✱ Baserow — skipped: BASEROW_KEY not set');
-  assert.ok(!calls.some((c) => c.url.includes('api.baserow.io')));
+  assert.ok(!calls.some((c) => hostOf(c) === 'api.baserow.io'));
 });
 
 test('health check: the Hijri day is Cairo\'s, not UTC\'s', () => {

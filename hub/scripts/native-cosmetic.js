@@ -2,7 +2,7 @@
 // Whether a change to native files (NATIVE_PATTERN, scripts/native-pattern.sh) is in comments only:
 // the hooks then skip the store and version questions (ARCHITECTURE.md §7). A phone binary can't be
 // built and compared here, so the sources are compared instead: git lists each file's changed lines,
-// and every one of them must be a whole-line comment (COMMENT_LINE, one pattern for every file type)
+// and every one of them must be a whole-line comment (isCommentLine, one rule for every file type)
 // or blank. Anything else is a real change: a comment after code, a line inside a multi-line comment,
 // a change in spacing alone (it counts in some formats), a file added, removed or renamed, a binary
 // file, a git error. A doubt asks the question, as without this check.
@@ -15,7 +15,12 @@ import { resolve } from 'node:path';
 
 // A whole-line comment: // …, a one-line /* … */ or <!-- … -->, or # followed by a space or nothing
 // (so #if, #import and a #! first line are code).
-export const COMMENT_LINE = /^\s*(\/\/.*|\/\*.*\*\/\s*|<!--.*-->\s*|#(\s.*)?)$/;
+export function isCommentLine(line) {
+  const l = line.trim();
+  if (/[\r\u2028\u2029]/.test(l)) return false;                       // some languages end a line there: code may follow
+  const whole = (open, close) => l.startsWith(open) && l.indexOf(close, open.length) === l.length - close.length;
+  return l.startsWith('//') || whole('/*', '*/') || whole('<!--', '-->') || /^#(\s|$)/.test(l);
+}
 
 /** Whether a `git diff -U0` text changes only whole-line comments and blank lines. */
 function onlyComments(diff) {
@@ -24,7 +29,7 @@ function onlyComments(diff) {
     if (line.startsWith('+++') || line.startsWith('---')) continue;
     if (!line.startsWith('+') && !line.startsWith('-')) continue;
     const text = line.slice(1);
-    if (text.trim() && !COMMENT_LINE.test(text)) return false;
+    if (text.trim() && !isCommentLine(text)) return false;
   }
   return true;
 }

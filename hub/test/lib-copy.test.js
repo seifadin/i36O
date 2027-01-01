@@ -3,6 +3,7 @@
 // renderer — as exactly the pages and text of the copy.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Parser } from 'htmlparser2';
 import * as markedLib from 'marked';
 import * as LibCopy from '../src/lib-copy.js';
 import * as BookFormat from '../src/book-format.js';
@@ -65,10 +66,11 @@ test('scan links: the BookReader at a position; the book named only in a multi-b
 });
 
 // Rendered HTML → its text, as a reader sees it.
-const textOf = (html) => html
-  .replace(/<br>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<[^>]+>/g, '')
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
-  .replace(/\u200B/g, '');
+const textOf = (html) => {
+  let out = '';
+  new Parser({ ontext: (text) => { out += text; }, onopentag: (tag) => { if (tag === 'br') out += '\n'; }, onclosetag: (tag) => { if (tag === 'p') out += '\n\n'; } }).end(html);
+  return out.replace(/\u200B/g, '');
+};
 const norm = (s) => s.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
 test('our copy becomes the Reader\'s book: same pages, labels, volumes and text, nothing turned into Markdown', () => {

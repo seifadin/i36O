@@ -203,7 +203,7 @@ function fixedValues(code: string, file = 'x.tsx'): string[] {
     ts.forEachChild(node, visit)
   }
   visit(source)
-  return [...new Set(found.map((v) => v.replace(/\($/, '(')))]
+  return [...new Set(found)]
 }
 describe('no app file writes a fixed size or colour', () => {
   it.each(APP_FILES)('src/%s', (f) => {

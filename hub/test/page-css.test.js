@@ -11,7 +11,7 @@ import { parseDocument } from 'htmlparser2';
 import * as C from '../src/components.js';
 import { COMPONENTS, componentOf, sharedClasses, PLACEMENT_PROPERTY, PLACEMENT_VARS, lookUtilities, FLOATING, FLOAT_PROPERTY, placeUtilities, pruneUnused, stripComments } from '../scripts/css.js';
 import { placeholdersIn } from '../scripts/placeholders.js';
-import { BUILT, stringsOf, exceptions, planted } from './helpers.js';
+import { BUILT, stringsOf, exceptions, planted, markupOf, withoutParts } from './helpers.js';
 
 const HUB = path.join(import.meta.dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(HUB, rel), 'utf8');
@@ -70,7 +70,7 @@ test('built pages: no comments in their styles but the licence credits; every co
     const comments = [...css.matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => m[0]).filter((c) => !c.startsWith('/*!'));
     assert.deepEqual(comments, [], `${page}: a comment in its styles`);
     assert.match(css, /\/\*! Icons: Lucide/, `${page}: the Lucide credit`);
-    const markup = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+    const markup = withoutParts(html, ({ tag }) => tag === 'style');
     const written = new Set([...markup.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).map(componentOf).filter(Boolean));
     for (const c of written) assert.match(css, new RegExp(`\\.${c}(?![\\w-])`), `${page}: writes ${c} but its rules were left out`);
   }
@@ -281,7 +281,7 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input'
 function floatingHolders(html, shared) {
   const holders = new Set();
   const stack = [];
-  const body = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const body = markupOf(html, { withoutComments: true });
   for (const m of body.matchAll(/<(\/?)([a-z][\w-]*)\b([^>]*?)(\/?)>/g)) {
     const [, close, tag, attrs] = m;
     if (close) { const i = stack.map((e) => e.tag).lastIndexOf(tag); if (i >= 0) stack.length = i; continue; }
@@ -402,7 +402,7 @@ const SHOWN_CLASSES = exceptions(import.meta.url, 'SHOWN_CLASSES', {
 // literal is returned as `?…` (give the class as a literal, so a guard can read it).
 function pageClassNames(html, scripts) {
   const found = new Set([...stylesOf(html).matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
-  for (const m of html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '').matchAll(/\bclass="([^"]*)"/g)) m[1].split(/\s+/).forEach((c) => found.add(c));
+  for (const m of markupOf(html).matchAll(/\bclass="([^"]*)"/g)) m[1].split(/\s+/).forEach((c) => found.add(c));
   for (const code of scripts) {
     for (const m of code.matchAll(/classList\.(?:add|remove|toggle|contains|replace)\(\s*([^,)]*)/g)) {
       const arg = m[1].trim();
@@ -429,7 +429,7 @@ test('page CSS: no page shows or hides by a class — the hidden attribute does'
 });
 
 // The strings a script gives a name: `NAME = 'a'`, `NAME = [ … ]`, `NAME = { … }`, or an option `name: 'a'`.
-const namedStrings = (scripts, name) => scripts.flatMap((code) => [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*(?:=\\s*(?:Object\\.freeze\\()?([^;]*);|:\\s*('[^']*'))`, 'g'))]
+const namedStrings = (scripts, name) => scripts.flatMap((code) => [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(new RegExp(`(?<![\\w$.])${RegExp.escape(name)}\\s*(?:=\\s*(?:Object\\.freeze\\()?([^;]*);|:\\s*('[^']*'))`, 'g'))]
   .flatMap((m) => [...(m[1] || m[2]).matchAll(/'([\w -]+)'/g)].flatMap((s) => s[1].split(/\s+/))));
 
 // The scripts every page shares (src/*.js: the builders, the page helpers, menus, switches…): no list, so

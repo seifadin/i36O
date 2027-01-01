@@ -8,7 +8,7 @@ import path from 'path';
 import * as C from '../src/components.js';
 import { writeComponents } from '../scripts/placeholders.js';
 import { sharedClasses, classPattern } from '../scripts/css.js';
-import { BUILT, stringsOf, exceptions, planted } from './helpers.js';
+import { BUILT, stringsOf, exceptions, planted, markupOf } from './helpers.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -17,7 +17,7 @@ const SVG = (m) => `<svg data-icon="${m}" data-lucide="x" viewBox="0 0 24 24" ar
 const CHEVRONS = { closed: SVG('l'), open: SVG('d') };
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 // Markup outside the page's <style> and <script> (their text may name classes).
-const markup = (html) => html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+const markup = markupOf;
 
 // Every shared component's class — its own, a part's, a modifier's: read from the shared stylesheet,
 // plus the ones only a builder writes (CLASS), one list for every guard (scripts/css.js, sharedClasses).
@@ -60,7 +60,7 @@ test('components: Daily Reflection writes no card header or status line itself �
 
 test('components: the CSE writes no status line itself, the quran page no announcer, the Reader no empty state', () => {
   for (const [page, re, what] of [['cse', /id="status"/, 'STATUS_LINE'], ['quran', /class="sr-only"/, 'ANNOUNCER'], ['reader', /id="empty-state"/, 'EMPTY_STATE']]) {
-    assert.doesNotMatch(markup(fs.readFileSync(path.join(SRC, `${page}.src.html`), 'utf8')).replace(/<!--[\s\S]*?-->/g, ''), re, `${page}: write it as <!--@@${what} …@@-->`);
+    assert.doesNotMatch(markup(fs.readFileSync(path.join(SRC, `${page}.src.html`), 'utf8'), { withoutComments: true }), re, `${page}: write it as <!--@@${what} …@@-->`);
   }
 });
 
@@ -320,7 +320,7 @@ const CONTROL = 'button|input|select|textarea|dialog|details|summary';
 const OWN_CONTROLS = exceptions(import.meta.url, 'OWN_CONTROLS', {});
 function ownControls(file, text) {
   const tags = [];
-  if (file.endsWith('.html')) for (const m of markup(text).replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);
+  if (file.endsWith('.html')) for (const m of markup(text, { withoutComments: true }).matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);
   else {
     for (const s of stringsOf(text)) for (const m of s.matchAll(new RegExp(`<(${CONTROL})\\b`, 'g'))) tags.push(m[1]);
     for (const m of text.matchAll(new RegExp(`\\b(?:el|createElement)\\(\\s*['"](${CONTROL})['"]|\\btag:\\s*['"](${CONTROL})['"]`, 'g'))) tags.push(m[1] || m[2]);
@@ -340,7 +340,7 @@ test('components: every control comes from its builder — no page or page scrip
 
 test('components: the controls guard sees a planted control of each kind', () => {
   for (const t of CONTROL.split('|')) {
-    assert.deepEqual(ownControls('x.html', `<p><${t} id="a"></p><!-- <${t}> --><!--@@BUTTON id="b"@@-->`), { [t]: 1 }, `${t} in markup`);
+    assert.deepEqual(ownControls('x.html', `<p><${t} id="a"></${t}></p><!-- <${t}> --><!--@@BUTTON id="b"@@-->`), { [t]: 1 }, `${t} in markup`);
     assert.deepEqual(ownControls('x.js', `// <${t}>\nconst h = \`<${t} class="x">\`; el('${t}');`), { [t]: 2 }, `${t} in a script`);
   }
   assert.throws(() => OWN_CONTROLS.check({ button: 1 }, { scope: 'x.html', unlisted: 'planted' }), /planted/, 'a control not listed');
