@@ -9,7 +9,7 @@
    the Reader, imported by the indexer). The Markdown parser
    (marked) is passed in; its only import is the shared digit converter. */
 import { toWestern } from './digits.js';
-export const VERSION = 3;
+export const VERSION = 4;
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,11 +22,13 @@ function escapeHtml(s) {
    - HTML comments (running headers, notes) are removed before parsing;
    - any other raw HTML is shown as text, never run — except <br>, which
      the OCR engine uses for a line break inside a table cell;
-   - "[" is escaped, also after a backslash, so "[القيامة: 22–23](5)" can't turn into a link;
+   - "[" is escaped, also after a backslash, so "[القيامة: 22–23](5)" can't turn into a link; code,
+     raw HTML and web addresses, where an escape would be seen, get it back as the book has it;
    - only bare http(s) URLs become links, never one to this computer or
      to the page's own address;
    - text nested deeper than MAX_NESTING, or that the parser fails on, is shown as it is written.
-   In the book formats a list item keeps its printed number.
+   In the book formats a list item keeps its printed number. A table is as wide as its longest row:
+   Markdown would drop the cells past the header's.
    Line breaks: the OCR engine joins the printed lines of a paragraph
    into one line, so any single line break left in its export is a real
    printed line break (a name and its title, title-page and imprint lines,
@@ -40,7 +42,7 @@ function isOutsideLink(href) {
   let u;
   try { u = new URL(href); } catch { return false; }
   const host = u.hostname.replace(/\.$/, '');
-  if (/^(?:(?:.+\.)?localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1?\])$/i.test(host)) return false;
+  if (/^(?:(?:.+\.)?localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1?\]|\[::(?:ffff:)?(?:7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0)\])$/i.test(host)) return false; // the last: an IPv4 one written as IPv6
   return u.origin !== globalThis.location?.origin;
 }
 
@@ -50,16 +52,46 @@ const SAFE_RENDERER = {
     text(token) { token.escaped = false; return false; },
     html(token) {
       if (/^<br\s*\/?>$/i.test(token.text.trim())) return '<br>';
-      return escapeHtml(token.text);
+      return escapeHtml(unprotected(token.text));
     },
+    code(token) { token.text = unprotected(token.text); return false; },
+    codespan(token) { token.text = unprotected(token.text); return false; },
+    // Only a bare address gets here ("[" is escaped): its text is the address itself.
     link(token) {
-      const text = this.parser.parseInline(token.tokens);
-      if (isOutsideLink(token.href)) {
-        return `<a href="${escapeHtml(token.href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-      }
-      return text;
+      for (const each of token.tokens) each.text = unprotected(each.text);
+      const href = unprotected(token.href), text = this.parser.parseInline(token.tokens);
+      return isOutsideLink(href) ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
     },
     image(token) { return escapeHtml(token.text || ''); }
+  }
+};
+
+// A table row's cells, as Markdown counts them, up to the last one with something in it.
+const bars = (row) => row.trim().replace(/\\[^]/g, 'xx');               // an escaped bar is text
+function cellsIn(row) {
+  const cells = bars(row).replace(/^\|/, '').split('|');
+  while (cells.length && !cells.at(-1).trim()) cells.pop();
+  return cells.length;
+}
+const MAX_COLUMNS = 100, MAX_CELLS = 50000; // a wider table with more cells than this, or one that would gain so many, is shown as its lines are written
+
+const WIDE_TABLES = {
+  tokenizer: {
+    table(src) {
+      const columns = bars(src.slice(0, src.indexOf('\n') + 1)).split('|').length;
+      if (columns > MAX_COLUMNS && columns * src.split(/\n[ \t]*\n/, 1)[0].split('\n').length > MAX_CELLS) return undefined;
+      const { inlineQueue } = this.lexer, queued = inlineQueue.length;
+      const table = this.constructor.prototype.table.call(this, src);
+      if (!table) return undefined;
+      const [head, line, ...rows] = table.raw.replace(/\n+$/, '').split('\n');
+      const extra = rows.reduce((most, row) => Math.max(most, cellsIn(row)), 0) - table.header.length;
+      if (extra <= 0) return table;
+      inlineQueue.length = queued;       // the parser's list of texts still to read: this table's cells go out of it
+      if (extra * rows.length > MAX_CELLS) return undefined;
+      const wider = (row, cell) => `${row.trimEnd()}${bars(row).endsWith('|') ? '' : ' |'}${cell.repeat(extra)}`;
+      const whole = this.constructor.prototype.table.call(this, [wider(head, '  |'), wider(line, '---|'), ...rows].join('\n'));
+      return { ...whole, raw: table.raw };
+    }
   }
 };
 
@@ -74,14 +106,22 @@ function stripComments(s) {
   }
 }
 
+// Marks a backslash protectMarkdown() added to one the book prints; no text has this character.
+const ADDED = '\uFDD0';
+
 function protectMarkdown(s) {
-  return stripComments(s)
+  return stripComments(s).replaceAll(ADDED, '')
+    // A page shows many spaces as one, and the parser is slow on thousands.
+    .replace(/[ \t]{500,}/g, (spaces) => spaces.slice(0, 500))
     // A backslash the book prints before it stays, escaped too: alone it would free the bracket.
-    .replace(/\\+\[?|\[/g, (m) => (m.endsWith('[') ? `${m.slice(0, -1)}${m.length % 2 ? '' : '\\'}\\[` : m))
+    .replace(/\\+\[?|\[/g, (m) => (m.endsWith('[') ? `${m.slice(0, -1)}${m.length % 2 ? '' : `\\${ADDED}`}\\[` : m))
     // A "---" or "===" line right under text would turn that text into a
     // heading (setext). Book text never means that: keep it a separator.
     .replace(/([^\n])\n([ \t]*(?:-{3,}|={3,})[ \t]*)$/gm, '$1\n\n$2');
 }
+
+// The text as it was before protectMarkdown()'s backslashes.
+const unprotected = (s) => s.replace(/\\\uFDD0\\\[|\\\[/g, '[');
 
 // Book text's numbers are the book's own: each item of a numbered list shows the number printed
 // on its line, not one Markdown counts on from the first ("3." then "8." stays 3 and 8).
@@ -104,7 +144,27 @@ const MARKER = '(?:>|(?:[-*+]|\\d{1,9}[.)])(?=[ \\t]))';
 const DEEP_LINE = new RegExp(`^(?!(?:[ \\t]*(?:>|\\d{1,9}[.)])){0,9}[ \\t]*(?:(?:-[ \\t]*)+|(?:\\*[ \\t]*)+)$)(?:[ \\t]*${MARKER}){${MAX_NESTING}}`, 'm');
 const FAR_LINE = new RegExp(`^(?:[ \\t]*>)*[ \\t]{${2 * MAX_NESTING}}[ \\t]*${MARKER}`, 'm');
 const MARKED_LINE = new RegExp(`^[ \\t]*${MARKER}`, 'gm');
-const tooDeep = (text) => DEEP_LINE.test(text) || (FAR_LINE.test(text) && text.match(MARKED_LINE).length > MAX_NESTING);
+const tooDeep = (text) => DEEP_LINE.test(text) || (FAR_LINE.test(text) && text.match(MARKED_LINE).length > MAX_NESTING) || emphasisDepth(text) > MAX_NESTING;
+
+// How many emphasis marks (*, _, ~) stand one inside the other, in pairs (a run of them: one level for each two);
+// a mark that never closes counts for nothing. A paragraph of more than MAX_MARKS is too much for the parser at any depth.
+const MAX_MARKS = 5000;
+function emphasisDepth(text) {
+  let deepest = 0, open = [], waiting = {}, marks = 0;
+  for (const { 0: mark, index } of text.matchAll(/\*+|_+|~+|\n[ \t]*\n/g)) {
+    const kind = mark[0], after = text[index + mark.length] ?? ' ';
+    if (kind === '\n') { open = []; waiting = {}; marks = 0; continue; }      // a new paragraph
+    if (++marks > MAX_MARKS) return Infinity;
+    const opens = /\S/.test(after), closes = /\S/.test(text[index - 1] ?? ' ');
+    if (closes && waiting[kind] && (!opens || kind !== '_' || /[\p{P}\p{S}]/u.test(after))) {
+      let last, inside = 0;
+      do { last = open.pop(); waiting[last.kind]--; inside = Math.max(inside, last.inside + (last.kind === kind ? last.levels : 0)); } while (last.kind !== kind);
+      deepest = Math.max(deepest, inside);
+      if (open.length) open.at(-1).inside = Math.max(open.at(-1).inside, inside);
+    } else if (opens) { open.push({ kind, inside: 0, levels: Math.ceil(mark.length / 2) }); waiting[kind] = (waiting[kind] ?? 0) + 1; }
+  }
+  return deepest;
+}
 
 // marked: the marked library (import * as marked from 'marked').
 // format: 'ocr' | 'legacy' | 'plain', from parseBook.
@@ -115,17 +175,20 @@ function createRenderer(marked) {
   mdOcr.use(SAFE_RENDERER);
   const mdLegacy = new marked.Marked({ gfm: true, breaks: false, async: false });
   mdLegacy.use(SAFE_RENDERER);
+  for (const each of [mdStandard, mdOcr, mdLegacy]) each.use(WIDE_TABLES);
   mdOcr.use(printedNumbers(marked));
   mdLegacy.use(printedNumbers(marked));
   const md = (format) => (format === 'ocr' ? mdOcr : format === 'legacy' ? mdLegacy : mdStandard);
   const asWritten = (s) => escapeHtml(stripComments(s).trim()).replace(/\n/g, '<br>');
-  const or = (render, plain) => { try { return render(); } catch (e) { console.error('book text not formatted:', e); return plain(); } };
+  const draw = (s, parse, plain) => {
+    try {
+      const text = protectMarkdown(s);
+      return tooDeep(text) ? plain() : parse(text).replaceAll(ADDED, '');
+    } catch (e) { console.error('book text not formatted:', e); return plain(); }
+  };
   return {
-    block: (format, s) => {
-      const plain = () => `<p>${asWritten(s)}</p>\n`;
-      return or(() => { const text = protectMarkdown(s); return tooDeep(text) ? plain() : md(format).parse(text); }, plain);
-    },
-    inline: (format, s) => or(() => md(format).parseInline(protectMarkdown(s)), () => asWritten(s))
+    block: (format, s) => draw(s, (text) => md(format).parse(text), () => `<p>${asWritten(s)}</p>\n`),
+    inline: (format, s) => draw(s, (text) => md(format).parseInline(text), () => asWritten(s))
   };
 }
 

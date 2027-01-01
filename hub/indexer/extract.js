@@ -6,6 +6,7 @@
 // Reader's search does (one paragraph per text block, <br> as a line break),
 // so the index holds exactly the text the Reader shows.
 import * as marked from 'marked';
+import { decodeHTML } from 'entities';
 import zlib from 'node:zlib';
 import * as BookFormat from '../src/book-format.js';
 import { APP_ORIGIN } from '../src/sites.js';
@@ -24,31 +25,25 @@ const BLOCKS = new Set(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th
   'div', 'blockquote', 'dd', 'dt', 'caption', 'figcaption', 'section', 'article', 'header', 'footer', 'main', 'aside', 'nav', 'table', 'tr', 'ul', 'ol', 'dl', 'body']);
 const SKIP = new Set(['script', 'style', 'noscript', 'template', 'head', 'svg', 'math', 'button', 'select', 'textarea']);
 const VOID = new Set(['br', 'img', 'hr', 'input', 'meta', 'link', 'wbr', 'area', 'base', 'col', 'embed', 'source', 'track', 'param']);
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: String.fromCharCode(0xA0), shy: '', zwnj: String.fromCharCode(0x200C), zwj: String.fromCharCode(0x200D), lrm: String.fromCharCode(0x200E), rlm: String.fromCharCode(0x200F), mdash: '—', ndash: '–', hellip: '…', laquo: '«', raquo: '»' };
 
-function decodeEntities(s) {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
-    if (e[0] === '#') {
-      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      try { return String.fromCodePoint(code); } catch { return m; }
-    }
-    const v = ENTITIES[e.toLowerCase()];
-    return v == null ? m : v;
-  });
-}
+// Character references as a browser reads them; &shy; (a soft hyphen) is left out.
+const decodeEntities = (s) => decodeHTML(s.replace(/&shy;/g, ''));
+
+// A tag's name and attributes, then its end. A value is read one way only (quoted, or else bare):
+// two ways double the work for every attribute of a broken tag, without end.
+const TAG_START = /<\/?([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"(?=[\s/>])|'[^']*'(?=[\s/>])|(?!"[^"]*"[\s/>]|'[^']*'[\s/>])[^\s>]+))?)*)/y;
+const TAG = new RegExp(`${TAG_START.source}\\s*(\\/?)>`, 'y');
 
 // skipClass: elements whose class list contains one of these are left out
 // with everything inside them (e.g. Wikipedia's "edit" links).
 function htmlToParas(html, { skipClass = [] } = {}) {
   const paras = [];
-  const stack = [];        // open elements: { tag, block, id, skip }
+  const stack = [];        // open elements: { tag, block: the id of the text block it is in, skip }
+  const opened = new Map(); // how many of each tag are open
   let nextId = 1;
   let cur = null;          // { block id, text }
-  const blockId = () => {
-    for (let i = stack.length - 1; i >= 0; i--) if (stack[i].block) return stack[i].id;
-    return 0;
-  };
-  const skipping = () => stack.some((e) => e.skip);
+  const blockId = () => stack.at(-1)?.block ?? 0;
+  const skipping = () => stack.at(-1)?.skip ?? false;
   const flush = () => { if (cur && cur.text.trim()) paras.push(cur.text.replace(/[ \t]*\n[ \t]*/g, '\n').trim()); cur = null; };
   const addText = (t) => {
     const id = blockId();
@@ -56,23 +51,37 @@ function htmlToParas(html, { skipClass = [] } = {}) {
     cur.text += t;
   };
 
-  // An attribute's value is read one way only (quoted, or else bare): two ways double the work for
-  // every attribute of a broken tag, without end.
-  const re = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<!doctype[^>]*>|<\/?([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"(?=[\s/>])|'[^']*'(?=[\s/>])|(?!"[^"]*"[\s/>]|'[^']*'[\s/>])[^\s>]+))?)*)\s*(\/?)>/gi;
-  let last = 0, m;
-  while ((m = re.exec(html))) {
-    if (m.index > last && !skipping()) {
+  const lower = html.replace(/[A-Z]+/g, (s) => s.toLowerCase()); // not "İ", which becomes two characters
+  const gone = new Set();  // ends not found from some place on: none is further on either
+  const after = (end, from) => {
+    const i = gone.has(end) ? -1 : lower.indexOf(end, from);
+    if (i < 0) gone.add(end);
+    return i < 0 ? -1 : i + end.length;
+  };
+  // Where the comment, CDATA section or doctype that starts at i ends; -1: none does.
+  const aside = (i) => (lower.startsWith('<!--', i) ? after('-->', i + 4) : lower.startsWith('<![cdata[', i) ? after(']]>', i + 9) : lower.startsWith('<!doctype', i) ? after('>', i + 9) : -1);
+
+  let last = 0;
+  for (let i = html.indexOf('<'), next; i >= 0; i = html.indexOf('<', next)) {
+    TAG.lastIndex = TAG_START.lastIndex = i;
+    const m = TAG.exec(html), end = m ? TAG.lastIndex : aside(i);
+    // A tag that never ends is text, up to the last "<" it was read past; an earlier one is inside an attribute.
+    next = end >= 0 ? end : TAG_START.test(html) ? Math.max(i + 1, html.lastIndexOf('<', TAG_START.lastIndex - 1)) : i + 1;
+    if (end < 0) continue;
+    if (i > last && !skipping()) {
       // Whitespace in HTML text collapses; line breaks come only from <br>.
-      const t = decodeEntities(html.slice(last, m.index).replace(/\s+/g, ' '));
+      const t = decodeEntities(html.slice(last, i).replace(/\s+/g, ' '));
       if (t.trim() || (cur && t)) addText(t);
     }
-    last = re.lastIndex;
-    const tag = (m[1] || '').toLowerCase();
-    if (!tag) continue;                       // comment, doctype
+    last = end;
+    if (!m) continue;                         // comment, CDATA, doctype
+    const tag = m[1].toLowerCase();
     const closing = m[0][1] === '/';
     if (closing) {
-      for (let i = stack.length - 1; i >= 0; i--) {
-        if (stack[i].tag === tag) { stack.length = i; break; }
+      while (opened.get(tag)) {
+        const el = stack.pop();
+        opened.set(el.tag, opened.get(el.tag) - 1);
+        if (el.tag === tag) break;
       }
       continue;
     }
@@ -80,13 +89,12 @@ function htmlToParas(html, { skipClass = [] } = {}) {
     if (VOID.has(tag) || m[3] === '/') continue;
     const cls = /\bclass\s*=\s*("([^"]*)"|'([^']*)')/i.exec(m[2] || '');
     const classes = cls ? (cls[2] || cls[3] || '').split(/\s+/) : [];
-    const el = { tag, block: BLOCKS.has(tag), id: nextId++, skip: SKIP.has(tag) || classes.some((c) => skipClass.includes(c)) };
-    stack.push(el);
+    stack.push({ tag, block: BLOCKS.has(tag) ? nextId++ : blockId(), skip: skipping() || SKIP.has(tag) || classes.some((c) => skipClass.includes(c)) });
+    opened.set(tag, (opened.get(tag) ?? 0) + 1);
     if (SKIP.has(tag)) {
       // Raw-text elements: jump to their end tag.
-      const end = html.toLowerCase().indexOf(`</${tag}`, re.lastIndex);
-      re.lastIndex = end < 0 ? html.length : end;
-      last = re.lastIndex;
+      const close = after(`</${tag}`, last);
+      next = last = close < 0 ? html.length : close - tag.length - 2;
     }
   }
   if (last < html.length && !skipping()) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Agk6AV+u7DlqrPoQrGLkSevTdVxKEeG3Sr/m6fZFJOE=' 'sha256-4VxXw9vf/qvgIiB71IPPum+AveVCX4PNdZZp8I+KyM4='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Agk6AV+u7DlqrPoQrGLkSevTdVxKEeG3Sr/m6fZFJOE=' 'sha256-O8Ax7DkqH4XEh2xHxb/f5zUDVy4OIeSRNOE4/ReyP1M='; style-src 'unsafe-inline'; font-src https://theme.i36o.workers.dev; connect-src https://theme.i36o.workers.dev https://lib.i36o.workers.dev; img-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>قارئ الماركداون</title>
 
@@ -2146,7 +2146,7 @@ ${body}`;
     stripComments: () => stripComments,
     toWestern: () => toWestern
   });
-  var VERSION = 3;
+  var VERSION = 4;
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
@@ -2159,7 +2159,7 @@ ${body}`;
       return false;
     }
     const host = u.hostname.replace(/\.$/, "");
-    if (/^(?:(?:.+\.)?localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1?\])$/i.test(host)) return false;
+    if (/^(?:(?:.+\.)?localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1?\]|\[::(?:ffff:)?(?:7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0)\])$/i.test(host)) return false;
     return u.origin !== globalThis.location?.origin;
   }
   var SAFE_RENDERER = {
@@ -2171,17 +2171,51 @@ ${body}`;
       },
       html(token) {
         if (/^<br\s*\/?>$/i.test(token.text.trim())) return "<br>";
-        return escapeHtml(token.text);
+        return escapeHtml(unprotected(token.text));
       },
+      code(token) {
+        token.text = unprotected(token.text);
+        return false;
+      },
+      codespan(token) {
+        token.text = unprotected(token.text);
+        return false;
+      },
+      // Only a bare address gets here ("[" is escaped): its text is the address itself.
       link(token) {
-        const text = this.parser.parseInline(token.tokens);
-        if (isOutsideLink(token.href)) {
-          return `<a href="${escapeHtml(token.href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-        }
-        return text;
+        for (const each of token.tokens) each.text = unprotected(each.text);
+        const href = unprotected(token.href), text = this.parser.parseInline(token.tokens);
+        return isOutsideLink(href) ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
       },
       image(token) {
         return escapeHtml(token.text || "");
+      }
+    }
+  };
+  var bars = (row) => row.trim().replace(/\\[^]/g, "xx");
+  function cellsIn(row) {
+    const cells = bars(row).replace(/^\|/, "").split("|");
+    while (cells.length && !cells.at(-1).trim()) cells.pop();
+    return cells.length;
+  }
+  var MAX_COLUMNS = 100;
+  var MAX_CELLS = 5e4;
+  var WIDE_TABLES = {
+    tokenizer: {
+      table(src) {
+        const columns = bars(src.slice(0, src.indexOf("\n") + 1)).split("|").length;
+        if (columns > MAX_COLUMNS && columns * src.split(/\n[ \t]*\n/, 1)[0].split("\n").length > MAX_CELLS) return void 0;
+        const { inlineQueue } = this.lexer, queued = inlineQueue.length;
+        const table = this.constructor.prototype.table.call(this, src);
+        if (!table) return void 0;
+        const [head, line, ...rows] = table.raw.replace(/\n+$/, "").split("\n");
+        const extra = rows.reduce((most, row) => Math.max(most, cellsIn(row)), 0) - table.header.length;
+        if (extra <= 0) return table;
+        inlineQueue.length = queued;
+        if (extra * rows.length > MAX_CELLS) return void 0;
+        const wider = (row, cell) => `${row.trimEnd()}${bars(row).endsWith("|") ? "" : " |"}${cell.repeat(extra)}`;
+        const whole = this.constructor.prototype.table.call(this, [wider(head, "  |"), wider(line, "---|"), ...rows].join("\n"));
+        return { ...whole, raw: table.raw };
       }
     }
   };
@@ -2194,9 +2228,11 @@ ${body}`;
       at2 = end + 3;
     }
   }
+  var ADDED = "﷐";
   function protectMarkdown(s) {
-    return stripComments(s).replace(/\\+\[?|\[/g, (m) => m.endsWith("[") ? `${m.slice(0, -1)}${m.length % 2 ? "" : "\\"}\\[` : m).replace(/([^\n])\n([ \t]*(?:-{3,}|={3,})[ \t]*)$/gm, "$1\n\n$2");
+    return stripComments(s).replaceAll(ADDED, "").replace(/[ \t]{500,}/g, (spaces) => spaces.slice(0, 500)).replace(/\\+\[?|\[/g, (m) => m.endsWith("[") ? `${m.slice(0, -1)}${m.length % 2 ? "" : `\\${ADDED}`}\\[` : m).replace(/([^\n])\n([ \t]*(?:-{3,}|={3,})[ \t]*)$/gm, "$1\n\n$2");
   }
+  var unprotected = (s) => s.replace(/\\\uFDD0\\\[|\\\[/g, "[");
   var printedNumbers = (marked) => ({
     renderer: {
       listitem(item) {
@@ -2211,7 +2247,36 @@ ${body}`;
   var DEEP_LINE = new RegExp(`^(?!(?:[ \\t]*(?:>|\\d{1,9}[.)])){0,9}[ \\t]*(?:(?:-[ \\t]*)+|(?:\\*[ \\t]*)+)$)(?:[ \\t]*${MARKER}){${MAX_NESTING}}`, "m");
   var FAR_LINE = new RegExp(`^(?:[ \\t]*>)*[ \\t]{${2 * MAX_NESTING}}[ \\t]*${MARKER}`, "m");
   var MARKED_LINE = new RegExp(`^[ \\t]*${MARKER}`, "gm");
-  var tooDeep = (text) => DEEP_LINE.test(text) || FAR_LINE.test(text) && text.match(MARKED_LINE).length > MAX_NESTING;
+  var tooDeep = (text) => DEEP_LINE.test(text) || FAR_LINE.test(text) && text.match(MARKED_LINE).length > MAX_NESTING || emphasisDepth(text) > MAX_NESTING;
+  var MAX_MARKS = 5e3;
+  function emphasisDepth(text) {
+    let deepest = 0, open2 = [], waiting = {}, marks = 0;
+    for (const { 0: mark, index } of text.matchAll(/\*+|_+|~+|\n[ \t]*\n/g)) {
+      const kind = mark[0], after = text[index + mark.length] ?? " ";
+      if (kind === "\n") {
+        open2 = [];
+        waiting = {};
+        marks = 0;
+        continue;
+      }
+      if (++marks > MAX_MARKS) return Infinity;
+      const opens = /\S/.test(after), closes = /\S/.test(text[index - 1] ?? " ");
+      if (closes && waiting[kind] && (!opens || kind !== "_" || /[\p{P}\p{S}]/u.test(after))) {
+        let last, inside = 0;
+        do {
+          last = open2.pop();
+          waiting[last.kind]--;
+          inside = Math.max(inside, last.inside + (last.kind === kind ? last.levels : 0));
+        } while (last.kind !== kind);
+        deepest = Math.max(deepest, inside);
+        if (open2.length) open2.at(-1).inside = Math.max(open2.at(-1).inside, inside);
+      } else if (opens) {
+        open2.push({ kind, inside: 0, levels: Math.ceil(mark.length / 2) });
+        waiting[kind] = (waiting[kind] ?? 0) + 1;
+      }
+    }
+    return deepest;
+  }
   function createRenderer(marked) {
     const mdStandard = new marked.Marked({ gfm: true, breaks: false, async: false });
     const mdOcr = new marked.Marked({ gfm: true, breaks: true, async: false });
@@ -2219,28 +2284,24 @@ ${body}`;
     mdOcr.use(SAFE_RENDERER);
     const mdLegacy = new marked.Marked({ gfm: true, breaks: false, async: false });
     mdLegacy.use(SAFE_RENDERER);
+    for (const each of [mdStandard, mdOcr, mdLegacy]) each.use(WIDE_TABLES);
     mdOcr.use(printedNumbers(marked));
     mdLegacy.use(printedNumbers(marked));
     const md = (format) => format === "ocr" ? mdOcr : format === "legacy" ? mdLegacy : mdStandard;
     const asWritten = (s) => escapeHtml(stripComments(s).trim()).replace(/\n/g, "<br>");
-    const or = (render, plain) => {
+    const draw = (s, parse, plain) => {
       try {
-        return render();
+        const text = protectMarkdown(s);
+        return tooDeep(text) ? plain() : parse(text).replaceAll(ADDED, "");
       } catch (e) {
         console.error("book text not formatted:", e);
         return plain();
       }
     };
     return {
-      block: (format, s) => {
-        const plain = () => `<p>${asWritten(s)}</p>
-`;
-        return or(() => {
-          const text = protectMarkdown(s);
-          return tooDeep(text) ? plain() : md(format).parse(text);
-        }, plain);
-      },
-      inline: (format, s) => or(() => md(format).parseInline(protectMarkdown(s)), () => asWritten(s))
+      block: (format, s) => draw(s, (text) => md(format).parse(text), () => `<p>${asWritten(s)}</p>
+`),
+      inline: (format, s) => draw(s, (text) => md(format).parseInline(text), () => asWritten(s))
     };
   }
   var PAGE_MARKER_RE = /^[ \t]*\[(?:ج[ \t]*([^\s\]]+)[ \t]+)?ص(?=[^\S\n]|[-?؟0-9\u0660-\u0669\u06F0-\u06F9])[ \t]*([^\]\n]*?)[ \t]*\]/gm;

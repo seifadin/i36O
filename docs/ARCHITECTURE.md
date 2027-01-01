@@ -727,8 +727,8 @@ The format the OCR engine exports, our own books on `lib` use, and the Reader an
 - Each marker starts a page; text before the first marker is a page of its own; the footer shows the printed label (`ج 2 · ص 12`). `[ص ?]` becomes a placeholder page «لم تُنسخ هذه الصفحة».
 - Comments are hidden. Footnotes stay at the foot of their own page; a glued marker links to its note and back; several notes joined on one line are split again where the page's text cites the next note and no line of its own starts it.
 - In the book format a single line break is a printed one; in other Markdown files it is a space, as standard.
-- A table's column order follows its own language (header first), whatever the book's direction; a continuation table (an empty header row added at export) shows no header; wide tables scroll sideways inside the page. Mind maps show their levels with guide lines at one text size.
-- Raw HTML, Markdown links and images are shown as plain text, never run — except a plain `<br>`; only bare `http(s)` addresses become links, never one to this device (`localhost`) or to the page's own address. Text nested past `MAX_NESTING`, or that the Markdown parser fails on, is shown as it is written.
+- A table's column order follows its own language (header first), whatever the book's direction; a continuation table (an empty header row added at export) shows no header; a row longer than its header keeps its cells (Markdown would drop them); wide tables scroll sideways inside the page. Mind maps show their levels with guide lines at one text size.
+- Raw HTML, Markdown links and images are shown as plain text, never run — except a plain `<br>`; only bare `http(s)` addresses become links, never one to this device (`localhost`) or to the page's own address. Text nested past `MAX_NESTING` (quotes, lists, bold), with more than `MAX_MARKS` bold marks in one paragraph, or that the Markdown parser fails on, is shown as it is written.
 - The old `==Start pN==` … `==End pN==` format still opens; plain Markdown with no markers opens as one page.
 
 ### Monitoring

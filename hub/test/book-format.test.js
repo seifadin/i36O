@@ -71,7 +71,7 @@ test('text built to be slow is quick; text nested too deep is shown as written',
   const said = t.mock.method(console, 'error', () => {});
   const r = BF.createRenderer(marked);
   const steps = (n, before = '') => Array.from({ length: n }, (_, i) => `${before}${' '.repeat(2 * i)}- a`).join('\n');
-  for (const s of ['*a '.repeat(10000), '_a'.repeat(10000), '*'.repeat(10000) + 'a', '~~a~'.repeat(10000), '<!--'.repeat(10000), '![a'.repeat(5000), '[``a'.repeat(5000), '\\'.repeat(100000), '>'.repeat(1500), '- '.repeat(1500) + 'a', '+ '.repeat(1500) + 'a', '- * '.repeat(750) + 'a', steps(800), steps(800, '> ')]) {
+  for (const s of ['*a '.repeat(10000), '_a'.repeat(10000), '*'.repeat(10000) + 'a', '~~a~'.repeat(10000), '<!--'.repeat(10000), '![a'.repeat(5000), '[``a'.repeat(5000), '\\'.repeat(100000), '>'.repeat(1500), '- '.repeat(1500) + 'a', '+ '.repeat(1500) + 'a', '- * '.repeat(750) + 'a', steps(800), steps(800, '> '), '*a **b '.repeat(1500) + 'x' + ' b** a*'.repeat(1500), '~~a _b '.repeat(1500) + 'x' + ' b_ a~~'.repeat(1500), '*a **b '.repeat(3000) + 'x' + ' b**c a*c'.repeat(3000), '*'.repeat(1500) + 'a' + '*'.repeat(1500), '*_~a'.repeat(40000), `أ${' '.repeat(150000)}ب`, 'أ\n# ب\n'.repeat(20000), 'أ | ب\n# ب\n'.repeat(12000), '| أ |\n|---|\n# ب\n'.repeat(9000), '| أ |\n|---|\n| 1 | 2 |\n***\n'.repeat(7000)]) {
     const start = performance.now();
     r.block('plain', s);
     assert.ok(performance.now() - start < 2000, `${s.slice(0, 12)}…: ${Math.round(performance.now() - start)} ms`);
@@ -79,6 +79,10 @@ test('text built to be slow is quick; text nested too deep is shown as written',
   const deep = '>'.repeat(20000);
   assert.equal(r.block('ocr', `<!-- x -->${deep} <b>أ</b>\nب`), `<p>${'&gt;'.repeat(20000)} &lt;b&gt;أ&lt;/b&gt;<br>ب</p>\n`);
   assert.match(r.block('ocr', `${'> '.repeat(20)}أ`), /^(<blockquote>\n){20}/, 'ordinary nesting is drawn');
+  assert.match(r.block('ocr', '*ا **ب '.repeat(20) + 'x' + ' ب** ا*'.repeat(20)), /^<p>(<em>ا <strong>ب ){20}x/, 'ordinary emphasis is drawn');
+  for (const s of ['*'.repeat(1500) + 'a' + '*'.repeat(1500), '*a ~~b '.repeat(150) + 'x' + ' b~~c a*c'.repeat(150), '*a **b '.repeat(150) + 'x' + ' b** a*'.repeat(150)]) assert.equal(r.block('ocr', s), `<p>${s}</p>\n`, 'emphasis nested too deep is shown as written');
+  assert.match(r.block('ocr', '*ا '.repeat(300) + '**ب**'), /<strong>ب/, 'marks that never close are not nesting');
+  assert.match(r.block('ocr', '**ا** '.repeat(300)), /<strong>ا/, 'nor are marks side by side');
   assert.match(r.block('ocr', steps(40)), /^(<ul>\n<li>a){2}/, 'an ordinary list is drawn');
   for (const rule of ['- '.repeat(150), `> ${'- '.repeat(150)}`, `1. ${'* '.repeat(150)}`]) assert.match(r.block('ocr', rule), /<hr>/, 'a long rule is a rule');
   assert.match(r.block('ocr', `**أ**\n\n${' '.repeat(205)}- ب`), /<strong>أ/, 'a line far from the margin is not nesting');
@@ -91,6 +95,32 @@ test('text the parser fails on is shown as written, and the error said', (t) => 
   assert.equal(r.block('ocr', 'أ **ب**\nج'), '<p>أ **ب**<br>ج</p>\n');
   assert.equal(r.inline('ocr', '<i>'), '&lt;i&gt;');
   assert.equal(said.mock.callCount(), 2);
+});
+
+test('a table row longer than its header keeps every cell', () => {
+  const r = BF.createRenderer(marked);
+  const cells = (s) => [...r.block('ocr', s).matchAll(/<t[hd]\b(?: [^>]*)?>([^<]*(?:<strong>[^<]*<\/strong>)?)<\/t[hd]>/g)].map((m) => m[1]);
+  assert.deepEqual(cells('| أ | ب |\n|---|---|\n| 1 | 2 | **ثالث** |\n| 3 |'), ['أ', 'ب', '', '1', '2', '<strong>ثالث</strong>', '3', '', '']);
+  assert.deepEqual(cells('أ | ب\n---|---\n1 | 2 | 3'), ['أ', 'ب', '', '1', '2', '3'], 'no bars at the ends');
+  assert.deepEqual(cells('| أ |\n|---|\n| ا \\| ب | ج |'), ['أ', '', 'ا | ب', 'ج'], 'an escaped bar is text');
+  assert.deepEqual(cells('| أ | ب |\n|---|---|\n| 1 | 2 || |'), ['أ', 'ب', '1', '2'], 'empty cells at the end add no column');
+  assert.match(r.block('ocr', '- س\n\n  | أ |\n  |---|\n  | 1 | 2 |\n\nبعد'), /<li>[^]*<td>2<\/td>[^]*<\/ul>\n<p>بعد<\/p>/, 'in a list, and what follows it');
+  const huge = `| أ |\n|---|\n${'| 1 |\n'.repeat(5000)}${'| 1 '.repeat(5000)}|آخر|`;
+  for (const before of ['', 'أول\n', '- أول\n  ']) assert.match(r.block('ocr', `${before}${`| أ |\n|---|\n${'| 1 |\n'.repeat(600)}${'| 1 '.repeat(101)}|آخر|`.replaceAll('\n', before.startsWith('-') ? '\n  ' : '\n')}`), before ? /أول[^]*آخر/ : /آخر/, 'and nothing before it is lost');
+  assert.match(r.block('ocr', `| أ | ب |\n|---|---|\n${'| 1 | 2 |\n'.repeat(26000)}`), /^<table>/, 'a long table of few columns is drawn');
+  for (const s of [huge, `|${'  |'.repeat(1500)}\n|${'---|'.repeat(1500)}\n${'| آخر |\n'.repeat(1500)}`, `|${' آخر |'.repeat(3000)}\n|${'---|'.repeat(3000)}\n${'| 1 |\n'.repeat(3000)}`]) {
+    assert.match(r.block('ocr', s), /آخر/, 'past the limit, as written');
+    assert.doesNotMatch(r.block('ocr', s), /<table>/);
+  }
+});
+
+test('code, raw HTML and web addresses show a bracket as the book has it', () => {
+  const r = BF.createRenderer(marked);
+  assert.equal(r.block('plain', '`[أ] \\[ب] \\\\[ج]` [د] \\[ه]'), '<p><code>[أ] \\[ب] \\\\[ج]</code> [د] \\[ه]</p>\n');
+  assert.equal(r.block('plain', '    [القيامة: 3] \\[أ]'), '<pre><code>[القيامة: 3] \\[أ]\n</code></pre>\n');
+  assert.equal(r.inline('ocr', '<i title="[أ]">'), '&lt;i title=&quot;[أ]&quot;&gt;');
+  assert.equal(r.inline('ocr', 'http://a.b/?c[]=1&d=2'), '<a href="http://a.b/?c[]=1&amp;d=2" target="_blank" rel="noopener noreferrer">http://a.b/?c[]=1&amp;d=2</a>');
+  assert.match(r.inline('ocr', 'http://a.b/?c=1&amp;d=2'), />http:\/\/a\.b\/\?c=1&amp;d=2<\/a>$/, 'a character written by its name is shown as itself');
 });
 
 test('raw HTML is text wherever it stands, also after a tag whose text the parser takes as escaped', () => {
@@ -139,11 +169,12 @@ test('no link to this computer or to the page\'s own address', (t) => {
   const r = BF.createRenderer(marked);
   globalThis.location = { origin: 'https://i36o.web.app' };
   t.after(() => { delete globalThis.location; });
-  for (const url of ['https://localhost/x', 'http://localhost:8080/', 'https://127.0.0.1/', 'http://[::1]/', 'https://i36o.web.app/md/']) {
+  for (const url of ['https://localhost/x', 'http://localhost:8080/', 'https://127.0.0.1/', 'http://[::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:2]/', 'http://[::ffff:0.0.0.0]/', 'http://[::127.0.0.1]/', 'https://i36o.web.app/md/']) {
     assert.ok(!r.block('ocr', url).includes('<a '), url);
     assert.ok(!r.block('plain', `<${url}>`).includes('<a '), url);
   }
   assert.ok(r.block('ocr', 'https://archive.org/x').includes('<a '));
+  assert.ok(r.block('plain', '<http://[::ffff:8.8.8.8]/>').includes('<a '));
 });
 
 test('a marker may have "-" or a question mark right after «ص»; a lone letter is text', () => {

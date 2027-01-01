@@ -86,10 +86,12 @@ function setup() {
   return indexer;
 }
 
-test('a tag broken in the middle of its attributes is read quickly, and whole tags as they are', () => {
-  const start = performance.now();
-  ex.htmlToParas('<a\t!=' + '""\t!='.repeat(5000));
-  assert.ok(performance.now() - start < 2000, `${Math.round(performance.now() - start)} ms`);
+test('a broken page is read quickly, and whole tags as they are', () => {
+  for (const html of ['<a\t!=' + '""\t!='.repeat(5000), ...['<a b="" ', '<a b="" = ', '<a b=x', '<a b="<a b=" c ', '<!--', '<![CDATA[', '<a>x', '<svg></svg>x', '<p>x</b>'].map((s) => s.repeat(30000))]) {
+    const start = performance.now();
+    ex.htmlToParas(html);
+    assert.ok(performance.now() - start < 2000, `${html.slice(0, 16)}…: ${Math.round(performance.now() - start)} ms`);
+  }
   assert.deepEqual(ex.htmlToParas('<p class="a b" id=\'c d\' x=1 y>نص <b title="a > b">ثان</b><br/>سطر</p><div data-x="" hidden>آخر</div>'), ['نص ثان\nسطر', 'آخر']);
 });
 
@@ -98,6 +100,11 @@ test('HTML → paragraphs: blocks, <br>, entities, skipped elements', () => {
     [`أ ب\nج & د${String.fromCharCode(160)}هـ`, 'و', 'ز', 'ح'], '&#160; stays a no-break space, as in the Reader');
   assert.deepEqual(ex.htmlToParas('<p>نص<span class="mw-editsection">[عدل]</span></p>', { skipClass: ['mw-editsection'] }), ['نص']);
   assert.deepEqual(ex.htmlToParas('<table><tr><td>أ</td><td>ب</td></tr></table>'), ['أ', 'ب']);
+  assert.deepEqual(ex.htmlToParas('<p>&copy; 5 &times; 6&deg; &rdquo; &copy 2027 &amp;lt; م&shy;ن &لا; AT&amp;T</p>'), ['© 5 × 6° ” © 2027 &lt; من &لا; AT&T'], 'every named character, as a browser reads it');
+  assert.deepEqual(ex.htmlToParas('أ<!-- <p>ب --><![CDATA[ج]]><!doctype html>د <!-- هـ'), ['أد <!-- هـ']);
+  assert.deepEqual(ex.htmlToParas(`<p>${'İ'.repeat(10)}</p><!-- سر -->نص<SCRIPT>x</SCRIPT><p>أ</p><p>ب</p>`), ['İ'.repeat(10), 'نص', 'أ', 'ب'], 'a letter whose lower case is longer moves nothing');
+  assert.deepEqual(ex.htmlToParas('<div>أ<i>ب<p>ج</i>د</div>هـ<span>و</b></span>'), ['أب', 'ج', 'د', 'هـو'], 'a closing tag closes what is open inside it');
+  assert.deepEqual(ex.htmlToParas('<div><b>أ</b>ب</b>ج</div>'), ['أبج'], 'one with nothing to close is nothing');
 });
 
 test('the indexer builds, reuses unchanged text and keeps old text when a source is down', async () => {

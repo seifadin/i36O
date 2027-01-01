@@ -28,6 +28,7 @@ All notable changes to **i360إ** (الموسوعة الإسلامية) are docu
 
 ### Fixed
 
+- loose or deeply nested marks no longer freeze a book, and its HTML always stays text (2027-01-01)
 - prayer times in Ramadan and the far north and south, safer updates, large text fits (2026-12-31)
 - the assistant's text is readable everywhere, on a device in dark mode too (2026-12-27)
 

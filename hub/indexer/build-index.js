@@ -45,7 +45,8 @@ import * as SearchCore from '../src/search-core.js';
 import * as CseIndex from '../src/cse-index.js';
 import { LIB as LIB_URL, LIB_HOST } from '../src/sites.js';
 
-// Bump when the way text is extracted changes: every cached text is redone.
+// Bump when the way text is extracted changes: every cached text is redone. Kept for a small change that each
+// source can take when it next changes (named characters such as &times;, 2027-01-01).
 const EXTRACTOR_VERSION = 1;
 const CONCURRENCY = 3;
 
